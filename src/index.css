@@ -1,0 +1,140 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --morse-chassis: #E8E5DC;
+    --morse-surface: #F1EEE6;
+    --morse-panel-dark: #242524;
+    --morse-panel-secondary: #30312F;
+    --morse-recess: #171918;
+    --morse-orange: #F27332;
+    --morse-orange-bright: #FF914D;
+    --morse-text-dark: #272825;
+    --morse-text-light: #E9E7DF;
+    --morse-text-muted: #A6A79F;
+    --morse-amber: #FFB45C;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #1A1B19;
+    color: #272825;
+    overflow-x: hidden;
+  }
+}
+
+.font-brand {
+  font-family: 'Archivo Black', sans-serif;
+  letter-spacing: 0.08em;
+}
+
+.font-tech {
+  font-family: 'Barlow Condensed', sans-serif;
+}
+
+.font-mono-num {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle brushed anodized aluminum chassis texture */
+.morse-chassis-surface {
+  background-color: #E8E5DC;
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 28%, rgba(0, 0, 0, 0.03) 100%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.04) 0px,
+      rgba(255, 255, 255, 0.04) 1px,
+      rgba(0, 0, 0, 0.012) 1px,
+      rgba(0, 0, 0, 0.012) 3px
+    );
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.55),
+    0 4px 12px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.14);
+}
+
+.morse-recess-panel {
+  background-color: #242524;
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.65),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.45),
+    0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.morse-screen-bezel {
+  background-color: #171918;
+  box-shadow:
+    inset 0 2px 8px rgba(0, 0, 0, 0.85),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.morse-hardware-btn {
+  background: linear-gradient(180deg, #F5F3EC 0%, #DFDCD2 100%);
+  border: 1px solid #B7B3A7;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  transition: transform 80ms ease, background 120ms ease, box-shadow 120ms ease;
+}
+
+.morse-hardware-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #FAF8F3 0%, #E7E4DA 100%);
+}
+
+.morse-hardware-btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.morse-dark-btn {
+  background: linear-gradient(180deg, #383937 0%, #2B2C2A 100%);
+  border: 1px solid #1A1B1A;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: transform 80ms ease, background 120ms ease;
+}
+
+.morse-dark-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #434441 0%, #323331 100%);
+}
+
+.morse-dark-btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+
+.morse-silkscreen {
+  font-family: 'Barlow Condensed', sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+/* Custom subtle scrollbars for drawers */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1B1C1B;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #484945;
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #666862;
+}

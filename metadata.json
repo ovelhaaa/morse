@@ -1,0 +1,6 @@
+{
+  "name": "MORSE — Rhythmic Tremolo",
+  "description": "Real-time rhythmic amplitude sequencer and programmable tremolo audio workstation powered by a sample-accurate AudioWorklet DSP engine.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
