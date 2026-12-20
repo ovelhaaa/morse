@@ -1,0 +1,546 @@
+{
+  "generatedAt": "2026-12-19T23:01:30.147Z",
+  "staticAudit": {
+    "totalGeneratedFiles": 22,
+    "runtimeHeader": {
+      "bytes": 2745935,
+      "lines": 56492,
+      "includes": [
+        "#include <algorithm>",
+        "#include <arm_neon.h>",
+        "#include <array>",
+        "#include <atomic>",
+        "#include <bit>",
+        "#include <bits/chrono.h>",
+        "#include <bitset>",
+        "#include <cctype>",
+        "#include <charconv>",
+        "#include <chrono>",
+        "#include <cmath>",
+        "#include <concepts>",
+        "#include <condition_variable>",
+        "#include <coroutine>",
+        "#include <cstddef>",
+        "#include <cstdint>",
+        "#include <cstdio>",
+        "#include <cstdlib>",
+        "#include <cstring>",
+        "#include <ctime>",
+        "#include <deque>",
+        "#include <emmintrin.h>",
+        "#include <esp_debug_helpers.h>",
+        "#include <esp_rom_sys.h>",
+        "#include <exception>",
+        "#include <execinfo.h>",
+        "#include <fcntl.h>",
+        "#include <functional>",
+        "#include <initializer_list>",
+        "#include <io.h>",
+        "#include <iterator>",
+        "#include <limits>",
+        "#include <malloc.h>",
+        "#include <map>",
+        "#include <memory>",
+        "#include <mutex>",
+        "#include <new>",
+        "#include <optional>",
+        "#include <pthread.h>",
+        "#include <random>",
+        "#include <regex>",
+        "#include <sched.h>",
+        "#include <span>",
+        "#include <stdexcept>",
+        "#include <string>",
+        "#include <string_view>",
+        "#include <sys/mman.h>",
+        "#include <thread>",
+        "#include <tuple>",
+        "#include <type_traits>",
+        "#include <unordered_map>",
+        "#include <unordered_set>",
+        "#include <utility>",
+        "#include <vector>"
+      ],
+      "throwCount": 110,
+      "mutexCount": 12,
+      "mallocNewCount": 202,
+      "hasCycleCollector": false,
+      "hasSlabAllocator": true
+    },
+    "dspUnits": {
+      "morse_native_entry.cpp": {
+        "lines": 810,
+        "bytes": 44816,
+        "doubleOccurrences": 117,
+        "floatOccurrences": 4,
+        "int32Occurrences": 0,
+        "geaRefOccurrences": 27,
+        "geaOptionalOccurrences": 15,
+        "geaStringOccurrences": 0,
+        "stdStringOccurrences": 20,
+        "stdMutexOccurrences": 0,
+        "throwOccurrences": 0,
+        "tryCatchOccurrences": 2,
+        "dynamicCastOccurrences": 0,
+        "mallocNewOccurrences": 0,
+        "mathCalls": {
+          "sin": 0,
+          "cos": 0,
+          "exp": 0,
+          "pow": 0,
+          "sqrt": 0,
+          "floor": 0,
+          "fabs": 0
+        }
+      },
+      "morse_native_entry.hpp": {
+        "lines": 2126,
+        "bytes": 171107,
+        "doubleOccurrences": 694,
+        "floatOccurrences": 59,
+        "int32Occurrences": 0,
+        "geaRefOccurrences": 488,
+        "geaOptionalOccurrences": 152,
+        "geaStringOccurrences": 0,
+        "stdStringOccurrences": 99,
+        "stdMutexOccurrences": 0,
+        "throwOccurrences": 0,
+        "tryCatchOccurrences": 0,
+        "dynamicCastOccurrences": 0,
+        "mallocNewOccurrences": 0,
+        "mathCalls": {
+          "sin": 0,
+          "cos": 0,
+          "exp": 0,
+          "pow": 0,
+          "sqrt": 0,
+          "floor": 0,
+          "fabs": 0
+        }
+      },
+      "morse_native_entry.src_dsp_Clock.cpp": {
+        "lines": 483,
+        "bytes": 22940,
+        "doubleOccurrences": 174,
+        "floatOccurrences": 0,
+        "int32Occurrences": 0,
+        "geaRefOccurrences": 52,
+        "geaOptionalOccurrences": 47,
+        "geaStringOccurrences": 0,
+        "stdStringOccurrences": 17,
+        "stdMutexOccurrences": 0,
+        "throwOccurrences": 0,
+        "tryCatchOccurrences": 0,
+        "dynamicCastOccurrences": 0,
+        "mallocNewOccurrences": 0,
+        "mathCalls": {
+          "sin": 0,
+          "cos": 0,
+          "exp": 0,
+          "pow": 0,
+          "sqrt": 0,
+          "floor": 0,
+          "fabs": 0
+        }
+      },
+      "morse_native_entry.src_dsp_DspTypes.cpp": {
+        "lines": 270,
+        "bytes": 14342,
+        "doubleOccurrences": 92,
+        "floatOccurrences": 8,
+        "int32Occurrences": 0,
+        "geaRefOccurrences": 28,
+        "geaOptionalOccurrences": 20,
+        "geaStringOccurrences": 0,
+        "stdStringOccurrences": 10,
+        "stdMutexOccurrences": 0,
+        "throwOccurrences": 0,
+        "tryCatchOccurrences": 0,
+        "dynamicCastOccurrences": 0,
+        "mallocNewOccurrences": 0,
+        "mathCalls": {
+          "sin": 0,
+          "cos": 0,
+          "exp": 0,
+          "pow": 0,
+          "sqrt": 0,
+          "floor": 0,
+          "fabs": 0
+        }
+      },
+      "morse_native_entry.src_dsp_Envelope.cpp": {
+        "lines": 427,
+        "bytes": 13800,
+        "doubleOccurrences": 199,
+        "floatOccurrences": 2,
+        "int32Occurrences": 0,
+        "geaRefOccurrences": 4,
+        "geaOptionalOccurrences": 8,
+        "geaStringOccurrences": 0,
+        "stdStringOccurrences": 0,
+        "stdMutexOccurrences": 0,
+        "throwOccurrences": 0,
+        "tryCatchOccurrences": 0,
+        "dynamicCastOccurrences": 0,
+        "mallocNewOccurrences": 0,
+        "mathCalls": {
+          "sin": 0,
+          "cos": 0,
+          "exp": 0,
+          "pow": 0,
+          "sqrt": 0,
+          "floor": 0,
+          "fabs": 2
+        }
+      },
+      "morse_native_entry.src_dsp_GainSmoother.cpp": {
+        "lines": 170,
+        "bytes": 8491,
+        "doubleOccurrences": 71,
+        "floatOccurrences": 0,
+        "int32Occurrences": 0,
+        "geaRefOccurrences": 18,
+        "geaOptionalOccurrences": 30,
+        "geaStringOccurrences": 0,
+        "stdStringOccurrences": 1,
+        "stdMutexOccurrences": 0,
+        "throwOccurrences": 0,
+        "tryCatchOccurrences": 0,
+        "dynamicCastOccurrences": 0,
+        "mallocNewOccurrences": 0,
+        "mathCalls": {
+          "sin": 0,
+          "cos": 0,
+          "exp": 0,
+          "pow": 0,
+          "sqrt": 0,
+          "floor": 0,
+          "fabs": 1
+        }
+      },
+      "morse_native_entry.src_dsp_MorseProcessor.cpp": {
+        "lines": 1100,
+        "bytes": 73054,
+        "doubleOccurrences": 229,
+        "floatOccurrences": 44,
+        "int32Occurrences": 0,
+        "geaRefOccurrences": 330,
+        "geaOptionalOccurrences": 85,
+        "geaStringOccurrences": 0,
+        "stdStringOccurrences": 47,
+        "stdMutexOccurrences": 0,
+        "throwOccurrences": 0,
+        "tryCatchOccurrences": 0,
+        "dynamicCastOccurrences": 0,
+        "mallocNewOccurrences": 0,
+        "mathCalls": {
+          "sin": 0,
+          "cos": 0,
+          "exp": 0,
+          "pow": 0,
+          "sqrt": 0,
+          "floor": 0,
+          "fabs": 0
+        }
+      },
+      "morse_native_entry.src_dsp_PatternEngine.cpp": {
+        "lines": 193,
+        "bytes": 5946,
+        "doubleOccurrences": 42,
+        "floatOccurrences": 1,
+        "int32Occurrences": 0,
+        "geaRefOccurrences": 12,
+        "geaOptionalOccurrences": 0,
+        "geaStringOccurrences": 0,
+        "stdStringOccurrences": 0,
+        "stdMutexOccurrences": 0,
+        "throwOccurrences": 0,
+        "tryCatchOccurrences": 0,
+        "dynamicCastOccurrences": 0,
+        "mallocNewOccurrences": 0,
+        "mathCalls": {
+          "sin": 0,
+          "cos": 0,
+          "exp": 0,
+          "pow": 0,
+          "sqrt": 0,
+          "floor": 0,
+          "fabs": 0
+        }
+      },
+      "morse_native_entry.src_dsp_Sequencer.cpp": {
+        "lines": 616,
+        "bytes": 51780,
+        "doubleOccurrences": 228,
+        "floatOccurrences": 6,
+        "int32Occurrences": 0,
+        "geaRefOccurrences": 287,
+        "geaOptionalOccurrences": 25,
+        "geaStringOccurrences": 0,
+        "stdStringOccurrences": 40,
+        "stdMutexOccurrences": 0,
+        "throwOccurrences": 0,
+        "tryCatchOccurrences": 0,
+        "dynamicCastOccurrences": 0,
+        "mallocNewOccurrences": 0,
+        "mathCalls": {
+          "sin": 0,
+          "cos": 0,
+          "exp": 0,
+          "pow": 0,
+          "sqrt": 0,
+          "floor": 0,
+          "fabs": 0
+        }
+      },
+      "morse_native_entry.src_dsp_StereoEngine.cpp": {
+        "lines": 155,
+        "bytes": 8643,
+        "doubleOccurrences": 60,
+        "floatOccurrences": 3,
+        "int32Occurrences": 0,
+        "geaRefOccurrences": 26,
+        "geaOptionalOccurrences": 5,
+        "geaStringOccurrences": 0,
+        "stdStringOccurrences": 1,
+        "stdMutexOccurrences": 0,
+        "throwOccurrences": 0,
+        "tryCatchOccurrences": 0,
+        "dynamicCastOccurrences": 0,
+        "mallocNewOccurrences": 0,
+        "mathCalls": {
+          "sin": 0,
+          "cos": 0,
+          "exp": 0,
+          "pow": 0,
+          "sqrt": 0,
+          "floor": 0,
+          "fabs": 0
+        }
+      }
+    },
+    "totalsInDspUnits": {
+      "lines": 6350,
+      "bytes": 414919,
+      "doubleOccurrences": 1906,
+      "floatOccurrences": 127,
+      "int32Occurrences": 0,
+      "geaRefOccurrences": 1272,
+      "geaOptionalOccurrences": 387,
+      "geaStringOccurrences": 0,
+      "stdStringOccurrences": 235,
+      "stdMutexOccurrences": 0,
+      "throwOccurrences": 0,
+      "tryCatchOccurrences": 2,
+      "dynamicCastOccurrences": 0,
+      "mallocNewOccurrences": 0,
+      "mathCalls": {
+        "sin": 0,
+        "cos": 0,
+        "exp": 0,
+        "pow": 0,
+        "sqrt": 0,
+        "floor": 0,
+        "fabs": 3
+      }
+    }
+  },
+  "neededDynamicLibs": [
+    "0x0000000000000001 (NEEDED)             Shared library: [libstdc++.so.6]",
+    "0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]",
+    "0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]",
+    "0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]",
+    "0x0000000000000001 (NEEDED)             Shared library: [ld-linux-x86-64.so.2]"
+  ],
+  "footprint": {
+    "release": {
+      "morse_native_runner": {
+        "path": "native/build/release/bin/morse_native_runner",
+        "fileBytes": 2632864,
+        "sections": {
+          "text": 2074820,
+          "data": 35818,
+          "bss": 11960,
+          "dec": 2122598
+        },
+        "sharedLibs": [
+          "linux-vdso.so.1 (0x00007f878e8ec000)",
+          "libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007f878e4c1000)",
+          "libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f878e3e1000)",
+          "libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007f878e3c1000)",
+          "libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f878e1e0000)",
+          "/lib64/ld-linux-x86-64.so.2 (0x00005580d1aa7000)"
+        ],
+        "definedSymbolCount": 4257
+      },
+      "morse_native_parity": {
+        "path": "native/build/release/bin/morse_native_parity",
+        "fileBytes": 2639248,
+        "sections": {
+          "text": 2081680,
+          "data": 35970,
+          "bss": 11960,
+          "dec": 2129610
+        },
+        "sharedLibs": [
+          "linux-vdso.so.1 (0x00007f4271098000)",
+          "libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007f4270c6c000)",
+          "libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f4270b8c000)",
+          "libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007f4270b6c000)",
+          "libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f427098b000)",
+          "/lib64/ld-linux-x86-64.so.2 (0x000055aa535d4000)"
+        ],
+        "definedSymbolCount": 4260
+      },
+      "morse_native_allocation_test": {
+        "path": "native/build/release/bin/morse_native_allocation_test",
+        "fileBytes": 2634056,
+        "sections": {
+          "text": 2078185,
+          "data": 35802,
+          "bss": 11992,
+          "dec": 2125979
+        },
+        "sharedLibs": [
+          "linux-vdso.so.1 (0x00007f2d36527000)",
+          "libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007f2d360fc000)",
+          "libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f2d3601c000)",
+          "libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007f2d35ffc000)",
+          "libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f2d35e1b000)",
+          "/lib64/ld-linux-x86-64.so.2 (0x0000555dafdf5000)"
+        ],
+        "definedSymbolCount": 4280
+      },
+      "morse_native_benchmark": {
+        "path": "native/build/release/bin/morse_native_benchmark",
+        "fileBytes": 2667576,
+        "sections": {
+          "text": 2108406,
+          "data": 35834,
+          "bss": 11960,
+          "dec": 2156200
+        },
+        "sharedLibs": [
+          "linux-vdso.so.1 (0x00007f6d357b1000)",
+          "libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007f6d3537f000)",
+          "libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f6d3529f000)",
+          "libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007f6d3527f000)",
+          "libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f6d3509e000)",
+          "/lib64/ld-linux-x86-64.so.2 (0x0000558d95654000)"
+        ],
+        "definedSymbolCount": 4277
+      }
+    },
+    "debug": {
+      "morse_native_runner": {
+        "path": "native/build/debug/bin/morse_native_runner",
+        "fileBytes": 40742224,
+        "sections": {
+          "text": 4001644,
+          "data": 35720,
+          "bss": 11944,
+          "dec": 4049308
+        },
+        "sharedLibs": [
+          "linux-vdso.so.1 (0x00007f4f70e75000)",
+          "libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007f4f70875000)",
+          "libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f4f70795000)",
+          "libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007f4f70775000)",
+          "libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f4f70594000)",
+          "/lib64/ld-linux-x86-64.so.2 (0x000055e0f9a8f000)"
+        ],
+        "definedSymbolCount": 0
+      },
+      "morse_native_parity": {
+        "path": "native/build/debug/bin/morse_native_parity",
+        "fileBytes": 40769208,
+        "sections": {
+          "text": 4004747,
+          "data": 35912,
+          "bss": 11944,
+          "dec": 4052603
+        },
+        "sharedLibs": [
+          "linux-vdso.so.1 (0x00007f7e658da000)",
+          "libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007f7e652d8000)",
+          "libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f7e651f8000)",
+          "libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007f7e651d8000)",
+          "libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f7e64ff7000)",
+          "/lib64/ld-linux-x86-64.so.2 (0x00005571b1a81000)"
+        ],
+        "definedSymbolCount": 0
+      },
+      "morse_native_allocation_test": {
+        "path": "native/build/debug/bin/morse_native_allocation_test",
+        "fileBytes": 40794656,
+        "sections": {
+          "text": 4013257,
+          "data": 35704,
+          "bss": 11984,
+          "dec": 4060945
+        },
+        "sharedLibs": [
+          "linux-vdso.so.1 (0x00007fc2de7ca000)",
+          "libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007fc2de1c7000)",
+          "libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007fc2de0e7000)",
+          "libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007fc2de0c7000)",
+          "libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fc2ddee6000)",
+          "/lib64/ld-linux-x86-64.so.2 (0x000056279e195000)"
+        ],
+        "definedSymbolCount": 0
+      },
+      "morse_native_benchmark": {
+        "path": "native/build/debug/bin/morse_native_benchmark",
+        "fileBytes": 40892040,
+        "sections": {
+          "text": 4047974,
+          "data": 35744,
+          "bss": 11944,
+          "dec": 4095662
+        },
+        "sharedLibs": [
+          "linux-vdso.so.1 (0x00007ff1691ed000)",
+          "libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007ff168be1000)",
+          "libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007ff168b01000)",
+          "libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007ff168ae1000)",
+          "libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007ff168900000)",
+          "/lib64/ld-linux-x86-64.so.2 (0x0000559414cee000)"
+        ],
+        "definedSymbolCount": 0
+      }
+    },
+    "o2": {},
+    "strippedReleaseRunner": {
+      "path": "native/build/release/bin/morse_native_runner.stripped",
+      "fileBytes": 2122384,
+      "sections": {
+        "text": 2074820,
+        "data": 35818,
+        "bss": 11960,
+        "dec": 2122598
+      },
+      "sharedLibs": [
+        "linux-vdso.so.1 (0x00007f1d61852000)",
+        "libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007f1d61427000)",
+        "libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f1d61347000)",
+        "libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007f1d61327000)",
+        "libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f1d61146000)",
+        "/lib64/ld-linux-x86-64.so.2 (0x00005612dfc3c000)"
+      ],
+      "definedSymbolCount": 0
+    },
+    "staticLibraries": {
+      "release_libmorse_geastack": 20694592,
+      "release_libmorse_c_api": 1805496,
+      "debug_libmorse_geastack": 157709768,
+      "debug_libmorse_c_api": 14106268
+    }
+  },
+  "sanitizerAudit": {
+    "sanBuilt": false,
+    "asanUbsanRunnerPass": null,
+    "asanUbsanAllocTestPass": null,
+    "lsanSupportedInContainer": null,
+    "lsanNote": ""
+  }
+}

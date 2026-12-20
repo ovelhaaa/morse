@@ -61,6 +61,7 @@ export class Sequencer {
 
   public setLength(length: number): void {
     const safeLen = Math.round(clamp(length, 1, MAX_STEPS));
+    if (safeLen === this.clock.getLength()) return;
     this.clock.setLength(safeLen);
     normalizePackedPattern(this.bankAL, safeLen);
     normalizePackedPattern(this.bankAR, safeLen);
@@ -96,7 +97,13 @@ export class Sequencer {
     this.stereo.setOffsetSteps(offset);
   }
 
+  /**
+   * Sets the A/B pattern chain mode.
+   * Strictly idempotent when `mode` equals the active chainMode so unrelated
+   * full-parameter updates never reset `chainPosition`, `playingBank`, or `pendingBank`.
+   */
   public setChainMode(mode: ChainMode): void {
+    if (mode === this.chainMode) return;
     this.chainMode = mode;
     this.chainPosition = 0;
     const seq = CHAIN_SEQUENCES[mode];
@@ -110,6 +117,23 @@ export class Sequencer {
     }
   }
 
+  public getChainMode(): ChainMode {
+    return this.chainMode;
+  }
+
+  public getChainPosition(): number {
+    return this.chainPosition;
+  }
+
+  public resetChain(): void {
+    this.chainPosition = 0;
+    const seq = CHAIN_SEQUENCES[this.chainMode];
+    if (seq && seq.length > 0) {
+      this.playingBank = seq[0];
+    }
+    this.pendingBank = -1;
+  }
+
   public setQuantizeBankSwitch(quantize: boolean): void {
     this.quantizeBankSwitch = quantize;
   }
@@ -119,6 +143,15 @@ export class Sequencer {
     if (forceImmediate || !this.quantizeBankSwitch) {
       this.playingBank = target;
       this.pendingBank = -1;
+      const seq = CHAIN_SEQUENCES[this.chainMode];
+      if (seq && seq.length > 1) {
+        for (let i = 0; i < seq.length; i++) {
+          if (seq[i] === target) {
+            this.chainPosition = i;
+            break;
+          }
+        }
+      }
     } else if (target !== this.playingBank) {
       this.pendingBank = target;
     } else {

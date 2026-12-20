@@ -458,14 +458,20 @@ describe('MORSE DSP & Preset Automated Validation Suite', () => {
       const resA = runDcBlock(dspA, totalSamples, 128);
       const resB = runDcBlock(dspB, totalSamples, 512);
 
-      // Bit-identical across block sizes
+      // Bit-identical across block sizes on EVERY sample (not just the last sample)
       expect(dspA.sequencer.clock.getCurrentStep()).toBe(
         dspB.sequencer.clock.getCurrentStep()
       );
       expect(dspA.sequencer.clock.getCycleCount()).toBe(
         dspB.sequencer.clock.getCycleCount()
       );
-      expect(resA.outL[totalSamples - 1]).toBeCloseTo(resB.outL[totalSamples - 1], 6);
+      let mismatches = 0;
+      for (let i = 0; i < totalSamples; i++) {
+        if (resA.outL[i] !== resB.outL[i] || resA.outR[i] !== resB.outR[i]) {
+          mismatches++;
+        }
+      }
+      expect(mismatches).toBe(0);
 
       // Verify zero cumulative drift against analytical elapsed cycle count
       const expectedCycles =
@@ -530,5 +536,190 @@ describe('MORSE DSP & Preset Automated Validation Suite', () => {
     tap.tap(1500); // 120 BPM
     const bpm = tap.tap(2000); // 120 BPM
     expect(bpm).toBe(120);
+  });
+
+  // M1 REGRESSION 1: Unrelated parameter updates must NOT reset A/B chain progression
+  it('M1-REG-1: A/B chain modes (AB, AABB, AAAB, ABBA) survive mid-chain parameter updates', () => {
+    const sequences: Array<{
+      mode: 'AB' | 'AABB' | 'AAAB' | 'ABBA';
+      expected: Array<'A' | 'B'>;
+    }> = [
+      { mode: 'AB', expected: ['A', 'B', 'A', 'B'] },
+      { mode: 'AABB', expected: ['A', 'A', 'B', 'B', 'A'] },
+      { mode: 'AAAB', expected: ['A', 'A', 'A', 'B', 'A'] },
+      { mode: 'ABBA', expected: ['A', 'B', 'B', 'A', 'A'] },
+    ];
+
+    for (const { mode, expected } of sequences) {
+      const dsp = new MorseProcessor(48000);
+      const stepsA = createEmptySteps(false);
+      stepsA[0].enabled = true;
+      const stepsB = createEmptySteps(false);
+      stepsB[1].enabled = true;
+      dsp.setPatternSteps('A', 'L', stepsA);
+      dsp.setPatternSteps('B', 'L', stepsB);
+      dsp.applyParameters({
+        bpm: 120,
+        division: '1/16',
+        length: 4, // 24000 samples per cycle
+        chainMode: mode,
+        depth: 1.0,
+        mix: 1.0,
+      });
+      dsp.play();
+      dsp.snapSmoothers();
+
+      const observed: Array<'A' | 'B'> = [];
+      for (let cycle = 0; cycle < expected.length; cycle++) {
+        observed.push(dsp.sequencer.getPlayingBank());
+        // Mid-cycle: apply full parameter object including same chainMode & length
+        runDcBlock(dsp, 12000, 128);
+        dsp.applyParameters({
+          chainMode: mode,
+          length: 4,
+          depth: 0.9 - cycle * 0.05,
+          gate: 0.7,
+        });
+        runDcBlock(dsp, 12000, 128);
+      }
+      expect(observed).toEqual(expected);
+    }
+  });
+
+  // M1 REGRESSION 2: Quantized bank switch survives unrelated parameter updates
+  it('M1-REG-2: Quantized pending bank switch executes on next cycle boundary even after param updates', () => {
+    const dsp = new MorseProcessor(48000);
+    dsp.applyParameters({
+      bpm: 120,
+      division: '1/16',
+      length: 4, // 24000 samples/cycle
+      chainMode: 'A',
+      quantizeBankSwitch: true,
+    });
+    dsp.play();
+    runDcBlock(dsp, 6000, 128); // step 1 of bank A
+    dsp.selectBank('B', false);
+    expect(dsp.sequencer.getPlayingBank()).toBe('A');
+    expect(dsp.sequencer.getPendingBank()).toBe('B');
+
+    // Re-applying full params with same chainMode='A' must NOT clobber pendingBank
+    dsp.applyParameters({ chainMode: 'A', depth: 0.85 });
+    expect(dsp.sequencer.getPendingBank()).toBe('B');
+
+    // Finish cycle -> bank switches cleanly to B
+    runDcBlock(dsp, 18000, 128);
+    expect(dsp.sequencer.getPlayingBank()).toBe('B');
+    expect(dsp.sequencer.getPendingBank()).toBeNull();
+  });
+
+  // M1 REGRESSION 3: restartPattern() restarts step within current bank; stop()/reset() reset chainPosition
+  it('M1-REG-3: restartPattern() restarts step in-place; stop() and reset() reset chainPosition cleanly', () => {
+    const dsp = new MorseProcessor(48000);
+    dsp.applyParameters({
+      bpm: 120,
+      division: '1/16',
+      length: 4, // 24000 samples/cycle
+      chainMode: 'AB',
+    });
+    dsp.play();
+    runDcBlock(dsp, 30000, 128); // Bank B, step 1
+    expect(dsp.sequencer.getPlayingBank()).toBe('B');
+    expect(dsp.sequencer.getChainPosition()).toBe(1);
+    expect(dsp.sequencer.clock.getCurrentStep()).toBe(1);
+
+    // restartPattern() retriggers step 0 of the active bank without disrupting the A/B chain slot
+    dsp.restartPattern();
+    expect(dsp.sequencer.clock.getCurrentStep()).toBe(0);
+    expect(dsp.sequencer.getPlayingBank()).toBe('B');
+    expect(dsp.sequencer.getChainPosition()).toBe(1);
+
+    // stop() resets both clock and chainPosition to start of chain (A)
+    dsp.stop();
+    expect(dsp.sequencer.clock.getCurrentStep()).toBe(0);
+    expect(dsp.sequencer.getPlayingBank()).toBe('A');
+    expect(dsp.sequencer.getChainPosition()).toBe(0);
+
+    // reset() also resets chainPosition to start of chain (A)
+    dsp.play();
+    runDcBlock(dsp, 24000, 128);
+    expect(dsp.sequencer.getPlayingBank()).toBe('B');
+    dsp.reset();
+    expect(dsp.sequencer.getPlayingBank()).toBe('A');
+    expect(dsp.sequencer.getChainPosition()).toBe(0);
+  });
+
+  // M1 REGRESSION 4: Exact invariance across irregular & variable block partitions
+  it('M1-REG-4: Exact sample-for-sample invariance across block sizes 1, 16, 127, 257 and variable blocks', () => {
+    const sr = 48000;
+    const totalSamples = 24000;
+    const preset = FACTORY_PRESETS[15]; // Independent L/R, ties, ratchets
+
+    const makeDsp = () => {
+      const dsp = new MorseProcessor(sr);
+      dsp.applyParameters(preset.params);
+      dsp.setPatternSteps('A', 'L', preset.patterns.A.L);
+      dsp.setPatternSteps('A', 'R', preset.patterns.A.R);
+      dsp.setPatternSteps('B', 'L', preset.patterns.B.L);
+      dsp.setPatternSteps('B', 'R', preset.patterns.B.R);
+      dsp.play();
+      dsp.snapSmoothers();
+      return dsp;
+    };
+
+    const ref = runDcBlock(makeDsp(), totalSamples, 128, 0.85, -0.65);
+
+    for (const bs of [1, 16, 127, 257]) {
+      const cur = runDcBlock(makeDsp(), totalSamples, bs, 0.85, -0.65);
+      let diff = 0;
+      for (let i = 0; i < totalSamples; i++) {
+        if (cur.outL[i] !== ref.outL[i] || cur.outR[i] !== ref.outR[i]) diff++;
+      }
+      expect(diff).toBe(0);
+    }
+
+    // Variable block sizes sequence
+    const dspVar = makeDsp();
+    const sizes = [1, 7, 32, 127, 64, 257, 13, 512, 3, 128];
+    const inL = new Float32Array(512).fill(0.85);
+    const inR = new Float32Array(512).fill(-0.65);
+    const tmpL = new Float32Array(512);
+    const tmpR = new Float32Array(512);
+    let offset = 0;
+    let idx = 0;
+    let varDiff = 0;
+    while (offset < totalSamples) {
+      const n = Math.min(sizes[idx % sizes.length], totalSamples - offset);
+      dspVar.processBlock(
+        inL.subarray(0, n),
+        inR.subarray(0, n),
+        tmpL.subarray(0, n),
+        tmpR.subarray(0, n),
+        n
+      );
+      for (let i = 0; i < n; i++) {
+        if (tmpL[i] !== ref.outL[offset + i] || tmpR[i] !== ref.outR[offset + i]) {
+          varDiff++;
+        }
+      }
+      offset += n;
+      idx++;
+    }
+    expect(varDiff).toBe(0);
+  });
+
+  // M1 REGRESSION 5: Non-integer BPMs long-run precision across 5 fractional tempos
+  it('M1-REG-5: Non-integer BPMs (73.7, 91.3, 123.4, 137.9, 179.5) maintain sub-1e-4 cycle accuracy', () => {
+    const bpms = [73.7, 91.3, 123.4, 137.9, 179.5];
+    const sr = 48000;
+    const totalSamples = sr * 3; // 3 seconds each
+    for (const bpm of bpms) {
+      const clock = new Clock(sr, bpm, '1/16T', 7, 0.57);
+      for (let i = 0; i < totalSamples; i++) {
+        clock.advanceSample();
+      }
+      const expectedCycles = totalSamples / clock.getCycleDurationSamples();
+      const actualCycles = clock.getCycleCount() + clock.getCycleProgress();
+      expect(Math.abs(actualCycles - expectedCycles)).toBeLessThan(1e-4);
+    }
   });
 });

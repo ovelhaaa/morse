@@ -63,3 +63,23 @@ See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the module graph, worklet
 - **Browser Audio Unlock**: Per browser autoplay policies, Web Audio playback initializes on the first user gesture (e.g., pressing `PLAY`, `HOLD`, or loading audio).
 - **Live Input in Iframes**: Embedded preview iframes may restrict `navigator.mediaDevices.getUserMedia`; when blocked, MORSE displays a clear diagnostic notice inside the Live Input panel.
 - **External Clock Sync**: DAW/MIDI PPQ sync is not simulated in the browser; `Clock.setExternalQuarterNotePosition()` is prepared as the hook for future VST3/WASM host synchronization.
+
+## Experimental Native DSP PoC (M1 — GeaStack)
+
+MORSE includes an experimental, reproducible native C++20 verification pipeline investigating `@geastack/compiler@1.0.101` (`geatsc`) over the canonical TypeScript DSP (`src/dsp/`), without replacing the canonical TS implementation or changing the web app:
+
+```bash
+npm run test:dsp          # Canonical TS DSP tests (Vitest, 23 tests)
+npm run native:generate   # Compile src/dsp/ -> native/generated/ via geatsc (no --dynamic-fallback)
+npm run native:configure  # Configure CMake (or direct g++20 fallback)
+npm run native:build      # Build C++20 C API + runner, parity, allocation, benchmark binaries
+npm run native:test       # Run native C++20 lifecycle/isolation/stress tests
+npm run parity:quick      # Run 29-scenario TS-vs-C++ parity suite
+npm run parity:full       # Run full 69-scenario parity suite + 10-minute clock drift audit
+npm run native:allocations # Run linker-wrapped dynamic heap allocation audit
+npm run native:benchmark  # Run GeaStack vs manual C++20 reference benchmarks
+npm run native:audit      # Run static codegen, precision, binary footprint & sanitizer audit
+```
+
+See [`docs/M1_RESULTS.md`](docs/M1_RESULTS.md) for the consolidated engineering verdict across desktop, VST3, WebAssembly, and embedded MCU targets (along with `docs/M1_BASELINE.md`, `docs/M1_GEASTACK.md`, `docs/M1_PARITY.md`, `docs/M1_REALTIME_AUDIT.md`, `docs/M1_BENCHMARKS.md`, and `docs/GEADSP_RESEARCH_NOTES.md`).
+

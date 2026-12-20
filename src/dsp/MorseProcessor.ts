@@ -15,6 +15,48 @@ import { Sequencer } from './Sequencer';
 
 export const SCOPE_SIZE = 128;
 
+export interface MutableTelemetryBuffer {
+  stepIndex: number;
+  stepPhase: number;
+  cycleProgress: number;
+  playingBank: PatternBankId;
+  pendingBank: PatternBankId | null;
+  cycleCount: number;
+  transportState: TransportState;
+  inPeakL: number;
+  inPeakR: number;
+  inRmsL: number;
+  inRmsR: number;
+  outPeakL: number;
+  outPeakR: number;
+  outRmsL: number;
+  outRmsR: number;
+  envL: number;
+  envR: number;
+}
+
+export function createMutableTelemetryBuffer(): MutableTelemetryBuffer {
+  return {
+    stepIndex: 0,
+    stepPhase: 0,
+    cycleProgress: 0,
+    playingBank: 'A',
+    pendingBank: null,
+    cycleCount: 0,
+    transportState: 'stopped',
+    inPeakL: 0,
+    inPeakR: 0,
+    inRmsL: 0,
+    inRmsR: 0,
+    outPeakL: 0,
+    outPeakR: 0,
+    outRmsL: 0,
+    outRmsR: 0,
+    envL: 0,
+    envR: 0,
+  };
+}
+
 /**
  * Complete MORSE real-time stereo DSP processor.
  * Framework-agnostic, zero-allocation inside processBlock(), C++/WASM portable.
@@ -35,6 +77,7 @@ export class MorseProcessor {
   private transportState: TransportState = 'stopped';
   private bypass = false;
   private monoToStereo = false;
+  private meteringEnabled = true;
 
   // Per-sample parameter smoothers (click-free automation)
   private readonly depthSmoother: GainSmoother;
@@ -81,6 +124,7 @@ export class MorseProcessor {
 
   public setSampleRate(sampleRate: number): void {
     const sr = clamp(sampleRate, 8000, 384000);
+    if (sr === this.sampleRate) return;
     this.sampleRate = sr;
     this.sequencer.setSampleRate(sr);
     this.depthSmoother.setSampleRate(sr);
@@ -93,6 +137,14 @@ export class MorseProcessor {
 
   public getSampleRate(): number {
     return this.sampleRate;
+  }
+
+  public setMeteringEnabled(enabled: boolean): void {
+    this.meteringEnabled = Boolean(enabled);
+  }
+
+  public isMeteringEnabled(): boolean {
+    return this.meteringEnabled;
   }
 
   public getTransportState(): TransportState {
@@ -181,8 +233,11 @@ export class MorseProcessor {
       this.sequencer.setStereoOffset(params.stereoOffset);
     }
     if (params.bypass !== undefined) {
-      this.bypass = Boolean(params.bypass);
-      this.updateActiveMixTarget();
+      const nextBypass = Boolean(params.bypass);
+      if (nextBypass !== this.bypass) {
+        this.bypass = nextBypass;
+        this.updateActiveMixTarget();
+      }
     }
     if (params.monoToStereo !== undefined) {
       this.monoToStereo = Boolean(params.monoToStereo);
@@ -241,6 +296,7 @@ export class MorseProcessor {
   ): void {
     const isPlaying = this.transportState === 'playing';
     const useMonoDup = this.monoToStereo || inR === null;
+    const collectMeters = this.meteringEnabled;
     const envBuf = this.envScratch;
 
     for (let i = 0; i < numSamples; i++) {
@@ -251,13 +307,14 @@ export class MorseProcessor {
           ? sanitizeFloat(inR[i], 0.0)
           : rawInL;
 
-      // Input metering
-      const absInL = rawInL < 0 ? -rawInL : rawInL;
-      const absInR = rawInR < 0 ? -rawInR : rawInR;
-      if (absInL > this.inPeakL) this.inPeakL = absInL;
-      if (absInR > this.inPeakR) this.inPeakR = absInR;
-      this.inSumSqL += rawInL * rawInL;
-      this.inSumSqR += rawInR * rawInR;
+      if (collectMeters) {
+        const absInL = rawInL < 0 ? -rawInL : rawInL;
+        const absInR = rawInR < 0 ? -rawInR : rawInR;
+        if (absInL > this.inPeakL) this.inPeakL = absInL;
+        if (absInR > this.inPeakR) this.inPeakR = absInR;
+        this.inSumSqL += rawInL * rawInL;
+        this.inSumSqR += rawInR * rawInR;
+      }
 
       // Evaluate rhythmic envelope
       if (isPlaying) {
@@ -302,82 +359,59 @@ export class MorseProcessor {
         outR[i] = finalR;
       }
 
-      // Output metering
-      const absOutL = finalL < 0 ? -finalL : finalL;
-      const absOutR = finalR < 0 ? -finalR : finalR;
-      if (absOutL > this.outPeakL) this.outPeakL = absOutL;
-      if (absOutR > this.outPeakR) this.outPeakR = absOutR;
-      this.outSumSqL += finalL * finalL;
-      this.outSumSqR += finalR * finalR;
-      this.meterSampleCount += 1;
+      if (collectMeters) {
+        const absOutL = finalL < 0 ? -finalL : finalL;
+        const absOutR = finalR < 0 ? -finalR : finalR;
+        if (absOutL > this.outPeakL) this.outPeakL = absOutL;
+        if (absOutR > this.outPeakR) this.outPeakR = absOutR;
+        this.outSumSqL += finalL * finalL;
+        this.outSumSqR += finalR * finalR;
+        this.meterSampleCount += 1;
 
-      // Decimated scope ring capture
-      this.scopeDecimCounter += 1;
-      if (this.scopeDecimCounter >= this.scopeDecimFactor) {
-        this.scopeDecimCounter = 0;
-        this.scopeL[this.scopeWritePos] = finalL;
-        this.scopeR[this.scopeWritePos] = finalR;
-        this.scopeWritePos = (this.scopeWritePos + 1) & (SCOPE_SIZE - 1);
+        this.scopeDecimCounter += 1;
+        if (this.scopeDecimCounter >= this.scopeDecimFactor) {
+          this.scopeDecimCounter = 0;
+          this.scopeL[this.scopeWritePos] = finalL;
+          this.scopeR[this.scopeWritePos] = finalR;
+          this.scopeWritePos = (this.scopeWritePos + 1) & (SCOPE_SIZE - 1);
+        }
       }
     }
   }
 
   /**
-   * Consumes accumulated meter readings and writes ordered scope arrays into caller buffers.
+   * Zero-allocation telemetry pull writing into caller-owned pre-allocated buffers.
    */
-  public consumeTelemetry(outScopeL: Float32Array, outScopeR: Float32Array): {
-    stepIndex: number;
-    stepPhase: number;
-    cycleProgress: number;
-    playingBank: PatternBankId;
-    pendingBank: PatternBankId | null;
-    cycleCount: number;
-    transportState: TransportState;
-    inPeakL: number;
-    inPeakR: number;
-    inRmsL: number;
-    inRmsR: number;
-    outPeakL: number;
-    outPeakR: number;
-    outRmsL: number;
-    outRmsR: number;
-    envL: number;
-    envR: number;
-  } {
+  public fillTelemetry(
+    target: MutableTelemetryBuffer,
+    outScopeL: Float32Array,
+    outScopeR: Float32Array
+  ): void {
     const n = this.meterSampleCount > 0 ? this.meterSampleCount : 1;
-    const inRmsL = Math.sqrt(this.inSumSqL / n);
-    const inRmsR = Math.sqrt(this.inSumSqR / n);
-    const outRmsL = Math.sqrt(this.outSumSqL / n);
-    const outRmsR = Math.sqrt(this.outSumSqR / n);
+    target.stepIndex = this.sequencer.clock.getCurrentStep();
+    target.stepPhase = this.sequencer.clock.getStepPhase();
+    target.cycleProgress = this.sequencer.clock.getCycleProgress();
+    target.playingBank = this.sequencer.getPlayingBank();
+    target.pendingBank = this.sequencer.getPendingBank();
+    target.cycleCount = this.sequencer.clock.getCycleCount();
+    target.transportState = this.transportState;
+    target.inPeakL = this.inPeakL;
+    target.inPeakR = this.inPeakR;
+    target.inRmsL = Math.sqrt(this.inSumSqL / n);
+    target.inRmsR = Math.sqrt(this.inSumSqR / n);
+    target.outPeakL = this.outPeakL;
+    target.outPeakR = this.outPeakR;
+    target.outRmsL = Math.sqrt(this.outSumSqL / n);
+    target.outRmsR = Math.sqrt(this.outSumSqR / n);
+    target.envL = this.lastEnvL;
+    target.envR = this.lastEnvR;
 
-    const snap = {
-      stepIndex: this.sequencer.clock.getCurrentStep(),
-      stepPhase: this.sequencer.clock.getStepPhase(),
-      cycleProgress: this.sequencer.clock.getCycleProgress(),
-      playingBank: this.sequencer.getPlayingBank(),
-      pendingBank: this.sequencer.getPendingBank(),
-      cycleCount: this.sequencer.clock.getCycleCount(),
-      transportState: this.transportState,
-      inPeakL: this.inPeakL,
-      inPeakR: this.inPeakR,
-      inRmsL,
-      inRmsR,
-      outPeakL: this.outPeakL,
-      outPeakR: this.outPeakR,
-      outRmsL,
-      outRmsR,
-      envL: this.lastEnvL,
-      envR: this.lastEnvR,
-    };
-
-    // Unroll scope ring chronologically
     for (let i = 0; i < SCOPE_SIZE; i++) {
       const idx = (this.scopeWritePos + i) & (SCOPE_SIZE - 1);
       outScopeL[i] = this.scopeL[idx];
       outScopeR[i] = this.scopeR[idx];
     }
 
-    // Reset metering accumulators
     this.inPeakL = 0;
     this.inPeakR = 0;
     this.inSumSqL = 0;
@@ -387,7 +421,18 @@ export class MorseProcessor {
     this.outSumSqL = 0;
     this.outSumSqR = 0;
     this.meterSampleCount = 0;
+  }
 
+  /**
+   * Consumes accumulated meter readings and writes ordered scope arrays into caller buffers.
+   * Retained for backward compatibility with existing callers and tests.
+   */
+  public consumeTelemetry(
+    outScopeL: Float32Array,
+    outScopeR: Float32Array
+  ): MutableTelemetryBuffer {
+    const snap = createMutableTelemetryBuffer();
+    this.fillTelemetry(snap, outScopeL, outScopeR);
     return snap;
   }
 }

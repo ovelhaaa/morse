@@ -1,0 +1,464 @@
+{
+  "generatedAt": "2026-12-19T23:01:04.640Z",
+  "suite": "quick",
+  "config": "debug",
+  "tolerances": {
+    "maxAbsError": 0.00001,
+    "rmsError": 0.000001
+  },
+  "totalScenarios": 29,
+  "bitExactCount": 29,
+  "withinTolCount": 0,
+  "failCount": 0,
+  "totalStereoSamplesCompared": 695490,
+  "worstMaxAbsError": 0,
+  "worstRmsError": 0,
+  "durationSec": 6.02,
+  "clockDrift10Min": null,
+  "results": [
+    {
+      "id": "P00",
+      "name": "Section 1 PoC (120 BPM, 1/16, len=4, gate=75%, att/rel=1ms, tie 0->1, DC=1, 12000 samples)",
+      "sampleRate": 48000,
+      "totalSamples": 12000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true
+    },
+    {
+      "id": "P01",
+      "name": "Adjacent untied steps (Gate 75%, silence gap)",
+      "sampleRate": 48000,
+      "totalSamples": 12000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true
+    },
+    {
+      "id": "P02",
+      "name": "Circular all-tied 4-step pattern across 3 loops",
+      "sampleRate": 48000,
+      "totalSamples": 36000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true
+    },
+    {
+      "id": "P03",
+      "name": "All steps muted (Depth 100%, Mix 100%)",
+      "sampleRate": 48000,
+      "totalSamples": 8192,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true
+    },
+    {
+      "id": "P04",
+      "name": "Depth 0% unity passthrough with output gain 0 dB",
+      "sampleRate": 48000,
+      "totalSamples": 8192,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true
+    },
+    {
+      "id": "P05",
+      "name": "Envelope shape: linear (long attack/release + accents)",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true
+    },
+    {
+      "id": "P08",
+      "name": "Envelope shape: optical (long attack/release + accents)",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true
+    },
+    {
+      "id": "P09",
+      "name": "Ratchets x2/x3/x4 with per-step gateOverride",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true
+    },
+    {
+      "id": "P10",
+      "name": "Stereo mode: offset (offset=3)",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true
+    },
+    {
+      "id": "P11",
+      "name": "Stereo mode: inverse",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true
+    },
+    {
+      "id": "P12",
+      "name": "Stereo mode: independent",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true
+    },
+    {
+      "id": "P14",
+      "name": "Odd 7-step pattern with 66.67% triplet swing",
+      "sampleRate": 48000,
+      "totalSamples": 32000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true
+    },
+    {
+      "id": "P17",
+      "name": "Chain mode AB with mid-chain parameter automation",
+      "sampleRate": 48000,
+      "totalSamples": 48000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true
+    },
+    {
+      "id": "P20",
+      "name": "Chain mode ABBA with mid-chain parameter automation",
+      "sampleRate": 48000,
+      "totalSamples": 48000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true
+    },
+    {
+      "id": "P21",
+      "name": "Quantized bank switch at cycle boundary + immediate bank switch",
+      "sampleRate": 48000,
+      "totalSamples": 48000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true
+    },
+    {
+      "id": "P22",
+      "name": "Transport lifecycle (Play/Pause/Restart/Stop/Panic/ReleasePanic)",
+      "sampleRate": 48000,
+      "totalSamples": 32000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true
+    },
+    {
+      "id": "P23",
+      "name": "Live BPM change, live step edit, and smooth Bypass toggle",
+      "sampleRate": 48000,
+      "totalSamples": 32000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true
+    },
+    {
+      "id": "P24_9",
+      "name": "Division 1/16T @ 123.4 BPM",
+      "sampleRate": 48000,
+      "totalSamples": 16384,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true
+    },
+    {
+      "id": "P24_12",
+      "name": "Division 1/8D @ 123.4 BPM",
+      "sampleRate": 48000,
+      "totalSamples": 16384,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true
+    },
+    {
+      "id": "P27",
+      "name": "Non-integer BPM 123.4 (1/16T, 7-step, swing 57%)",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true
+    },
+    {
+      "id": "P30",
+      "name": "Sample rate 44100 Hz (123.4 BPM, 1/16T, independent stereo)",
+      "sampleRate": 44100,
+      "totalSamples": 22050,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true
+    },
+    {
+      "id": "P32",
+      "name": "Sample rate 96000 Hz (123.4 BPM, 1/16T, independent stereo)",
+      "sampleRate": 96000,
+      "totalSamples": 48000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true
+    },
+    {
+      "id": "P34",
+      "name": "Irregular prime block sizes (16, 127, 257)",
+      "sampleRate": 48000,
+      "totalSamples": 12000,
+      "blockSizes": [
+        16,
+        127,
+        257
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true
+    },
+    {
+      "id": "P36",
+      "name": "Variable mixed block sizes (1, 7, 32, 127, 64, 257, 512, 13)",
+      "sampleRate": 48000,
+      "totalSamples": 12000,
+      "blockSizes": [
+        1,
+        7,
+        32,
+        127,
+        64,
+        257,
+        512,
+        13
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true
+    },
+    {
+      "id": "P37",
+      "name": "NaN / +Inf / -Inf input sanitization parity",
+      "sampleRate": 48000,
+      "totalSamples": 4096,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true
+    },
+    {
+      "id": "P38_01",
+      "name": "Factory Preset 01: 01. CLASSIC CHOP",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true
+    },
+    {
+      "id": "P38_03",
+      "name": "Factory Preset 03: 03. MORSE CODE",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true
+    },
+    {
+      "id": "P38_16",
+      "name": "Factory Preset 16: 16. FRACTURED GLASS",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true
+    },
+    {
+      "id": "P39",
+      "name": "Unsnapped parameter smoothers ramp parity from sample 0",
+      "sampleRate": 48000,
+      "totalSamples": 8192,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true
+    }
+  ]
+}

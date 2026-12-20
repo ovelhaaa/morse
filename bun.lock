@@ -16,6 +16,7 @@
         "vite": "^8.3.0",
       },
       "devDependencies": {
+        "@geastack/compiler": "1.0.101",
         "@types/express": "^4.17.21",
         "@types/node": "^22.14.0",
         "@types/react": "^19.3.0",
@@ -81,6 +82,10 @@
     "@esbuild/win32-ia32": ["@esbuild/win32-ia32@0.25.12", "", { "os": "win32", "cpu": "ia32" }, "sha512-HkqnmmBoCbCwxUKKNPBixiWDGCpQGVsrQfJoVGYLPT41XWF8lHuE5N6WhVia2n4o5QK5M4tYr21827fNhi4byQ=="],
 
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.25.12", "", { "os": "win32", "cpu": "x64" }, "sha512-alJC0uCZpTFrSL0CCDjcgleBXPnCrEAhTBILpeAp7M/OFgoqtAetfBzX0xM00MUsVVPpVjlPuMbREqnZCXaTnA=="],
+
+    "@geastack/compiler": ["@geastack/compiler@1.0.101", "", { "dependencies": { "@geastack/node-compat": "^1.0.25", "typescript": "^5.9.3" }, "peerDependencies": { "@geastack/apple": ">=0.2.14", "@geastack/geatsc-plugin-apple-native": ">=0.1.4", "@geastack/geatsc-plugin-gea": ">=0.1.19" }, "optionalPeers": ["@geastack/apple", "@geastack/geatsc-plugin-apple-native", "@geastack/geatsc-plugin-gea"], "bin": { "geatsc": "dist/cli.js" } }, "sha512-K7OXyH3b68snfjivYTvYgsozOZoLOJsx66Fq7MpcCqBbEVstapFzA/1b51sjE7n1fRpWeksT72Ef1S84F1r7uQ=="],
+
+    "@geastack/node-compat": ["@geastack/node-compat@1.0.25", "", { "dependencies": { "@types/node": "^22.15.3" }, "peerDependencies": { "@geastack/compiler": "^1.0.64" }, "optionalPeers": ["@geastack/compiler"] }, "sha512-LGuvVI49oQpOjItaD+rsu+tGN4K3ujDsERjtRhzodbdZbnhbXs7UWemHV4fmCAJ3BTqH2F8qpJGWN6C1WZNqwg=="],
 
     "@google/genai": ["@google/genai@2.32.0", "", { "dependencies": { "google-auth-library": "^10.3.0", "p-retry": "^4.6.2", "protobufjs": "^7.5.4", "ws": "^8.18.0" }, "peerDependencies": { "@modelcontextprotocol/sdk": "^1.25.2" }, "optionalPeers": ["@modelcontextprotocol/sdk"], "hasInstallScript": true }, "sha512-60c79uXpR0a47bmGqDxbXEBuQUalNmwo5mx5kqb91jIW4FoqpsLSt86DeVhRhtH5+s/16Wqxt3sXzFQn2U1OHQ=="],
 
@@ -565,6 +570,8 @@
     "why-is-node-running": ["why-is-node-running@3.2.1", "", { "bin": { "why-is-node-running": "cli.js" } }, "sha512-Tb2FUhB4vUsGQlfSquQLYkApkuPAFQXGFzxWKHHumVz2dK+X1RUm/HnID4+TfIGYJ1kTcwOaCk/buYCEJr6YjQ=="],
 
     "ws": ["ws@8.23.4", "", { "peerDependencies": { "bufferutil": "^4.0.1", "utf-8-validate": ">=5.0.2" }, "optionalPeers": ["bufferutil", "utf-8-validate"] }, "sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw=="],
+
+    "@geastack/compiler/typescript": ["typescript@5.9.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw=="],
 
     "@tailwindcss/oxide-wasm32-wasi/@emnapi/core": ["@emnapi/core@1.11.3", "", { "dependencies": { "@emnapi/wasi-threads": "1.2.3", "tslib": "^2.4.0" }, "bundled": true }, "sha512-zLpS5asjEb7lq8jYLq37N6XKaE41DIexlY1rF/z4/tIl3wo13Sqm28fRyfIsKZD+NZ8mM5RoKkpW/rBcuoSZSg=="],
 

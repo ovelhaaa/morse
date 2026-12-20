@@ -1,0 +1,134 @@
+name: M1 Native DSP (GeaStack PoC)
+
+on:
+  push:
+    branches: [main, 'feat/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_full_parity:
+        description: 'Run full 69-scenario parity suite including 10-minute clock drift'
+        required: false
+        default: 'true'
+        type: boolean
+      run_benchmarks:
+        description: 'Run native performance benchmark suite (GeaStack vs Manual C++20 Ref)'
+        required: false
+        default: 'true'
+        type: boolean
+
+jobs:
+  web:
+    name: Web Lint, DSP Tests & Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  geastack-native:
+    name: GeaStack Codegen, C++20 Build & Parity
+    runs-on: ubuntu-latest
+    needs: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Verify Native Toolchain
+        run: |
+          g++ --version
+          cmake --version
+      - run: npm ci
+      - name: Generate C++20 from Canonical TS DSP (no --dynamic-fallback)
+        run: npm run native:generate
+      - name: Configure & Build Release (-O3)
+        run: |
+          npm run native:configure
+          node tools/geastack/build.mjs --config release --jobs 2
+      - name: Run Native C++20 Runner Tests
+        run: node tools/geastack/run-native-tests.mjs --config release
+      - name: Run TS-vs-C++ Parity (Quick on PR / Full on dispatch or main)
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.run_full_parity }}" = "true" ]; then
+            npm run parity:full
+          elif [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            npm run parity:full
+          else
+            npm run parity:quick
+          fi
+      - name: Upload Parity & Generation Reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m1-parity-reports
+          path: |
+            native/generated/morse_generation_report.json
+            tools/parity/reports/parity-*.json
+            tools/parity/reports/parity-*.md
+
+  native-audit:
+    name: Allocations, Footprint & Sanitizers (ASan/UBSan)
+    runs-on: ubuntu-latest
+    needs: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run native:generate
+      - run: npm run native:configure
+      - name: Build Release (-O3), Debug (-O0 -g), and Sanitizer (ASan+UBSan)
+        run: |
+          node tools/geastack/build.mjs --config release --jobs 2
+          node tools/geastack/build.mjs --config debug --jobs 2
+          node tools/geastack/build.mjs --config san --jobs 1
+      - name: Run Linker-Wrapped Dynamic Allocation Audit
+        run: npm run native:allocations
+      - name: Run Static, Footprint & Sanitizer Audit
+        run: npm run native:audit
+      - name: Upload Audit Reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m1-audit-reports
+          path: |
+            tools/parity/reports/allocations-*.json
+            tools/parity/reports/audit-report.json
+
+  benchmarks:
+    name: Native Benchmarks (GeaStack vs Manual C++20 Ref)
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' && inputs.run_benchmarks == true
+    needs: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run native:generate
+      - run: npm run native:configure
+      - name: Build Release (-O3), O2 (-O2), and Debug (-O0 -g)
+        run: |
+          node tools/geastack/build.mjs --config release --jobs 2
+          node tools/geastack/build.mjs --config o2 --jobs 2
+          node tools/geastack/build.mjs --config debug --jobs 2
+      - name: Execute Multi-Optimization Benchmark Suite
+        run: node tools/geastack/run-benchmarks.mjs --all-opt
+      - name: Upload Benchmark Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: m1-benchmarks-report
+          path: tools/parity/reports/benchmarks-report.json

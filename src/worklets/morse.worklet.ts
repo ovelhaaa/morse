@@ -4,7 +4,12 @@ import {
   PatternBankId,
   Step,
 } from '../dsp/DspTypes';
-import { MorseProcessor, SCOPE_SIZE } from '../dsp/MorseProcessor';
+import {
+  MorseProcessor,
+  MutableTelemetryBuffer,
+  SCOPE_SIZE,
+  createMutableTelemetryBuffer,
+} from '../dsp/MorseProcessor';
 
 // Ambient AudioWorklet global declarations for strict TypeScript compilation
 declare const sampleRate: number;
@@ -30,10 +35,17 @@ export type WorkletInboundMessage =
   | { type: 'panic' }
   | { type: 'releasePanic' };
 
+type WorkletTelemetryPayload = MutableTelemetryBuffer & {
+  type: 'telemetry';
+  scopeL: Float32Array;
+  scopeR: Float32Array;
+};
+
 class MorseAudioWorkletProcessor extends AudioWorkletProcessor {
   private readonly dsp: MorseProcessor;
   private readonly telemetryScopeL = new Float32Array(SCOPE_SIZE);
   private readonly telemetryScopeR = new Float32Array(SCOPE_SIZE);
+  private readonly telemetryPayload: WorkletTelemetryPayload;
   private readonly telemetryIntervalSamples: number;
   private samplesSinceTelemetry = 0;
 
@@ -41,6 +53,11 @@ class MorseAudioWorkletProcessor extends AudioWorkletProcessor {
     super();
     const sr = typeof sampleRate === 'number' && sampleRate > 0 ? sampleRate : 48000;
     this.dsp = new MorseProcessor(sr);
+    this.telemetryPayload = Object.assign(createMutableTelemetryBuffer(), {
+      type: 'telemetry' as const,
+      scopeL: this.telemetryScopeL,
+      scopeR: this.telemetryScopeR,
+    });
     // ~30 Hz telemetry cadence derived strictly from sample count
     this.telemetryIntervalSamples = Math.max(512, Math.round(sr / 30));
 
@@ -97,16 +114,12 @@ class MorseAudioWorkletProcessor extends AudioWorkletProcessor {
     this.samplesSinceTelemetry += numSamples;
     if (this.samplesSinceTelemetry >= this.telemetryIntervalSamples) {
       this.samplesSinceTelemetry = 0;
-      const snap = this.dsp.consumeTelemetry(
+      this.dsp.fillTelemetry(
+        this.telemetryPayload,
         this.telemetryScopeL,
         this.telemetryScopeR
       );
-      this.port.postMessage({
-        type: 'telemetry',
-        ...snap,
-        scopeL: this.telemetryScopeL,
-        scopeR: this.telemetryScopeR,
-      });
+      this.port.postMessage(this.telemetryPayload);
     }
 
     return true;

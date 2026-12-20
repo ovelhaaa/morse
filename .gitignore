@@ -6,3 +6,9 @@ coverage/
 *.log
 .env*
 !.env.example
+native/generated/
+native/build/
+native/build-*/
+tools/parity/vectors/
+tools/parity/reports/*.bin
+
