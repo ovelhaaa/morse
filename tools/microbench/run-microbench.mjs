@@ -17,7 +17,12 @@ const MB_DIR = __dirname;
 const GEN_DIR = path.join(ROOT, 'native', 'build', 'e10_microbench_gen');
 const BIN_PATH = path.join(GEN_DIR, 'e10_microbench');
 const OUT_JSON = path.join(ROOT, 'tools', 'parity', 'reports', 'e10-microbench.json');
-const GEATSC = path.join(ROOT, 'node_modules', '.bin', 'geatsc');
+const GEATSC_PKG_DIR = path.join(ROOT, 'node_modules', '@geastack', 'compiler');
+const GEATSC_PKG = JSON.parse(fs.readFileSync(path.join(GEATSC_PKG_DIR, 'package.json'), 'utf8'));
+const GEATSC_CLI = path.resolve(
+  GEATSC_PKG_DIR,
+  typeof GEATSC_PKG.bin === 'string' ? GEATSC_PKG.bin : GEATSC_PKG.bin.geatsc
+);
 
 fs.rmSync(GEN_DIR, { recursive: true, force: true });
 fs.mkdirSync(GEN_DIR, { recursive: true });
@@ -27,8 +32,9 @@ const TSCONFIG_MB = path.join(MB_DIR, 'tsconfig.microbench.json');
 console.log('[E10] Generating C++20 for 20 isolated DSP kernels (geatsc --translation-units single)...');
 const tGen = performance.now();
 execFileSync(
-  GEATSC,
+  process.execPath,
   [
+    GEATSC_CLI,
     'compile',
     path.relative(ROOT, path.join(MB_DIR, 'kernels.ts')),
     '--out-dir',

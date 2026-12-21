@@ -77,8 +77,12 @@ bool MorsePluginEngine::prepare(double sampleRate, int32_t maxBlockFrames) {
   audioMirrorDirty_ = false;
   audioInitialized_ = true;
 
-  // Seed triple buffer cleanly (not dirty)
+  // Seed triple buffer cleanly and drain any pre-prepare stale dirty snapshot
+  // so block 1 never consumes an older generation and reverts applied*Seq_ counters.
+  controlMailbox_.consume();
   controlMailbox_.writeBuffer() = initSnap;
+  controlMailbox_.publish();
+  controlMailbox_.consume();
   return true;
 }
 
@@ -95,6 +99,12 @@ void MorsePluginEngine::reset() {
   hostSync_.reset();
   if (dsp_) {
     morse_reset(dsp_);
+    const int32_t chainMode =
+        static_cast<int32_t>(std::lround(audioParams_[paramIdToIndex(kParamChain)]));
+    if (chainMode < 2) {
+      const int bank = audioParams_[paramIdToIndex(kParamPattern)] >= 0.5 ? 1 : 0;
+      morse_select_bank(dsp_, bank, 1);
+    }
     morse_snap_smoothers(dsp_);
   }
 }
@@ -203,8 +213,22 @@ void MorsePluginEngine::setParameterPlainFromUi(uint32_t paramId, double plainVa
     loadFactoryPreset(static_cast<int32_t>(std::lround(safe)), false);
     return;
   }
+  const double prev = hostState_.plainParams[idx];
   hostState_.plainParams[idx] = safe;
   hostParamRevisions_[idx] += 1;
+
+  // Coherent Chain <-> Pattern semantics for single-bank modes (A=0, B=1):
+  // explicitly changing Chain to A or B aligns Pattern Bank to that bank.
+  if (paramId == kParamChain) {
+    const int32_t prevChain = static_cast<int32_t>(std::lround(prev));
+    const int32_t nextChain = static_cast<int32_t>(std::lround(safe));
+    if (nextChain != prevChain && (nextChain == 0 || nextChain == 1)) {
+      const int32_t patternIdx = paramIdToIndex(kParamPattern);
+      hostState_.plainParams[patternIdx] = static_cast<double>(nextChain);
+      hostParamRevisions_[patternIdx] += 1;
+    }
+  }
+
   publishControlSnapshot(false, false, false, false);
 }
 
@@ -495,33 +519,45 @@ void MorsePluginEngine::applySnapshotOnAudioThread(const MorseControlSnapshot& s
     appliedPatternRevision_ = snap.patternRevision;
   }
 
-  if (fullRestore || forceBank ||
-      snap.paramRevisions[patternIdxSlot] > appliedParamRevisions_[patternIdxSlot]) {
-    const double bankVal = sanitizePlainValue(kParamPattern, snap.plainParams[patternIdxSlot]);
-    audioParams_[patternIdxSlot] = bankVal;
-    if (dsp_) {
-      if (resetClock || snapSmoothers || forceBank || fullRestore) {
-        morse_select_bank(dsp_, bankVal >= 0.5 ? 1 : 0, 1);
-      } else {
-        const int forceImmediate = audioParams_[quantizeIdxSlot] >= 0.5 ? 0 : 1;
-        morse_select_bank(dsp_, bankVal >= 0.5 ? 1 : 0, forceImmediate);
-      }
-    }
-    appliedParamRevisions_[patternIdxSlot] = snap.paramRevisions[patternIdxSlot];
-  }
-
+  // Reset clock & transport BEFORE applying explicit Pattern Bank selection so
+  // sequencerReset() (which sets _playingBank = _chainSeq0) never clobbers a
+  // manual Bank A/B override (M2.6 fix).
   if (resetClock && dsp_) {
     morse_reset(dsp_);
     morse_play(dsp_);
   }
+
+  if (fullRestore || forceBank || resetClock ||
+      snap.paramRevisions[patternIdxSlot] > appliedParamRevisions_[patternIdxSlot]) {
+    const double bankVal = sanitizePlainValue(kParamPattern, snap.plainParams[patternIdxSlot]);
+    audioParams_[patternIdxSlot] = bankVal;
+    if (dsp_) {
+      const int32_t chainMode = static_cast<int32_t>(std::lround(audioParams_[chainIdxSlot]));
+      const bool patternExplicitlyChanged =
+          (snap.paramRevisions[patternIdxSlot] > appliedParamRevisions_[patternIdxSlot]);
+      // On active multi-bank chains (AB/AABB/AAAB/ABBA), only override bank if
+      // Pattern was explicitly changed (not merely on clock reset).
+      if (chainMode < 2 || patternExplicitlyChanged || fullRestore || forceBank) {
+        if (resetClock || snapSmoothers || forceBank || fullRestore) {
+          morse_select_bank(dsp_, bankVal >= 0.5 ? 1 : 0, 1);
+        } else {
+          const int forceImmediate = audioParams_[quantizeIdxSlot] >= 0.5 ? 0 : 1;
+          morse_select_bank(dsp_, bankVal >= 0.5 ? 1 : 0, forceImmediate);
+        }
+      }
+    }
+    appliedParamRevisions_[patternIdxSlot] =
+        std::max(appliedParamRevisions_[patternIdxSlot], snap.paramRevisions[patternIdxSlot]);
+  }
+
   if (snapSmoothers && dsp_) {
     morse_snap_smoothers(dsp_);
   }
 
-  appliedFullStateRestoreSeq_ = snap.fullStateRestoreSeq;
-  appliedSnapSmoothersSeq_ = snap.snapSmoothersSeq;
-  appliedResetClockSeq_ = snap.resetClockSeq;
-  appliedBankSelectForceSeq_ = snap.bankSelectForceSeq;
+  appliedFullStateRestoreSeq_ = std::max(appliedFullStateRestoreSeq_, snap.fullStateRestoreSeq);
+  appliedSnapSmoothersSeq_ = std::max(appliedSnapSmoothersSeq_, snap.snapSmoothersSeq);
+  appliedResetClockSeq_ = std::max(appliedResetClockSeq_, snap.resetClockSeq);
+  appliedBankSelectForceSeq_ = std::max(appliedBankSelectForceSeq_, snap.bankSelectForceSeq);
 }
 
 void MorsePluginEngine::applyAutomationEventOnAudioThread(const MorseParamEvent& ev) noexcept {
@@ -558,10 +594,10 @@ void MorsePluginEngine::publishPersistentMirrorOnAudioThread() noexcept {
 
 void MorsePluginEngine::processParameterFlush(
     SampleAccurateAutomationQueue* automationQueue) noexcept {
-  // 1. Wait-free consume of any pending UI/state snapshot
+  // 1. Wait-free consume of any pending UI/state snapshot (strict monotonic generation guard)
   if (controlMailbox_.consume()) {
     const MorseControlSnapshot& snap = controlMailbox_.readBuffer();
-    if (snap.generation != appliedGen_) {
+    if (snap.generation > appliedGen_) {
       applySnapshotOnAudioThread(snap);
       appliedGen_ = snap.generation;
     }
@@ -612,10 +648,10 @@ void MorsePluginEngine::process(
     return;
   }
 
-  // 1. Wait-free consume of any pending UI/state snapshot
+  // 1. Wait-free consume of any pending UI/state snapshot (strict monotonic generation guard)
   if (controlMailbox_.consume()) {
     const MorseControlSnapshot& snap = controlMailbox_.readBuffer();
-    if (snap.generation != appliedGen_) {
+    if (snap.generation > appliedGen_) {
       applySnapshotOnAudioThread(snap);
       appliedGen_ = snap.generation;
     }

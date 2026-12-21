@@ -197,7 +197,35 @@ tresult PLUGIN_API MorseProcessor::process(ProcessData& data) {
     hostCtx.projectTimeSamples = pc.projectTimeSamples;
   }
 
+  const int32_t presetBefore = engine_.lastAppliedFactoryPreset();
   engine_.process(inL, inR, outL, outR, data.numSamples, hostCtx, &automationQueue_);
+  const int32_t presetAfter = engine_.lastAppliedFactoryPreset();
+
+  // If host automation switched the factory preset on the audio thread, report the
+  // expanded preset parameter values via host-allocated outputParameterChanges so the
+  // DAW's generic editor stays 100% consistent with the DSP (strictly RT-safe, zero allocs).
+  if (presetAfter != presetBefore &&
+      presetAfter >= 0 && presetAfter < morse_plugin::kMorseFactoryPresetCount &&
+      data.outputParameterChanges) {
+    morse_plugin::MorsePluginStateData presetState{};
+    morse_plugin::loadFactoryPresetIntoState(presetAfter, presetState);
+    for (int32_t i = 0; i < morse_plugin::kNumPluginParameters; ++i) {
+      const uint32_t depId = morse_plugin::paramIndexToId(i);
+      if (depId == morse_plugin::kParamBypass ||
+          depId == morse_plugin::kParamSync ||
+          depId == morse_plugin::kParamFactoryPreset) {
+        continue;
+      }
+      int32 qIdx = 0;
+      IParamValueQueue* outQ = data.outputParameterChanges->addParameterData(
+          static_cast<ParamID>(depId), qIdx);
+      if (outQ) {
+        int32 ptIdx = 0;
+        const ParamValue norm = morse_plugin::plainToNormalized(depId, presetState.plainParams[i]);
+        outQ->addPoint(0, norm, ptIdx);
+      }
+    }
+  }
 
   // MORSE is purely multiplicative (zero self-oscillation): silent inputs always produce silent outputs
   const uint64 allInSilentMask =

@@ -94,6 +94,7 @@ public:
   // Diagnostic readbacks (non-RT / test inspection)
   uint64_t hostSyncResyncCount() const noexcept { return hostSync_.resyncCount(); }
   uint64_t audioMirrorPublishCount() const noexcept { return audioMirrorCommitSeq_; }
+  int32_t lastAppliedFactoryPreset() const noexcept { return lastAppliedFactoryPreset_; }
   MorseInstance* rawDspHandle() const noexcept { return dsp_; }
 
 private:

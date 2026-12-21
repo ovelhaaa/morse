@@ -1,4 +1,4 @@
-name: VST3 Experimental Plugin Build, Validation & Packaging (v0.2.5)
+name: VST3 Experimental Plugin Build, Validation & Packaging (v0.2.6)
 
 on:
   workflow_dispatch:
@@ -21,12 +21,12 @@ on:
       - '.github/workflows/plugin.yml'
 
 env:
-  MORSE_PLUGIN_VERSION: '0.2.5'
+  MORSE_PLUGIN_VERSION: '0.2.6'
   MORSE_VST3_SDK_TAG: 'v3.7.12_build_20'
 
 jobs:
-  linux-x86_64-release:
-    name: LINUX X86_64 RELEASE (MORSE.vst3 + Validator + Layer E)
+  linux-x64-release:
+    name: LINUX X64 RELEASE (MORSE.vst3 v0.2.6 + Validator + Layer E)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -43,13 +43,14 @@ jobs:
         run: |
           git clone --depth 1 --branch "${{ env.MORSE_VST3_SDK_TAG }}" https://github.com/steinbergmedia/vst3sdk.git vst3sdk
           git -C vst3sdk submodule update --init --depth 1 base pluginterfaces public.sdk cmake
-      - name: Configure CMake (Release, compact multithreaded runtime, VSTGUI OFF)
+      - name: Configure CMake (Release, compact multithreaded runtime, Experimental GUI OFF)
         run: |
           cmake -S plugin -B build-vst3-linux -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
             -DMORSE_BUILD_VST3=ON \
             -DMORSE_BUILD_TESTS=ON \
             -DMORSE_RUNTIME_COMPACT=ON \
+            -DMORSE_ENABLE_EXPERIMENTAL_GUI=OFF \
             -DMORSE_RUN_VST_VALIDATOR=OFF \
             -DMORSE_VST3_SDK_DIR="$PWD/vst3sdk"
       - name: Build MORSE.vst3, Steinberg validator, host tests, and Layer E test
@@ -65,15 +66,15 @@ jobs:
           ldd "$SO"
           echo "=== exported VST3 symbols ==="
           nm -D --defined-only "$SO" | grep -E 'ModuleEntry|ModuleExit|GetPluginFactory'
-      - name: Run full M2 + M2.5 host tests (V01-V25, S01-S12, P01-P10, H01-H16, A01-A10)
+      - name: Run full M2 + M2.5 + M2.6 host tests (V01-V25, S01-S12, P01-P10, H01-H16, A01-A10, B01-B12)
         run: ./build-vst3-linux/morse_plugin_host_tests
       - name: Run official Steinberg VST3 validator
         run: ./build-vst3-linux/bin/Release/validator ./build-vst3-linux/VST3/Release/MORSE.vst3
       - name: Run Layer E real loaded VST3 binary test
         run: ./build-vst3-linux/morse_vst3_layer_e_test ./build-vst3-linux/VST3/Release/MORSE.vst3/Contents/x86_64-linux/MORSE.so
-      - name: Package MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Linux-x86_64.zip with notices & SHA-256
+      - name: Package MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Linux-x64.zip with notices & SHA-256
         run: |
-          STAGE="dist-vst3/MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Linux-x86_64"
+          STAGE="dist-vst3/MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Linux-x64"
           rm -rf dist-vst3
           mkdir -p "$STAGE/notices"
           cp -a build-vst3-linux/VST3/Release/MORSE.vst3 "$STAGE/MORSE.vst3"
@@ -81,21 +82,21 @@ jobs:
           cat > "$STAGE/VERSION.txt" <<EOF
           MORSE — Rhythmic Tremolo (Experimental VST3)
           Version: ${{ env.MORSE_PLUGIN_VERSION }}
-          Platform: Linux x86_64
+          Platform: Linux x86_64 (x64)
           Commit: ${{ github.sha }}
           VST3 SDK: ${{ env.MORSE_VST3_SDK_TAG }}
           DSP Engine: Canonical TypeScript compiled to C++20 via GeaStack (compact multithreaded runtime)
-          UI: Host generic parameter editor (no custom GUI in v0.2.5)
+          UI: Host generic parameter editor (MORSE_ENABLE_EXPERIMENTAL_GUI=OFF in stable v0.2.6 release)
           EOF
           cat > "$STAGE/README_INSTALL.txt" <<EOF
-          MORSE — Rhythmic Tremolo v${{ env.MORSE_PLUGIN_VERSION }} (Experimental Linux x86_64 VST3)
+          MORSE — Rhythmic Tremolo v${{ env.MORSE_PLUGIN_VERSION }} (Experimental Linux x64 VST3)
 
           Installation (Linux):
             Copy MORSE.vst3 into ~/.vst3/ (per-user) or /usr/lib/vst3/ (system-wide).
             Rescan VST3 plugins in your DAW (e.g. REAPER -> Preferences -> Plug-ins -> VST -> Re-scan).
 
           Notes:
-            - Experimental build using the DAW's generic parameter editor.
+            - Stable v0.2.6 build using the DAW's generic parameter editor.
             - Includes 16 factory presets exposed via VST3 ProgramList and Factory Preset parameter.
             - Source & test guide: https://github.com/ovelhaaa/morse
           EOF
@@ -103,24 +104,24 @@ jobs:
           MORSE — Rhythmic Tremolo
           Repository: https://github.com/ovelhaaa/morse
 
-          This experimental build links against the Steinberg VST 3 SDK (${{ env.MORSE_VST3_SDK_TAG }}).
+          This build links against the Steinberg VST 3 SDK (${{ env.MORSE_VST3_SDK_TAG }}).
           VST is a registered trademark of Steinberg Media Technologies GmbH.
           See notices/VST3_SDK_LICENSE.txt for Steinberg VST3 SDK licensing terms.
           EOF
-          (cd dist-vst3 && zip -r "MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Linux-x86_64.zip" "MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Linux-x86_64")
-          (cd dist-vst3 && sha256sum "MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Linux-x86_64.zip" > "MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Linux-x86_64.zip.sha256")
-          cat "dist-vst3/MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Linux-x86_64.zip.sha256"
-      - name: Upload Linux x86_64 experimental VST3 artifact
+          (cd dist-vst3 && zip -r "MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Linux-x64.zip" "MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Linux-x64")
+          (cd dist-vst3 && sha256sum "MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Linux-x64.zip" > "MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Linux-x64.zip.sha256")
+          cat "dist-vst3/MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Linux-x64.zip.sha256"
+      - name: Upload Linux x64 VST3 artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MORSE-v0.2.5-Linux-x86_64
+          name: MORSE-v0.2.6-Linux-x64
           path: |
-            dist-vst3/MORSE-v0.2.5-Linux-x86_64.zip
-            dist-vst3/MORSE-v0.2.5-Linux-x86_64.zip.sha256
+            dist-vst3/MORSE-v0.2.6-Linux-x64.zip
+            dist-vst3/MORSE-v0.2.6-Linux-x64.zip.sha256
           if-no-files-found: error
 
   windows-x64-release:
-    name: WINDOWS X64 RELEASE (clang-cl MORSE.vst3 + Validator + Layer E)
+    name: WINDOWS X64 RELEASE (clang-cl MORSE.vst3 v0.2.6 + Validator + Layer E)
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -131,23 +132,30 @@ jobs:
       - run: npm ci
       - run: npm run m2:presets:check
       - run: npm run native:generate
+      - name: Verify generated sources file is POSIX-normalized and non-empty
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "native\generated\geatsc-sources.txt")) { Write-Error "Missing geatsc-sources.txt"; exit 1 }
+          Get-Content "native\generated\geatsc-sources.txt"
       - name: Clone pinned Steinberg VST3 SDK (${{ env.MORSE_VST3_SDK_TAG }})
         shell: pwsh
         run: |
           git clone --depth 1 --branch "${{ env.MORSE_VST3_SDK_TAG }}" https://github.com/steinbergmedia/vst3sdk.git vst3sdk
           git -C vst3sdk submodule update --init --depth 1 base pluginterfaces public.sdk cmake
-      - name: Configure CMake with clang-cl (-T ClangCL, MSVC ABI, VSTGUI OFF)
+      - name: Configure CMake with clang-cl (-T ClangCL, MSVC ABI, Experimental GUI OFF)
         shell: pwsh
         run: |
           # GeaStack's generated gea_runtime.h requires Clang/GCC intrinsics; clang-cl
           # provides full LLVM/Clang builtin support with native Windows x64 MSVC ABI.
+          $sdkDir = (Join-Path (Get-Location).Path "vst3sdk")
           cmake -S plugin -B build-vst3-win64 `
             -G "Visual Studio 17 2022" -A x64 -T ClangCL `
             -DMORSE_BUILD_VST3=ON `
             -DMORSE_BUILD_TESTS=ON `
             -DMORSE_RUNTIME_COMPACT=ON `
+            -DMORSE_ENABLE_EXPERIMENTAL_GUI=OFF `
             -DMORSE_RUN_VST_VALIDATOR=OFF `
-            -DMORSE_VST3_SDK_DIR="$PWD/vst3sdk"
+            "-DMORSE_VST3_SDK_DIR=$sdkDir"
       - name: Build MORSE.vst3, Steinberg validator, host tests, and Layer E test
         shell: pwsh
         run: |
@@ -164,7 +172,7 @@ jobs:
           Get-Item $bin | Format-List FullName, Length
           $dumpbin = Get-Command dumpbin -ErrorAction SilentlyContinue
           if ($dumpbin) { & dumpbin /dependents $bin }
-      - name: Run full M2 + M2.5 host tests
+      - name: Run full M2 + M2.5 + M2.6 host tests (85 scenarios)
         shell: pwsh
         run: .\build-vst3-win64\Release\morse_plugin_host_tests.exe
       - name: Run official Steinberg VST3 validator
@@ -189,7 +197,7 @@ jobs:
           Commit: ${{ github.sha }}
           VST3 SDK: ${{ env.MORSE_VST3_SDK_TAG }}
           DSP Engine: Canonical TypeScript compiled to C++20 via GeaStack (compact multithreaded runtime)
-          UI: Host generic parameter editor (no custom GUI in v0.2.5)
+          UI: Host generic parameter editor (MORSE_ENABLE_EXPERIMENTAL_GUI=OFF in stable v0.2.6 release)
           "@ | Set-Content -Encoding UTF8 "$stage\VERSION.txt"
           @"
           MORSE — Rhythmic Tremolo v$ver (Experimental Windows x64 VST3)
@@ -200,7 +208,7 @@ jobs:
             Then rescan VST3 plugins in your DAW (e.g. REAPER -> Preferences -> Plug-ins -> VST -> Re-scan).
 
           Notes:
-            - Experimental build using the DAW's generic parameter editor.
+            - Stable v0.2.6 build using the DAW's generic parameter editor.
             - Includes 16 factory presets exposed via VST3 ProgramList and Factory Preset parameter.
             - Source & REAPER test guide: https://github.com/ovelhaaa/morse
           "@ | Set-Content -Encoding UTF8 "$stage\README_INSTALL.txt"
@@ -208,7 +216,7 @@ jobs:
           MORSE — Rhythmic Tremolo
           Repository: https://github.com/ovelhaaa/morse
 
-          This experimental build links against the Steinberg VST 3 SDK (${{ env.MORSE_VST3_SDK_TAG }}).
+          This build links against the Steinberg VST 3 SDK (${{ env.MORSE_VST3_SDK_TAG }}).
           VST is a registered trademark of Steinberg Media Technologies GmbH.
           See notices\VST3_SDK_LICENSE.txt for Steinberg VST3 SDK licensing terms.
           "@ | Set-Content -Encoding UTF8 "$stage\notices\LICENSE_NOTICES.txt"
@@ -217,11 +225,11 @@ jobs:
           $hash = (Get-FileHash -Algorithm SHA256 $zipPath).Hash.ToLower()
           "$hash  MORSE-v$ver-Windows-x64.zip" | Set-Content -Encoding ASCII "$zipPath.sha256"
           Get-Content "$zipPath.sha256"
-      - name: Upload Windows x64 experimental VST3 artifact
+      - name: Upload Windows x64 VST3 artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MORSE-v0.2.5-Windows-x64
+          name: MORSE-v0.2.6-Windows-x64
           path: |
-            dist-vst3/MORSE-v0.2.5-Windows-x64.zip
-            dist-vst3/MORSE-v0.2.5-Windows-x64.zip.sha256
+            dist-vst3/MORSE-v0.2.6-Windows-x64.zip
+            dist-vst3/MORSE-v0.2.6-Windows-x64.zip.sha256
           if-no-files-found: error

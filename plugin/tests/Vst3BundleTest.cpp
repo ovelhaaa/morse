@@ -178,6 +178,61 @@ private:
   std::vector<SingleParamQueue> queues_{};
 };
 
+class TestComponentHandler : public IComponentHandler {
+public:
+  tresult PLUGIN_API queryInterface(const TUID _iid, void** obj) override {
+    if (FUnknownPrivate::iidEqual(_iid, IComponentHandler::iid) ||
+        FUnknownPrivate::iidEqual(_iid, FUnknown::iid)) {
+      addRef();
+      *obj = this;
+      return kResultOk;
+    }
+    *obj = nullptr;
+    return kNoInterface;
+  }
+  uint32 PLUGIN_API addRef() override { return ++refCount_; }
+  uint32 PLUGIN_API release() override { return --refCount_; }
+
+  tresult PLUGIN_API beginEdit(ParamID id) override {
+    ++beginEditCount;
+    lastEditId = id;
+    return kResultOk;
+  }
+  tresult PLUGIN_API performEdit(ParamID id, ParamValue) override {
+    ++performEditCount;
+    lastEditId = id;
+    return kResultOk;
+  }
+  tresult PLUGIN_API endEdit(ParamID id) override {
+    ++endEditCount;
+    lastEditId = id;
+    return kResultOk;
+  }
+  tresult PLUGIN_API restartComponent(int32 flags) override {
+    ++restartCount;
+    lastRestartFlags = flags;
+    return kResultOk;
+  }
+
+  void resetCounts() {
+    beginEditCount = 0;
+    performEditCount = 0;
+    endEditCount = 0;
+    restartCount = 0;
+    lastRestartFlags = 0;
+  }
+
+  int beginEditCount = 0;
+  int performEditCount = 0;
+  int endEditCount = 0;
+  int restartCount = 0;
+  int32 lastRestartFlags = 0;
+  ParamID lastEditId = 0;
+
+private:
+  uint32 refCount_ = 1;
+};
+
 #define CHECK(cond, msg)                                                           \
   do {                                                                             \
     if (!(cond)) {                                                                 \
@@ -251,10 +306,10 @@ int main(int argc, char** argv) {
     PClassInfo2 ci{};
     CHECK(factory2->getClassInfo2(i, &ci) == kResultOk, "getClassInfo2 failed");
     if (std::memcmp(ci.cid, procFuid.toTUID(), 16) == 0) {
-      CHECK(std::strcmp(ci.version, "0.2.5") == 0, "Processor version must be 0.2.5");
+      CHECK(std::strcmp(ci.version, "0.2.6") == 0, "Processor version must be 0.2.6");
       foundProc = true;
     } else if (std::memcmp(ci.cid, ctrlFuid.toTUID(), 16) == 0) {
-      CHECK(std::strcmp(ci.version, "0.2.5") == 0, "Controller version must be 0.2.5");
+      CHECK(std::strcmp(ci.version, "0.2.6") == 0, "Controller version must be 0.2.6");
       foundCtrl = true;
     }
   }
@@ -452,6 +507,116 @@ int main(int argc, char** argv) {
   CHECK(comp->getState(verifyStream) == kResultOk, "getState after rejected corrupt stream failed");
   CHECK(verifyStream->bytes() == flushStream->bytes(), "Corrupt setState must preserve prior state");
 
+  // M2.6: Verify 16-preset Controller consistency, zero feedback loops, Chain A/B -> Pattern sync,
+  // customized setComponentState preservation, and Processor outputParameterChanges propagation.
+  {
+    TestComponentHandler handler;
+    CHECK(ctrl->setComponentHandler(&handler) == kResultOk, "setComponentHandler failed");
+
+    // Set Bypass=1 and Sync=0 first; factory preset selection must preserve Bypass and Sync!
+    CHECK(ctrl->setParamNormalized(morse_plugin::kParamBypass, 1.0) == kResultOk, "set Bypass=1 failed");
+    CHECK(ctrl->setParamNormalized(morse_plugin::kParamSync, 0.0) == kResultOk, "set Sync=0 failed");
+
+    for (int presetIdx = 0; presetIdx < morse_plugin::kMorseFactoryPresetCount; ++presetIdx) {
+      handler.resetCounts();
+      const double normPreset =
+          morse_plugin::plainToNormalized(morse_plugin::kParamFactoryPreset, static_cast<double>(presetIdx));
+      CHECK(ctrl->setParamNormalized(morse_plugin::kParamFactoryPreset, normPreset) == kResultOk,
+            "Controller setParamNormalized(FactoryPreset) failed");
+      CHECK(handler.beginEditCount == 0 && handler.performEditCount == 0 && handler.endEditCount == 0,
+            "Controller preset expansion must NOT trigger beginEdit/performEdit/endEdit feedback loops");
+      CHECK(handler.restartCount == 1 && (handler.lastRestartFlags & kParamValuesChanged) != 0,
+            "Controller preset expansion must call restartComponent(kParamValuesChanged)");
+
+      morse_plugin::MorsePluginStateData expected{};
+      morse_plugin::initDefaultPluginState(expected);
+      morse_plugin::loadFactoryPresetIntoState(presetIdx, expected);
+      // Controller preset expansion intentionally preserves user Bypass & Sync
+      expected.plainParams[morse_plugin::paramIdToIndex(morse_plugin::kParamBypass)] = 1.0;
+      expected.plainParams[morse_plugin::paramIdToIndex(morse_plugin::kParamSync)] = 0.0;
+
+      for (int p = 0; p < morse_plugin::kNumPluginParameters; ++p) {
+        const uint32_t pid = morse_plugin::paramIndexToId(p);
+        const double actualNorm = ctrl->getParamNormalized(static_cast<ParamID>(pid));
+        const double expectNorm = morse_plugin::plainToNormalized(pid, expected.plainParams[p]);
+        if (std::fabs(actualNorm - expectNorm) > 1e-6) {
+          std::fprintf(stderr,
+                       "[Layer E FAIL] Preset %d param %u mismatch: ctrl=%.6f expect=%.6f\n",
+                       presetIdx, pid, actualNorm, expectNorm);
+          return 1;
+        }
+      }
+    }
+
+    // Verify Chain A/B selection updates Pattern in Controller without edit loops
+    handler.resetCounts();
+    CHECK(ctrl->setParamNormalized(morse_plugin::kParamChain,
+                                   morse_plugin::plainToNormalized(morse_plugin::kParamChain, 1.0)) == kResultOk,
+          "Controller set Chain=B failed");
+    CHECK(std::fabs(morse_plugin::normalizedToPlain(
+                        morse_plugin::kParamPattern,
+                        ctrl->getParamNormalized(morse_plugin::kParamPattern)) - 1.0) < 1e-6,
+          "Controller Chain=B must synchronize Pattern=B");
+    CHECK(handler.beginEditCount == 0 && handler.performEditCount == 0 && handler.endEditCount == 0,
+          "Controller Chain->Pattern sync must NOT emit edit feedback loops");
+
+    // Verify setComponentState with customized parameters does NOT clobber values with preset defaults
+    handler.resetCounts();
+    morse_plugin::MorsePluginStateData custom{};
+    morse_plugin::initDefaultPluginState(custom);
+    morse_plugin::loadFactoryPresetIntoState(3, custom);
+    custom.plainParams[morse_plugin::paramIdToIndex(morse_plugin::kParamDepth)] = 0.22;
+    custom.plainParams[morse_plugin::paramIdToIndex(morse_plugin::kParamGate)] = 0.77;
+    custom.plainParams[morse_plugin::paramIdToIndex(morse_plugin::kParamBypass)] = 1.0;
+    const auto customBytes = morse_plugin::serializePluginStateBinary(custom);
+    auto* customStream = new TestMemoryStream(29);
+    int32 written = 0;
+    size_t off = 0;
+    while (off < customBytes.size()) {
+      const int32 chunk = static_cast<int32>(customBytes.size() - off);
+      CHECK(customStream->write(const_cast<uint8_t*>(customBytes.data() + off), chunk, &written) == kResultOk,
+            "customStream write failed");
+      off += static_cast<size_t>(written);
+    }
+    customStream->rewind();
+    CHECK(ctrl->setComponentState(customStream) == kResultOk, "setComponentState(custom) failed");
+    CHECK(std::fabs(morse_plugin::normalizedToPlain(
+                        morse_plugin::kParamDepth,
+                        ctrl->getParamNormalized(morse_plugin::kParamDepth)) - 0.22) < 1e-6,
+          "setComponentState clobbered custom Depth!");
+    CHECK(std::fabs(morse_plugin::normalizedToPlain(
+                        morse_plugin::kParamGate,
+                        ctrl->getParamNormalized(morse_plugin::kParamGate)) - 0.77) < 1e-6,
+          "setComponentState clobbered custom Gate!");
+    CHECK(handler.restartCount == 0 && handler.performEditCount == 0,
+          "setComponentState must NOT trigger restartComponent or performEdit");
+    customStream->release();
+
+    // Verify Processor audio-thread preset automation emits dependent parameters in outputParameterChanges
+    TestParamChanges inPresetChange;
+    TestParamChanges outPresetChanges;
+    int32 qIdxOut = 0;
+    int32 ptIdxOut = 0;
+    IParamValueQueue* presetQ = inPresetChange.addParameterData(morse_plugin::kParamFactoryPreset, qIdxOut);
+    presetQ->addPoint(0, morse_plugin::plainToNormalized(morse_plugin::kParamFactoryPreset, 5.0), ptIdxOut);
+    ProcessData presetPd{};
+    presetPd.processMode = kRealtime;
+    presetPd.symbolicSampleSize = kSample32;
+    presetPd.numSamples = kFrames;
+    presetPd.numInputs = 1;
+    presetPd.numOutputs = 1;
+    presetPd.inputs = &inBus;
+    presetPd.outputs = &outBus;
+    presetPd.processContext = &pc;
+    presetPd.inputParameterChanges = &inPresetChange;
+    presetPd.outputParameterChanges = &outPresetChanges;
+    CHECK(proc->process(presetPd) == kResultOk, "Processor preset automation process() failed");
+    CHECK(outPresetChanges.getParameterCount() >= 15,
+          "Processor must emit dependent parameters into outputParameterChanges when FactoryPreset changes");
+
+    CHECK(ctrl->setComponentHandler(nullptr) == kResultOk, "clear componentHandler failed");
+  }
+
   stream->release();
   flushStream->release();
   badStream->release();
@@ -474,7 +639,7 @@ int main(int argc, char** argv) {
   dlclose(handle);
 #endif
 
-  std::printf("[Layer E PASS] Real MORSE.vst3 v0.2.5 passed metadata, FUID, IUnitInfo, IProcessContextRequirements, BIT_EXACT audio (maxDiff=%.12g), partial-chunk IBStream, P0-1 persistence, and zero-frame flush!\n",
+  std::printf("[Layer E PASS] Real MORSE.vst3 v0.2.6 passed metadata, FUID, IUnitInfo, IProcessContextRequirements, BIT_EXACT audio (maxDiff=%.12g), partial-chunk IBStream, P0-1 persistence, zero-frame flush, and 16-preset Controller/Processor consistency!\n",
               maxDiff);
   return 0;
 }

@@ -21,6 +21,9 @@ public:
 
   Steinberg::tresult PLUGIN_API initialize(Steinberg::FUnknown* context) override;
   Steinberg::tresult PLUGIN_API setComponentState(Steinberg::IBStream* state) override;
+  Steinberg::tresult PLUGIN_API setParamNormalized(
+      Steinberg::Vst::ParamID tag,
+      Steinberg::Vst::ParamValue value) override;
   Steinberg::tresult PLUGIN_API getParamStringByValue(
       Steinberg::Vst::ParamID id,
       Steinberg::Vst::ParamValue valueNormalized,
@@ -35,6 +38,16 @@ public:
   Steinberg::Vst::ParamValue PLUGIN_API plainParamToNormalized(
       Steinberg::Vst::ParamID id,
       Steinberg::Vst::ParamValue plainValue) override;
+
+#ifdef MORSE_ENABLE_EXPERIMENTAL_GUI
+  Steinberg::IPlugView* PLUGIN_API createView(Steinberg::FIDString name) override;
+#endif
+
+private:
+  int32_t lastExpandedPreset_ = 2; // Default factory preset 03. MORSE CODE (index 2)
+  int32_t lastChainMode_ = 0;      // Default Chain A
+  bool updatingDependentParams_ = false;
+  bool syncingFromComponentState_ = false;
 };
 
 } // namespace morse_vst3

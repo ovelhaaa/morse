@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(morse_plugin VERSION 0.2.5 LANGUAGES CXX)
+project(morse_plugin VERSION 0.2.6 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -13,6 +13,7 @@ option(MORSE_RUNTIME_COMPACT "Enable GEA_RUNTIME_COMPACT_ALLOCATION=1 (preserves
 option(MORSE_ENABLE_SANITIZERS "Enable ASan + UBSan" OFF)
 option(MORSE_ENABLE_TSAN "Enable TSan" OFF)
 option(MORSE_RUN_VST_VALIDATOR "Run Steinberg official VST3 validator on MORSE.vst3" ON)
+option(MORSE_ENABLE_EXPERIMENTAL_GUI "Enable isolated M2.6 experimental GeaStack native GUI IPlugView (OFF by default)" OFF)
 
 set(MORSE_VST3_SDK_DIR "" CACHE PATH "Path to pre-downloaded Steinberg VST3 SDK v3.7.12_build_20")
 set(MORSE_VST3_SDK_TAG "v3.7.12_build_20" CACHE STRING "Pinned Steinberg VST3 SDK Git tag")
@@ -121,7 +122,7 @@ foreach(tgt ${MORSE_COMMON_TARGETS})
   endif()
 endforeach()
 
-# 3. Plugin host simulation, parity (Layer C/D), state, V01-V25, and M2.5 S/P/H/A regression suite
+# 3. Plugin host simulation, parity (Layer C/D), state, V01-V25, M2.5 S/P/H/A, and M2.6 B01-B12 regression suite
 if(MORSE_BUILD_TESTS)
   set(MORSE_HOST_TEST_SOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/tests/HostSimulation.cpp"
@@ -130,6 +131,9 @@ if(MORSE_BUILD_TESTS)
   )
   if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/PluginM25CorrectnessTests.cpp")
     list(APPEND MORSE_HOST_TEST_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/tests/PluginM25CorrectnessTests.cpp")
+  endif()
+  if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/PluginM26StabilizationTests.cpp")
+    list(APPEND MORSE_HOST_TEST_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/tests/PluginM26StabilizationTests.cpp")
   endif()
 
   add_executable(morse_plugin_host_tests ${MORSE_HOST_TEST_SOURCES})
@@ -151,6 +155,24 @@ if(MORSE_BUILD_TESTS)
     endif()
   elseif(MSVC)
     target_compile_definitions(morse_plugin_host_tests PRIVATE MORSE_ALLOC_NO_WRAP=1)
+  endif()
+endif()
+
+if(MORSE_BUILD_BENCHMARKS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/AutomationQueueBenchmark.cpp")
+  add_executable(morse_automation_benchmark
+    "${CMAKE_CURRENT_SOURCE_DIR}/tests/AutomationQueueBenchmark.cpp"
+  )
+  target_include_directories(morse_automation_benchmark PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/common"
+  )
+  if(UNIX AND NOT APPLE)
+    target_compile_options(morse_automation_benchmark PRIVATE -fno-fast-math)
+    target_link_options(morse_automation_benchmark PRIVATE
+      -Wl,--wrap=malloc -Wl,--wrap=calloc -Wl,--wrap=realloc -Wl,--wrap=free
+    )
+    target_link_libraries(morse_automation_benchmark PRIVATE pthread m)
+  elseif(MSVC)
+    target_compile_definitions(morse_automation_benchmark PRIVATE MORSE_ALLOC_NO_WRAP=1)
   endif()
 endif()
 
@@ -190,12 +212,38 @@ if(MORSE_BUILD_VST3)
   # ModuleEntry / InitDll / bundleEntry symbols are exported properly!
   set(public_sdk_SOURCE_DIR "${SMTG_VST3_SDK_ROOT}/public.sdk")
 
-  smtg_add_vst3plugin(MORSE
+  set(MORSE_VST3_SOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/vst3/MorseProcessor.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/vst3/MorseController.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/vst3/MorseFactory.cpp"
   )
+
+  if(MORSE_ENABLE_EXPERIMENTAL_GUI)
+    set(MORSE_EXP_GUI_ROOT "${MORSE_ROOT}/experiments/geastack-ui")
+    if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/gui/vst3/MorseExperimentalPlugView.cpp" OR
+       NOT EXISTS "${MORSE_EXP_GUI_ROOT}/native/morse_ui_bridge.cpp")
+      message(FATAL_ERROR
+        "MORSE_ENABLE_EXPERIMENTAL_GUI=ON requires experiments/geastack-ui generated C++ and "
+        "plugin/gui/vst3/MorseExperimentalPlugView.cpp."
+      )
+    endif()
+    list(APPEND MORSE_VST3_SOURCES
+      "${CMAKE_CURRENT_SOURCE_DIR}/gui/vst3/MorseExperimentalPlugView.cpp"
+      "${MORSE_EXP_GUI_ROOT}/native/morse_ui_bridge.cpp"
+      "${MORSE_EXP_GUI_ROOT}/native/morse_rasterizer.cpp"
+    )
+  endif()
+
+  smtg_add_vst3plugin(MORSE ${MORSE_VST3_SOURCES})
   target_compile_definitions(MORSE PRIVATE MORSE_HAS_VST3_SDK=1)
+  if(MORSE_ENABLE_EXPERIMENTAL_GUI)
+    target_compile_definitions(MORSE PRIVATE MORSE_ENABLE_EXPERIMENTAL_GUI=1)
+    target_include_directories(MORSE PRIVATE
+      "${CMAKE_CURRENT_SOURCE_DIR}/gui/vst3"
+      "${MORSE_EXP_GUI_ROOT}/native"
+      "${MORSE_EXP_GUI_ROOT}/native/generated"
+    )
+  endif()
   target_link_libraries(MORSE PRIVATE sdk morse_plugin_core)
   if(UNIX AND NOT APPLE)
     target_link_libraries(MORSE PRIVATE pthread m)
@@ -204,7 +252,7 @@ if(MORSE_BUILD_VST3)
 
   # Layer E test: dynamically loads the compiled MORSE.vst3 binary and verifies
   # factory metadata, FUIDs, IUnitInfo, IProcessContextRequirements, BIT_EXACT audio,
-  # partial-chunk IBStream, and P0-1 automation state persistence.
+  # partial-chunk IBStream, P0-1 automation state persistence, and 16-preset consistency.
   if(MORSE_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/Vst3BundleTest.cpp")
     add_executable(morse_vst3_layer_e_test
       "${CMAKE_CURRENT_SOURCE_DIR}/tests/Vst3BundleTest.cpp"
@@ -221,5 +269,27 @@ if(MORSE_BUILD_VST3)
       target_link_libraries(morse_vst3_layer_e_test PRIVATE dl pthread m)
     endif()
     add_dependencies(morse_vst3_layer_e_test MORSE)
+  endif()
+
+  if(MORSE_BUILD_TESTS AND MORSE_ENABLE_EXPERIMENTAL_GUI AND
+     EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/ExperimentalGuiViewTest.cpp")
+    add_executable(morse_experimental_gui_view_test
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/ExperimentalGuiViewTest.cpp"
+    )
+    target_compile_definitions(morse_experimental_gui_view_test PRIVATE
+      MORSE_HAS_VST3_SDK=1
+      MORSE_ENABLE_EXPERIMENTAL_GUI=1
+    )
+    target_include_directories(morse_experimental_gui_view_test PRIVATE
+      "${CMAKE_CURRENT_SOURCE_DIR}/common"
+      "${CMAKE_CURRENT_SOURCE_DIR}/vst3"
+      "${MORSE_ADAPTER_DIR}"
+      "${SMTG_VST3_SDK_ROOT}"
+    )
+    target_link_libraries(morse_experimental_gui_view_test PRIVATE sdk_hosting sdk_common morse_plugin_core)
+    if(UNIX AND NOT APPLE)
+      target_link_libraries(morse_experimental_gui_view_test PRIVATE dl pthread m)
+    endif()
+    add_dependencies(morse_experimental_gui_view_test MORSE)
   endif()
 endif()

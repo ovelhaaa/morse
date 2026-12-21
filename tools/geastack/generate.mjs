@@ -21,16 +21,37 @@ const ROOT = path.resolve(__dirname, '../..');
 const OUT_DIR = path.join(ROOT, 'native', 'generated');
 const ADAPTER_DIR = path.join(ROOT, 'native', 'adapter');
 const ENTRY_TS = path.join(ROOT, 'tools', 'geastack', 'morse_native_entry.ts');
-const GEATSC_BIN = path.join(ROOT, 'node_modules', '.bin', 'geatsc');
-const GEATSC_PKG = path.join(ROOT, 'node_modules', '@geastack', 'compiler', 'package.json');
+const GEATSC_PKG_DIR = path.join(ROOT, 'node_modules', '@geastack', 'compiler');
+const GEATSC_PKG = path.join(GEATSC_PKG_DIR, 'package.json');
 
-if (!fs.existsSync(GEATSC_BIN)) {
-  console.error('[native:generate] Missing geatsc binary at:', GEATSC_BIN);
+if (!fs.existsSync(GEATSC_PKG)) {
+  console.error('[native:generate] Missing @geastack/compiler package.json at:', GEATSC_PKG);
   process.exit(1);
 }
 
 const pkgInfo = JSON.parse(fs.readFileSync(GEATSC_PKG, 'utf8'));
 const compilerVersion = pkgInfo.version || 'unknown';
+const binRel =
+  typeof pkgInfo.bin === 'string'
+    ? pkgInfo.bin
+    : pkgInfo.bin && typeof pkgInfo.bin.geatsc === 'string'
+      ? pkgInfo.bin.geatsc
+      : null;
+
+if (!binRel) {
+  console.error('[native:generate] Could not resolve bin.geatsc from:', GEATSC_PKG);
+  process.exit(1);
+}
+
+const GEATSC_CLI = path.resolve(GEATSC_PKG_DIR, binRel);
+if (!fs.existsSync(GEATSC_CLI)) {
+  console.error('[native:generate] Resolved geatsc CLI entry not found at:', GEATSC_CLI);
+  process.exit(1);
+}
+
+function toPosixPath(p) {
+  return p.replace(/\\/g, '/');
+}
 
 const STAGE_DIR = path.join(ROOT, 'native', '.generated_stage');
 fs.rmSync(STAGE_DIR, { recursive: true, force: true });
@@ -61,11 +82,11 @@ const args = [
   tuMode,
 ];
 
-console.log(`[native:generate] @geastack/compiler@${compilerVersion}`);
-console.log(`[native:generate] Running: geatsc ${args.join(' ')}`);
+console.log(`[native:generate] @geastack/compiler@${compilerVersion} (${toPosixPath(path.relative(ROOT, GEATSC_CLI))})`);
+console.log(`[native:generate] Running: node ${toPosixPath(path.relative(ROOT, GEATSC_CLI))} ${args.join(' ')}`);
 
 const t0 = performance.now();
-const stdout = execFileSync(GEATSC_BIN, args, {
+const stdout = execFileSync(process.execPath, [GEATSC_CLI, ...args], {
   cwd: ROOT,
   encoding: 'utf8',
   stdio: ['ignore', 'pipe', 'pipe'],
@@ -73,7 +94,10 @@ const stdout = execFileSync(GEATSC_BIN, args, {
 const durationMs = performance.now() - t0;
 
 // Sync exact geatsc output from STAGE_DIR -> OUT_DIR, preserving mtimes of byte-identical files
-// (geatsc-sources.txt paths are rewritten to point to OUT_DIR by geatsc if relative; normalize stage path -> OUT_DIR)
+// (geatsc-sources.txt paths are rewritten to point to OUT_DIR and normalized to forward slashes
+// so CMake/Windows/Linux consume them identically even when paths contain backslashes or spaces.)
+const stageDirPosix = toPosixPath(STAGE_DIR);
+const outDirPosix = toPosixPath(OUT_DIR);
 const stageNames = new Set(fs.readdirSync(STAGE_DIR));
 for (const existing of fs.readdirSync(OUT_DIR)) {
   if (existing === 'morse_generation_report.json') continue;
@@ -86,7 +110,11 @@ for (const name of stageNames) {
   const dstFile = path.join(OUT_DIR, name);
   let buf = fs.readFileSync(srcFile);
   if (name === 'geatsc-sources.txt') {
-    const text = buf.toString('utf8').replaceAll(STAGE_DIR, OUT_DIR).replaceAll('.generated_stage', 'generated');
+    const text = buf
+      .toString('utf8')
+      .replace(/\\/g, '/')
+      .replaceAll(stageDirPosix, outDirPosix)
+      .replaceAll('.generated_stage', 'generated');
     buf = Buffer.from(text, 'utf8');
   }
   const same = fs.existsSync(dstFile) && fs.readFileSync(dstFile).equals(buf);
@@ -104,8 +132,9 @@ if (stdout.trim()) {
 let coverageReport = null;
 try {
   const covOut = execFileSync(
-    GEATSC_BIN,
+    process.execPath,
     [
+      GEATSC_CLI,
       'coverage',
       path.relative(ROOT, ENTRY_TS),
       '--project',
@@ -244,17 +273,17 @@ const report = {
   generatedAt: new Date().toISOString(),
   compilerPackage: '@geastack/compiler',
   compilerVersion,
-  entryPoint: path.relative(ROOT, ENTRY_TS),
-  command: `geatsc ${args.join(' ')}`,
+  entryPoint: toPosixPath(path.relative(ROOT, ENTRY_TS)),
+  command: `node ${toPosixPath(path.relative(ROOT, GEATSC_CLI))} ${args.map(toPosixPath).join(' ')}`,
   dynamicFallback: false,
   durationMs: Number(durationMs.toFixed(2)),
   binding: {
     apiStructType,
     apiGlobalSymbol,
-    bindingHeader: path.relative(ROOT, bindingHeaderPath),
+    bindingHeader: toPosixPath(path.relative(ROOT, bindingHeaderPath)),
   },
   sourcesCount: rawSources.length,
-  sources: rawSources.map((p) => (path.isAbsolute(p) ? path.relative(ROOT, p) : p)),
+  sources: rawSources.map((p) => toPosixPath(path.isAbsolute(p) ? path.relative(ROOT, p) : p)),
   generatedFiles,
   coverage: coverageReport,
   manifest: manifestSummary,

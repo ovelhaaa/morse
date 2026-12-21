@@ -1,0 +1,1 @@
+/app/applet/experiments/geastack-ui/native/generated/morse_ui_entry.cpp

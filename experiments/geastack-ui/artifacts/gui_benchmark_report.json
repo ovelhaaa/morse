@@ -1,0 +1,26 @@
+{
+  "defaultCommandCount": 174,
+  "dspCoexistenceBitExact": true,
+  "dspRtAllocsDuringUiRender": 0,
+  "dspRespondedToUiControls": true,
+  "openCloseAvgUs": 41.28,
+  "avgAllocBytesPerOpenClose": 0,
+  "closedEditorCpuUs": 0.0,
+  "memoryPerInstance": {
+    "uiSlotAllocBytes": 0,
+    "commandSnapshotBytes": 77832,
+    "framebuffer1xBytes": 1512000,
+    "total1xBytes": 1589832
+  },
+  "scaleBenchmarks": [
+    {"scale": 1.00, "width": 900, "height": 420, "commands": 177, "cmdGenUs": 44.54, "rasterUs": 4324.02, "totalUs": 4368.55, "fps30BudgetPct": 13.11, "fps60BudgetPct": 26.21, "allocsPerFrame": 0, "fbBytes": 1512000},
+    {"scale": 1.25, "width": 1125, "height": 525, "commands": 177, "cmdGenUs": 50.38, "rasterUs": 7050.11, "totalUs": 7100.49, "fps30BudgetPct": 21.30, "fps60BudgetPct": 42.60, "allocsPerFrame": 0, "fbBytes": 2362500},
+    {"scale": 1.50, "width": 1350, "height": 630, "commands": 177, "cmdGenUs": 47.76, "rasterUs": 9543.37, "totalUs": 9591.13, "fps30BudgetPct": 28.77, "fps60BudgetPct": 57.55, "allocsPerFrame": 0, "fbBytes": 3402000},
+    {"scale": 2.00, "width": 1800, "height": 840, "commands": 177, "cmdGenUs": 53.01, "rasterUs": 14804.61, "totalUs": 14857.62, "fps30BudgetPct": 44.57, "fps60BudgetPct": 89.15, "allocsPerFrame": 0, "fbBytes": 6048000}
+  ],
+  "multiInstanceBenchmarks": [
+    {"instances": 1, "cmdGenUs": 43.86, "rasterUs": 4806.68, "totalUs": 4850.53, "allocsTotal": 0},
+    {"instances": 4, "cmdGenUs": 167.21, "rasterUs": 19095.54, "totalUs": 19262.76, "allocsTotal": 0},
+    {"instances": 8, "cmdGenUs": 362.82, "rasterUs": 37402.96, "totalUs": 37765.77, "allocsTotal": 0}
+  ]
+}

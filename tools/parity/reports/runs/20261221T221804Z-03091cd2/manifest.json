@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 2,
+  "runId": "20261221T221804Z-03091cd2",
+  "timestamp": "2026-12-21T22:18:04.601Z",
+  "commitSha": "unavailable-no-git",
+  "dspSourceHash": "03091cd2ba466c1ccecd8d69fcbda4f7148b31450eb775982122be8e331b614f",
+  "geatscVersion": "1.0.101",
+  "cxxCompiler": "g++ (Debian 12.2.0-14+deb12u1) 12.2.0",
+  "flags": "-std=c++20 -O3 -DNDEBUG -fno-fast-math",
+  "os": "linux 4.19.0-gvisor",
+  "arch": "x64",
+  "nodeVersion": "v22.24.0",
+  "buildConfig": "release",
+  "artifacts": {
+    "allocTrace": {
+      "filename": "alloc-trace-release.json",
+      "writtenAt": "2026-12-21T22:18:04.816Z",
+      "dspSourceHash": "03091cd2ba466c1ccecd8d69fcbda4f7148b31450eb775982122be8e331b614f",
+      "buildConfig": "release"
+    }
+  }
+}

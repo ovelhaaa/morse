@@ -174,7 +174,7 @@ inline MorseMusicalPosition computeMusicalPositionFromPpq(
   const int32_t chainPos = chainLen > 1 ? (cycleCount % chainLen) : 0;
   const int32_t playingBank =
       chainMode >= 2 ? chainBankAt(chainMode, chainPos, selectedBank)
-                     : (chainMode == 1 ? 1 : (chainMode == 0 ? (selectedBank ? 1 : 0) : 0));
+                     : (selectedBank ? 1 : 0);
 
   out.stepIndex = foundStep;
   out.stepSampleCursor = cursorSamples;

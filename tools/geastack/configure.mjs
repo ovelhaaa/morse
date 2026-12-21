@@ -22,7 +22,9 @@ const BUILD_DIR = path.join(NATIVE_DIR, 'build');
 
 function which(cmd) {
   try {
-    return execFileSync('which', [cmd], { encoding: 'utf8' }).trim();
+    const locator = process.platform === 'win32' ? 'where' : 'which';
+    const out = execFileSync(locator, [cmd], { encoding: 'utf8' }).trim();
+    return out.split(/\r?\n/)[0]?.trim() || null;
   } catch {
     return null;
   }

@@ -132,8 +132,8 @@ int main(int argc, char** argv) {
     const int32_t lat = eng.latencySamples();
     eng.release();
     r.passed = prepOk && (lat == 0) && allFinite(outL) && allFinite(outR) && !eng.isPrepared() &&
-               std::strcmp(morse_vst3::kPluginVersion, "0.2.5") == 0;
-    r.detail = "version=0.2.5, latency=0 samples, clean release";
+               std::strcmp(morse_vst3::kPluginVersion, "0.2.6") == 0;
+    r.detail = "version=0.2.6, latency=0 samples, clean release";
     results.push_back(r);
   }
 
@@ -853,6 +853,9 @@ int main(int argc, char** argv) {
 
   // M2.5 P0 & P1 Regression Suites: S01-S12, P01-P10, H01-H16, A01-A10
   runM25CorrectnessTests(results);
+
+  // M2.6 Stabilization Regression Suite: B01-B12 (A/B bank selection, chains, quantize, save/restore)
+  runM26StabilizationTests(results);
 
   int passedCount = 0;
   for (const auto& r : results) {
