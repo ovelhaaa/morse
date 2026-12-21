@@ -842,6 +842,15 @@ const tagSuffix = outTag ? `-${outTag}` : '';
 const jsonOut = path.join(REPORTS_DIR, `parity-${suite}-${config}${tagSuffix}.json`);
 fs.writeFileSync(jsonOut, JSON.stringify(summary, null, 2) + '\n', 'utf8');
 
+// M2.0.2: Also record run-scoped manifest-backed artifact when --run-id or MORSE_RUN_ID is set
+const runIdArg = getArg('--run-id', process.env.MORSE_RUN_ID || '');
+if (runIdArg) {
+  const { buildRunMeta, writeRunArtifact } = await import('../geastack/run-context.mjs');
+  const meta = buildRunMeta({ runId: runIdArg, buildConfig: config });
+  const runPath = writeRunArtifact(meta, 'parity', `parity-${suite}-${config}.json`, summary);
+  console.log(`[parity] Run artifact -> ${path.relative(ROOT, runPath)}`);
+}
+
 const mdLines = [
   `# MORSE Parity Report (${suite.toUpperCase()} / ${config}${outTag ? ` / ${outTag}` : ''})`,
   '',

@@ -1,0 +1,680 @@
+{
+  "_runMeta": {
+    "runId": "m2-local-validation",
+    "timestamp": "2026-12-21T18:26:36.678Z",
+    "commitSha": "unavailable-no-git",
+    "dspSourceHash": "03091cd2ba466c1ccecd8d69fcbda4f7148b31450eb775982122be8e331b614f",
+    "geatscVersion": "1.0.101",
+    "cxxCompiler": "g++ (Debian 12.2.0-14+deb12u1) 12.2.0",
+    "flags": "-std=c++20 -O3 -DNDEBUG -fno-fast-math",
+    "buildConfig": "release"
+  },
+  "maxInstances": 0,
+  "testedInstances": 64,
+  "maxBlockFrames": 4096,
+  "theoreticalIoBufferBytesPerInstance": 65536,
+  "poolLimitEnforced": true,
+  "logicalIsolationPass": true,
+  "createDestroy100Cycles": {
+    "liveBytesBefore": 6037051,
+    "liveBytesAfter10": 6037051,
+    "liveBytesAfter50": 6037051,
+    "liveBytesAfter100": 6037051,
+    "unboundedGrowthDetected": false
+  },
+  "blockSizeComparison": [
+    {
+      "blockFrames": 128,
+      "theoreticalIoBytes": 2048,
+      "allocs": 61,
+      "allocBytes": 16316,
+      "liveDeltaBytes": 16316,
+      "retainedAfterDestroyBytes": 0
+    },
+    {
+      "blockFrames": 256,
+      "theoreticalIoBytes": 4096,
+      "allocs": 61,
+      "allocBytes": 18364,
+      "liveDeltaBytes": 18364,
+      "retainedAfterDestroyBytes": 0
+    },
+    {
+      "blockFrames": 512,
+      "theoreticalIoBytes": 8192,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460,
+      "retainedAfterDestroyBytes": 0
+    },
+    {
+      "blockFrames": 1024,
+      "theoreticalIoBytes": 16384,
+      "allocs": 61,
+      "allocBytes": 30652,
+      "liveDeltaBytes": 30652,
+      "retainedAfterDestroyBytes": 0
+    },
+    {
+      "blockFrames": 4096,
+      "theoreticalIoBytes": 65536,
+      "allocs": 61,
+      "allocBytes": 79804,
+      "liveDeltaBytes": 79804,
+      "retainedAfterDestroyBytes": 0
+    }
+  ],
+  "perInstanceCreation": [
+    {
+      "instance": 1,
+      "allocs": 70,
+      "allocBytes": 1039500,
+      "liveDeltaBytes": 1039500
+    },
+    {
+      "instance": 2,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 3,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 4,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 5,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 6,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 7,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 8,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 9,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 10,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 11,
+      "allocs": 62,
+      "allocBytes": 284604,
+      "liveDeltaBytes": 284604
+    },
+    {
+      "instance": 12,
+      "allocs": 62,
+      "allocBytes": 153532,
+      "liveDeltaBytes": 153532
+    },
+    {
+      "instance": 13,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 14,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 15,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 16,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 17,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 18,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 19,
+      "allocs": 68,
+      "allocBytes": 28556,
+      "liveDeltaBytes": 25508
+    },
+    {
+      "instance": 20,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 21,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 22,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 23,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 24,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 25,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 26,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 27,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 28,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 29,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 30,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 31,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 32,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 33,
+      "allocs": 62,
+      "allocBytes": 546748,
+      "liveDeltaBytes": 546748
+    },
+    {
+      "instance": 34,
+      "allocs": 62,
+      "allocBytes": 284604,
+      "liveDeltaBytes": 284604
+    },
+    {
+      "instance": 35,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 36,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 37,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 38,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 39,
+      "allocs": 90,
+      "allocBytes": 37188,
+      "liveDeltaBytes": 29908
+    },
+    {
+      "instance": 40,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 41,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 42,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 43,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 44,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 45,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 46,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 47,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 48,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 49,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 50,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 51,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 52,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 53,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 54,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 55,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 56,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 57,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 58,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 59,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 60,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 61,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 62,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 63,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    },
+    {
+      "instance": 64,
+      "allocs": 61,
+      "allocBytes": 22460,
+      "liveDeltaBytes": 22460
+    }
+  ],
+  "stages": [
+    {
+      "stage": "A_before_init",
+      "deltaAllocs": 0,
+      "deltaDeallocs": 0,
+      "deltaAllocBytes": 0,
+      "deltaFreeBytes": 0,
+      "deltaMaxSingle": 0,
+      "totalAllocs": 0,
+      "totalDeallocs": 0,
+      "cumAllocBytes": 0,
+      "cumFreeBytes": 0,
+      "liveBytes": 0,
+      "peakLiveBytes": 0,
+      "rssKb": 6296
+    },
+    {
+      "stage": "B_after_runtime_init",
+      "deltaAllocs": 173,
+      "deltaDeallocs": 101,
+      "deltaAllocBytes": 3831131,
+      "deltaFreeBytes": 4516,
+      "deltaMaxSingle": 2048000,
+      "totalAllocs": 173,
+      "totalDeallocs": 101,
+      "cumAllocBytes": 3831131,
+      "cumFreeBytes": 4516,
+      "liveBytes": 3826615,
+      "peakLiveBytes": 3826615,
+      "rssKb": 12316
+    },
+    {
+      "stage": "C_after_1_instance",
+      "deltaAllocs": 71,
+      "deltaDeallocs": 0,
+      "deltaAllocBytes": 1039531,
+      "deltaFreeBytes": 0,
+      "deltaMaxSingle": 262144,
+      "totalAllocs": 244,
+      "totalDeallocs": 101,
+      "cumAllocBytes": 4870662,
+      "cumFreeBytes": 4516,
+      "liveBytes": 4866146,
+      "peakLiveBytes": 4866146,
+      "rssKb": 13640
+    },
+    {
+      "stage": "D_after_2_instances",
+      "deltaAllocs": 62,
+      "deltaDeallocs": 0,
+      "deltaAllocBytes": 22491,
+      "deltaFreeBytes": 0,
+      "deltaMaxSingle": 2063,
+      "totalAllocs": 306,
+      "totalDeallocs": 101,
+      "cumAllocBytes": 4893153,
+      "cumFreeBytes": 4516,
+      "liveBytes": 4888637,
+      "peakLiveBytes": 4888637,
+      "rssKb": 13772
+    },
+    {
+      "stage": "E_after_4_instances",
+      "deltaAllocs": 62,
+      "deltaDeallocs": 0,
+      "deltaAllocBytes": 22491,
+      "deltaFreeBytes": 0,
+      "deltaMaxSingle": 2063,
+      "totalAllocs": 429,
+      "totalDeallocs": 101,
+      "cumAllocBytes": 4938104,
+      "cumFreeBytes": 4516,
+      "liveBytes": 4933588,
+      "peakLiveBytes": 4933588,
+      "rssKb": 13768
+    },
+    {
+      "stage": "F_after_8_instances",
+      "deltaAllocs": 62,
+      "deltaDeallocs": 0,
+      "deltaAllocBytes": 22491,
+      "deltaFreeBytes": 0,
+      "deltaMaxSingle": 2063,
+      "totalAllocs": 674,
+      "totalDeallocs": 101,
+      "cumAllocBytes": 5027975,
+      "cumFreeBytes": 4516,
+      "liveBytes": 5023459,
+      "peakLiveBytes": 5023459,
+      "rssKb": 13900
+    },
+    {
+      "stage": "G_after_16_instances",
+      "deltaAllocs": 62,
+      "deltaDeallocs": 0,
+      "deltaAllocBytes": 22491,
+      "deltaFreeBytes": 0,
+      "deltaMaxSingle": 2063,
+      "totalAllocs": 1165,
+      "totalDeallocs": 101,
+      "cumAllocBytes": 5600902,
+      "cumFreeBytes": 4516,
+      "liveBytes": 5596386,
+      "peakLiveBytes": 5596386,
+      "rssKb": 14424
+    },
+    {
+      "stage": "G2_after_32_instances",
+      "deltaAllocs": 62,
+      "deltaDeallocs": 0,
+      "deltaAllocBytes": 22491,
+      "deltaFreeBytes": 0,
+      "deltaMaxSingle": 2063,
+      "totalAllocs": 2149,
+      "totalDeallocs": 108,
+      "cumAllocBytes": 5966389,
+      "cumFreeBytes": 7564,
+      "liveBytes": 5958825,
+      "peakLiveBytes": 5958825,
+      "rssKb": 14824
+    },
+    {
+      "stage": "G3_after_64_instances",
+      "deltaAllocs": 62,
+      "deltaDeallocs": 0,
+      "deltaAllocBytes": 22491,
+      "deltaFreeBytes": 0,
+      "deltaMaxSingle": 2063,
+      "totalAllocs": 4133,
+      "totalDeallocs": 132,
+      "cumAllocBytes": 7486300,
+      "cumFreeBytes": 14844,
+      "liveBytes": 7471456,
+      "peakLiveBytes": 7471456,
+      "rssKb": 16272
+    },
+    {
+      "stage": "H_after_processing_all",
+      "deltaAllocs": 4,
+      "deltaDeallocs": 3,
+      "deltaAllocBytes": 2719,
+      "deltaFreeBytes": 1344,
+      "deltaMaxSingle": 1536,
+      "totalAllocs": 4137,
+      "totalDeallocs": 135,
+      "cumAllocBytes": 7489019,
+      "cumFreeBytes": 16188,
+      "liveBytes": 7472831,
+      "peakLiveBytes": 7473568,
+      "rssKb": 16272
+    },
+    {
+      "stage": "I_after_destroy_half",
+      "deltaAllocs": 1,
+      "deltaDeallocs": 1952,
+      "deltaAllocBytes": 31,
+      "deltaFreeBytes": 718720,
+      "deltaMaxSingle": 31,
+      "totalAllocs": 4138,
+      "totalDeallocs": 2087,
+      "cumAllocBytes": 7489050,
+      "cumFreeBytes": 734908,
+      "liveBytes": 6754142,
+      "peakLiveBytes": 7473568,
+      "rssKb": 16344
+    },
+    {
+      "stage": "J_after_destroy_all",
+      "deltaAllocs": 1,
+      "deltaDeallocs": 1952,
+      "deltaAllocBytes": 31,
+      "deltaFreeBytes": 718720,
+      "deltaMaxSingle": 31,
+      "totalAllocs": 4139,
+      "totalDeallocs": 4039,
+      "cumAllocBytes": 7489081,
+      "cumFreeBytes": 1453628,
+      "liveBytes": 6035453,
+      "peakLiveBytes": 7473568,
+      "rssKb": 16344
+    },
+    {
+      "stage": "K_after_recreate_all",
+      "deltaAllocs": 3906,
+      "deltaDeallocs": 1,
+      "deltaAllocBytes": 1440543,
+      "deltaFreeBytes": 1536,
+      "deltaMaxSingle": 3072,
+      "totalAllocs": 8045,
+      "totalDeallocs": 4040,
+      "cumAllocBytes": 8929624,
+      "cumFreeBytes": 1455164,
+      "liveBytes": 7474460,
+      "peakLiveBytes": 7474460,
+      "rssKb": 16344
+    },
+    {
+      "stage": "L_after_destroy_recreated",
+      "deltaAllocs": 1,
+      "deltaDeallocs": 3904,
+      "deltaAllocBytes": 31,
+      "deltaFreeBytes": 1437440,
+      "deltaMaxSingle": 31,
+      "totalAllocs": 8046,
+      "totalDeallocs": 7944,
+      "cumAllocBytes": 8929655,
+      "cumFreeBytes": 2892604,
+      "liveBytes": 6037051,
+      "peakLiveBytes": 7474460,
+      "rssKb": 16344
+    },
+    {
+      "stage": "M_after_100_create_destroy_cycles",
+      "deltaAllocs": 6101,
+      "deltaDeallocs": 6100,
+      "deltaAllocBytes": 7980434,
+      "deltaFreeBytes": 7980400,
+      "deltaMaxSingle": 16399,
+      "totalAllocs": 14147,
+      "totalDeallocs": 14044,
+      "cumAllocBytes": 16910089,
+      "cumFreeBytes": 10873004,
+      "liveBytes": 6037085,
+      "peakLiveBytes": 7474460,
+      "rssKb": 16344
+    }
+  ]
+}

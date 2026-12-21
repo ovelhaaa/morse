@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-21T18:41:24.167Z",
+  "run": {
+    "runId": "m2-local-validation",
+    "timestamp": "2026-12-21T18:15:06.425Z",
+    "commitSha": "unavailable-no-git",
+    "dspSourceHash": "03091cd2ba466c1ccecd8d69fcbda4f7148b31450eb775982122be8e331b614f",
+    "geatscVersion": "1.0.101",
+    "cxxCompiler": "g++ (Debian 12.2.0-14+deb12u1) 12.2.0",
+    "flags": "-std=c++20 -O3 -DNDEBUG -fno-fast-math",
+    "os": "linux 4.19.0-gvisor",
+    "arch": "x64",
+    "nodeVersion": "v22.24.0",
+    "buildConfig": "release"
+  },
+  "currentRunStatus": {
+    "parity": {
+      "status": "PASS",
+      "suite": "full",
+      "bitExact": 69,
+      "total": 69,
+      "failed": 0,
+      "layerBBitExact": 69,
+      "layerBChecked": 69,
+      "framesCompared": 4480926,
+      "driftPass": true
+    },
+    "allocTrace": {
+      "status": "PASS",
+      "rtAllocs": 0,
+      "rtDeallocs": 0,
+      "rtBytes": 0,
+      "traceOverflow": false,
+      "negativeFixturePassed": true
+    },
+    "concurrency": {
+      "status": "PASS",
+      "passedScenarios": 18,
+      "totalScenarios": 18,
+      "rtAllocs": 0
+    },
+    "bufferSafety": {
+      "status": "PASS",
+      "passedTests": 9,
+      "totalTests": 9
+    },
+    "pluginHost": {
+      "status": "PASS",
+      "passedTests": 25,
+      "totalTests": 25
+    },
+    "benchmarks": {
+      "status": "MEASURED",
+      "tag": "release-default",
+      "rounds": 5,
+      "scenariosMeasured": 7
+    }
+  },
+  "historicalComparisonBaseline": {
+    "label": "HISTORICAL_M1_AND_M1_5_SAME_HOST_ARCHIVE",
+    "sourceFile": "tools/parity/reports/m15-comparative-benchmarks.json",
+    "generatedAt": "2026-12-21T15:30:32.738Z",
+    "headline": {
+      "meteringOn_B01_us": {
+        "m1": 78.2585,
+        "m15": 6.163,
+        "manual": 3.2,
+        "speedupM1ToM15": 12.7,
+        "m1OverManual": 24.46,
+        "m15OverManual": 1.93
+      },
+      "meteringOff_B02_us": {
+        "m1": 76.685,
+        "m15": 4.7,
+        "manual": 2.626,
+        "speedupM1ToM15": 16.32,
+        "m1OverManual": 29.2,
+        "m15OverManual": 1.79
+      }
+    }
+  }
+}

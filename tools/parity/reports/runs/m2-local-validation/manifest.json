@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "runId": "m2-local-validation",
+  "timestamp": "2026-12-21T18:15:06.425Z",
+  "commitSha": "unavailable-no-git",
+  "dspSourceHash": "03091cd2ba466c1ccecd8d69fcbda4f7148b31450eb775982122be8e331b614f",
+  "geatscVersion": "1.0.101",
+  "cxxCompiler": "g++ (Debian 12.2.0-14+deb12u1) 12.2.0",
+  "flags": "-std=c++20 -O3 -DNDEBUG -fno-fast-math",
+  "os": "linux 4.19.0-gvisor",
+  "arch": "x64",
+  "nodeVersion": "v22.24.0",
+  "buildConfig": "release",
+  "artifacts": {
+    "allocTrace": {
+      "filename": "alloc-trace-release.json",
+      "writtenAt": "2026-12-21T18:15:06.658Z",
+      "dspSourceHash": "03091cd2ba466c1ccecd8d69fcbda4f7148b31450eb775982122be8e331b614f",
+      "buildConfig": "release"
+    },
+    "parity": {
+      "filename": "parity-full-release.json",
+      "writtenAt": "2026-12-21T18:15:22.369Z",
+      "dspSourceHash": "03091cd2ba466c1ccecd8d69fcbda4f7148b31450eb775982122be8e331b614f",
+      "buildConfig": "release"
+    },
+    "concurrency": {
+      "filename": "concurrency-release.json",
+      "writtenAt": "2026-12-21T18:26:36.676Z",
+      "dspSourceHash": "03091cd2ba466c1ccecd8d69fcbda4f7148b31450eb775982122be8e331b614f",
+      "buildConfig": "release"
+    },
+    "bufferSafety": {
+      "filename": "buffer-safety-release.json",
+      "writtenAt": "2026-12-21T18:26:36.677Z",
+      "dspSourceHash": "03091cd2ba466c1ccecd8d69fcbda4f7148b31450eb775982122be8e331b614f",
+      "buildConfig": "release"
+    },
+    "memoryProfile": {
+      "filename": "memory-profile-release.json",
+      "writtenAt": "2026-12-21T18:26:36.678Z",
+      "dspSourceHash": "03091cd2ba466c1ccecd8d69fcbda4f7148b31450eb775982122be8e331b614f",
+      "buildConfig": "release"
+    },
+    "pluginHostTests": {
+      "filename": "plugin-host-tests-release.json",
+      "writtenAt": "2026-12-21T18:34:57.138Z",
+      "dspSourceHash": "03091cd2ba466c1ccecd8d69fcbda4f7148b31450eb775982122be8e331b614f",
+      "buildConfig": "release"
+    },
+    "m2Benchmarks": {
+      "filename": "benchmarks-m2-release.json",
+      "writtenAt": "2026-12-21T18:37:49.869Z",
+      "dspSourceHash": "03091cd2ba466c1ccecd8d69fcbda4f7148b31450eb775982122be8e331b614f",
+      "buildConfig": "release"
+    }
+  }
+}

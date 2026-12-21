@@ -3,9 +3,16 @@
  * Builds MORSE native C++20 libraries & executables using either CMake (if configured)
  * or direct g++20 with GCC Precompiled Header (PCH) acceleration for gea_runtime.h.
  *
- * Usage:
- *   node tools/geastack/build.mjs [--config release|o2|debug|san] [--jobs N] [--clean]
- *     [--lto] [--gc-sections] [--out-subdir <name>] [--with-symbols]
+ * M2 Build Configurations:
+ *   --config release|o2|debug|asan|tsan|lsan|san
+ *   --compact            Enable GEA_RUNTIME_COMPACT_ALLOCATION=1 (multithreading preserved!)
+ *   --jobs N
+ *   --clean
+ *   --lto
+ *   --gc-sections
+ *   --out-subdir <name>
+ *   --with-symbols
+ *   --targets <comma-separated>
  */
 
 import { execFile, execFileSync } from 'node:child_process';
@@ -18,6 +25,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '../..');
 const NATIVE_DIR = path.join(ROOT, 'native');
+const PLUGIN_DIR = path.join(ROOT, 'plugin');
 const GEN_DIR = path.join(NATIVE_DIR, 'generated');
 const BUILD_ROOT = path.join(NATIVE_DIR, 'build');
 
@@ -27,27 +35,32 @@ function getArg(flag, fallback = null) {
   return fallback;
 }
 
-const config = (getArg('--config', 'release') || 'release').toLowerCase();
+const rawConfig = (getArg('--config', 'release') || 'release').toLowerCase();
+const config = rawConfig === 'san' ? 'asan' : rawConfig;
 const clean = process.argv.includes('--clean');
 const useLto = process.argv.includes('--lto');
 const useGcSections = process.argv.includes('--gc-sections');
+const useCompact = process.argv.includes('--compact');
 const withSymbols = process.argv.includes('--with-symbols');
 const emitLinkerMap = process.argv.includes('--linker-map');
-const outSubdir = getArg('--out-subdir', config);
+const defaultSubdir = useCompact ? `${config}-compact` : config;
+const outSubdir = getArg('--out-subdir', defaultSubdir);
 const defineArg = getArg('--define', '');
 const targetsArg = getArg('--targets', '');
 const selectedTargets = targetsArg
   ? new Set(targetsArg.split(',').map((s) => s.trim()).filter(Boolean))
   : null;
 
-const validConfigs = ['release', 'o2', 'debug', 'san'];
+const validConfigs = ['release', 'o2', 'debug', 'asan', 'tsan', 'lsan'];
 if (!validConfigs.includes(config)) {
-  console.error(`[native:build] Invalid --config "${config}". Expected one of: ${validConfigs.join(', ')}`);
+  console.error(`[native:build] Invalid --config "${rawConfig}". Expected one of: ${validConfigs.join(', ')}`);
   process.exit(1);
 }
 
+const isSanitizer = config === 'asan' || config === 'tsan' || config === 'lsan';
+
 const cpuCount = Math.max(1, os.cpus().length);
-const defaultJobs = config === 'san' || useLto ? 1 : Math.min(4, cpuCount);
+const defaultJobs = isSanitizer || useLto ? 1 : Math.min(2, cpuCount);
 const jobs = Math.max(1, Number(getArg('--jobs', String(defaultJobs))) || defaultJobs);
 
 const sourcesFile = path.join(GEN_DIR, 'geatsc-sources.txt');
@@ -59,27 +72,6 @@ if (!fs.existsSync(sourcesFile)) {
 const outDir = path.join(BUILD_ROOT, outSubdir);
 if (clean) {
   fs.rmSync(outDir, { recursive: true, force: true });
-}
-
-// If CMake is present and configured this build dir (and no direct-only flags requested), delegate to cmake --build.
-const cmakeCache = path.join(outDir, 'CMakeCache.txt');
-let hasCmake = false;
-if (!useLto && !useGcSections && !withSymbols) {
-  try {
-    execFileSync('which', ['cmake'], { stdio: 'ignore' });
-    hasCmake = fs.existsSync(cmakeCache);
-  } catch {
-    hasCmake = false;
-  }
-}
-
-if (hasCmake) {
-  console.log(`[native:build] Building via CMake (${config}, jobs=${jobs})...`);
-  execFileSync('cmake', ['--build', outDir, '--parallel', String(jobs)], {
-    cwd: ROOT,
-    stdio: 'inherit',
-  });
-  process.exit(0);
 }
 
 const objDir = path.join(outDir, 'obj');
@@ -105,9 +97,17 @@ const configFlags = {
     compile: ['-O0', '-g'],
     link: [],
   },
-  san: {
-    compile: ['-O1', '-g', '-fsanitize=address,undefined', '-fno-omit-frame-pointer'],
+  asan: {
+    compile: ['-O1', '-g1', '-fsanitize=address,undefined', '-fno-omit-frame-pointer'],
     link: ['-fsanitize=address,undefined'],
+  },
+  tsan: {
+    compile: ['-O1', '-g1', '-fsanitize=thread', '-fno-omit-frame-pointer'],
+    link: ['-fsanitize=thread'],
+  },
+  lsan: {
+    compile: ['-O1', '-g1', '-fsanitize=leak', '-fno-omit-frame-pointer'],
+    link: ['-fsanitize=leak'],
   },
 }[config];
 
@@ -121,7 +121,12 @@ if (useGcSections) {
   extraCompileOpt.push('-ffunction-sections', '-fdata-sections');
   extraLinkOpt.push('-Wl,--gc-sections');
 }
-if (withSymbols && config !== 'debug' && config !== 'san') {
+if (useCompact) {
+  // Compact allocation WITHOUT GEA_RUNTIME_SINGLE_THREADED: preserves thread_local
+  // DipCache/CycleState while returning allocations to OS immediately on destroy.
+  extraCompileOpt.push('-DGEA_RUNTIME_COMPACT_ALLOCATION=1');
+}
+if (withSymbols && config !== 'debug' && !isSanitizer) {
   extraCompileOpt.push('-g1', '-fno-omit-frame-pointer');
 }
 if (defineArg) {
@@ -189,7 +194,6 @@ function isUpToDate(outputPath, inputPaths) {
 
 const tTotal = performance.now();
 
-// Detect per-file/balanced (shared morse_native_entry.hpp) vs single-TU (gea_runtime.h only)
 const realHeaderPath = path.join(GEN_DIR, 'morse_native_entry.hpp');
 const realRuntimePath = path.join(GEN_DIR, 'gea_runtime.h');
 const isSingleTu = !fs.existsSync(realHeaderPath);
@@ -207,7 +211,6 @@ if (!fs.existsSync(pchWrapperPath) || fs.readFileSync(pchWrapperPath, 'utf8') !=
   fs.writeFileSync(pchWrapperPath, wrapperContent, 'utf8');
 }
 
-// GCC does not allow PCH with -flto in all versions; skip PCH cleanly when --lto is enabled.
 const usePch = !useLto;
 if (usePch) {
   if (!isUpToDate(pchGchPath, pchDeps)) {
@@ -280,7 +283,7 @@ if (!isUpToDate(adapterObj, adapterDeps)) {
 
 if (compileTasks.length > 0) {
   console.log(
-    `[native:build:${outSubdir}] Compiling ${compileTasks.length} translation units (jobs=${jobs}, singleTU=${isSingleTu}, lto=${useLto}, gc=${useGcSections})...`
+    `[native:build:${outSubdir}] Compiling ${compileTasks.length} translation units (jobs=${jobs}, singleTU=${isSingleTu}, compact=${useCompact}, lto=${useLto})...`
   );
   await runPool(compileTasks, jobs);
 }
@@ -300,70 +303,143 @@ const hostIncludeFlags = [
   path.join(NATIVE_DIR, 'benchmarks'),
 ];
 
-const wrapFlags =
-  config === 'san'
-    ? []
-    : ['-Wl,--wrap=malloc', '-Wl,--wrap=calloc', '-Wl,--wrap=realloc', '-Wl,--wrap=free'];
+const wrapFlags = isSanitizer
+  ? []
+  : ['-Wl,--wrap=malloc', '-Wl,--wrap=calloc', '-Wl,--wrap=realloc', '-Wl,--wrap=free'];
 
 const executables = [
   {
     name: 'morse_native_runner',
-    src: path.join(NATIVE_DIR, 'runner', 'morse_native_runner.cpp'),
+    sources: [path.join(NATIVE_DIR, 'runner', 'morse_native_runner.cpp')],
     extraCompile: [],
     extraLink: [],
+    linkDsp: true,
   },
   {
     name: 'morse_native_parity',
-    src: path.join(NATIVE_DIR, 'runner', 'morse_native_parity.cpp'),
+    sources: [path.join(NATIVE_DIR, 'runner', 'morse_native_parity.cpp')],
     extraCompile: [],
     extraLink: [],
+    linkDsp: true,
   },
   {
     name: 'morse_native_allocation_test',
-    src: path.join(NATIVE_DIR, 'allocation', 'morse_native_allocation_test.cpp'),
-    extraCompile: config === 'san' ? ['-DMORSE_ALLOC_NO_WRAP=1'] : [],
+    sources: [path.join(NATIVE_DIR, 'allocation', 'morse_native_allocation_test.cpp')],
+    extraCompile: isSanitizer ? ['-DMORSE_ALLOC_NO_WRAP=1'] : [],
     extraLink: wrapFlags,
+    linkDsp: true,
   },
   {
     name: 'morse_native_benchmark',
-    src: path.join(NATIVE_DIR, 'benchmarks', 'morse_native_benchmark.cpp'),
+    sources: [path.join(NATIVE_DIR, 'benchmarks', 'morse_native_benchmark.cpp')],
     extraCompile: [],
     extraLink: [],
+    linkDsp: true,
   },
   {
     name: 'morse_native_memory_profile',
-    src: path.join(NATIVE_DIR, 'allocation', 'morse_native_memory_profile.cpp'),
-    extraCompile: config === 'san' ? ['-DMORSE_ALLOC_NO_WRAP=1'] : [],
+    sources: [path.join(NATIVE_DIR, 'allocation', 'morse_native_memory_profile.cpp')],
+    extraCompile: isSanitizer ? ['-DMORSE_ALLOC_NO_WRAP=1'] : [],
     extraLink: wrapFlags,
+    linkDsp: true,
   },
   {
     name: 'morse_native_alloc_trace',
-    src: path.join(NATIVE_DIR, 'allocation', 'morse_native_alloc_trace.cpp'),
+    sources: [path.join(NATIVE_DIR, 'allocation', 'morse_native_alloc_trace.cpp')],
     extraCompile: [
-      ...(config === 'san' ? ['-DMORSE_ALLOC_NO_WRAP=1'] : []),
+      ...(isSanitizer ? ['-DMORSE_ALLOC_NO_WRAP=1'] : []),
       '-g1',
       '-fno-omit-frame-pointer',
     ],
     extraLink: ['-rdynamic', ...wrapFlags],
+    linkDsp: true,
+  },
+  {
+    name: 'morse_alloc_negative_fixture',
+    sources: [path.join(NATIVE_DIR, 'allocation', 'morse_alloc_negative_fixture.cpp')],
+    extraCompile: isSanitizer ? ['-DMORSE_ALLOC_NO_WRAP=1'] : [],
+    extraLink: wrapFlags,
+    linkDsp: false,
+  },
+  {
+    name: 'morse_native_concurrency_test',
+    sources: [path.join(NATIVE_DIR, 'tests', 'morse_native_concurrency_test.cpp')],
+    extraCompile: isSanitizer ? ['-DMORSE_ALLOC_NO_WRAP=1'] : [],
+    extraLink: wrapFlags,
+    linkDsp: true,
+  },
+  {
+    name: 'morse_native_buffer_safety_test',
+    sources: [path.join(NATIVE_DIR, 'tests', 'morse_native_buffer_safety_test.cpp')],
+    extraCompile: [],
+    extraLink: [],
+    linkDsp: true,
   },
 ];
+
+// Include plugin host test suite automatically once M2.2 plugin/ files exist
+const pluginHostTestSrc = path.join(PLUGIN_DIR, 'tests', 'HostSimulation.cpp');
+const pluginEngineSrc = path.join(PLUGIN_DIR, 'common', 'MorsePluginEngine.cpp');
+if (fs.existsSync(pluginHostTestSrc) && fs.existsSync(pluginEngineSrc)) {
+  const pluginSources = [
+    pluginEngineSrc,
+    pluginHostTestSrc,
+    path.join(PLUGIN_DIR, 'tests', 'PluginParity.cpp'),
+    path.join(PLUGIN_DIR, 'tests', 'PluginStateTests.cpp'),
+  ].filter((p) => fs.existsSync(p));
+  executables.push({
+    name: 'morse_plugin_host_tests',
+    sources: pluginSources,
+    extraCompile: [
+      '-I',
+      path.join(PLUGIN_DIR, 'common'),
+      '-I',
+      path.join(PLUGIN_DIR, 'vst3'),
+      '-I',
+      path.join(PLUGIN_DIR, 'tests'),
+      ...(isSanitizer ? ['-DMORSE_ALLOC_NO_WRAP=1'] : []),
+    ],
+    extraLink: wrapFlags,
+    linkDsp: true,
+  });
+}
+const pluginBenchSrc = path.join(PLUGIN_DIR, 'tests', 'PluginBenchmarks.cpp');
+if (fs.existsSync(pluginBenchSrc) && fs.existsSync(pluginEngineSrc)) {
+  executables.push({
+    name: 'morse_m2_benchmark',
+    sources: [pluginEngineSrc, pluginBenchSrc],
+    extraCompile: [
+      '-I',
+      path.join(PLUGIN_DIR, 'common'),
+      '-I',
+      path.join(PLUGIN_DIR, 'vst3'),
+    ],
+    extraLink: [],
+    linkDsp: true,
+  });
+}
 
 const filteredExes = selectedTargets
   ? executables.filter((e) => selectedTargets.has(e.name))
   : executables;
 
 const exeTasks = filteredExes.map((exe) => async () => {
-  const exeObj = path.join(objDir, `${exe.name}.o`);
+  const exeObjs = [];
+  for (const src of exe.sources) {
+    const base = path.basename(src, path.extname(src));
+    const obj = path.join(objDir, `${exe.name}_${base}.o`);
+    exeObjs.push(obj);
+    await runAsync(cxx, [
+      ...commonCompileFlags,
+      ...hostIncludeFlags,
+      ...exe.extraCompile,
+      '-c',
+      src,
+      '-o',
+      obj,
+    ]);
+  }
   const exeBin = path.join(binDir, exe.name);
-  await runAsync(cxx, [
-    ...commonCompileFlags,
-    ...hostIncludeFlags,
-    ...exe.extraCompile,
-    '-c',
-    exe.src,
-    '-o',
-    exeObj,
-  ]);
   const mapFlags =
     emitLinkerMap && exe.name === 'morse_native_benchmark'
       ? [`-Wl,-Map=${path.join(outDir, 'morse_native_benchmark.map')}`]
@@ -372,9 +448,8 @@ const exeTasks = filteredExes.map((exe) => async () => {
     ...configFlags.link,
     ...extraLinkOpt,
     ...mapFlags,
-    exeObj,
-    apiLib,
-    ...(isSingleTu ? [] : [geaLib]),
+    ...exeObjs,
+    ...(exe.linkDsp ? [apiLib, ...(isSingleTu ? [] : [geaLib])] : []),
     ...exe.extraLink,
     '-lm',
     '-lpthread',
@@ -394,6 +469,7 @@ const buildMeta = {
   jobs,
   compiler: cxx,
   singleTu: isSingleTu,
+  compactAllocation: useCompact,
   lto: useLto,
   gcSections: useGcSections,
   withSymbols,
@@ -401,7 +477,7 @@ const buildMeta = {
   pchUsed: usePch,
   durationSec: Number(totalSec),
   libraries: { geaLib: path.relative(ROOT, geaLib), apiLib: path.relative(ROOT, apiLib) },
-  binaries: executables.map((e) => path.relative(ROOT, path.join(binDir, e.name))),
+  binaries: filteredExes.map((e) => path.relative(ROOT, path.join(binDir, e.name))),
 };
 fs.writeFileSync(path.join(outDir, 'build_meta.json'), JSON.stringify(buildMeta, null, 2) + '\n');
 console.log(`[native:build:${outSubdir}] Build complete in ${totalSec}s -> native/build/${outSubdir}/bin/`);

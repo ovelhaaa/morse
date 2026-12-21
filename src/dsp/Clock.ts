@@ -311,6 +311,29 @@ export function clockRestartPattern(clock: Clock): void {
   clockSyncCurrentStepDuration(clock);
 }
 
+export function clockSetMusicalPosition(
+  clock: Clock,
+  stepIndex: number,
+  stepSampleCursor: number,
+  cycleCount: number
+): void {
+  const len = clock._length;
+  let safeStep = stepIndex | 0;
+  if (safeStep < 0) safeStep = 0;
+  if (safeStep >= len) safeStep = safeStep % len;
+  clock._currentStep = safeStep;
+  clockSyncCurrentStepDuration(clock);
+  const maxCursor = clock._currentStepDurSamples > 0 ? clock._currentStepDurSamples : 0;
+  let safeCursor = Number.isFinite(stepSampleCursor) ? stepSampleCursor : 0.0;
+  if (safeCursor < 0.0) safeCursor = 0.0;
+  if (maxCursor > 0.0 && safeCursor >= maxCursor) {
+    safeCursor = maxCursor - 1e-9;
+    if (safeCursor < 0.0) safeCursor = 0.0;
+  }
+  clock._stepSampleCursor = safeCursor;
+  clock._cycleCount = cycleCount >= 0 && Number.isFinite(cycleCount) ? Math.floor(cycleCount) : 0;
+}
+
 export function clockSetSampleRate(clock: Clock, sampleRate: number): void {
   const newSr = clamp(sampleRate, 8000, 384000);
   if (newSr === clock._sampleRate) return;

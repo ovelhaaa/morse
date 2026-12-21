@@ -1,0 +1,34 @@
+name: M2 Native & Plugin Benchmarks (Manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      rounds:
+        description: 'Number of benchmark rounds'
+        required: false
+        default: '5'
+
+jobs:
+  benchmarks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run native:generate
+      - name: Build release and release-compact benchmark binaries
+        run: |
+          node tools/geastack/build.mjs --config release --out-subdir release --jobs 2 --targets morse_m2_benchmark
+          node tools/geastack/build.mjs --config release --compact --out-subdir release-compact --jobs 2 --targets morse_m2_benchmark
+      - name: Run 5-round benchmarks (default vs compact)
+        run: |
+          mkdir -p tools/parity/reports/runs/bench-${{ github.run_id }}
+          ./native/build/release/bin/morse_m2_benchmark --rounds ${{ github.event.inputs.rounds || '5' }} --blocks 3000 --block-size 128 --tag release-default --json tools/parity/reports/runs/bench-${{ github.run_id }}/benchmarks-release.json
+          ./native/build/release-compact/bin/morse_m2_benchmark --rounds ${{ github.event.inputs.rounds || '5' }} --blocks 3000 --block-size 128 --tag release-compact --json tools/parity/reports/runs/bench-${{ github.run_id }}/benchmarks-compact.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: m2-benchmarks-${{ github.run_id }}
+          path: tools/parity/reports/runs/bench-${{ github.run_id }}/

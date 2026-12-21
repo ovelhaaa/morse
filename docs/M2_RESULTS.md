@@ -1,0 +1,25 @@
+# M2 Results — Consolidated Engineering Verdict & Per-Target Gate
+
+## 1. Executive Summary
+**M2 — Native Audio Plugin Foundation** successfully transformed MORSE's M1.5 GeaStack PoC into a production-structured native audio plugin architecture while preserving canonical TypeScript (`src/dsp/`) as the single DSP source of truth:
+- **M2.0 (Infrastructure & Regressions)**: Clean `package-lock.json` (`npm ci` verified), strict run-scoped reports (`manifest.json`), hard RT allocation regression gate + negative fixture (`3/3 PASS`), and Web UI bank editing vs playback separation (`26/26` Vitest tests PASS).
+- **M2.1 (Native Plugin Architecture & Validation)**: Eliminated `gSlots[16]`/`g_handle_pool[16]` with unbounded opaque `MorseInstance*` C ABI v2 handles; audited `gea_runtime.h` threading contract; verified **18/18** concurrency scenarios (`C01–C18`, up to 64 instances on 8 threads), **9/9** buffer/mono/chunking/denormal safety suites (`BS01–BS09`), **0 RT allocs / 0 RT deallocs**, **122× heap reduction** under `GEA_RUNTIME_COMPACT_ALLOCATION=1` (with multithreading intact!), and **69/69 Layer A + 69/69 Layer B `BIT_EXACT`** parity + `0.000e+0` 10-minute drift.
+- **M2.2 (Experimental VST3 Integration)**: Built complete `plugin/` stack (`MORSE` v`0.2.0`) over real GeaStack DSP (`morse_c_api.h`), auto-generated `MorseFactoryPresets.h` from canonical TS (`16` presets, `--check` verified), 19 stable parameters, exact Host Sync (alternating swing, odd lengths, chains, pre-roll, continuity guard, stop passthrough), zero-alloc sample-accurate automation, versioned `MRSE` binary state + CRC-32 + Web JSON round-trip, Steinberg VST3 processor/controller/factory wrapper (`plugin/vst3/`), `plugin/CMakeLists.txt` (pinned VST3 SDK `v3.7.12_build_20`), and **25/25 PASS** on `morse_plugin_host_tests` (`V01–V25`, including Layer C `16/16 BIT_EXACT`, Layer D `5/5 BIT_EXACT`, and `0` RT allocs across 400 full plugin blocks).
+- **M2.3 (Benchmarks, CI & Docs)**: Measured 5-round same-host benchmarks (`0.22–0.32% CPU` per instance; 64 instances on 1 thread = `19.2–21.5% CPU`), authored 6 modular `.github/workflows/*.yml` pipelines, and documented all 15 M2 engineering reports.
+
+## 2. Per-Target Classification Matrix (Strict Honesty)
+| Target | Classification | Rationale & Remaining Verification Conditions |
+|---|---|---|
+| **Web MORSE Application (React + AudioWorklet)** | **`GO`** | `npm ci`, `npm run lint`, `npm test` (`26/26`), `npm run build`, and M2.0.4 bank separation all verified locally. |
+| **Native C ABI v2 Library (`morse_c_api`, Linux GCC 12.2)** | **`CONDITIONAL GO`** | `69/69` Layer A/B `BIT_EXACT`, `18/18` concurrency, `9/9` buffer safety, `0` RT allocs, `0 B` leak across 100 cycles, `0.21–0.23% CPU`. Condition: execute full GeaStack-linked ASan+UBSan, LSan, and TSan in `.github/workflows/sanitizers.yml` (16 GiB CI runner). |
+| **Host-Agnostic Plugin Engine (`plugin/common`, `MorsePluginEngine`)** | **`CONDITIONAL GO`** | `25/25` (`V01–V25`) PASS, Layer C `16/16 BIT_EXACT`, Layer D `5/5 BIT_EXACT`, `0` RT allocs, pure-C++ common modules verified clean under both ASan+UBSan and TSan locally. Condition: full GeaStack-linked CI sanitizer pass. |
+| **Linux VST3 Binary (`MORSE.vst3`, GCC/Clang)** | **`UNVERIFIED`** | Source (`plugin/vst3/`), `plugin/CMakeLists.txt`, and `.github/workflows/plugin.yml` are complete and pinned to VST3 SDK `v3.7.12_build_20`, but CMake, Clang, and Steinberg VST3 SDK are not installed locally. Must build & pass Steinberg `validator` in CI. |
+| **Windows VST3 Binary (`MORSE.vst3`, MSVC)** | **`UNVERIFIED`** | Configured in `plugin/CMakeLists.txt` and `.github/workflows/plugin.yml` (`windows-latest`), not compiled or validated locally. |
+| **macOS VST3 / AU Universal Binary** | **`UNVERIFIED`** | Out of local test scope; `smtg_target_setup_universal_binary` wired in CMake, requires macOS CI runner & auval/validator. |
+| **Real Desktop DAW Host Validation** (Reaper, Bitwig, Ardour, Cubase, Live, FL, Logic) | **`UNVERIFIED`** | Simulated deterministically via `HostSimulation.cpp` (`V01–V25`), not yet loaded inside commercial/desktop DAW binaries. |
+| **Embedded MCU Firmware (Cortex-M / Daisy Seed / RP2040)** | **`NO-GO` (for current GeaStack C++ runtime)** | Explicitly deferred from M2; `gea_runtime.h` heap/refcount model (`39.8 KB` compact / `4.87 MB` default) and `.text` footprint (`1.17–1.87 MB`) remain unsuitable for bare-metal SRAM-constrained MCUs without a future GeaDSP no-heap emitter. |
+
+## 3. Recommended Next Step (M3 Roadmap)
+1. Trigger `.github/workflows/sanitizers.yml` and `.github/workflows/plugin.yml` on GitHub Actions to promote Full GeaStack Sanitizers and Linux/Windows `MORSE.vst3` (+ Steinberg `validator`) from `UNVERIFIED` to verified `GO`.
+2. Smoke-test the resulting `MORSE.vst3` artifacts inside real DAWs (Reaper, Bitwig, Ardour, Cubase) focusing on Host Sync loops, offline bounce, and multi-instance sessions.
+3. Begin **M3 — Native Plugin UI & Custom Editor** (bridging `AtomicTelemetryMailbox` and `TripleBuffer<MorseControlSnapshot>` to a native/WebView step-sequencer editor while keeping zero audio-thread coupling).

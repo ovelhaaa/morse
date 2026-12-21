@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { Clock } from '../dsp/Clock';
-import { MorseProcessor } from '../dsp/MorseProcessor';
+import {
+  MorseProcessor,
+  SCOPE_SIZE,
+  createMutableTelemetryBuffer,
+} from '../dsp/MorseProcessor';
 import {
   generateEuclideanRhythm,
   reversePatternSteps,
@@ -8,6 +12,11 @@ import {
   setStepTie,
 } from '../dsp/PatternEngine';
 import { FACTORY_PRESETS } from '../presets/factoryPresets';
+import {
+  resolveBankButtonClick,
+  resolveExplicitPlaybackBankAction,
+  resolvePresetLoadBankState,
+} from '../state/bankControl';
 import { createEmptySteps } from '../state/pattern';
 import {
   parseImportedPresetsJson,
@@ -794,5 +803,118 @@ describe('MORSE DSP & Preset Automated Validation Suite', () => {
       expect(dsp.sequencer.getChainPosition()).toBe(nextPos);
       expect(dsp.sequencer.getPlayingBank()).toBe(seq[nextPos]);
     }
+  });
+
+  // M2.0.4: Explicit separation between editingBank, playingBank, pendingBank, and chainPosition
+  it('M2-0-4: Editing inactive bank during active chain (AB/AABB/AAAB/ABBA) never interrupts chain progression', () => {
+    const chains: Array<{ mode: 'AB' | 'AABB' | 'AAAB' | 'ABBA'; seq: Array<'A' | 'B'> }> = [
+      { mode: 'AB', seq: ['A', 'B', 'A', 'B'] },
+      { mode: 'AABB', seq: ['A', 'A', 'B', 'B', 'A'] },
+      { mode: 'AAAB', seq: ['A', 'A', 'A', 'B', 'A'] },
+      { mode: 'ABBA', seq: ['A', 'B', 'B', 'A', 'A'] },
+    ];
+
+    for (const { mode, seq } of chains) {
+      const dsp = new MorseProcessor(48000);
+      dsp.applyParameters({
+        bpm: 120,
+        division: '1/16',
+        length: 4, // 24000 samples/cycle
+        chainMode: mode,
+        quantizeBankSwitch: true,
+      });
+      dsp.play();
+      dsp.snapSmoothers();
+
+      const observed: Array<'A' | 'B'> = [];
+      const observedPos: number[] = [];
+      const telem = createMutableTelemetryBuffer();
+      const sL = new Float32Array(SCOPE_SIZE);
+      const sR = new Float32Array(SCOPE_SIZE);
+
+      for (let cycle = 0; cycle < seq.length; cycle++) {
+        dsp.fillTelemetry(telem, sL, sR);
+        observed.push(telem.playingBank);
+        observedPos.push(telem.chainPosition);
+
+        // User clicks the INACTIVE bank in UI during active chain
+        const inactiveBank = telem.playingBank === 'A' ? 'B' : 'A';
+        const clickRes = resolveBankButtonClick(mode, inactiveBank, false);
+        expect(clickRes.editingBank).toBe(inactiveBank);
+        expect(clickRes.nextChainMode).toBeNull();
+        expect(clickRes.playbackSwitchTarget).toBeNull();
+
+        // Editing steps on the inactive bank must NOT affect playingBank/pendingBank/chainPosition
+        const edited = createEmptySteps(false);
+        edited[cycle % 4].enabled = true;
+        dsp.setPatternSteps(clickRes.editingBank, 'L', edited);
+        expect(dsp.sequencer.getPendingBank()).toBeNull();
+
+        runDcBlock(dsp, 24000, 128);
+      }
+
+      expect(observed).toEqual(seq);
+      expect(observedPos[0]).toBe(0);
+    }
+  });
+
+  it('M2-0-4: Explicit quantized switch, immediate switch, param changes during pending, transport restart, and preset load during chain', () => {
+    // 1. Explicit quantized switch during active chain
+    const dsp = new MorseProcessor(48000);
+    dsp.applyParameters({
+      bpm: 120,
+      division: '1/16',
+      length: 4,
+      chainMode: 'AABB',
+      quantizeBankSwitch: true,
+    });
+    dsp.play();
+    dsp.snapSmoothers();
+    runDcBlock(dsp, 12000, 128); // mid-cycle 0 (Bank A, chainPosition 0)
+    const quantReq = resolveExplicitPlaybackBankAction('B', true, false);
+    expect(quantReq.forceImmediate).toBe(false);
+    dsp.selectBank(quantReq.playbackSwitchTarget, quantReq.forceImmediate);
+    expect(dsp.sequencer.getPlayingBank()).toBe('A');
+    expect(dsp.sequencer.getPendingBank()).toBe('B');
+
+    // 2. Parameter updates during pending switch preserve pendingBank
+    dsp.applyParameters({ depth: 0.75, gate: 0.65, chainMode: 'AABB' });
+    expect(dsp.sequencer.getPendingBank()).toBe('B');
+
+    // Finish cycle -> switches to B and aligns chainPosition to 2
+    runDcBlock(dsp, 12000, 128);
+    expect(dsp.sequencer.getPlayingBank()).toBe('B');
+    expect(dsp.sequencer.getPendingBank()).toBeNull();
+    expect(dsp.sequencer.getChainPosition()).toBe(2);
+
+    // 3. Explicit immediate switch (quantize off or forceImmediate)
+    const immReq = resolveExplicitPlaybackBankAction('A', true, true);
+    expect(immReq.forceImmediate).toBe(true);
+    dsp.selectBank(immReq.playbackSwitchTarget, immReq.forceImmediate);
+    expect(dsp.sequencer.getPlayingBank()).toBe('A');
+    expect(dsp.sequencer.getPendingBank()).toBeNull();
+    expect(dsp.sequencer.getChainPosition()).toBe(0);
+
+    // 4. Transport restart preserves current bank & chainPosition while restarting step 0
+    runDcBlock(dsp, 54000, 128); // 2.25 cycles -> chainPosition 2 (B), step 1
+    expect(dsp.sequencer.getPlayingBank()).toBe('B');
+    expect(dsp.sequencer.getChainPosition()).toBe(2);
+    dsp.restartPattern();
+    expect(dsp.sequencer.clock.getCurrentStep()).toBe(0);
+    expect(dsp.sequencer.getPlayingBank()).toBe('B');
+    expect(dsp.sequencer.getChainPosition()).toBe(2);
+
+    // 5. Preset selection during active chain resolves bank state without spurious override
+    const chainPresetRes = resolvePresetLoadBankState('ABBA', true);
+    expect(chainPresetRes.editingBank).toBe('A');
+    expect(chainPresetRes.playbackSwitchTarget).toBeNull();
+    dsp.applyParameters({ chainMode: 'ABBA' });
+    expect(dsp.sequencer.getPlayingBank()).toBe('A');
+    expect(dsp.sequencer.getChainPosition()).toBe(0);
+
+    const bankBPresetRes = resolvePresetLoadBankState('B', false);
+    expect(bankBPresetRes.editingBank).toBe('B');
+    expect(bankBPresetRes.playbackSwitchTarget).toBe('B');
+    expect(bankBPresetRes.forceImmediate).toBe(true);
   });
 });

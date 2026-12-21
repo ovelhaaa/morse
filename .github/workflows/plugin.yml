@@ -1,0 +1,87 @@
+name: VST3 Experimental Plugin Build & Steinberg Validator
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/dsp/**'
+      - 'src/presets/**'
+      - 'native/adapter/**'
+      - 'plugin/**'
+      - '.github/workflows/plugin.yml'
+
+jobs:
+  vst3-linux:
+    name: VST3 Linux (GCC & Clang)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler:
+          - { name: gcc, cc: gcc, cxx: g++ }
+          - { name: clang, cc: clang, cxx: clang++ }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install Linux VST3 build dependencies
+        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build clang libx11-dev libxcb1-dev libxcb-util-dev libxcb-cursor-dev libxcb-keysyms1-dev libxcb-xkb-dev libxkbcommon-dev libxkbcommon-x11-dev libfontconfig1-dev libcairo2-dev libfreetype6-dev
+      - run: npm ci
+      - run: npm run m2:presets:check
+      - run: npm run native:generate
+      - name: Configure CMake with pinned Steinberg VST3 SDK v3.7.12_build_20
+        env:
+          CC: ${{ matrix.compiler.cc }}
+          CXX: ${{ matrix.compiler.cxx }}
+        run: |
+          cmake -S plugin -B build-vst3-${{ matrix.compiler.name }} -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DMORSE_BUILD_VST3=ON \
+            -DMORSE_BUILD_TESTS=ON \
+            -DMORSE_RUNTIME_COMPACT=ON \
+            -DMORSE_VST3_SDK_TAG=v3.7.12_build_20
+      - name: Build MORSE.vst3, validator, and host tests
+        run: cmake --build build-vst3-${{ matrix.compiler.name }} --parallel 2 --target MORSE validator morse_plugin_host_tests
+      - name: Run morse_plugin_host_tests (V01-V25)
+        run: ./build-vst3-${{ matrix.compiler.name }}/morse_plugin_host_tests
+      - name: Run Steinberg VST3 validator against MORSE.vst3
+        run: ./build-vst3-${{ matrix.compiler.name }}/bin/Release/validator ./build-vst3-${{ matrix.compiler.name }}/VST3/Release/MORSE.vst3
+      - name: Upload experimental Linux MORSE.vst3 bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: MORSE-vst3-linux-${{ matrix.compiler.name }}
+          path: build-vst3-${{ matrix.compiler.name }}/VST3/Release/MORSE.vst3
+
+  vst3-windows:
+    name: VST3 Windows (MSVC)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run m2:presets:check
+      - run: npm run native:generate
+      - name: Configure CMake (MSVC + pinned VST3 SDK v3.7.12_build_20)
+        run: |
+          cmake -S plugin -B build-vst3-msvc `
+            -DMORSE_BUILD_VST3=ON `
+            -DMORSE_BUILD_TESTS=ON `
+            -DMORSE_RUNTIME_COMPACT=ON `
+            -DMORSE_VST3_SDK_TAG=v3.7.12_build_20
+      - name: Build MORSE.vst3 and Steinberg validator
+        run: cmake --build build-vst3-msvc --config Release --parallel 2 --target MORSE validator morse_plugin_host_tests
+      - name: Run morse_plugin_host_tests
+        run: .\build-vst3-msvc\Release\morse_plugin_host_tests.exe
+      - name: Run Steinberg VST3 validator
+        run: .\build-vst3-msvc\bin\Release\validator.exe .\build-vst3-msvc\VST3\Release\MORSE.vst3
+      - name: Upload experimental Windows MORSE.vst3 bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: MORSE-vst3-windows-msvc
+          path: build-vst3-msvc/VST3/Release/MORSE.vst3

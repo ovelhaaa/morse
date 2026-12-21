@@ -8,12 +8,28 @@ extern "C" {
 #endif
 
 /**
- * Experimental C ABI wrapper over GeaStack-generated MORSE DSP (M1 PoC).
- * Designed to isolate future C++ / VST3 / host integrations from GeaStack's
+ * MORSE Native C ABI v2 over GeaStack-generated C++20 DSP (M2 Plugin Foundation).
+ *
+ * Isolates hosts, plugins (VST3/CLAP/AU), and native harnesses from GeaStack's
  * internal AST-mangled symbols and runtime header (`gea_runtime.h`).
+ *
+ * Threading contract:
+ * - `morse_runtime_init()` is thread-safe (`std::call_once`).
+ * - Each `MorseInstance*` (`MorseDspHandle*`) is an independent, self-contained
+ *   opaque instance handle with no shared mutable DSP state and no arbitrary
+ *   16-instance ceiling (`morse_max_instances() == 0` means unbounded).
+ * - Disjoint instances may be processed concurrently on independent audio
+ *   threads without locking.
+ * - A single `MorseInstance*` MUST NOT be mutated or processed concurrently by
+ *   two threads at the same time (single-owner / serialized per-instance rule).
+ *   Host/UI parameter & pattern changes must cross a lock-free boundary and be
+ *   applied on the owning audio thread before `morse_process_block()`.
  */
 
+#define MORSE_C_API_VERSION 2
+
 typedef struct MorseDspHandle MorseDspHandle;
+typedef MorseDspHandle MorseInstance;
 
 /* Numeric parameter identifiers matching tools/geastack/morse_native_entry.ts */
 enum MorseParamId {
@@ -38,19 +54,44 @@ enum MorseParamId {
   MORSE_PARAM_METERING_MODE = 18
 };
 
-/* Runtime lifecycle */
+/* POD telemetry snapshot for lock-free audio->UI publication */
+typedef struct MorseTelemetrySnapshot {
+  int32_t step_index;
+  double step_phase;
+  double cycle_progress;
+  int32_t playing_bank;
+  int32_t pending_bank;
+  int32_t chain_position;
+  int32_t cycle_count;
+  int32_t transport_state;
+  double in_peak_l;
+  double in_peak_r;
+  double in_rms_l;
+  double in_rms_r;
+  double out_peak_l;
+  double out_peak_r;
+  double out_rms_l;
+  double out_rms_r;
+  double env_l;
+  double env_r;
+} MorseTelemetrySnapshot;
+
+/* Runtime lifecycle & capabilities */
 void morse_runtime_init(void);
 int morse_runtime_is_initialized(void);
-int morse_max_instances(void);
+int morse_abi_version(void);
+int morse_max_instances(void); /* 0 = unlimited opaque handles */
 int morse_max_block_frames(void);
+int32_t morse_get_latency_samples(void); /* 0 = zero algorithmic latency */
 
-/* Instance lifecycle */
+/* Instance lifecycle (non-RT host thread) */
 MorseDspHandle* morse_create(double sample_rate);
 MorseDspHandle* morse_create_with_block_size(double sample_rate, int32_t max_block_frames);
 int32_t morse_instance_max_block_frames(MorseDspHandle* handle);
+double morse_get_sample_rate(MorseDspHandle* handle);
 void morse_destroy(MorseDspHandle* handle);
 
-/* Transport & state control */
+/* Transport & state control (audio thread / serialized owner) */
 void morse_reset(MorseDspHandle* handle);
 void morse_restart(MorseDspHandle* handle);
 void morse_play(MorseDspHandle* handle);
@@ -61,7 +102,17 @@ void morse_release_panic(MorseDspHandle* handle);
 void morse_snap_smoothers(MorseDspHandle* handle);
 void morse_select_bank(MorseDspHandle* handle, int bank_index, int force_immediate);
 
-/* Parameters & patterns */
+/* Host Sync positioning hook (zero-alloc, called on discontinuity/seek/loop) */
+void morse_set_musical_position(
+  MorseDspHandle* handle,
+  int32_t step_index,
+  double step_sample_cursor,
+  int32_t cycle_count,
+  int32_t playing_bank_id,
+  int32_t chain_position
+);
+
+/* Parameters & patterns (audio thread / serialized owner) */
 void morse_set_parameter(MorseDspHandle* handle, int param_id, double value);
 void morse_set_step(
   MorseDspHandle* handle,
@@ -76,11 +127,11 @@ void morse_set_step(
 );
 void morse_clear_bank_channel(MorseDspHandle* handle, int bank_index, int channel_index);
 
-/* Audio processing:
- * - morse_process_block copies caller buffers <-> GeaStack TypedArray internal buffers
- *   (handles arbitrary block sizes via chunking at MORSE_MAX_BLOCK_FRAMES).
- * - morse_get_*_buffer + morse_process_internal_buffers allow zero-copy access to the
- *   slot's pre-allocated internal Float32 buffers for benchmarking pure DSP vs copy overhead.
+/* Audio processing (hard real-time safe: 0 allocs, 0 locks, FTZ/DAZ guarded):
+ * - Supports mono-to-mono (in_r == NULL, out_r == NULL),
+ *   mono-to-stereo (in_r == NULL, out_r != NULL -> duplicates in_l to right input matching TS),
+ *   stereo-to-stereo, in-place (in_l == out_l / in_r == out_r), and arbitrary block sizes
+ *   (chunked safely at instance max_block_frames without losing clock/envelope continuity).
  */
 void morse_process_block(
   MorseDspHandle* handle,
@@ -98,7 +149,9 @@ void morse_process_internal_buffers(MorseDspHandle* handle, int32_t frames);
 
 /* Telemetry & state queries */
 void morse_fill_telemetry(MorseDspHandle* handle);
+void morse_get_telemetry_snapshot(MorseDspHandle* handle, MorseTelemetrySnapshot* out_snapshot);
 int32_t morse_get_current_step(MorseDspHandle* handle);
+double morse_get_step_sample_cursor(MorseDspHandle* handle);
 double morse_get_step_phase(MorseDspHandle* handle);
 int32_t morse_get_cycle_count(MorseDspHandle* handle);
 int32_t morse_get_playing_bank(MorseDspHandle* handle);
@@ -107,7 +160,9 @@ int32_t morse_get_chain_position(MorseDspHandle* handle);
 double morse_get_cycle_progress(MorseDspHandle* handle);
 int32_t morse_get_transport_state(MorseDspHandle* handle);
 double morse_get_telemetry_in_peak_l(MorseDspHandle* handle);
+double morse_get_telemetry_in_peak_r(MorseDspHandle* handle);
 double morse_get_telemetry_out_peak_l(MorseDspHandle* handle);
+double morse_get_telemetry_out_peak_r(MorseDspHandle* handle);
 double morse_get_telemetry_env_l(MorseDspHandle* handle);
 double morse_get_telemetry_env_r(MorseDspHandle* handle);
 

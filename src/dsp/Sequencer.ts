@@ -7,6 +7,7 @@ import {
   clockSetBpm,
   clockSetDivisionIndex,
   clockSetLength,
+  clockSetMusicalPosition,
   clockSetSwing,
 } from './Clock';
 import {
@@ -396,6 +397,28 @@ export function sequencerReset(seq: Sequencer): void {
   clockReset(seq.clock);
   seq._chainPosition = 0;
   seq._playingBank = seq._chainSeq0;
+  seq._pendingBank = -1;
+}
+
+export function sequencerSetMusicalPosition(
+  seq: Sequencer,
+  stepIndex: number,
+  stepSampleCursor: number,
+  cycleCount: number,
+  playingBankId: number,
+  chainPosition: number
+): void {
+  clockSetMusicalPosition(seq.clock, stepIndex, stepSampleCursor, cycleCount);
+  const chainLen = seq._chainLength > 0 ? seq._chainLength : 1;
+  let safePos = chainPosition | 0;
+  if (safePos < 0) safePos = 0;
+  if (safePos >= chainLen) safePos = safePos % chainLen;
+  seq._chainPosition = safePos;
+  if (playingBankId === 0 || playingBankId === 1) {
+    seq._playingBank = playingBankId;
+  } else {
+    seq._playingBank = getSequencerChainBankAt(seq, safePos);
+  }
   seq._pendingBank = -1;
 }
 

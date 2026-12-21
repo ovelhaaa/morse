@@ -81,5 +81,30 @@ npm run native:benchmark  # Run GeaStack vs manual C++20 reference benchmarks
 npm run native:audit      # Run static codegen, precision, binary footprint & sanitizer audit
 ```
 
-See [`docs/M1_RESULTS.md`](docs/M1_RESULTS.md) for the consolidated engineering verdict across desktop, VST3, WebAssembly, and embedded MCU targets (along with `docs/M1_BASELINE.md`, `docs/M1_GEASTACK.md`, `docs/M1_PARITY.md`, `docs/M1_REALTIME_AUDIT.md`, `docs/M1_BENCHMARKS.md`, and `docs/GEADSP_RESEARCH_NOTES.md`).
+See [`docs/M1_RESULTS.md`](docs/M1_RESULTS.md) for M1 results, [`docs/M1_5_RESULTS.md`](docs/M1_5_RESULTS.md) for the M1.5 optimization lab, and [`docs/M2_RESULTS.md`](docs/M2_RESULTS.md) for the M2 native plugin foundation verdict.
+
+## M2 — Native Audio Plugin Foundation & Experimental VST3 (`plugin/`)
+
+M2 builds a host-agnostic native audio plugin engine (`plugin/common/`) and experimental Steinberg VST3 wrapper (`plugin/vst3/`, `MORSE` v`0.2.0`) directly on top of the **real GeaStack-generated C++20 DSP** (`morse_c_api.h` v2 with unbounded opaque `MorseInstance*` handles — zero Node.js runtime dependency, zero manual DSP reimplementation):
+
+- **Canonical Single Source of Truth**: `src/dsp/` generates `native/generated/` via `@geastack/compiler@1.0.101`, and `src/presets/factoryPresets.ts` auto-generates `plugin/common/MorseFactoryPresets.h` (verified in CI via `npm run m2:presets:check`).
+- **Real-Time Safety & Concurrency**: Verified `0` RT allocations / `0` RT deallocations across all 11 DSP RT phases (`morse_native_alloc_trace` + negative self-test) and 400 full plugin host blocks (`V25`), `18/18` concurrency scenarios (`C01–C18`, up to 64 instances across 8 threads), `9/9` buffer/mono/chunking/denormal suites (`BS01–BS09`), and **122× smaller 1-instance heap** under `-DGEA_RUNTIME_COMPACT_ALLOCATION=1` with full multithreading preserved.
+- **Four-Layer Bit-Exact Parity**: `69/69` Layer A & B `BIT_EXACT` (`0.000e+0` 10-min drift), `16/16` Layer C `BIT_EXACT` (standalone vs `MorsePluginEngine`), and `5/5` Layer D `BIT_EXACT` (host-simulated blocks, mono, mid-block automation, continuous Host Sync, bypass).
+- **Plugin Features**: 19 stable numeric parameters (`100..118`), DAW Host Sync (exact alternating swing, odd lengths, A/B chains, seek, loop, negative PPQ pre-roll, continuity guard, stop passthrough), zero-alloc sample-accurate automation (`256` events/block), versioned `MRSE` binary state with CRC-32, and Web MORSE JSON preset round-trip.
+
+```bash
+npm run m2:presets:check  # Verify plugin/common/MorseFactoryPresets.h matches canonical TS
+npm run native:generate   # Transpile canonical src/dsp/ -> native/generated/ (C++20)
+npm run m2:build:compact  # Build compact-allocation release binaries (recommended plugin default)
+npm run m2:alloc:check    # Run hard RT allocation regression gate + negative fixture
+npm run m2:concurrency    # Run 18-scenario multi-instance/multi-thread concurrency suite (C01-C18)
+npm run m2:buffer-safety  # Run mono, in-place, chunking, denormal & SR matrix suite (BS01-BS09)
+npm run m2:plugin:test    # Run 25-scenario plugin host simulation, Layer C/D parity & 0-alloc RT (V01-V25)
+npm run m2:benchmark      # Run 5-round M2.3 plugin & C ABI scaling benchmarks
+```
+
+**Honest Current Limitations (M2)**:
+- Compiled `MORSE.vst3` bundles (Linux GCC/Clang, Windows MSVC), Steinberg `validator` execution, real desktop DAW host testing, and full GeaStack-linked ASan/UBSan/TSan/LSan runs are wired in `.github/workflows/plugin.yml` and `.github/workflows/sanitizers.yml` and remain **`UNVERIFIED`** in this local container (which lacks CMake, Clang, Steinberg VST3 SDK, and 16 GiB RAM/time budget for full 11-TU sanitizer builds). Pure-C++ plugin common modules (`MorseHostSync`, `MorseAutomation`, `MorsePluginState`, `MorseAtomicSnapshot`, `MorseParameterDefinitions`) passed both ASan+UBSan and TSan locally with zero warnings.
+- See [`docs/M2_BUILD.md`](docs/M2_BUILD.md), [`docs/M2_VST3.md`](docs/M2_VST3.md), [`docs/M2_BENCHMARKS.md`](docs/M2_BENCHMARKS.md), and [`docs/M2_RESULTS.md`](docs/M2_RESULTS.md) for complete documentation.
+
 

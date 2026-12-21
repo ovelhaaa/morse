@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "runId": "m2-local-validation-compact",
+  "timestamp": "2026-12-21T18:26:36.680Z",
+  "commitSha": "unavailable-no-git",
+  "dspSourceHash": "03091cd2ba466c1ccecd8d69fcbda4f7148b31450eb775982122be8e331b614f",
+  "geatscVersion": "1.0.101",
+  "cxxCompiler": "g++ (Debian 12.2.0-14+deb12u1) 12.2.0",
+  "flags": "-std=c++20 -O3 -DNDEBUG -DGEA_RUNTIME_COMPACT_ALLOCATION=1 -fno-fast-math",
+  "os": "linux 4.19.0-gvisor",
+  "arch": "x64",
+  "nodeVersion": "v22.24.0",
+  "buildConfig": "release-compact",
+  "artifacts": {
+    "concurrency": {
+      "filename": "concurrency-compact.json",
+      "writtenAt": "2026-12-21T18:26:36.693Z",
+      "dspSourceHash": "03091cd2ba466c1ccecd8d69fcbda4f7148b31450eb775982122be8e331b614f",
+      "buildConfig": "release-compact"
+    },
+    "allocTrace": {
+      "filename": "alloc-trace-compact.json",
+      "writtenAt": "2026-12-21T18:26:36.694Z",
+      "dspSourceHash": "03091cd2ba466c1ccecd8d69fcbda4f7148b31450eb775982122be8e331b614f",
+      "buildConfig": "release-compact"
+    },
+    "memoryProfile": {
+      "filename": "memory-profile-compact.json",
+      "writtenAt": "2026-12-21T18:26:36.694Z",
+      "dspSourceHash": "03091cd2ba466c1ccecd8d69fcbda4f7148b31450eb775982122be8e331b614f",
+      "buildConfig": "release-compact"
+    },
+    "pluginHostTests": {
+      "filename": "plugin-host-tests-compact.json",
+      "writtenAt": "2026-12-21T18:34:57.152Z",
+      "dspSourceHash": "03091cd2ba466c1ccecd8d69fcbda4f7148b31450eb775982122be8e331b614f",
+      "buildConfig": "release-compact"
+    },
+    "m2Benchmarks": {
+      "filename": "benchmarks-m2-compact.json",
+      "writtenAt": "2026-12-21T18:37:49.883Z",
+      "dspSourceHash": "03091cd2ba466c1ccecd8d69fcbda4f7148b31450eb775982122be8e331b614f",
+      "buildConfig": "release-compact"
+    }
+  }
+}

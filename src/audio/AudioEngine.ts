@@ -52,7 +52,7 @@ export class AudioEngine {
   private cachedInputGainDb = 0;
   private cachedSource: AudioSourceType = 'synth';
   private cachedPatterns: Record<string, Step[]> = {};
-  private cachedBank: PatternBankId = 'A';
+  private cachedBank: PatternBankId | null = null;
 
   private readonly telemetryListeners = new Set<TelemetryListener>();
   private readonly statusListeners = new Set<StatusListener>();
@@ -64,6 +64,7 @@ export class AudioEngine {
     cycleProgress: 0,
     playingBank: 'A',
     pendingBank: null,
+    chainPosition: 0,
     cycleCount: 0,
     transportState: 'stopped',
     inPeakL: 0,
@@ -258,11 +259,13 @@ export class AudioEngine {
         const [bank, channel] = key.split(':') as [PatternBankId, 'L' | 'R'];
         workletNode.port.postMessage({ type: 'pattern', bank, channel, steps });
       }
-      workletNode.port.postMessage({
-        type: 'selectBank',
-        bank: this.cachedBank,
-        forceImmediate: true,
-      });
+      if (this.cachedBank !== null) {
+        workletNode.port.postMessage({
+          type: 'selectBank',
+          bank: this.cachedBank,
+          forceImmediate: true,
+        });
+      }
 
       if (ctx.state === 'suspended') {
         await ctx.resume();
@@ -316,6 +319,7 @@ export class AudioEngine {
 
   public stop(): void {
     this.lastCycleCount = -1;
+    this.cachedBank = null;
     this.workletNode?.port.postMessage({ type: 'transport', action: 'stop' });
   }
 

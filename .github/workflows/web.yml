@@ -1,0 +1,29 @@
+name: Web Application (TS, Vitest, Vite)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  web-ci:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - name: Clean install via package-lock.json
+        run: npm ci
+      - name: TypeScript typecheck
+        run: npm run lint
+      - name: Run canonical DSP & bank-state Vitest suite
+        run: npm test
+      - name: Production Vite bundle build
+        run: npm run build
+      - name: Verify factory presets C++ header matches canonical TypeScript
+        run: npm run m2:presets:check

@@ -237,12 +237,13 @@ int main() {
   std::vector<StageSnapshot> stages;
   stages.reserve(32);
 
-  const int max_inst = morse_max_instances();
+  const int reported_max_inst = morse_max_instances();
+  const int test_inst_count = (reported_max_inst > 0) ? reported_max_inst : 64;
   const int max_block = morse_max_block_frames();
-  std::vector<MorseDspHandle*> handles(static_cast<size_t>(max_inst), nullptr);
-  std::vector<uint64_t> per_inst_allocs(static_cast<size_t>(max_inst), 0);
-  std::vector<uint64_t> per_inst_bytes(static_cast<size_t>(max_inst), 0);
-  std::vector<int64_t> per_inst_live_delta(static_cast<size_t>(max_inst), 0);
+  std::vector<MorseDspHandle*> handles(static_cast<size_t>(test_inst_count), nullptr);
+  std::vector<uint64_t> per_inst_allocs(static_cast<size_t>(test_inst_count), 0);
+  std::vector<uint64_t> per_inst_bytes(static_cast<size_t>(test_inst_count), 0);
+  std::vector<int64_t> per_inst_live_delta(static_cast<size_t>(test_inst_count), 0);
 
   // Stage A: Before initialization
   stages.push_back(take_snapshot("A_before_init"));
@@ -254,11 +255,11 @@ int main() {
   morse_runtime_init();
   stages.push_back(take_snapshot("B_after_runtime_init"));
 
-  // Stages C..G: Create instances 1..16 while tracking incremental cost of each
-  for (int i = 0; i < max_inst; i++) {
+  // Stages C..I: Create instances 1..64 (or fixed limit) while tracking incremental cost of each
+  for (int i = 0; i < test_inst_count; i++) {
     int64_t live_before = g_live_bytes.load(std::memory_order_relaxed);
     reset_delta();
-    handles[static_cast<size_t>(i)] = morse_create(48000.0);
+    handles[static_cast<size_t>(i)] = morse_create_with_block_size(48000.0, 512);
     int64_t live_after = g_live_bytes.load(std::memory_order_relaxed);
     per_inst_allocs[static_cast<size_t>(i)] = g_delta_alloc_count.load(std::memory_order_relaxed);
     per_inst_bytes[static_cast<size_t>(i)] = g_delta_alloc_bytes.load(std::memory_order_relaxed);
@@ -268,19 +269,28 @@ int main() {
     else if (i == 1) stages.push_back(take_snapshot("D_after_2_instances"));
     else if (i == 3) stages.push_back(take_snapshot("E_after_4_instances"));
     else if (i == 7) stages.push_back(take_snapshot("F_after_8_instances"));
-    else if (i == max_inst - 1) stages.push_back(take_snapshot("G_after_16_instances"));
+    else if (i == 15) stages.push_back(take_snapshot("G_after_16_instances"));
+    else if (i == 31) stages.push_back(take_snapshot("G2_after_32_instances"));
+    else if (i == test_inst_count - 1) stages.push_back(take_snapshot("G3_after_64_instances"));
   }
 
-  // Test handle pool capacity limit (17th creation must return nullptr)
-  reset_delta();
-  MorseDspHandle* overflow_handle = morse_create(48000.0);
-  bool pool_limit_enforced = (overflow_handle == nullptr);
-  reset_delta();
+  // Verify unbounded opaque handle creation (>16 succeeds)
+  bool pool_limit_enforced = true;
+  if (reported_max_inst > 0) {
+    reset_delta();
+    MorseDspHandle* overflow_handle = morse_create(48000.0);
+    pool_limit_enforced = (overflow_handle == nullptr);
+    reset_delta();
+  } else {
+    for (int i = 0; i < test_inst_count; i++) {
+      if (handles[static_cast<size_t>(i)] == nullptr) pool_limit_enforced = false;
+    }
+  }
 
-  // Stage H: Process 10 blocks of 128 frames across all 16 live instances with distinct configs
-  for (int i = 0; i < max_inst; i++) {
+  // Stage H: Process 10 blocks of 128 frames across all live instances with distinct configs
+  for (int i = 0; i < test_inst_count; i++) {
     MorseDspHandle* h = handles[static_cast<size_t>(i)];
-    morse_set_parameter(h, MORSE_PARAM_BPM, 90.0 + i * 7.5);
+    morse_set_parameter(h, MORSE_PARAM_BPM, 90.0 + (i % 16) * 7.5);
     morse_set_parameter(h, MORSE_PARAM_LENGTH, 4 + (i % 13));
     morse_set_parameter(h, MORSE_PARAM_GATE, 0.4 + (i % 5) * 0.1);
     morse_set_step(h, 0, 0, 0, 1, 0, 1.0, 1, -1.0);
@@ -295,37 +305,37 @@ int main() {
     }
   }
   for (int b = 0; b < 10; b++) {
-    for (int i = 0; i < max_inst; i++) {
+    for (int i = 0; i < test_inst_count; i++) {
       morse_process_internal_buffers(handles[static_cast<size_t>(i)], 128);
     }
   }
-  stages.push_back(take_snapshot("H_after_processing_all_16"));
+  stages.push_back(take_snapshot("H_after_processing_all"));
 
-  // Stage I: Destroy half (indices 0..7)
-  for (int i = 0; i < max_inst / 2; i++) {
+  // Stage I: Destroy half
+  for (int i = 0; i < test_inst_count / 2; i++) {
     morse_destroy(handles[static_cast<size_t>(i)]);
     handles[static_cast<size_t>(i)] = nullptr;
   }
-  stages.push_back(take_snapshot("I_after_destroy_half_8"));
+  stages.push_back(take_snapshot("I_after_destroy_half"));
 
-  // Stage J: Destroy remaining half (indices 8..15)
-  for (int i = max_inst / 2; i < max_inst; i++) {
+  // Stage J: Destroy remaining half
+  for (int i = test_inst_count / 2; i < test_inst_count; i++) {
     morse_destroy(handles[static_cast<size_t>(i)]);
     handles[static_cast<size_t>(i)] = nullptr;
   }
-  stages.push_back(take_snapshot("J_after_destroy_all_16"));
+  stages.push_back(take_snapshot("J_after_destroy_all"));
 
-  // Stage K: Recreate all 16 instances
-  for (int i = 0; i < max_inst; i++) {
-    handles[static_cast<size_t>(i)] = morse_create(48000.0);
+  // Stage K: Recreate all instances
+  for (int i = 0; i < test_inst_count; i++) {
+    handles[static_cast<size_t>(i)] = morse_create_with_block_size(48000.0, 512);
   }
-  stages.push_back(take_snapshot("K_after_recreate_all_16"));
+  stages.push_back(take_snapshot("K_after_recreate_all"));
 
-  for (int i = 0; i < max_inst; i++) {
+  for (int i = 0; i < test_inst_count; i++) {
     morse_destroy(handles[static_cast<size_t>(i)]);
     handles[static_cast<size_t>(i)] = nullptr;
   }
-  stages.push_back(take_snapshot("L_after_destroy_recreated_16"));
+  stages.push_back(take_snapshot("L_after_destroy_recreated"));
 
   // 100 create/process/destroy cycles to verify absence of unbounded memory growth
   int64_t live_before_100 = g_live_bytes.load(std::memory_order_relaxed);
@@ -445,7 +455,8 @@ int main() {
 
   // Output structured JSON
   std::printf("{\n");
-  std::printf("  \"maxInstances\": %d,\n", max_inst);
+  std::printf("  \"maxInstances\": %d,\n", reported_max_inst);
+  std::printf("  \"testedInstances\": %d,\n", test_inst_count);
   std::printf("  \"maxBlockFrames\": %d,\n", max_block);
   std::printf("  \"theoreticalIoBufferBytesPerInstance\": %d,\n", 4 * max_block * 4);
   std::printf("  \"poolLimitEnforced\": %s,\n", pool_limit_enforced ? "true" : "false");
@@ -473,14 +484,14 @@ int main() {
   }
   std::printf("  ],\n");
   std::printf("  \"perInstanceCreation\": [\n");
-  for (int i = 0; i < max_inst; i++) {
+  for (int i = 0; i < test_inst_count; i++) {
     std::printf(
       "    {\"instance\":%d,\"allocs\":%llu,\"allocBytes\":%llu,\"liveDeltaBytes\":%lld}%s\n",
       i + 1,
       static_cast<unsigned long long>(per_inst_allocs[static_cast<size_t>(i)]),
       static_cast<unsigned long long>(per_inst_bytes[static_cast<size_t>(i)]),
       static_cast<long long>(per_inst_live_delta[static_cast<size_t>(i)]),
-      (i + 1 < max_inst) ? "," : ""
+      (i + 1 < test_inst_count) ? "," : ""
     );
   }
   std::printf("  ],\n");

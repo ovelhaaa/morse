@@ -1,0 +1,32 @@
+name: Native DSP Full Parity & Memory Profile
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 4 * * 1'
+
+jobs:
+  native-full:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run native:generate
+      - name: Build release (default) and release-compact
+        run: |
+          node tools/geastack/build.mjs --config release --out-subdir release --jobs 2
+          node tools/geastack/build.mjs --config release --compact --out-subdir release-compact --jobs 2
+      - name: Full 69-scenario Layer A/B parity + 10-minute drift (28.8M samples)
+        run: node --import tsx tools/parity/run-parity.ts --suite full --config release --run-id full-${{ github.run_id }}
+      - name: Memory profile (1..64 instances + 100 create/destroy cycles)
+        run: |
+          ./native/build/release/bin/morse_native_memory_profile --json > tools/parity/reports/runs/full-${{ github.run_id }}/memory-release.json
+          ./native/build/release-compact/bin/morse_native_memory_profile --json > tools/parity/reports/runs/full-${{ github.run_id }}/memory-compact.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-full-artifacts-${{ github.run_id }}
+          path: tools/parity/reports/runs/full-${{ github.run_id }}/

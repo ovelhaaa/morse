@@ -1,0 +1,86 @@
+name: Native Sanitizers (ASan+UBSan, LSan, TSan)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/dsp/**'
+      - 'native/**'
+      - 'plugin/**'
+      - 'tools/geastack/**'
+
+jobs:
+  plugin-common-sanitizers:
+    name: Plugin Common (ASan+UBSan & TSan)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run pure-C++ plugin common ASan+UBSan & TSan
+        run: |
+          g++ -std=c++20 -O1 -g1 -Wall -Wextra -fsanitize=address,undefined -fno-omit-frame-pointer -I plugin/common plugin/tests/PluginCommonSanitizerTest.cpp -lpthread -o /tmp/plugin_common_asan
+          /tmp/plugin_common_asan
+          g++ -std=c++20 -O1 -g1 -Wall -Wextra -fsanitize=thread -fno-omit-frame-pointer -I plugin/common plugin/tests/PluginCommonSanitizerTest.cpp -lpthread -o /tmp/plugin_common_tsan
+          /tmp/plugin_common_tsan
+
+  geastack-asan-ubsan:
+    name: Full GeaStack DSP + Plugin (ASan + UBSan)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run native:generate
+      - name: Build with ASan+UBSan (no --wrap=malloc, MORSE_ALLOC_NO_WRAP=1)
+        run: node tools/geastack/build.mjs --config asan --compact --out-subdir asan --jobs 2 --targets morse_native_concurrency_test,morse_native_buffer_safety_test,morse_plugin_host_tests
+      - name: Execute under ASan+UBSan
+        env:
+          ASAN_OPTIONS: detect_leaks=1:halt_on_error=1:strict_string_checks=1
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+        run: |
+          ./native/build/asan/bin/morse_native_buffer_safety_test
+          ./native/build/asan/bin/morse_native_concurrency_test
+          ./native/build/asan/bin/morse_plugin_host_tests
+
+  geastack-lsan:
+    name: Full GeaStack DSP + Plugin (LSan)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run native:generate
+      - name: Build with LSan
+        run: node tools/geastack/build.mjs --config lsan --compact --out-subdir lsan --jobs 2 --targets morse_native_memory_profile,morse_plugin_host_tests
+      - name: Execute under LSan
+        env:
+          LSAN_OPTIONS: exitcode=1
+        run: |
+          ./native/build/lsan/bin/morse_native_memory_profile --json > /dev/null
+          ./native/build/lsan/bin/morse_plugin_host_tests
+
+  geastack-tsan:
+    name: Full GeaStack DSP + Plugin (TSan)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run native:generate
+      - name: Build with TSan (separate job; never combined with ASan)
+        run: node tools/geastack/build.mjs --config tsan --compact --out-subdir tsan --jobs 2 --targets morse_native_concurrency_test,morse_plugin_host_tests
+      - name: Execute concurrency & plugin suites under TSan
+        env:
+          TSAN_OPTIONS: halt_on_error=1:second_deadlock_stack=1
+        run: |
+          ./native/build/tsan/bin/morse_native_concurrency_test
+          ./native/build/tsan/bin/morse_plugin_host_tests

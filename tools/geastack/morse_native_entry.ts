@@ -1,10 +1,16 @@
 /**
- * MORSE Native DSP Entry Point for GeaStack (geatsc).
+ * MORSE Native DSP Entry Point for GeaStack (geatsc) — M2 Opaque Handle Edition.
  *
  * Imports the canonical MorseProcessor directly from src/dsp/ without duplicating
- * any DSP algorithm. Exposes a handle-based multi-instance façade and pre-allocated
- * Float32Array I/O buffers so a native C++ host adapter can drive arbitrary parity
- * scenarios, allocation audits, sanitizer stress tests, and benchmarks.
+ * any DSP algorithm. Eliminates the M1/M1.5 fixed 16-slot global array (`gSlots`)
+ * completely: each native instance is a self-contained `NativeInstanceSlot` object
+ * returned directly to the C++ host adapter and owned via `gea::Ref<NativeInstanceSlot>`
+ * inside an opaque `MorseInstance*` handle.
+ *
+ * Threading properties:
+ * - Zero shared mutable globals between instances.
+ * - Zero arbitrary 16-instance limit.
+ * - Zero locks and zero dynamic allocations during `morse_ts_process`.
  */
 
 import {
@@ -42,6 +48,7 @@ import {
   morseSetBypass,
   morseSetChainModeId,
   morseSetMeteringModeId,
+  morseSetMusicalPosition,
   morseSetShapeId,
   morseSetStereoModeId,
   morseSnapSmoothers,
@@ -69,11 +76,11 @@ export const PARAM_QUANTIZE_BANK_SWITCH = 16;
 export const PARAM_METERING_ENABLED = 17;
 export const PARAM_METERING_MODE = 18;
 
-export const MAX_INSTANCES = 16;
 export const MAX_BLOCK_FRAMES = 4096;
 
-class NativeInstanceSlot {
+export class NativeInstanceSlot {
   public dsp: MorseProcessor;
+  public sampleRate: number;
   public maxBlockFrames: number;
   public inL: Float32Array;
   public inR: Float32Array;
@@ -86,12 +93,13 @@ class NativeInstanceSlot {
   public tempAR: PackedPattern;
   public tempBL: PackedPattern;
   public tempBR: PackedPattern;
-  public active: boolean;
 
   constructor(sampleRate: number, maxBlockFrames: number) {
+    const safeSr = clamp(sampleRate, 8000, 384000);
     const safeFrames = Math.round(clamp(maxBlockFrames, 32, MAX_BLOCK_FRAMES));
+    this.sampleRate = safeSr;
     this.maxBlockFrames = safeFrames;
-    this.dsp = new MorseProcessor(sampleRate);
+    this.dsp = new MorseProcessor(safeSr);
     this.inL = new Float32Array(safeFrames);
     this.inR = new Float32Array(safeFrames);
     this.outL = new Float32Array(safeFrames);
@@ -103,111 +111,79 @@ class NativeInstanceSlot {
     this.tempAR = createPackedPattern();
     this.tempBL = createPackedPattern();
     this.tempBR = createPackedPattern();
-    this.active = true;
   }
 }
 
-const gSlots: Array<NativeInstanceSlot | null> = [];
-for (let i = 0; i < MAX_INSTANCES; i++) {
-  gSlots.push(null);
-}
-
-function getSlot(handle: number): NativeInstanceSlot | null {
-  const idx = handle | 0;
-  if (idx < 0 || idx >= MAX_INSTANCES) return null;
-  const slot = gSlots[idx];
-  if (slot === null || !slot.active) return null;
-  return slot;
-}
-
-export function morse_ts_create_with_block_size(
+export function morse_ts_create_slot(
   sampleRate: number,
   maxBlockFrames: number
-): number {
-  for (let i = 0; i < MAX_INSTANCES; i++) {
-    if (gSlots[i] === null) {
-      gSlots[i] = new NativeInstanceSlot(sampleRate, maxBlockFrames);
-      return i;
-    }
-  }
-  return -1;
+): NativeInstanceSlot {
+  return new NativeInstanceSlot(sampleRate, maxBlockFrames);
 }
 
-export function morse_ts_create(sampleRate: number): number {
-  return morse_ts_create_with_block_size(sampleRate, MAX_BLOCK_FRAMES);
-}
-
-export function morse_ts_destroy(handle: number): void {
-  const idx = handle | 0;
-  if (idx < 0 || idx >= MAX_INSTANCES) return;
-  gSlots[idx] = null;
-}
-
-export function morse_ts_reset(handle: number): void {
-  const slot = getSlot(handle);
-  if (slot === null) return;
+export function morse_ts_reset(slot: NativeInstanceSlot): void {
   morseReset(slot.dsp);
 }
 
-export function morse_ts_restart(handle: number): void {
-  const slot = getSlot(handle);
-  if (slot === null) return;
+export function morse_ts_restart(slot: NativeInstanceSlot): void {
   morseRestart(slot.dsp);
 }
 
-export function morse_ts_play(handle: number): void {
-  const slot = getSlot(handle);
-  if (slot === null) return;
+export function morse_ts_play(slot: NativeInstanceSlot): void {
   morsePlay(slot.dsp);
 }
 
-export function morse_ts_pause(handle: number): void {
-  const slot = getSlot(handle);
-  if (slot === null) return;
+export function morse_ts_pause(slot: NativeInstanceSlot): void {
   morsePause(slot.dsp);
 }
 
-export function morse_ts_stop(handle: number): void {
-  const slot = getSlot(handle);
-  if (slot === null) return;
+export function morse_ts_stop(slot: NativeInstanceSlot): void {
   morseStop(slot.dsp);
 }
 
-export function morse_ts_panic(handle: number): void {
-  const slot = getSlot(handle);
-  if (slot === null) return;
+export function morse_ts_panic(slot: NativeInstanceSlot): void {
   morseTriggerPanic(slot.dsp);
 }
 
-export function morse_ts_release_panic(handle: number): void {
-  const slot = getSlot(handle);
-  if (slot === null) return;
+export function morse_ts_release_panic(slot: NativeInstanceSlot): void {
   morseReleasePanic(slot.dsp);
 }
 
-export function morse_ts_snap_smoothers(handle: number): void {
-  const slot = getSlot(handle);
-  if (slot === null) return;
+export function morse_ts_snap_smoothers(slot: NativeInstanceSlot): void {
   morseSnapSmoothers(slot.dsp);
 }
 
 export function morse_ts_select_bank(
-  handle: number,
+  slot: NativeInstanceSlot,
   bankIndex: number,
   forceImmediate: number
 ): void {
-  const slot = getSlot(handle);
-  if (slot === null) return;
   morseSelectBankId(slot.dsp, (bankIndex | 0) === 1 ? 1 : 0, forceImmediate !== 0);
 }
 
+export function morse_ts_set_musical_position(
+  slot: NativeInstanceSlot,
+  stepIndex: number,
+  stepSampleCursor: number,
+  cycleCount: number,
+  playingBankId: number,
+  chainPosition: number
+): void {
+  morseSetMusicalPosition(
+    slot.dsp,
+    stepIndex,
+    stepSampleCursor,
+    cycleCount,
+    playingBankId,
+    chainPosition
+  );
+}
+
 export function morse_ts_set_parameter(
-  handle: number,
+  slot: NativeInstanceSlot,
   paramId: number,
   value: number
 ): void {
-  const slot = getSlot(handle);
-  if (slot === null) return;
   const dsp = slot.dsp;
   const seq = dsp.sequencer;
   const id = paramId | 0;
@@ -269,7 +245,7 @@ export function morse_ts_set_parameter(
 }
 
 export function morse_ts_set_step(
-  handle: number,
+  slot: NativeInstanceSlot,
   bankIndex: number,
   channelIndex: number,
   stepIndex: number,
@@ -279,8 +255,6 @@ export function morse_ts_set_step(
   ratchet: number,
   gateOverride: number
 ): void {
-  const slot = getSlot(handle);
-  if (slot === null) return;
   const idx = stepIndex | 0;
   if (idx < 0 || idx >= MAX_STEPS) return;
 
@@ -305,12 +279,10 @@ export function morse_ts_set_step(
 }
 
 export function morse_ts_clear_bank_channel(
-  handle: number,
+  slot: NativeInstanceSlot,
   bankIndex: number,
   channelIndex: number
 ): void {
-  const slot = getSlot(handle);
-  if (slot === null) return;
   const bankId: 0 | 1 = (bankIndex | 0) === 1 ? 1 : 0;
   const chanId: 0 | 1 = (channelIndex | 0) === 1 ? 1 : 0;
   const packed =
@@ -332,131 +304,130 @@ export function morse_ts_clear_bank_channel(
   sequencerSetBankPackedById(slot.dsp.sequencer, bankId, chanId, packed);
 }
 
-export function morse_ts_get_in_l(handle: number): Float32Array | null {
-  const slot = getSlot(handle);
-  return slot ? slot.inL : null;
+export function morse_ts_get_in_l(slot: NativeInstanceSlot): Float32Array {
+  return slot.inL;
 }
 
-export function morse_ts_get_in_r(handle: number): Float32Array | null {
-  const slot = getSlot(handle);
-  return slot ? slot.inR : null;
+export function morse_ts_get_in_r(slot: NativeInstanceSlot): Float32Array {
+  return slot.inR;
 }
 
-export function morse_ts_get_out_l(handle: number): Float32Array | null {
-  const slot = getSlot(handle);
-  return slot ? slot.outL : null;
+export function morse_ts_get_out_l(slot: NativeInstanceSlot): Float32Array {
+  return slot.outL;
 }
 
-export function morse_ts_get_out_r(handle: number): Float32Array | null {
-  const slot = getSlot(handle);
-  return slot ? slot.outR : null;
+export function morse_ts_get_out_r(slot: NativeInstanceSlot): Float32Array {
+  return slot.outR;
 }
 
-export function morse_ts_process(handle: number, frames: number): void {
-  const slot = getSlot(handle);
-  if (slot === null) return;
+export function morse_ts_process(slot: NativeInstanceSlot, frames: number): void {
   const n = frames | 0;
   if (n <= 0 || n > slot.maxBlockFrames) return;
   morseProcessBlock(slot.dsp, slot.inL, slot.inR, slot.outL, slot.outR, n);
 }
 
-export function morse_ts_fill_telemetry(handle: number): void {
-  const slot = getSlot(handle);
-  if (slot === null) return;
+export function morse_ts_fill_telemetry(slot: NativeInstanceSlot): void {
   morseFillTelemetry(slot.dsp, slot.telemetry, slot.scopeL, slot.scopeR);
 }
 
-export function morse_ts_get_current_step(handle: number): number {
-  const slot = getSlot(handle);
-  if (slot === null) return -1;
+export function morse_ts_get_sample_rate(slot: NativeInstanceSlot): number {
+  return slot.sampleRate;
+}
+
+export function morse_ts_get_current_step(slot: NativeInstanceSlot): number {
   return slot.dsp.sequencer.clock._currentStep;
 }
 
-export function morse_ts_get_step_phase(handle: number): number {
-  const slot = getSlot(handle);
-  if (slot === null) return 0;
+export function morse_ts_get_step_sample_cursor(slot: NativeInstanceSlot): number {
+  return slot.dsp.sequencer.clock._stepSampleCursor;
+}
+
+export function morse_ts_get_step_phase(slot: NativeInstanceSlot): number {
   return clockGetStepPhase(slot.dsp.sequencer.clock);
 }
 
-export function morse_ts_get_cycle_count(handle: number): number {
-  const slot = getSlot(handle);
-  if (slot === null) return 0;
+export function morse_ts_get_cycle_count(slot: NativeInstanceSlot): number {
   return slot.dsp.sequencer.clock._cycleCount;
 }
 
-export function morse_ts_get_playing_bank(handle: number): number {
-  const slot = getSlot(handle);
-  if (slot === null) return 0;
+export function morse_ts_get_playing_bank(slot: NativeInstanceSlot): number {
   return slot.dsp.sequencer._playingBank;
 }
 
-export function morse_ts_get_pending_bank(handle: number): number {
-  const slot = getSlot(handle);
-  if (slot === null) return -1;
+export function morse_ts_get_pending_bank(slot: NativeInstanceSlot): number {
   return slot.dsp.sequencer._pendingBank;
 }
 
-export function morse_ts_get_chain_position(handle: number): number {
-  const slot = getSlot(handle);
-  if (slot === null) return 0;
+export function morse_ts_get_chain_position(slot: NativeInstanceSlot): number {
   return slot.dsp.sequencer._chainPosition;
 }
 
-export function morse_ts_get_cycle_progress(handle: number): number {
-  const slot = getSlot(handle);
-  if (slot === null) return 0;
+export function morse_ts_get_cycle_progress(slot: NativeInstanceSlot): number {
   return clockGetCycleProgress(slot.dsp.sequencer.clock);
 }
 
-export function morse_ts_get_transport_state(handle: number): number {
-  const slot = getSlot(handle);
-  if (slot === null) return 0;
+export function morse_ts_get_transport_state(slot: NativeInstanceSlot): number {
   return slot.dsp._transportStateId;
 }
 
-export function morse_ts_get_telemetry_in_peak_l(handle: number): number {
-  const slot = getSlot(handle);
-  return slot ? slot.telemetry.inPeakL : 0;
+export function morse_ts_get_telemetry_in_peak_l(slot: NativeInstanceSlot): number {
+  return slot.telemetry.inPeakL;
 }
 
-export function morse_ts_get_telemetry_out_peak_l(handle: number): number {
-  const slot = getSlot(handle);
-  return slot ? slot.telemetry.outPeakL : 0;
+export function morse_ts_get_telemetry_in_peak_r(slot: NativeInstanceSlot): number {
+  return slot.telemetry.inPeakR;
 }
 
-export function morse_ts_get_telemetry_env_l(handle: number): number {
-  const slot = getSlot(handle);
-  return slot ? slot.telemetry.envL : 0;
+export function morse_ts_get_telemetry_out_peak_l(slot: NativeInstanceSlot): number {
+  return slot.telemetry.outPeakL;
 }
 
-export function morse_ts_get_telemetry_env_r(handle: number): number {
-  const slot = getSlot(handle);
-  return slot ? slot.telemetry.envR : 0;
+export function morse_ts_get_telemetry_out_peak_r(slot: NativeInstanceSlot): number {
+  return slot.telemetry.outPeakR;
+}
+
+export function morse_ts_get_telemetry_in_rms_l(slot: NativeInstanceSlot): number {
+  return slot.telemetry.inRmsL;
+}
+
+export function morse_ts_get_telemetry_in_rms_r(slot: NativeInstanceSlot): number {
+  return slot.telemetry.inRmsR;
+}
+
+export function morse_ts_get_telemetry_out_rms_l(slot: NativeInstanceSlot): number {
+  return slot.telemetry.outRmsL;
+}
+
+export function morse_ts_get_telemetry_out_rms_r(slot: NativeInstanceSlot): number {
+  return slot.telemetry.outRmsR;
+}
+
+export function morse_ts_get_telemetry_env_l(slot: NativeInstanceSlot): number {
+  return slot.telemetry.envL;
+}
+
+export function morse_ts_get_telemetry_env_r(slot: NativeInstanceSlot): number {
+  return slot.telemetry.envR;
 }
 
 export function morse_ts_poc_smoke(): number {
-  const h = morse_ts_create(48000);
-  if (h < 0) return -1;
-  morse_ts_set_parameter(h, PARAM_BPM, 120);
-  morse_ts_set_parameter(h, PARAM_DIVISION, 4);
-  morse_ts_set_parameter(h, PARAM_LENGTH, 4);
-  morse_ts_set_parameter(h, PARAM_GATE, 0.75);
-  morse_ts_set_parameter(h, PARAM_ATTACK_MS, 1.0);
-  morse_ts_set_parameter(h, PARAM_RELEASE_MS, 1.0);
-  morse_ts_set_parameter(h, PARAM_DEPTH, 1.0);
-  morse_ts_set_parameter(h, PARAM_MIX, 1.0);
-  morse_ts_set_step(h, 0, 0, 0, 1, 1, 1.0, 1, -1);
-  morse_ts_set_step(h, 0, 0, 1, 1, 0, 1.0, 1, -1);
-  morse_ts_play(h);
-  morse_ts_snap_smoothers(h);
+  const slot = morse_ts_create_slot(48000, 128);
+  morse_ts_set_parameter(slot, PARAM_BPM, 120);
+  morse_ts_set_parameter(slot, PARAM_DIVISION, 4);
+  morse_ts_set_parameter(slot, PARAM_LENGTH, 4);
+  morse_ts_set_parameter(slot, PARAM_GATE, 0.75);
+  morse_ts_set_parameter(slot, PARAM_ATTACK_MS, 1.0);
+  morse_ts_set_parameter(slot, PARAM_RELEASE_MS, 1.0);
+  morse_ts_set_parameter(slot, PARAM_DEPTH, 1.0);
+  morse_ts_set_parameter(slot, PARAM_MIX, 1.0);
+  morse_ts_set_step(slot, 0, 0, 0, 1, 1, 1.0, 1, -1);
+  morse_ts_set_step(slot, 0, 0, 1, 1, 0, 1.0, 1, -1);
+  morse_ts_play(slot);
+  morse_ts_snap_smoothers(slot);
 
-  const inL = morse_ts_get_in_l(h);
-  const inR = morse_ts_get_in_r(h);
-  const outL = morse_ts_get_out_l(h);
-  if (!inL || !inR || !outL) {
-    morse_ts_destroy(h);
-    return -2;
-  }
+  const inL = slot.inL;
+  const inR = slot.inR;
+  const outL = slot.outL;
 
   for (let i = 0; i < 128; i++) {
     inL[i] = 1.0;
@@ -467,21 +438,18 @@ export function morse_ts_poc_smoke(): number {
   let remaining = 12000;
   while (remaining > 0) {
     const n = remaining < 128 ? remaining : 128;
-    morse_ts_process(h, n);
+    morse_ts_process(slot, n);
     for (let i = 0; i < n; i++) {
       acc += outL[i];
     }
     remaining -= n;
   }
 
-  morse_ts_destroy(h);
   return acc;
 }
 
 export const morseNativeApi = {
-  create: morse_ts_create,
-  createWithBlockSize: morse_ts_create_with_block_size,
-  destroy: morse_ts_destroy,
+  createSlot: morse_ts_create_slot,
   reset: morse_ts_reset,
   restart: morse_ts_restart,
   play: morse_ts_play,
@@ -491,6 +459,7 @@ export const morseNativeApi = {
   releasePanic: morse_ts_release_panic,
   snapSmoothers: morse_ts_snap_smoothers,
   selectBank: morse_ts_select_bank,
+  setMusicalPosition: morse_ts_set_musical_position,
   setParameter: morse_ts_set_parameter,
   setStep: morse_ts_set_step,
   clearBankChannel: morse_ts_clear_bank_channel,
@@ -500,7 +469,9 @@ export const morseNativeApi = {
   getOutR: morse_ts_get_out_r,
   process: morse_ts_process,
   fillTelemetry: morse_ts_fill_telemetry,
+  getSampleRate: morse_ts_get_sample_rate,
   getCurrentStep: morse_ts_get_current_step,
+  getStepSampleCursor: morse_ts_get_step_sample_cursor,
   getStepPhase: morse_ts_get_step_phase,
   getCycleCount: morse_ts_get_cycle_count,
   getPlayingBank: morse_ts_get_playing_bank,
@@ -509,52 +480,65 @@ export const morseNativeApi = {
   getCycleProgress: morse_ts_get_cycle_progress,
   getTransportState: morse_ts_get_transport_state,
   getTelemetryInPeakL: morse_ts_get_telemetry_in_peak_l,
+  getTelemetryInPeakR: morse_ts_get_telemetry_in_peak_r,
   getTelemetryOutPeakL: morse_ts_get_telemetry_out_peak_l,
+  getTelemetryOutPeakR: morse_ts_get_telemetry_out_peak_r,
+  getTelemetryInRmsL: morse_ts_get_telemetry_in_rms_l,
+  getTelemetryInRmsR: morse_ts_get_telemetry_in_rms_r,
+  getTelemetryOutRmsL: morse_ts_get_telemetry_out_rms_l,
+  getTelemetryOutRmsR: morse_ts_get_telemetry_out_rms_r,
   getTelemetryEnvL: morse_ts_get_telemetry_env_l,
   getTelemetryEnvR: morse_ts_get_telemetry_env_r,
   pocSmoke: morse_ts_poc_smoke,
 };
 
-if (gSlots.length > MAX_INSTANCES) {
-  const h0 = morseNativeApi.createWithBlockSize(48000, 128);
-  morseNativeApi.destroy(h0);
-  const h = morseNativeApi.create(48000);
-  morseNativeApi.setParameter(h, 0, 120);
-  morseNativeApi.setStep(h, 0, 0, 0, 1, 0, 1, 1, -1);
-  morseNativeApi.clearBankChannel(h, 0, 0);
-  morseNativeApi.selectBank(h, 0, 1);
-  morseNativeApi.play(h);
-  morseNativeApi.pause(h);
-  morseNativeApi.stop(h);
-  morseNativeApi.restart(h);
-  morseNativeApi.reset(h);
-  morseNativeApi.panic(h);
-  morseNativeApi.releasePanic(h);
-  morseNativeApi.snapSmoothers(h);
-  const inL = morseNativeApi.getInL(h);
-  const inR = morseNativeApi.getInR(h);
-  const outL = morseNativeApi.getOutL(h);
-  const outR = morseNativeApi.getOutR(h);
-  if (inL && inR && outL && outR) {
-    inL[0] = 1.0;
-    inR[0] = 1.0;
-    morseNativeApi.process(h, 1);
-  }
-  morseNativeApi.fillTelemetry(h);
+const __morseKeepAlive = new Uint8Array(0);
+if (__morseKeepAlive.length > 0) {
+  const s = morseNativeApi.createSlot(48000, 128);
+  morseNativeApi.setParameter(s, 0, 120);
+  morseNativeApi.setStep(s, 0, 0, 0, 1, 0, 1, 1, -1);
+  morseNativeApi.clearBankChannel(s, 0, 0);
+  morseNativeApi.selectBank(s, 0, 1);
+  morseNativeApi.setMusicalPosition(s, 0, 0, 0, 0, 0);
+  morseNativeApi.play(s);
+  morseNativeApi.pause(s);
+  morseNativeApi.stop(s);
+  morseNativeApi.restart(s);
+  morseNativeApi.reset(s);
+  morseNativeApi.panic(s);
+  morseNativeApi.releasePanic(s);
+  morseNativeApi.snapSmoothers(s);
+  const inL = morseNativeApi.getInL(s);
+  const inR = morseNativeApi.getInR(s);
+  const outL = morseNativeApi.getOutL(s);
+  const outR = morseNativeApi.getOutR(s);
+  inL[0] = 1.0;
+  inR[0] = 1.0;
+  morseNativeApi.process(s, 1);
+  morseNativeApi.fillTelemetry(s);
   const sink =
-    morseNativeApi.getCurrentStep(h) +
-    morseNativeApi.getStepPhase(h) +
-    morseNativeApi.getCycleCount(h) +
-    morseNativeApi.getPlayingBank(h) +
-    morseNativeApi.getPendingBank(h) +
-    morseNativeApi.getChainPosition(h) +
-    morseNativeApi.getCycleProgress(h) +
-    morseNativeApi.getTransportState(h) +
-    morseNativeApi.getTelemetryInPeakL(h) +
-    morseNativeApi.getTelemetryOutPeakL(h) +
-    morseNativeApi.getTelemetryEnvL(h) +
-    morseNativeApi.getTelemetryEnvR(h) +
-    morseNativeApi.pocSmoke();
-  morseNativeApi.destroy(h);
+    morseNativeApi.getSampleRate(s) +
+    morseNativeApi.getCurrentStep(s) +
+    morseNativeApi.getStepSampleCursor(s) +
+    morseNativeApi.getStepPhase(s) +
+    morseNativeApi.getCycleCount(s) +
+    morseNativeApi.getPlayingBank(s) +
+    morseNativeApi.getPendingBank(s) +
+    morseNativeApi.getChainPosition(s) +
+    morseNativeApi.getCycleProgress(s) +
+    morseNativeApi.getTransportState(s) +
+    morseNativeApi.getTelemetryInPeakL(s) +
+    morseNativeApi.getTelemetryInPeakR(s) +
+    morseNativeApi.getTelemetryOutPeakL(s) +
+    morseNativeApi.getTelemetryOutPeakR(s) +
+    morseNativeApi.getTelemetryInRmsL(s) +
+    morseNativeApi.getTelemetryInRmsR(s) +
+    morseNativeApi.getTelemetryOutRmsL(s) +
+    morseNativeApi.getTelemetryOutRmsR(s) +
+    morseNativeApi.getTelemetryEnvL(s) +
+    morseNativeApi.getTelemetryEnvR(s) +
+    morseNativeApi.pocSmoke() +
+    outL[0] +
+    outR[0];
   console.log(sink);
 }

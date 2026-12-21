@@ -30,7 +30,16 @@
     "m15:benchmark": "node tools/geastack/run-benchmarks.mjs --config release",
     "m15:microbench": "node tools/microbench/run-microbench.mjs",
     "m15:report": "node tools/geastack/run-m15-report.mjs",
-    "m15:all": "npm run m15:generate && npm run m15:build && npm run m15:parity && npm run m15:allocations && npm run m15:memory && npm run m15:benchmark && npm run m15:microbench && npm run m15:report"
+    "m15:all": "npm run m15:generate && npm run m15:build && npm run m15:parity && npm run m15:allocations && npm run m15:memory && npm run m15:benchmark && npm run m15:microbench && npm run m15:report",
+    "m2:presets:generate": "npx tsx tools/geastack/generate-presets-header.ts",
+    "m2:presets:check": "npx tsx tools/geastack/generate-presets-header.ts --check",
+    "m2:build:compact": "node tools/geastack/build.mjs --config release --compact --out-subdir release-compact --jobs 2",
+    "m2:alloc:check": "node tools/geastack/run-alloc-trace.mjs --config release-compact --out-subdir release-compact",
+    "m2:concurrency": "native/build/release-compact/bin/morse_native_concurrency_test",
+    "m2:buffer-safety": "native/build/release-compact/bin/morse_native_buffer_safety_test",
+    "m2:plugin:test": "native/build/release-compact/bin/morse_plugin_host_tests",
+    "m2:benchmark": "native/build/release-compact/bin/morse_m2_benchmark --rounds 5 --blocks 3000 --block-size 128 --tag release-compact",
+    "m2:report": "node tools/geastack/run-m2-report.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

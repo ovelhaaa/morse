@@ -1,0 +1,270 @@
+{
+  "_runMeta": {
+    "runId": "m2-local-validation",
+    "timestamp": "2026-12-21T18:34:57.138Z",
+    "commitSha": "unavailable-no-git",
+    "dspSourceHash": "03091cd2ba466c1ccecd8d69fcbda4f7148b31450eb775982122be8e331b614f",
+    "geatscVersion": "1.0.101",
+    "cxxCompiler": "g++ (Debian 12.2.0-14+deb12u1) 12.2.0",
+    "flags": "-std=c++20 -O3 -DNDEBUG -fno-fast-math",
+    "buildConfig": "release"
+  },
+  "suite": "morse_plugin_host_tests",
+  "pluginVersion": "0.2.0",
+  "factoryPresetsSourceHash": "a112c92db52a99efb025800a586c50ed254e04da1f82a529e845d24578aba081",
+  "total": 25,
+  "passed": 25,
+  "allPassed": true,
+  "scenarios": [
+    {
+      "id": "V01",
+      "name": "Plugin lifecycle prepare/process/release, zero latency, and metadata",
+      "passed": true,
+      "maxAbsDiff": 0,
+      "bitMismatches": 0,
+      "rtAllocs": 0,
+      "rtDeallocs": 0,
+      "detail": "version=0.2.0, latency=0 samples, clean release"
+    },
+    {
+      "id": "V02",
+      "name": "All 19 stable parameters normalized<->plain round-trip and string formatting",
+      "passed": true,
+      "maxAbsDiff": 0,
+      "bitMismatches": 0,
+      "rtAllocs": 0,
+      "rtDeallocs": 0,
+      "detail": "19/19 stable IDs (100..118), log Attack/Release verified"
+    },
+    {
+      "id": "V03",
+      "name": "All 16 auto-generated factory presets load and produce finite modulated output",
+      "passed": true,
+      "maxAbsDiff": 0,
+      "bitMismatches": 0,
+      "rtAllocs": 0,
+      "rtDeallocs": 0,
+      "detail": "16/16 factory presets verified finite & active"
+    },
+    {
+      "id": "V04",
+      "name": "Host Sync straight 1/16 PPQ alignment (step, sample cursor, cycleCount)",
+      "passed": true,
+      "maxAbsDiff": 0,
+      "bitMismatches": 0,
+      "rtAllocs": 0,
+      "rtDeallocs": 0,
+      "detail": "PPQ=0->step0/0, PPQ=1.375->step5/3000.0, PPQ=4.25->cycle1/step1/0"
+    },
+    {
+      "id": "V05",
+      "name": "Host Sync alternating swing step boundaries (swing=0.65)",
+      "passed": true,
+      "maxAbsDiff": 0,
+      "bitMismatches": 0,
+      "rtAllocs": 0,
+      "rtDeallocs": 0,
+      "detail": "even=0.325q, odd=0.175q, pair=0.500q exact"
+    },
+    {
+      "id": "V06",
+      "name": "Host Sync odd step length (length=7, last step nominal, cycle wrap)",
+      "passed": true,
+      "maxAbsDiff": 0,
+      "bitMismatches": 0,
+      "rtAllocs": 0,
+      "rtDeallocs": 0,
+      "detail": "len=7 cycle=1.75q, step6=nominal 0.25q even with swing=0.68"
+    },
+    {
+      "id": "V07",
+      "name": "Host Sync chain mode bank alignment (AB, AABB, AAAB, ABBA)",
+      "passed": true,
+      "maxAbsDiff": 0,
+      "bitMismatches": 0,
+      "rtAllocs": 0,
+      "rtDeallocs": 0,
+      "detail": "AB, AABB, AAAB, ABBA bank & chainPosition exact across cycles 0..3"
+    },
+    {
+      "id": "V08",
+      "name": "Host Sync continuity check prevents spurious mid-stream resyncs",
+      "passed": true,
+      "maxAbsDiff": 0,
+      "bitMismatches": 0,
+      "rtAllocs": 0,
+      "rtDeallocs": 0,
+      "detail": "100 contiguous blocks -> resyncCount=1"
+    },
+    {
+      "id": "V09",
+      "name": "Host Sync forward and backward seek jumps accurately",
+      "passed": true,
+      "maxAbsDiff": 0,
+      "bitMismatches": 0,
+      "rtAllocs": 0,
+      "rtDeallocs": 0,
+      "detail": "fwdStep=10 backStep=3 resyncs=3"
+    },
+    {
+      "id": "V10",
+      "name": "Host Sync DAW loop wraparound cleanly realigns step 0",
+      "passed": true,
+      "maxAbsDiff": 0,
+      "bitMismatches": 0,
+      "rtAllocs": 0,
+      "rtDeallocs": 0,
+      "detail": "beforeLoop=step15 -> afterLoop=step0/cycle0"
+    },
+    {
+      "id": "V11",
+      "name": "Host Sync negative PPQ pre-roll safety and bar-1 alignment",
+      "passed": true,
+      "maxAbsDiff": 0,
+      "bitMismatches": 0,
+      "rtAllocs": 0,
+      "rtDeallocs": 0,
+      "detail": "ppq=-0.25->step15, ppq=0.0->step0"
+    },
+    {
+      "id": "V12",
+      "name": "Host Sync + Host Stopped transitions smoothly to unity passthrough",
+      "passed": true,
+      "maxAbsDiff": 0,
+      "bitMismatches": 0,
+      "rtAllocs": 0,
+      "rtDeallocs": 0,
+      "detail": "finalPassthroughErrL=1.74642e-05 maxSampleJump=0.00195058"
+    },
+    {
+      "id": "V13",
+      "name": "Host Sync live host tempo change updates DSP clock cleanly",
+      "passed": true,
+      "maxAbsDiff": 0,
+      "bitMismatches": 0,
+      "rtAllocs": 0,
+      "rtDeallocs": 0,
+      "detail": "BPM ramped 100->176 across 20 blocks cleanly"
+    },
+    {
+      "id": "V14",
+      "name": "Internal Sync mode runs continuously regardless of host stopped state",
+      "passed": true,
+      "maxAbsDiff": 0,
+      "bitMismatches": 0,
+      "rtAllocs": 0,
+      "rtDeallocs": 0,
+      "detail": "48x256 samples with host stopped -> internal step=2"
+    },
+    {
+      "id": "V15",
+      "name": "Sample-accurate automation mid-block split matches pre-split reference bit-for-bit",
+      "passed": true,
+      "maxAbsDiff": 0,
+      "bitMismatches": 0,
+      "rtAllocs": 0,
+      "rtDeallocs": 0,
+      "detail": "split@37 bitMismatches=0"
+    },
+    {
+      "id": "V16",
+      "name": "Automation edge offsets (0, frames-1), simultaneous & repeated param events",
+      "passed": true,
+      "maxAbsDiff": 0,
+      "bitMismatches": 0,
+      "rtAllocs": 0,
+      "rtDeallocs": 0,
+      "detail": "6 edge/simultaneous/repeated events processed cleanly with 0 overflows"
+    },
+    {
+      "id": "V17",
+      "name": "Host Bypass toggle transitions cleanly to dry passthrough and back",
+      "passed": true,
+      "maxAbsDiff": 0,
+      "bitMismatches": 0,
+      "rtAllocs": 0,
+      "rtDeallocs": 0,
+      "detail": "bypassDryErrL=0.000000"
+    },
+    {
+      "id": "V18",
+      "name": "Mono-to-mono, mono-to-stereo, and in-place buffer processing safety",
+      "passed": true,
+      "maxAbsDiff": 0,
+      "bitMismatches": 0,
+      "rtAllocs": 0,
+      "rtDeallocs": 0,
+      "detail": "in-place bitMismatches=0, mono->mono & mono->stereo finite"
+    },
+    {
+      "id": "V19",
+      "name": "Variable block sizes (1..4096) produce bit-exact output",
+      "passed": true,
+      "maxAbsDiff": 0,
+      "bitMismatches": 0,
+      "rtAllocs": 0,
+      "rtDeallocs": 0,
+      "detail": "9 block sizes (1..1024) vs 4096 single block: bitMismatches=0"
+    },
+    {
+      "id": "V20",
+      "name": "Sample rate re-prepare across 44.1kHz, 48kHz, 96kHz, 192kHz",
+      "passed": true,
+      "maxAbsDiff": 0,
+      "bitMismatches": 0,
+      "rtAllocs": 0,
+      "rtDeallocs": 0,
+      "detail": "4 sample rates re-prepared cleanly without leaks or NaNs"
+    },
+    {
+      "id": "V21",
+      "name": "Binary MRSE state round-trip, corruption guards, and audio recall",
+      "passed": true,
+      "maxAbsDiff": 0,
+      "bitMismatches": 0,
+      "rtAllocs": 0,
+      "rtDeallocs": 0,
+      "detail": "bytes=1784 structMatch=ok guards(crc=4,trunc=1,magic=2,ver=3) audioBitMismatches=0"
+    },
+    {
+      "id": "V22",
+      "name": "Web MORSE JSON preset export/import round-trip parity",
+      "passed": true,
+      "maxAbsDiff": 0,
+      "bitMismatches": 0,
+      "rtAllocs": 0,
+      "rtDeallocs": 0,
+      "detail": "6/6 canonical presets round-tripped cleanly via Web JSON + bad JSON rejected"
+    },
+    {
+      "id": "V23",
+      "name": "Layer C Parity: standalone C ABI v2 vs MorsePluginEngine (all 16 factory presets)",
+      "passed": true,
+      "maxAbsDiff": 0,
+      "bitMismatches": 0,
+      "rtAllocs": 0,
+      "rtDeallocs": 0,
+      "detail": "16/16 BIT_EXACT (maxAbsDiff=0, bitMismatches=0)"
+    },
+    {
+      "id": "V24",
+      "name": "Layer D Parity: Host-simulated plugin scenarios vs canonical reference",
+      "passed": true,
+      "maxAbsDiff": 0,
+      "bitMismatches": 0,
+      "rtAllocs": 0,
+      "rtDeallocs": 0,
+      "detail": "5/5 host-simulated subscenarios BIT_EXACT (maxAbsDiff=0, bitMismatches=0)"
+    },
+    {
+      "id": "V25",
+      "name": "Hard RT zero-allocation proof in MorsePluginEngine::process() (4 concurrent instances)",
+      "passed": true,
+      "maxAbsDiff": 0,
+      "bitMismatches": 0,
+      "rtAllocs": 0,
+      "rtDeallocs": 0,
+      "detail": "400 RT plugin blocks (sync+automation+UI+seek+loop+preroll): allocs=0, deallocs=0; 4-thread concurrent pass=ok"
+    }
+  ]
+}

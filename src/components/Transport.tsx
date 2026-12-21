@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { AudioSourceType } from '../audio/AudioRouting';
 import {
+  ChainMode,
   DIVISION_LIST,
   DivisionId,
   MAX_STEPS,
@@ -15,6 +16,7 @@ import {
   TransportState,
   clamp,
 } from '../dsp/DspTypes';
+import { getChainSequence, isActiveChainMode } from '../state/bankControl';
 
 export interface TransportProps {
   source: AudioSourceType;
@@ -36,8 +38,12 @@ export interface TransportProps {
   editingBank: PatternBankId;
   playingBank: PatternBankId;
   pendingBank: PatternBankId | null;
+  chainMode: ChainMode;
+  chainPosition: number;
+  quantizeBankSwitch: boolean;
   onSelectBank: (bank: PatternBankId) => void;
   onEditBankOnly: (bank: PatternBankId) => void;
+  onRequestPlaybackBank: (bank: PatternBankId, forceImmediate?: boolean) => void;
 }
 
 export const Transport: React.FC<TransportProps> = ({
@@ -60,8 +66,12 @@ export const Transport: React.FC<TransportProps> = ({
   editingBank,
   playingBank,
   pendingBank,
+  chainMode,
+  chainPosition,
+  quantizeBankSwitch,
   onSelectBank,
   onEditBankOnly,
+  onRequestPlaybackBank,
 }) => {
   const [editingBpm, setEditingBpm] = useState(false);
   const [bpmDraft, setBpmDraft] = useState('');
@@ -309,11 +319,14 @@ export const Transport: React.FC<TransportProps> = ({
 
       {/* Group 4: Bank A / B Selection */}
       <div className="flex items-center gap-1.5">
-        <span className="morse-silkscreen text-[9px] text-[#5B5C56]">BANK</span>
+        <span className="morse-silkscreen text-[9px] text-[#5B5C56]">
+          {isActiveChainMode(chainMode) ? 'EDIT' : 'BANK'}
+        </span>
         {(['A', 'B'] as const).map((bank) => {
           const isEditing = editingBank === bank;
           const isPlaying = playingBank === bank;
           const isPending = pendingBank === bank;
+          const chainActive = isActiveChainMode(chainMode);
           return (
             <button
               key={bank}
@@ -325,7 +338,11 @@ export const Transport: React.FC<TransportProps> = ({
                   onSelectBank(bank);
                 }
               }}
-              title={`Bank ${bank} — Click to play & edit (Shift+Click to edit without switching playback)`}
+              title={
+                chainActive
+                  ? `Inspect / edit Bank ${bank} without interrupting ${chainMode} chain`
+                  : `Bank ${bank} — Click to play & edit (Shift+Click to edit without switching playback)`
+              }
               className={`relative px-2.5 py-1 rounded-[2px] border font-mono-num text-[11px] font-semibold transition-colors flex items-center gap-1.5 ${
                 isEditing
                   ? 'bg-[#242524] border-[#F27332] text-[#E9E7DF]'
@@ -345,6 +362,34 @@ export const Transport: React.FC<TransportProps> = ({
             </button>
           );
         })}
+        {isActiveChainMode(chainMode) && (
+          <>
+            <span
+              className="font-mono-num text-[10px] px-1.5 py-1 rounded-[2px] bg-[#171918] border border-[#3B3D39] text-[#A8A9A1]"
+              title={`Active chain ${chainMode} slot ${chainPosition + 1} of ${getChainSequence(chainMode).length}`}
+            >
+              {chainMode}:{chainPosition + 1}/{getChainSequence(chainMode).length}
+            </span>
+            {editingBank !== playingBank && (
+              <button
+                type="button"
+                onClick={(e) => onRequestPlaybackBank(editingBank, e.shiftKey)}
+                title={
+                  quantizeBankSwitch
+                    ? `Cue Bank ${editingBank} at next cycle boundary (Shift+Click for immediate switch)`
+                    : `Switch playback to Bank ${editingBank} immediately`
+                }
+                className="px-2 py-1 rounded-[2px] border border-[#F27332]/70 bg-[#242524] hover:bg-[#2F312F] text-[#FFB45C] font-mono-num text-[10px] font-semibold transition-colors"
+              >
+                {pendingBank === editingBank
+                  ? `QUEUED ${editingBank}`
+                  : quantizeBankSwitch
+                    ? `CUE ${editingBank}`
+                    : `PLAY ${editingBank}`}
+              </button>
+            )}
+          </>
+        )}
       </div>
     </div>
   );

@@ -48,6 +48,7 @@ import {
   sequencerSetBankPackedById,
   sequencerSetChainModeId,
   sequencerSetLength,
+  sequencerSetMusicalPosition,
 } from './Sequencer';
 
 export const SCOPE_SIZE = 128;
@@ -58,6 +59,7 @@ export interface MutableTelemetryBuffer {
   cycleProgress: number;
   playingBank: PatternBankId;
   pendingBank: PatternBankId | null;
+  chainPosition: number;
   cycleCount: number;
   transportState: TransportState;
   inPeakL: number;
@@ -79,6 +81,7 @@ export function createMutableTelemetryBuffer(): MutableTelemetryBuffer {
     cycleProgress: 0,
     playingBank: 'A',
     pendingBank: null,
+    chainPosition: 0,
     cycleCount: 0,
     transportState: 'stopped',
     inPeakL: 0,
@@ -1112,6 +1115,7 @@ export function morseFillTelemetry(
   target.playingBank = seq._playingBank === 0 ? 'A' : 'B';
   target.pendingBank =
     seq._pendingBank === -1 ? null : seq._pendingBank === 0 ? 'A' : 'B';
+  target.chainPosition = seq._chainPosition;
   target.cycleCount = clk._cycleCount;
   target.transportState = idToTransportState(dsp._transportStateId);
   target.inPeakL = dsp._inPeakL;
@@ -1140,4 +1144,22 @@ export function morseFillTelemetry(
   dsp._outSumSqL = 0;
   dsp._outSumSqR = 0;
   dsp._meterSampleCount = 0;
+}
+
+export function morseSetMusicalPosition(
+  dsp: MorseProcessor,
+  stepIndex: number,
+  stepSampleCursor: number,
+  cycleCount: number,
+  playingBankId: number,
+  chainPosition: number
+): void {
+  sequencerSetMusicalPosition(
+    dsp.sequencer,
+    stepIndex,
+    stepSampleCursor,
+    cycleCount,
+    playingBankId,
+    chainPosition
+  );
 }

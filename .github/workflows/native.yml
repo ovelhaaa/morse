@@ -1,0 +1,42 @@
+name: Native DSP & Plugin Core (Fast PR Gate)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  native-fast-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Clean install
+        run: npm ci
+      - name: Verify canonical factory presets C++ header
+        run: npm run m2:presets:check
+      - name: Generate C++20 from canonical TS DSP (no --dynamic-fallback)
+        run: npm run native:generate
+      - name: Build native DSP & plugin tests (release-compact)
+        run: node tools/geastack/build.mjs --config release --compact --out-subdir release-compact --jobs 2
+      - name: Verify RT allocation regression negative fixture
+        run: ./native/build/release-compact/bin/morse_alloc_negative_fixture
+      - name: Run hard RT allocation trace (fail on any RT alloc/dealloc/overflow)
+        run: node tools/geastack/run-alloc-trace.mjs --config release-compact --out-subdir release-compact --run-id ci-${{ github.run_id }}
+      - name: Run 18-scenario concurrency suite (C01-C18)
+        run: ./native/build/release-compact/bin/morse_native_concurrency_test --json tools/parity/reports/runs/ci-${{ github.run_id }}/concurrency.json
+      - name: Run buffer safety & mono/denormal/chunking suite (BS01-BS09)
+        run: ./native/build/release-compact/bin/morse_native_buffer_safety_test --json tools/parity/reports/runs/ci-${{ github.run_id }}/buffer-safety.json
+      - name: Run plugin host simulation, Layer C/D parity, state & V01-V25 suite
+        run: ./native/build/release-compact/bin/morse_plugin_host_tests --json tools/parity/reports/runs/ci-${{ github.run_id }}/plugin-host-tests.json
+      - name: Run Layer A/B quick parity suite
+        run: node --import tsx tools/parity/run-parity.ts --suite quick --config release-compact --run-id ci-${{ github.run_id }}
+      - name: Upload run-scoped native artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-fast-gate-artifacts-${{ github.run_id }}
+          path: tools/parity/reports/runs/ci-${{ github.run_id }}/

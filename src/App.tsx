@@ -48,6 +48,11 @@ import {
 } from './presets/factoryPresets';
 import { DEFAULT_DSP_PARAMETERS, VALID_SHAPES } from './state/parameters';
 import {
+  resolveBankButtonClick,
+  resolveExplicitPlaybackBankAction,
+  resolvePresetLoadBankState,
+} from './state/bankControl';
+import {
   DualPatternState,
   SequencerEditMode,
   StereoEditChannel,
@@ -153,6 +158,7 @@ export default function App() {
     cycleProgress: 0,
     playingBank: 'A',
     pendingBank: null,
+    chainPosition: 0,
     cycleCount: 0,
     transportState: 'stopped',
     inPeakL: 0,
@@ -172,6 +178,7 @@ export default function App() {
   const [playheadStep, setPlayheadStep] = useState<number>(0);
   const [playingBank, setPlayingBank] = useState<PatternBankId>(initialSession.editingBank);
   const [pendingBank, setPendingBank] = useState<PatternBankId | null>(null);
+  const [chainPosition, setChainPosition] = useState<number>(0);
   const [audioSignalActive, setAudioSignalActive] = useState<boolean>(false);
   const [engineStatus, setEngineStatus] = useState<EngineStatusInfo>(() =>
     engine.getStatusInfo()
@@ -189,6 +196,7 @@ export default function App() {
       setPlayheadStep((prev) => (prev === snap.stepIndex ? prev : snap.stepIndex));
       setPlayingBank((prev) => (prev === snap.playingBank ? prev : snap.playingBank));
       setPendingBank((prev) => (prev === snap.pendingBank ? prev : snap.pendingBank));
+      setChainPosition((prev) => (prev === snap.chainPosition ? prev : snap.chainPosition));
       const hasSig = snap.outPeakL > 0.002 || snap.outPeakR > 0.002;
       setAudioSignalActive((prev) => (prev === hasSig ? prev : hasSig));
     });
@@ -538,14 +546,17 @@ export default function App() {
     setIsDirty(true);
   }, [editingBank, pushUndoSnapshot]);
 
-  // Bank A/B management
+  // Bank A/B management (editingBank separated from playingBank / pendingBank / chainPosition)
   const handleSelectBank = useCallback(
     (bank: PatternBankId) => {
-      setEditingBank(bank);
-      if (params.chainMode === 'A' || params.chainMode === 'B') {
-        setParams((p) => ({ ...p, chainMode: bank }));
+      const res = resolveBankButtonClick(params.chainMode, bank, false);
+      setEditingBank(res.editingBank);
+      if (res.nextChainMode !== null) {
+        setParams((p) => ({ ...p, chainMode: res.nextChainMode! }));
       }
-      engine.selectPlayingBank(bank, false);
+      if (res.playbackSwitchTarget !== null) {
+        engine.selectPlayingBank(res.playbackSwitchTarget, res.forceImmediate);
+      }
     },
     [engine, params.chainMode]
   );
@@ -553,6 +564,18 @@ export default function App() {
   const handleEditBankOnly = useCallback((bank: PatternBankId) => {
     setEditingBank(bank);
   }, []);
+
+  const handleRequestPlaybackBank = useCallback(
+    (bank: PatternBankId, forceImmediate = false) => {
+      const res = resolveExplicitPlaybackBankAction(
+        bank,
+        params.quantizeBankSwitch,
+        forceImmediate
+      );
+      engine.selectPlayingBank(res.playbackSwitchTarget, res.forceImmediate);
+    },
+    [engine, params.quantizeBankSwitch]
+  );
 
   const handleCopyAToB = useCallback(() => {
     pushUndoSnapshot();
@@ -839,8 +862,14 @@ export default function App() {
         bypass: prev.bypass,
       }));
       setPatterns(cloneDualPatterns(preset.patterns));
-      setEditingBank('A');
-      engine.selectPlayingBank('A', transportState !== 'playing');
+      const bankRes = resolvePresetLoadBankState(
+        preset.params.chainMode,
+        transportState === 'playing'
+      );
+      setEditingBank(bankRes.editingBank);
+      if (bankRes.playbackSwitchTarget !== null) {
+        engine.selectPlayingBank(bankRes.playbackSwitchTarget, bankRes.forceImmediate);
+      }
       setIsDirty(false);
       setImportError(null);
     },
@@ -1126,8 +1155,12 @@ export default function App() {
           editingBank={editingBank}
           playingBank={playingBank}
           pendingBank={pendingBank}
+          chainMode={params.chainMode}
+          chainPosition={chainPosition}
+          quantizeBankSwitch={params.quantizeBankSwitch}
           onSelectBank={handleSelectBank}
           onEditBankOnly={handleEditBankOnly}
+          onRequestPlaybackBank={handleRequestPlaybackBank}
         />
 
         {/* ==================== AUDIO SOURCE PANEL ==================== */}

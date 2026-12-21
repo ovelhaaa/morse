@@ -293,6 +293,7 @@ export interface TelemetrySnapshot {
   cycleProgress: number;
   playingBank: PatternBankId;
   pendingBank: PatternBankId | null;
+  chainPosition: number;
   cycleCount: number;
   transportState: TransportState;
   inPeakL: number;
