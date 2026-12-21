@@ -21,6 +21,7 @@ public:
   Steinberg::tresult PLUGIN_API initialize(Steinberg::FUnknown* context) override;
   Steinberg::tresult PLUGIN_API terminate() override;
   Steinberg::tresult PLUGIN_API setActive(Steinberg::TBool state) override;
+  Steinberg::tresult PLUGIN_API setProcessing(Steinberg::TBool state) override;
   Steinberg::tresult PLUGIN_API setupProcessing(Steinberg::Vst::ProcessSetup& newSetup) override;
   Steinberg::tresult PLUGIN_API setBusArrangements(
       Steinberg::Vst::SpeakerArrangement* inputs,
@@ -30,6 +31,7 @@ public:
   Steinberg::tresult PLUGIN_API canProcessSampleSize(Steinberg::int32 symbolicSampleSize) override;
   Steinberg::uint32 PLUGIN_API getLatencySamples() override;
   Steinberg::uint32 PLUGIN_API getTailSamples() override;
+  Steinberg::uint32 PLUGIN_API getProcessContextRequirements() override;
   Steinberg::tresult PLUGIN_API process(Steinberg::Vst::ProcessData& data) override;
   Steinberg::tresult PLUGIN_API setState(Steinberg::IBStream* state) override;
   Steinberg::tresult PLUGIN_API getState(Steinberg::IBStream* state) override;
@@ -40,6 +42,7 @@ private:
   double currentSampleRate_ = 48000.0;
   int32_t currentMaxBlockSize_ = 512;
   bool active_ = false;
+  bool processing_ = false;
 };
 
 } // namespace morse_vst3

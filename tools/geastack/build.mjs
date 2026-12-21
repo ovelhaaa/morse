@@ -386,6 +386,7 @@ if (fs.existsSync(pluginHostTestSrc) && fs.existsSync(pluginEngineSrc)) {
     pluginHostTestSrc,
     path.join(PLUGIN_DIR, 'tests', 'PluginParity.cpp'),
     path.join(PLUGIN_DIR, 'tests', 'PluginStateTests.cpp'),
+    path.join(PLUGIN_DIR, 'tests', 'PluginM25CorrectnessTests.cpp'),
   ].filter((p) => fs.existsSync(p));
   executables.push({
     name: 'morse_plugin_host_tests',

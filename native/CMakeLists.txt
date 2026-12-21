@@ -32,8 +32,15 @@ if(MORSE_CONFIG STREQUAL "san" OR MORSE_CONFIG STREQUAL "asan" OR MORSE_CONFIG S
   set(MORSE_IS_SANITIZER ON)
 endif()
 
+if(MSVC AND NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  message(FATAL_ERROR
+    "Raw MSVC cl.exe cannot compile GeaStack's gea_runtime.h (uses GCC/Clang builtins). "
+    "On Windows x64, configure with clang-cl: `-T ClangCL` or `-G Ninja -DCMAKE_CXX_COMPILER=clang-cl`."
+  )
+endif()
+
 if(MSVC)
-  set(MORSE_COMMON_FLAGS /W3 /fp:precise)
+  set(MORSE_COMMON_FLAGS /W3 /fp:precise -Wno-unused-parameter -Wno-unused-variable -Wno-sign-compare -Wno-missing-field-initializers)
   set(MORSE_LINK_FLAGS "")
   if(MORSE_CONFIG STREQUAL "debug")
     list(APPEND MORSE_COMMON_FLAGS /Od /Zi)
@@ -79,19 +86,22 @@ endif()
 
 find_package(Threads REQUIRED)
 
-add_library(morse_geastack STATIC ${GEA_SOURCES})
-target_include_directories(morse_geastack PUBLIC "${MORSE_GENERATED_DIR}")
-target_compile_options(morse_geastack PRIVATE ${MORSE_COMMON_FLAGS})
 if(EXISTS "${MORSE_GENERATED_DIR}/morse_native_entry.hpp")
+  add_library(morse_geastack STATIC ${GEA_SOURCES})
+  target_include_directories(morse_geastack PUBLIC "${MORSE_GENERATED_DIR}")
+  target_compile_options(morse_geastack PRIVATE ${MORSE_COMMON_FLAGS})
   target_precompile_headers(morse_geastack PRIVATE "${MORSE_GENERATED_DIR}/morse_native_entry.hpp")
-endif()
 
-add_library(morse_c_api STATIC "${CMAKE_CURRENT_SOURCE_DIR}/adapter/morse_c_api.cpp")
-target_include_directories(morse_c_api PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/adapter")
-target_link_libraries(morse_c_api PUBLIC morse_geastack Threads::Threads)
-target_compile_options(morse_c_api PRIVATE ${MORSE_COMMON_FLAGS})
-if(EXISTS "${MORSE_GENERATED_DIR}/morse_native_entry.hpp")
+  add_library(morse_c_api STATIC "${CMAKE_CURRENT_SOURCE_DIR}/adapter/morse_c_api.cpp")
+  target_include_directories(morse_c_api PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/adapter")
+  target_link_libraries(morse_c_api PUBLIC morse_geastack Threads::Threads)
+  target_compile_options(morse_c_api PRIVATE ${MORSE_COMMON_FLAGS})
   target_precompile_headers(morse_c_api REUSE_FROM morse_geastack)
+else()
+  add_library(morse_c_api STATIC "${CMAKE_CURRENT_SOURCE_DIR}/adapter/morse_c_api.cpp")
+  target_include_directories(morse_c_api PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/adapter" PRIVATE "${MORSE_GENERATED_DIR}")
+  target_link_libraries(morse_c_api PUBLIC Threads::Threads)
+  target_compile_options(morse_c_api PRIVATE ${MORSE_COMMON_FLAGS})
 endif()
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")

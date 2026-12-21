@@ -42,8 +42,12 @@ inline void compareBuffers(
   }
 }
 
+void beginRtAllocAudit() noexcept;
+void endRtAllocAudit(uint64_t& outAllocs, uint64_t& outDeallocs) noexcept;
+
 void runPluginStateTests(std::vector<TestResult>& out);
 void runPluginParityTests(std::vector<TestResult>& out);
+void runM25CorrectnessTests(std::vector<TestResult>& out);
 
 } // namespace morse_plugin_tests
 

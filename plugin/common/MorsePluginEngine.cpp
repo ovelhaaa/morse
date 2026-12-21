@@ -12,6 +12,10 @@ MorsePluginEngine::MorsePluginEngine() {
     audioParams_[i] = hostState_.plainParams[i];
   }
   audioMonoToStereo_ = hostState_.monoToStereo;
+  std::memcpy(audioBankAL_, hostState_.bankAL, sizeof(audioBankAL_));
+  std::memcpy(audioBankAR_, hostState_.bankAR, sizeof(audioBankAR_));
+  std::memcpy(audioBankBL_, hostState_.bankBL, sizeof(audioBankBL_));
+  std::memcpy(audioBankBR_, hostState_.bankBR, sizeof(audioBankBR_));
   lastAppliedFactoryPreset_ =
       static_cast<int32_t>(std::lround(hostState_.plainParams[paramIdToIndex(kParamFactoryPreset)]));
 }
@@ -21,6 +25,9 @@ MorsePluginEngine::~MorsePluginEngine() {
 }
 
 bool MorsePluginEngine::prepare(double sampleRate, int32_t maxBlockFrames) {
+  // Merge any persisted automation updates from a prior active session before re-preparing
+  syncHostStateFromAudioMirror();
+
   const double safeSr = clampDouble(sampleRate, 8000.0, 384000.0);
   const int32_t safeMaxBlock = std::max<int32_t>(16, std::min<int32_t>(8192, maxBlockFrames));
 
@@ -39,13 +46,27 @@ bool MorsePluginEngine::prepare(double sampleRate, int32_t maxBlockFrames) {
   morse_set_parameter(dsp_, MORSE_PARAM_METERING_ENABLED, 1.0);
   morse_set_parameter(dsp_, MORSE_PARAM_METERING_MODE, 1.0); // PeakOnly (fast)
 
+  for (int32_t i = 0; i < kNumPluginParameters; ++i) {
+    hostParamRevisions_[i] += 1;
+  }
+  hostPatternRevision_ += 1;
+  hostMonoToStereoRevision_ += 1;
+  hostSnapSmoothersSeq_ += 1;
+  hostResetClockSeq_ += 1;
+  hostFullStateRestoreSeq_ += 1;
+  hostBankSelectForceSeq_ += 1;
+
   MorseControlSnapshot initSnap{};
   initSnap.generation = ++publishGen_;
+  std::memcpy(initSnap.paramRevisions, hostParamRevisions_, sizeof(initSnap.paramRevisions));
+  initSnap.patternRevision = hostPatternRevision_;
+  initSnap.monoToStereoRevision = hostMonoToStereoRevision_;
+  initSnap.snapSmoothersSeq = hostSnapSmoothersSeq_;
+  initSnap.resetClockSeq = hostResetClockSeq_;
+  initSnap.fullStateRestoreSeq = hostFullStateRestoreSeq_;
+  initSnap.bankSelectForceSeq = hostBankSelectForceSeq_;
   std::memcpy(initSnap.plainParams, hostState_.plainParams, sizeof(initSnap.plainParams));
   initSnap.monoToStereo = hostState_.monoToStereo;
-  initSnap.hasPatternUpdate = 1;
-  initSnap.snapSmoothersOnApply = 1;
-  initSnap.resetClockOnApply = 1;
   std::memcpy(initSnap.bankAL, hostState_.bankAL, sizeof(initSnap.bankAL));
   std::memcpy(initSnap.bankAR, hostState_.bankAR, sizeof(initSnap.bankAR));
   std::memcpy(initSnap.bankBL, hostState_.bankBL, sizeof(initSnap.bankBL));
@@ -53,9 +74,10 @@ bool MorsePluginEngine::prepare(double sampleRate, int32_t maxBlockFrames) {
 
   applySnapshotOnAudioThread(initSnap);
   appliedGen_ = initSnap.generation;
+  audioMirrorDirty_ = false;
   audioInitialized_ = true;
 
-  // Also seed triple buffer cleanly (not dirty)
+  // Seed triple buffer cleanly (not dirty)
   controlMailbox_.writeBuffer() = initSnap;
   return true;
 }
@@ -77,37 +99,103 @@ void MorsePluginEngine::reset() {
   }
 }
 
+void MorsePluginEngine::syncHostStateFromAudioMirror() const noexcept {
+  if (!hasPersistentMirror_.load(std::memory_order_acquire)) {
+    return;
+  }
+  persistentMirrorMailbox_.consume();
+  const MorsePersistentAudioMirror& m = persistentMirrorMailbox_.readBuffer();
+  if (m.commitSeq == 0 || m.commitSeq == lastMergedAudioCommitSeq_) {
+    return;
+  }
+
+  for (int32_t i = 0; i < kNumPluginParameters; ++i) {
+    if (m.paramAudioSeq[i] > lastMergedAudioParamSeq_[i]) {
+      // Only merge if the audio thread has already observed our latest UI revision
+      // for this parameter (prevents stale audio mirror from reverting a newer UI write).
+      if (m.ackUiParamRev[i] == hostParamRevisions_[i]) {
+        hostState_.plainParams[i] = sanitizePlainValue(paramIndexToId(i), m.persistentParams[i]);
+        lastMergedAudioParamSeq_[i] = m.paramAudioSeq[i];
+      }
+    }
+  }
+
+  if (m.monoToStereoAudioSeq > lastMergedAudioMonoToStereoSeq_) {
+    if (m.ackUiMonoToStereoRev == hostMonoToStereoRevision_) {
+      hostState_.monoToStereo = m.monoToStereo ? 1 : 0;
+      lastMergedAudioMonoToStereoSeq_ = m.monoToStereoAudioSeq;
+    }
+  }
+
+  if (m.patternAudioSeq > lastMergedAudioPatternSeq_) {
+    if (m.ackUiPatternRev == hostPatternRevision_) {
+      std::memcpy(hostState_.bankAL, m.bankAL, sizeof(hostState_.bankAL));
+      std::memcpy(hostState_.bankAR, m.bankAR, sizeof(hostState_.bankAR));
+      std::memcpy(hostState_.bankBL, m.bankBL, sizeof(hostState_.bankBL));
+      std::memcpy(hostState_.bankBR, m.bankBR, sizeof(hostState_.bankBR));
+      lastMergedAudioPatternSeq_ = m.patternAudioSeq;
+    }
+  }
+
+  lastMergedAudioCommitSeq_ = m.commitSeq;
+}
+
 void MorsePluginEngine::publishControlSnapshot(
-    bool includePatterns,
     bool snapSmoothers,
-    bool resetClock) {
+    bool resetClock,
+    bool fullStateRestore,
+    bool forceBankSelect) {
+  if (snapSmoothers) hostSnapSmoothersSeq_ += 1;
+  if (resetClock) hostResetClockSeq_ += 1;
+  if (fullStateRestore) hostFullStateRestoreSeq_ += 1;
+  if (forceBankSelect) hostBankSelectForceSeq_ += 1;
+
+  // ALWAYS copy the complete state (all 19 params + all 4 banks + all monotonic revisions)
+  // so no subsequent UI edit can ever discard an unconsumed pattern or preset update (P0-2).
   MorseControlSnapshot& buf = controlMailbox_.writeBuffer();
   buf.generation = ++publishGen_;
+  std::memcpy(buf.paramRevisions, hostParamRevisions_, sizeof(buf.paramRevisions));
+  buf.patternRevision = hostPatternRevision_;
+  buf.monoToStereoRevision = hostMonoToStereoRevision_;
+  buf.snapSmoothersSeq = hostSnapSmoothersSeq_;
+  buf.resetClockSeq = hostResetClockSeq_;
+  buf.fullStateRestoreSeq = hostFullStateRestoreSeq_;
+  buf.bankSelectForceSeq = hostBankSelectForceSeq_;
   std::memcpy(buf.plainParams, hostState_.plainParams, sizeof(buf.plainParams));
   buf.monoToStereo = hostState_.monoToStereo;
-  buf.hasPatternUpdate = includePatterns ? 1 : 0;
-  buf.snapSmoothersOnApply = snapSmoothers ? 1 : 0;
-  buf.resetClockOnApply = resetClock ? 1 : 0;
-  if (includePatterns) {
-    std::memcpy(buf.bankAL, hostState_.bankAL, sizeof(buf.bankAL));
-    std::memcpy(buf.bankAR, hostState_.bankAR, sizeof(buf.bankAR));
-    std::memcpy(buf.bankBL, hostState_.bankBL, sizeof(buf.bankBL));
-    std::memcpy(buf.bankBR, hostState_.bankBR, sizeof(buf.bankBR));
-  }
+  std::memcpy(buf.bankAL, hostState_.bankAL, sizeof(buf.bankAL));
+  std::memcpy(buf.bankAR, hostState_.bankAR, sizeof(buf.bankAR));
+  std::memcpy(buf.bankBL, hostState_.bankBL, sizeof(buf.bankBL));
+  std::memcpy(buf.bankBR, hostState_.bankBR, sizeof(buf.bankBR));
   controlMailbox_.publish();
 }
 
 void MorsePluginEngine::loadFactoryPreset(int32_t presetIndex, bool snapSmoothers) {
+  syncHostStateFromAudioMirror();
+
   // Preserve current bypass & sync mode across preset switches (musical host expectation)
-  const double prevBypass = hostState_.plainParams[paramIdToIndex(kParamBypass)];
-  const double prevSync = hostState_.plainParams[paramIdToIndex(kParamSync)];
+  const int32_t bypassIdx = paramIdToIndex(kParamBypass);
+  const int32_t syncIdx = paramIdToIndex(kParamSync);
+  const double prevBypass = hostState_.plainParams[bypassIdx];
+  const double prevSync = hostState_.plainParams[syncIdx];
+
   loadFactoryPresetIntoState(presetIndex, hostState_);
-  hostState_.plainParams[paramIdToIndex(kParamBypass)] = prevBypass;
-  hostState_.plainParams[paramIdToIndex(kParamSync)] = prevSync;
-  publishControlSnapshot(true, snapSmoothers, false);
+  hostState_.plainParams[bypassIdx] = prevBypass;
+  hostState_.plainParams[syncIdx] = prevSync;
+
+  for (int32_t i = 0; i < kNumPluginParameters; ++i) {
+    if (i == bypassIdx || i == syncIdx) continue;
+    hostParamRevisions_[i] += 1;
+  }
+  hostPatternRevision_ += 1;
+  hostMonoToStereoRevision_ += 1;
+
+  publishControlSnapshot(snapSmoothers, false, false, false);
 }
 
 void MorsePluginEngine::setParameterPlainFromUi(uint32_t paramId, double plainValue) {
+  syncHostStateFromAudioMirror();
+
   const int32_t idx = paramIdToIndex(paramId);
   if (idx < 0) return;
   const double safe = sanitizePlainValue(paramId, plainValue);
@@ -116,7 +204,8 @@ void MorsePluginEngine::setParameterPlainFromUi(uint32_t paramId, double plainVa
     return;
   }
   hostState_.plainParams[idx] = safe;
-  publishControlSnapshot(false, false, false);
+  hostParamRevisions_[idx] += 1;
+  publishControlSnapshot(false, false, false, false);
 }
 
 void MorsePluginEngine::setParameterNormalizedFromUi(uint32_t paramId, double normalizedValue) {
@@ -128,6 +217,8 @@ void MorsePluginEngine::setStepFromUi(
     int32_t channelIndex,
     int32_t stepIndex,
     const MorseStepData& step) {
+  syncHostStateFromAudioMirror();
+
   if (stepIndex < 0 || stepIndex >= kMorseMaxSteps) return;
   MorseStepData clean = step;
   sanitizeStep(clean);
@@ -136,15 +227,22 @@ void MorsePluginEngine::setStepFromUi(
   else if (bankIndex == 1 && channelIndex == 0) hostState_.bankBL[stepIndex] = clean;
   else if (bankIndex == 1 && channelIndex == 1) hostState_.bankBR[stepIndex] = clean;
   else return;
-  publishControlSnapshot(true, false, false);
+
+  hostPatternRevision_ += 1;
+  publishControlSnapshot(false, false, false, false);
 }
 
 void MorsePluginEngine::setMonoToStereoFromUi(bool enabled) {
+  syncHostStateFromAudioMirror();
+
   hostState_.monoToStereo = enabled ? 1 : 0;
-  publishControlSnapshot(false, false, false);
+  hostMonoToStereoRevision_ += 1;
+  publishControlSnapshot(false, false, false, false);
 }
 
 double MorsePluginEngine::getParameterPlain(uint32_t paramId) const noexcept {
+  syncHostStateFromAudioMirror();
+
   const int32_t idx = paramIdToIndex(paramId);
   if (idx < 0) return 0.0;
   return hostState_.plainParams[idx];
@@ -155,6 +253,7 @@ double MorsePluginEngine::getParameterNormalized(uint32_t paramId) const noexcep
 }
 
 std::vector<uint8_t> MorsePluginEngine::getStateBinary() const {
+  syncHostStateFromAudioMirror();
   return serializePluginStateBinary(hostState_);
 }
 
@@ -167,20 +266,38 @@ StateLoadStatus MorsePluginEngine::setStateBinary(
   if (st != StateLoadStatus::Ok) {
     return st;
   }
+  // Consume any older audio mirror first so restored state strictly supersedes it
+  syncHostStateFromAudioMirror();
+
   hostState_ = loaded;
-  publishControlSnapshot(true, snapSmoothers, false);
+  for (int32_t i = 0; i < kNumPluginParameters; ++i) {
+    hostParamRevisions_[i] += 1;
+  }
+  hostPatternRevision_ += 1;
+  hostMonoToStereoRevision_ += 1;
+
+  publishControlSnapshot(snapSmoothers, false, true, true);
   return StateLoadStatus::Ok;
 }
 
 std::string MorsePluginEngine::exportWebJson(const char* presetName) const {
+  syncHostStateFromAudioMirror();
   return exportPluginStateToWebJson(hostState_, presetName);
 }
 
 bool MorsePluginEngine::importWebJson(const std::string& json, bool snapSmoothers) {
   MorsePluginStateData loaded{};
   if (!importPluginStateFromWebJson(json, loaded)) return false;
+  syncHostStateFromAudioMirror();
+
   hostState_ = loaded;
-  publishControlSnapshot(true, snapSmoothers, false);
+  for (int32_t i = 0; i < kNumPluginParameters; ++i) {
+    hostParamRevisions_[i] += 1;
+  }
+  hostPatternRevision_ += 1;
+  hostMonoToStereoRevision_ += 1;
+
+  publishControlSnapshot(snapSmoothers, false, true, true);
   return true;
 }
 
@@ -189,6 +306,10 @@ void MorsePluginEngine::applyPatternsOnAudioThread(
     const MorseStepData bankAR[kMorseMaxSteps],
     const MorseStepData bankBL[kMorseMaxSteps],
     const MorseStepData bankBR[kMorseMaxSteps]) noexcept {
+  std::memcpy(audioBankAL_, bankAL, sizeof(audioBankAL_));
+  std::memcpy(audioBankAR_, bankAR, sizeof(audioBankAR_));
+  std::memcpy(audioBankBL_, bankBL, sizeof(audioBankBL_));
+  std::memcpy(audioBankBR_, bankBR, sizeof(audioBankBR_));
   if (!dsp_) return;
   for (int32_t i = 0; i < kMorseMaxSteps; ++i) {
     morse_set_step(dsp_, 0, 0, i, bankAL[i].enabled, bankAL[i].tieToNext,
@@ -202,72 +323,81 @@ void MorsePluginEngine::applyPatternsOnAudioThread(
   }
 }
 
-void MorsePluginEngine::applySingleParamOnAudioThread(uint32_t paramId, double plainValue) noexcept {
-  if (!dsp_) return;
+void MorsePluginEngine::applySingleParamOnAudioThread(
+    uint32_t paramId,
+    double plainValue,
+    bool fromHostAutomation) noexcept {
   const int32_t idx = paramIdToIndex(paramId);
   if (idx < 0) return;
 
   const double v = sanitizePlainValue(paramId, plainValue);
   audioParams_[idx] = v;
 
+  if (fromHostAutomation) {
+    audioParamSeq_[idx] += 1;
+    audioMirrorDirty_ = true;
+  }
+
   switch (paramId) {
     case kParamBypass:
-      morse_set_parameter(dsp_, MORSE_PARAM_BYPASS, v >= 0.5 ? 1.0 : 0.0);
+      if (dsp_) morse_set_parameter(dsp_, MORSE_PARAM_BYPASS, v >= 0.5 ? 1.0 : 0.0);
       break;
     case kParamSync:
       // Applied by HostSyncTracker during process()
       break;
     case kParamBpm:
-      morse_set_parameter(dsp_, MORSE_PARAM_BPM, v);
+      if (dsp_) morse_set_parameter(dsp_, MORSE_PARAM_BPM, v);
       break;
     case kParamDivision:
-      morse_set_parameter(dsp_, MORSE_PARAM_DIVISION, v);
+      if (dsp_) morse_set_parameter(dsp_, MORSE_PARAM_DIVISION, v);
       break;
     case kParamSteps:
-      morse_set_parameter(dsp_, MORSE_PARAM_LENGTH, v);
+      if (dsp_) morse_set_parameter(dsp_, MORSE_PARAM_LENGTH, v);
       break;
     case kParamGate:
-      morse_set_parameter(dsp_, MORSE_PARAM_GATE, v);
+      if (dsp_) morse_set_parameter(dsp_, MORSE_PARAM_GATE, v);
       break;
     case kParamAttack:
-      morse_set_parameter(dsp_, MORSE_PARAM_ATTACK_MS, v);
+      if (dsp_) morse_set_parameter(dsp_, MORSE_PARAM_ATTACK_MS, v);
       break;
     case kParamRelease:
-      morse_set_parameter(dsp_, MORSE_PARAM_RELEASE_MS, v);
+      if (dsp_) morse_set_parameter(dsp_, MORSE_PARAM_RELEASE_MS, v);
       break;
     case kParamDepth:
-      morse_set_parameter(dsp_, MORSE_PARAM_DEPTH, v);
+      if (dsp_) morse_set_parameter(dsp_, MORSE_PARAM_DEPTH, v);
       break;
     case kParamShape:
-      morse_set_parameter(dsp_, MORSE_PARAM_SHAPE, v);
+      if (dsp_) morse_set_parameter(dsp_, MORSE_PARAM_SHAPE, v);
       break;
     case kParamSwing:
-      morse_set_parameter(dsp_, MORSE_PARAM_SWING, v);
+      if (dsp_) morse_set_parameter(dsp_, MORSE_PARAM_SWING, v);
       break;
     case kParamMix:
-      morse_set_parameter(dsp_, MORSE_PARAM_MIX, v);
+      if (dsp_) morse_set_parameter(dsp_, MORSE_PARAM_MIX, v);
       break;
     case kParamOutput:
-      morse_set_parameter(dsp_, MORSE_PARAM_OUTPUT_DB, v);
+      if (dsp_) morse_set_parameter(dsp_, MORSE_PARAM_OUTPUT_DB, v);
       break;
     case kParamStereoMode:
-      morse_set_parameter(dsp_, MORSE_PARAM_STEREO_MODE, v);
+      if (dsp_) morse_set_parameter(dsp_, MORSE_PARAM_STEREO_MODE, v);
       break;
     case kParamStereoOffset:
-      morse_set_parameter(dsp_, MORSE_PARAM_STEREO_OFFSET, v);
+      if (dsp_) morse_set_parameter(dsp_, MORSE_PARAM_STEREO_OFFSET, v);
       break;
     case kParamPattern: {
-      const int bank = v >= 0.5 ? 1 : 0;
-      const int forceImmediate =
-          audioParams_[paramIdToIndex(kParamQuantize)] >= 0.5 ? 0 : 1;
-      morse_select_bank(dsp_, bank, forceImmediate);
+      if (dsp_) {
+        const int bank = v >= 0.5 ? 1 : 0;
+        const int forceImmediate =
+            audioParams_[paramIdToIndex(kParamQuantize)] >= 0.5 ? 0 : 1;
+        morse_select_bank(dsp_, bank, forceImmediate);
+      }
       break;
     }
     case kParamChain:
-      morse_set_parameter(dsp_, MORSE_PARAM_CHAIN_MODE, v);
+      if (dsp_) morse_set_parameter(dsp_, MORSE_PARAM_CHAIN_MODE, v);
       break;
     case kParamQuantize:
-      morse_set_parameter(dsp_, MORSE_PARAM_QUANTIZE_BANK_SWITCH, v >= 0.5 ? 1.0 : 0.0);
+      if (dsp_) morse_set_parameter(dsp_, MORSE_PARAM_QUANTIZE_BANK_SWITCH, v >= 0.5 ? 1.0 : 0.0);
       break;
     case kParamFactoryPreset: {
       const int32_t presetIdx = static_cast<int32_t>(std::lround(v));
@@ -275,24 +405,32 @@ void MorsePluginEngine::applySingleParamOnAudioThread(uint32_t paramId, double p
           presetIdx >= 0 && presetIdx < kMorseFactoryPresetCount) {
         lastAppliedFactoryPreset_ = presetIdx;
         const MorseFactoryPresetData& p = kMorseFactoryPresets[presetIdx];
-        applySingleParamOnAudioThread(kParamBpm, p.bpm);
-        applySingleParamOnAudioThread(kParamDivision, static_cast<double>(p.divisionIndex));
-        applySingleParamOnAudioThread(kParamSteps, static_cast<double>(p.length));
-        applySingleParamOnAudioThread(kParamSwing, p.swing);
-        applySingleParamOnAudioThread(kParamGate, p.gate);
-        applySingleParamOnAudioThread(kParamAttack, p.attackMs);
-        applySingleParamOnAudioThread(kParamRelease, p.releaseMs);
-        applySingleParamOnAudioThread(kParamDepth, p.depth);
-        applySingleParamOnAudioThread(kParamShape, static_cast<double>(p.shapeId));
-        applySingleParamOnAudioThread(kParamOutput, p.outputDb);
-        applySingleParamOnAudioThread(kParamMix, p.mix);
-        applySingleParamOnAudioThread(kParamStereoMode, static_cast<double>(p.stereoModeId));
-        applySingleParamOnAudioThread(kParamStereoOffset, static_cast<double>(p.stereoOffset));
-        applySingleParamOnAudioThread(kParamChain, static_cast<double>(p.chainModeId));
-        applySingleParamOnAudioThread(kParamQuantize, p.quantizeBankSwitch ? 1.0 : 0.0);
+        applySingleParamOnAudioThread(kParamBpm, p.bpm, fromHostAutomation);
+        applySingleParamOnAudioThread(kParamDivision, static_cast<double>(p.divisionIndex), fromHostAutomation);
+        applySingleParamOnAudioThread(kParamSteps, static_cast<double>(p.length), fromHostAutomation);
+        applySingleParamOnAudioThread(kParamSwing, p.swing, fromHostAutomation);
+        applySingleParamOnAudioThread(kParamGate, p.gate, fromHostAutomation);
+        applySingleParamOnAudioThread(kParamAttack, p.attackMs, fromHostAutomation);
+        applySingleParamOnAudioThread(kParamRelease, p.releaseMs, fromHostAutomation);
+        applySingleParamOnAudioThread(kParamDepth, p.depth, fromHostAutomation);
+        applySingleParamOnAudioThread(kParamShape, static_cast<double>(p.shapeId), fromHostAutomation);
+        applySingleParamOnAudioThread(kParamOutput, p.outputDb, fromHostAutomation);
+        applySingleParamOnAudioThread(kParamMix, p.mix, fromHostAutomation);
+        applySingleParamOnAudioThread(kParamStereoMode, static_cast<double>(p.stereoModeId), fromHostAutomation);
+        applySingleParamOnAudioThread(kParamStereoOffset, static_cast<double>(p.stereoOffset), fromHostAutomation);
+        applySingleParamOnAudioThread(kParamQuantize, p.quantizeBankSwitch ? 1.0 : 0.0, fromHostAutomation);
+        applySingleParamOnAudioThread(kParamChain, static_cast<double>(p.chainModeId), fromHostAutomation);
+        applySingleParamOnAudioThread(kParamPattern, (p.chainModeId == 1) ? 1.0 : 0.0, fromHostAutomation);
         audioMonoToStereo_ = p.monoToStereo ? 1 : 0;
-        morse_set_parameter(dsp_, MORSE_PARAM_MONO_TO_STEREO, audioMonoToStereo_ ? 1.0 : 0.0);
+        if (dsp_) {
+          morse_set_parameter(dsp_, MORSE_PARAM_MONO_TO_STEREO, audioMonoToStereo_ ? 1.0 : 0.0);
+        }
         applyPatternsOnAudioThread(p.bankAL, p.bankAR, p.bankBL, p.bankBR);
+        if (fromHostAutomation) {
+          audioMonoToStereoSeq_ += 1;
+          audioPatternSeq_ += 1;
+          audioMirrorDirty_ = true;
+        }
       }
       break;
     }
@@ -302,42 +440,149 @@ void MorsePluginEngine::applySingleParamOnAudioThread(uint32_t paramId, double p
 }
 
 void MorsePluginEngine::applySnapshotOnAudioThread(const MorseControlSnapshot& snap) noexcept {
-  if (!dsp_) return;
+  const bool fullRestore = (snap.fullStateRestoreSeq > appliedFullStateRestoreSeq_);
+  const bool snapSmoothers = (snap.snapSmoothersSeq > appliedSnapSmoothersSeq_);
+  const bool resetClock = (snap.resetClockSeq > appliedResetClockSeq_);
+  const bool forceBank = (snap.bankSelectForceSeq > appliedBankSelectForceSeq_);
 
-  // Apply non-preset params first, recording active preset index without re-triggering preset overwrite
-  lastAppliedFactoryPreset_ =
-      static_cast<int32_t>(std::lround(snap.plainParams[paramIdToIndex(kParamFactoryPreset)]));
-  audioParams_[paramIdToIndex(kParamFactoryPreset)] =
-      static_cast<double>(lastAppliedFactoryPreset_);
+  const int32_t presetIdxSlot = paramIdToIndex(kParamFactoryPreset);
+  const int32_t patternIdxSlot = paramIdToIndex(kParamPattern);
+  const int32_t quantizeIdxSlot = paramIdToIndex(kParamQuantize);
+  const int32_t chainIdxSlot = paramIdToIndex(kParamChain);
 
+  // Record active preset index when updated by UI/restore without re-triggering preset expansion
+  if (fullRestore || snap.paramRevisions[presetIdxSlot] > appliedParamRevisions_[presetIdxSlot]) {
+    lastAppliedFactoryPreset_ =
+        static_cast<int32_t>(std::lround(snap.plainParams[presetIdxSlot]));
+    audioParams_[presetIdxSlot] = static_cast<double>(lastAppliedFactoryPreset_);
+    appliedParamRevisions_[presetIdxSlot] = snap.paramRevisions[presetIdxSlot];
+  }
+
+  // Apply only parameters whose UI revision actually advanced (or all on full restore).
+  // This guarantees a UI edit to Parameter B NEVER overwrites Parameter A previously
+  // modified by host automation (P0-1).
   for (int32_t i = 0; i < kNumPluginParameters; ++i) {
-    const uint32_t pid = paramIndexToId(i);
-    if (pid == kParamFactoryPreset || pid == kParamPattern) continue;
-    applySingleParamOnAudioThread(pid, snap.plainParams[i]);
+    if (i == presetIdxSlot || i == patternIdxSlot || i == quantizeIdxSlot || i == chainIdxSlot) {
+      continue;
+    }
+    if (fullRestore || snap.paramRevisions[i] > appliedParamRevisions_[i]) {
+      applySingleParamOnAudioThread(paramIndexToId(i), snap.plainParams[i], false);
+      appliedParamRevisions_[i] = snap.paramRevisions[i];
+    }
   }
-  audioMonoToStereo_ = snap.monoToStereo ? 1 : 0;
-  morse_set_parameter(dsp_, MORSE_PARAM_MONO_TO_STEREO, audioMonoToStereo_ ? 1.0 : 0.0);
 
-  if (snap.hasPatternUpdate) {
+  // Apply Quantize and Chain before Pattern Bank selection
+  if (fullRestore || snap.paramRevisions[quantizeIdxSlot] > appliedParamRevisions_[quantizeIdxSlot]) {
+    applySingleParamOnAudioThread(kParamQuantize, snap.plainParams[quantizeIdxSlot], false);
+    appliedParamRevisions_[quantizeIdxSlot] = snap.paramRevisions[quantizeIdxSlot];
+  }
+  if (fullRestore || snap.paramRevisions[chainIdxSlot] > appliedParamRevisions_[chainIdxSlot]) {
+    applySingleParamOnAudioThread(kParamChain, snap.plainParams[chainIdxSlot], false);
+    appliedParamRevisions_[chainIdxSlot] = snap.paramRevisions[chainIdxSlot];
+  }
+
+  if (fullRestore || snap.monoToStereoRevision > appliedMonoToStereoRevision_) {
+    audioMonoToStereo_ = snap.monoToStereo ? 1 : 0;
+    if (dsp_) {
+      morse_set_parameter(dsp_, MORSE_PARAM_MONO_TO_STEREO, audioMonoToStereo_ ? 1.0 : 0.0);
+    }
+    appliedMonoToStereoRevision_ = snap.monoToStereoRevision;
+  }
+
+  // Always apply complete patterns whenever patternRevision advanced (P0-2)
+  if (fullRestore || snap.patternRevision > appliedPatternRevision_) {
     applyPatternsOnAudioThread(snap.bankAL, snap.bankAR, snap.bankBL, snap.bankBR);
+    appliedPatternRevision_ = snap.patternRevision;
   }
 
-  // Apply bank selection after quantize & chain parameters
-  const double bankVal = snap.plainParams[paramIdToIndex(kParamPattern)];
-  audioParams_[paramIdToIndex(kParamPattern)] = bankVal;
-  if (snap.resetClockOnApply || snap.snapSmoothersOnApply) {
-    morse_select_bank(dsp_, bankVal >= 0.5 ? 1 : 0, 1);
-  } else {
-    applySingleParamOnAudioThread(kParamPattern, bankVal);
+  if (fullRestore || forceBank ||
+      snap.paramRevisions[patternIdxSlot] > appliedParamRevisions_[patternIdxSlot]) {
+    const double bankVal = sanitizePlainValue(kParamPattern, snap.plainParams[patternIdxSlot]);
+    audioParams_[patternIdxSlot] = bankVal;
+    if (dsp_) {
+      if (resetClock || snapSmoothers || forceBank || fullRestore) {
+        morse_select_bank(dsp_, bankVal >= 0.5 ? 1 : 0, 1);
+      } else {
+        const int forceImmediate = audioParams_[quantizeIdxSlot] >= 0.5 ? 0 : 1;
+        morse_select_bank(dsp_, bankVal >= 0.5 ? 1 : 0, forceImmediate);
+      }
+    }
+    appliedParamRevisions_[patternIdxSlot] = snap.paramRevisions[patternIdxSlot];
   }
 
-  if (snap.resetClockOnApply) {
+  if (resetClock && dsp_) {
     morse_reset(dsp_);
     morse_play(dsp_);
   }
-  if (snap.snapSmoothersOnApply) {
+  if (snapSmoothers && dsp_) {
     morse_snap_smoothers(dsp_);
   }
+
+  appliedFullStateRestoreSeq_ = snap.fullStateRestoreSeq;
+  appliedSnapSmoothersSeq_ = snap.snapSmoothersSeq;
+  appliedResetClockSeq_ = snap.resetClockSeq;
+  appliedBankSelectForceSeq_ = snap.bankSelectForceSeq;
+}
+
+void MorsePluginEngine::applyAutomationEventOnAudioThread(const MorseParamEvent& ev) noexcept {
+  const double plain =
+      ev.isPlain ? sanitizePlainValue(ev.paramId, ev.value)
+                 : normalizedToPlain(ev.paramId, ev.value);
+  applySingleParamOnAudioThread(ev.paramId, plain, true);
+}
+
+void MorsePluginEngine::publishPersistentMirrorOnAudioThread() noexcept {
+  if (!audioMirrorDirty_) return;
+
+  MorsePersistentAudioMirror& dst = persistentMirrorMailbox_.writeBuffer();
+  dst.commitSeq = ++audioMirrorCommitSeq_;
+  std::memcpy(dst.paramAudioSeq, audioParamSeq_, sizeof(dst.paramAudioSeq));
+  std::memcpy(dst.ackUiParamRev, appliedParamRevisions_, sizeof(dst.ackUiParamRev));
+  std::memcpy(dst.persistentParams, audioParams_, sizeof(dst.persistentParams));
+
+  dst.monoToStereoAudioSeq = audioMonoToStereoSeq_;
+  dst.ackUiMonoToStereoRev = appliedMonoToStereoRevision_;
+  dst.monoToStereo = audioMonoToStereo_;
+
+  dst.patternAudioSeq = audioPatternSeq_;
+  dst.ackUiPatternRev = appliedPatternRevision_;
+  std::memcpy(dst.bankAL, audioBankAL_, sizeof(dst.bankAL));
+  std::memcpy(dst.bankAR, audioBankAR_, sizeof(dst.bankAR));
+  std::memcpy(dst.bankBL, audioBankBL_, sizeof(dst.bankBL));
+  std::memcpy(dst.bankBR, audioBankBR_, sizeof(dst.bankBR));
+
+  persistentMirrorMailbox_.publish();
+  hasPersistentMirror_.store(true, std::memory_order_release);
+  audioMirrorDirty_ = false;
+}
+
+void MorsePluginEngine::processParameterFlush(
+    SampleAccurateAutomationQueue* automationQueue) noexcept {
+  // 1. Wait-free consume of any pending UI/state snapshot
+  if (controlMailbox_.consume()) {
+    const MorseControlSnapshot& snap = controlMailbox_.readBuffer();
+    if (snap.generation != appliedGen_) {
+      applySnapshotOnAudioThread(snap);
+      appliedGen_ = snap.generation;
+    }
+  }
+
+  // 2. Apply all flushed automation events + any overflow final fallbacks
+  if (automationQueue && (automationQueue->count() > 0 || automationQueue->totalPushedCount() > 0)) {
+    automationQueue->sortBySampleOffset();
+    const int32_t eventCount = automationQueue->count();
+    for (int32_t i = 0; i < eventCount; ++i) {
+      applyAutomationEventOnAudioThread(automationQueue->at(i));
+    }
+    for (int32_t p = 0; p < kNumPluginParameters; ++p) {
+      if (automationQueue->hasFallbackFinal(p)) {
+        applyAutomationEventOnAudioThread(automationQueue->fallbackFinal(p));
+      }
+    }
+  }
+
+  // 3. Publish reverse Audio -> Host persistent mirror if mutated
+  publishPersistentMirrorOnAudioThread();
 }
 
 void MorsePluginEngine::process(
@@ -348,7 +593,24 @@ void MorsePluginEngine::process(
     int32_t frames,
     const MorseHostContext& hostCtx,
     SampleAccurateAutomationQueue* automationQueue) noexcept {
-  if (!dsp_ || frames <= 0 || !inL || !outL) return;
+  // Handle zero-frame parameter flush cleanly (S12)
+  if (frames <= 0) {
+    processParameterFlush(automationQueue);
+    return;
+  }
+
+  // Defensive safety for unprepared engine or null audio buffers
+  if (!dsp_ || !outL) {
+    if (outL) std::memset(outL, 0, static_cast<size_t>(frames) * sizeof(float));
+    if (outR) std::memset(outR, 0, static_cast<size_t>(frames) * sizeof(float));
+    return;
+  }
+  if (!inL) {
+    std::memset(outL, 0, static_cast<size_t>(frames) * sizeof(float));
+    if (outR) std::memset(outR, 0, static_cast<size_t>(frames) * sizeof(float));
+    processParameterFlush(automationQueue);
+    return;
+  }
 
   // 1. Wait-free consume of any pending UI/state snapshot
   if (controlMailbox_.consume()) {
@@ -361,92 +623,119 @@ void MorsePluginEngine::process(
 
   // 2. Sort sample-accurate automation events (in-place, zero allocs)
   int32_t eventCount = 0;
-  if (automationQueue && automationQueue->count() > 0) {
+  if (automationQueue && (automationQueue->count() > 0 || automationQueue->totalPushedCount() > 0)) {
     automationQueue->sortBySampleOffset();
     eventCount = automationQueue->count();
   }
 
-  // 3. Apply frame-0 automation events BEFORE Host Sync evaluation so
-  //    sync/division/length/swing changes at offset 0 affect sync immediately
+  // 3. Sub-block sample-accurate automation splitting + per-segment Host Sync (M2.5 P0-3)
+  const double safeSr = clampDouble(sampleRate_, 8000.0, 384000.0);
+  const double hostTimelineBpm =
+      resolveHostTimelineBpm(hostCtx, audioParams_[paramIdToIndex(kParamBpm)]);
+
   int32_t eventIdx = 0;
-  while (eventIdx < eventCount && automationQueue->at(eventIdx).sampleOffset == 0) {
-    const MorseParamEvent& ev = automationQueue->at(eventIdx++);
-    const double plain =
-        ev.isPlain ? sanitizePlainValue(ev.paramId, ev.value)
-                   : normalizedToPlain(ev.paramId, ev.value);
-    applySingleParamOnAudioThread(ev.paramId, plain);
-  }
-
-  // 4. Evaluate Host Sync / Internal transport state
-  const bool hostSyncEnabled = audioParams_[paramIdToIndex(kParamSync)] >= 0.5;
-  const double internalBpm = audioParams_[paramIdToIndex(kParamBpm)];
-  const int32_t divIdx =
-      static_cast<int32_t>(std::lround(audioParams_[paramIdToIndex(kParamDivision)]));
-  const int32_t length =
-      static_cast<int32_t>(std::lround(audioParams_[paramIdToIndex(kParamSteps)]));
-  const double swing = audioParams_[paramIdToIndex(kParamSwing)];
-  const int32_t chainMode =
-      static_cast<int32_t>(std::lround(audioParams_[paramIdToIndex(kParamChain)]));
-  const int32_t selectedBank = audioParams_[paramIdToIndex(kParamPattern)] >= 0.5 ? 1 : 0;
-
-  const MorseHostSyncDecision syncDec = hostSync_.evaluate(
-      hostSyncEnabled, hostCtx, internalBpm, divIdx, length, swing, chainMode,
-      selectedBank, sampleRate_, frames);
-
-  if (syncDec.applyTempo) {
-    morse_set_parameter(dsp_, MORSE_PARAM_BPM, syncDec.effectiveBpm);
-  }
-  if (syncDec.shouldStop) {
-    morse_stop(dsp_);
-  } else if (syncDec.shouldPlay) {
-    morse_play(dsp_);
-    if (syncDec.needsHardResync) {
-      morse_set_musical_position(
-          dsp_,
-          syncDec.position.stepIndex,
-          syncDec.position.stepSampleCursor,
-          syncDec.position.cycleCount,
-          syncDec.position.playingBank,
-          syncDec.position.chainPosition);
-    }
-  }
-
-  // 5. Sub-block sample-accurate automation splitting & GeaStack DSP processing
   int32_t cursor = 0;
+  bool lastHostSyncEnabled = audioParams_[paramIdToIndex(kParamSync)] >= 0.5;
+
   while (cursor < frames) {
-    // Apply all events scheduled exactly at `cursor`
+    // 3a. Apply all automation events scheduled exactly at `cursor`
     while (eventIdx < eventCount && automationQueue->at(eventIdx).sampleOffset == cursor) {
-      const MorseParamEvent& ev = automationQueue->at(eventIdx++);
-      const double plain =
-          ev.isPlain ? sanitizePlainValue(ev.paramId, ev.value)
-                     : normalizedToPlain(ev.paramId, ev.value);
-      applySingleParamOnAudioThread(ev.paramId, plain);
-      // If Host Sync is active and host tempo is authoritative, keep host tempo on BPM writes
-      if (ev.paramId == kParamBpm && hostSyncEnabled && hostCtx.valid && hostCtx.hasTempo) {
-        morse_set_parameter(dsp_, MORSE_PARAM_BPM, syncDec.effectiveBpm);
-      }
+      applyAutomationEventOnAudioThread(automationQueue->at(eventIdx++));
     }
 
+    // 3b. Determine exact sub-block segment length up to the next automation split
     const int32_t nextSplit =
         (eventIdx < eventCount) ? std::min(frames, automationQueue->at(eventIdx).sampleOffset)
                                 : frames;
     const int32_t segFrames = nextSplit - cursor;
-    if (segFrames > 0) {
-      morse_process_block(
-          dsp_,
-          inL + cursor,
-          inR ? (inR + cursor) : nullptr,
-          outL + cursor,
-          outR ? (outR + cursor) : nullptr,
-          segFrames);
-      cursor = nextSplit;
-    } else if (eventIdx < eventCount) {
-      // Defensive guard against malformed offsets
-      ++eventIdx;
-    } else {
+    if (segFrames <= 0) {
+      if (eventIdx < eventCount) {
+        ++eventIdx;
+        continue;
+      }
       break;
     }
+
+    // 3c. Evaluate Host Sync for THIS exact segment using segment-integrated PPQ!
+    //     - If timing geometry (Division, Steps, Swing, Chain, Sync, or preset timing)
+    //       changed at `cursor`, triggers deterministic hard resync to `segCtx.ppqPosition`.
+    //     - If only non-timing params changed, `timingConfigChanged` is false and
+    //       `segCtx.ppqPosition == expectedNextPpq_` -> unbroken continuity, zero resyncs.
+    //     - Temporary Host Sync BPM is sent ONLY to `dsp_`, NEVER overwriting `audioParams_[kParamBpm]`.
+    MorseHostContext segCtx = hostCtx;
+    if (segCtx.valid && segCtx.isPlaying) {
+      if (segCtx.hasPpq && std::isfinite(segCtx.ppqPosition)) {
+        const double segOffsetBeats =
+            (static_cast<double>(cursor) / safeSr) * (hostTimelineBpm / 60.0);
+        double segPpq = segCtx.ppqPosition + segOffsetBeats;
+        if (segCtx.hasLoop && segCtx.loopActive && segCtx.loopEndPpq > segCtx.loopStartPpq &&
+            segPpq >= segCtx.loopEndPpq) {
+          const double loopLen = segCtx.loopEndPpq - segCtx.loopStartPpq;
+          segPpq = segCtx.loopStartPpq + std::fmod(segPpq - segCtx.loopStartPpq, loopLen);
+        }
+        segCtx.ppqPosition = segPpq;
+      }
+      if (segCtx.hasProjectTimeSamples) {
+        segCtx.projectTimeSamples += static_cast<int64_t>(cursor);
+      }
+    }
+
+    const bool hostSyncEnabled = audioParams_[paramIdToIndex(kParamSync)] >= 0.5;
+    lastHostSyncEnabled = hostSyncEnabled;
+    const double internalBpm = audioParams_[paramIdToIndex(kParamBpm)];
+    const int32_t divIdx =
+        static_cast<int32_t>(std::lround(audioParams_[paramIdToIndex(kParamDivision)]));
+    const int32_t length =
+        static_cast<int32_t>(std::lround(audioParams_[paramIdToIndex(kParamSteps)]));
+    const double swing = audioParams_[paramIdToIndex(kParamSwing)];
+    const int32_t chainMode =
+        static_cast<int32_t>(std::lround(audioParams_[paramIdToIndex(kParamChain)]));
+    const int32_t selectedBank = audioParams_[paramIdToIndex(kParamPattern)] >= 0.5 ? 1 : 0;
+
+    const MorseHostSyncDecision syncDec = hostSync_.evaluate(
+        hostSyncEnabled, segCtx, internalBpm, divIdx, length, swing, chainMode,
+        selectedBank, safeSr, segFrames);
+
+    if (syncDec.applyTempo) {
+      morse_set_parameter(dsp_, MORSE_PARAM_BPM, syncDec.effectiveBpm);
+    }
+    if (syncDec.shouldStop) {
+      morse_stop(dsp_);
+    } else if (syncDec.shouldPlay) {
+      morse_play(dsp_);
+      if (syncDec.needsHardResync) {
+        morse_set_musical_position(
+            dsp_,
+            syncDec.position.stepIndex,
+            syncDec.position.stepSampleCursor,
+            syncDec.position.cycleCount,
+            syncDec.position.playingBank,
+            syncDec.position.chainPosition);
+      }
+    }
+
+    // 3d. Process audio segment through real GeaStack C++20 DSP
+    morse_process_block(
+        dsp_,
+        inL + cursor,
+        inR ? (inR + cursor) : nullptr,
+        outL + cursor,
+        outR ? (outR + cursor) : nullptr,
+        segFrames);
+    cursor = nextSplit;
   }
+
+  // 4. Apply any extreme-overflow final fallback events so all 19 params finish exact
+  if (automationQueue && automationQueue->overflowCount() > 0) {
+    for (int32_t p = 0; p < kNumPluginParameters; ++p) {
+      if (automationQueue->hasFallbackFinal(p)) {
+        applyAutomationEventOnAudioThread(automationQueue->fallbackFinal(p));
+      }
+    }
+  }
+
+  // 5. Publish reverse Audio -> Host persistent mirror (wait-free, zero alloc, dirty-only)
+  publishPersistentMirrorOnAudioThread();
 
   // 6. Publish lock-free telemetry snapshot (zero alloc, zero lock)
   MorseTelemetrySnapshot raw{};
@@ -467,7 +756,7 @@ void MorsePluginEngine::process(
   tel.outPeakR = raw.out_peak_r;
   tel.envL = raw.env_l;
   tel.envR = raw.env_r;
-  tel.hostSyncActive = (hostSyncEnabled && hostCtx.valid) ? 1 : 0;
+  tel.hostSyncActive = (lastHostSyncEnabled && hostCtx.valid) ? 1 : 0;
   tel.hostPlaying = (hostCtx.valid && hostCtx.isPlaying) ? 1 : 0;
   telemetryMailbox_.publish(tel);
 }

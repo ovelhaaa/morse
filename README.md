@@ -103,8 +103,27 @@ npm run m2:plugin:test    # Run 25-scenario plugin host simulation, Layer C/D pa
 npm run m2:benchmark      # Run 5-round M2.3 plugin & C ABI scaling benchmarks
 ```
 
-**Honest Current Limitations (M2)**:
-- Compiled `MORSE.vst3` bundles (Linux GCC/Clang, Windows MSVC), Steinberg `validator` execution, real desktop DAW host testing, and full GeaStack-linked ASan/UBSan/TSan/LSan runs are wired in `.github/workflows/plugin.yml` and `.github/workflows/sanitizers.yml` and remain **`UNVERIFIED`** in this local container (which lacks CMake, Clang, Steinberg VST3 SDK, and 16 GiB RAM/time budget for full 11-TU sanitizer builds). Pure-C++ plugin common modules (`MorseHostSync`, `MorseAutomation`, `MorsePluginState`, `MorseAtomicSnapshot`, `MorseParameterDefinitions`) passed both ASan+UBSan and TSan locally with zero warnings.
-- See [`docs/M2_BUILD.md`](docs/M2_BUILD.md), [`docs/M2_VST3.md`](docs/M2_VST3.md), [`docs/M2_BENCHMARKS.md`](docs/M2_BENCHMARKS.md), and [`docs/M2_RESULTS.md`](docs/M2_RESULTS.md) for complete documentation.
+- See [`docs/M2_BUILD.md`](docs/M2_BUILD.md), [`docs/M2_VST3.md`](docs/M2_VST3.md), [`docs/M2_BENCHMARKS.md`](docs/M2_BENCHMARKS.md), and [`docs/M2_RESULTS.md`](docs/M2_RESULTS.md) for M2 documentation.
+
+## M2.5 — Plugin Correctness & First DAW Build (`v0.2.5 experimental`)
+
+M2.5 hardens the host-agnostic engine and VST3 wrapper (`MORSE` v`0.2.5 experimental`, generic DAW editor) on top of the exact canonical TypeScript DSP compiled via `@geastack/compiler@1.0.101`, and delivers the first Steinberg-validated `MORSE.vst3` binary on Linux `x86_64`:
+
+- **Audit Fixes Verified (`73/73` `morse_plugin_host_tests`)**:
+  - **P0-1**: Wait-free Audio→Host persistent state mirror (`TripleBuffer`), RT-safe zero-frame `processParameterFlush()`, and `internalBpm` isolation under `Host Sync` (`S01–S12` PASS).
+  - **P0-2**: Atomic complete 19-parameter + 4-bank snapshots (`P01–P10` PASS, `16/16` presets `BIT_EXACT`).
+  - **P0-3**: Sample-accurate per-segment sub-block `HostSyncTracker` (`H01–H16` PASS, `maxAudioDiff=0`, `0` bit mismatches).
+  - **P1**: Zero-alloc dense automation coalescing, critical discrete-event prioritization, and deterministic final-value latching up to `4,096` events/block (`A01–A10` PASS, `0` RT allocs).
+- **Verified Linux `x86_64` `MORSE.vst3` (Steinberg VST3 SDK `v3.7.12_build_20`)**:
+  - Compiled in `Release` with `GEA_RUNTIME_COMPACT_ALLOCATION=1` and `SMTG_ENABLE_VSTGUI_SUPPORT OFF` (`MORSE.so` `2.55 MiB`, 4 std C/C++ libs only, zero GUI deps, `EditControllerEx1` + `IUnitInfo` 16-preset `ProgramList` + `IProcessContextRequirements`).
+  - **Official Steinberg `validator`**: **`47 tests passed, 0 tests failed`**.
+  - **Layer E Loaded Binary Test (`morse_vst3_layer_e_test`)**: **`[Layer E PASS]`** (`BIT_EXACT` audio, partial-chunk `IBStream`, P0-1 persistence, 0-frame flush, corrupt-stream guard).
+  - **Performance**: `0.34%` median CPU (1 inst Host Sync + automation, `48 kHz / 128`), `~22.46 KB/instance`, `0` RT allocations across all `11/11` phases.
+- **Honest Current Boundaries (M2.5)**:
+  - **Windows `x64` (`clang-cl`)**: Configured in `native/CMakeLists.txt`, `plugin/CMakeLists.txt`, and `.github/workflows/plugin.yml` (`-G "Visual Studio 17 2022" -A x64 -T ClangCL`), **not built locally** (Linux-only environment) — awaits GitHub Actions `windows-latest` execution.
+  - **Full GeaStack Sanitizers**: Pure-C++ `plugin/common/` passed ASan+UBSan+LSan and TSan (`30,000` iterations, `0` races) locally; full multi-TU GeaStack sanitizers are wired in `.github/workflows/sanitizers.yml`.
+  - **DAW Auditory Tests**: Not executed in this headless environment — follow the 15-test manual guide in [`docs/M2_5_REAPER_TEST_GUIDE.md`](docs/M2_5_REAPER_TEST_GUIDE.md).
+- **M2.5 Documentation**: [`M2_5_RESULTS.md`](docs/M2_5_RESULTS.md) · [`M2_5_VST3_BUILD.md`](docs/M2_5_VST3_BUILD.md) · [`M2_5_VALIDATION.md`](docs/M2_5_VALIDATION.md) · [`M2_5_BENCHMARKS.md`](docs/M2_5_BENCHMARKS.md) · [`M2_5_STATE_CORRECTNESS.md`](docs/M2_5_STATE_CORRECTNESS.md) · [`M2_5_HOST_SYNC.md`](docs/M2_5_HOST_SYNC.md) · [`M2_5_AUTOMATION.md`](docs/M2_5_AUTOMATION.md) · [`M2_5_REALTIME.md`](docs/M2_5_REALTIME.md) · [`M2_5_REAPER_TEST_GUIDE.md`](docs/M2_5_REAPER_TEST_GUIDE.md).
+
 
 

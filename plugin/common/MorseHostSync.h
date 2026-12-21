@@ -186,9 +186,31 @@ inline MorseMusicalPosition computeMusicalPositionFromPpq(
 }
 
 /**
+ * Computes the effective host timeline BPM used to integrate sub-block segment
+ * PPQ positions across automation splits inside a single audio block (M2.5 P0-3).
+ */
+inline double resolveHostTimelineBpm(const MorseHostContext& ctx, double internalBpm) noexcept {
+  if (ctx.valid && ctx.hasTempo && std::isfinite(ctx.tempoBpm) && ctx.tempoBpm >= 1.0) {
+    return clampDouble(ctx.tempoBpm, 30.0, 300.0);
+  }
+  return clampDouble(internalBpm, 30.0, 300.0);
+}
+
+/**
  * Stateful per-instance Host Sync tracker (zero allocations, RT-safe).
- * Distinguishes continuous DAW playback (no resync -> sample-accurate clock continuity)
- * from transport start, seek, loop wrap, and pre-roll discontinuities.
+ *
+ * M2.5 P0-3: Designed to be evaluated per automation sub-segment (`segFrames`
+ * with exact `segmentStartPpq = blockStartPpq + integrated_beats`):
+ *  - When timing geometry (`Division`, `Steps`, `Swing`, `Chain`, `Sync` mode,
+ *    or transport start/seek/loop wrap) changes at ANY sample offset within a
+ *    block, triggers a deterministic hard resync to `segmentStartPpq`, making
+ *    a 128-frame block with mid-block automation mathematically invariant with
+ *    two 64-frame blocks.
+ *  - When non-timing parameters (`Gate`, `Depth`, `Mix`, `Attack`, `Release`,
+ *    `Shape`, `Output`, `StereoMode`, `StereoOffset`, `Bypass`, `Pattern`)
+ *    change mid-block, `timingConfigChanged` remains false and `expectedNextPpq_`
+ *    matches `segmentStartPpq` exactly -> ZERO spurious resyncs and unbroken
+ *    sample-accurate continuity.
  */
 class HostSyncTracker {
 public:
@@ -219,7 +241,7 @@ public:
       int32_t chainMode,
       int32_t selectedBank,
       double sampleRate,
-      int32_t blockFrames) noexcept {
+      int32_t segmentFrames) noexcept {
     MorseHostSyncDecision d{};
 
     // Internal free-running mode (or host does not provide transport context)
@@ -233,10 +255,7 @@ public:
       return d;
     }
 
-    const double bpm =
-        (ctx.hasTempo && std::isfinite(ctx.tempoBpm) && ctx.tempoBpm >= 1.0)
-            ? clampDouble(ctx.tempoBpm, 30.0, 300.0)
-            : clampDouble(internalBpm, 30.0, 300.0);
+    const double bpm = resolveHostTimelineBpm(ctx, internalBpm);
     d.applyTempo = true;
     d.effectiveBpm = bpm;
 
@@ -284,11 +303,11 @@ public:
         d.continuityMaintained = true;
       }
 
-      // Predict next block's PPQ at current BPM
-      const double beatsPerBlock =
-          (static_cast<double>(blockFrames) / clampDouble(sampleRate, 8000.0, 384000.0)) *
-          (bpm / 60.0);
-      expectedNextPpq_ = ppq + beatsPerBlock;
+      // Predict next segment/block PPQ at current BPM
+      const double safeSegFrames = segmentFrames > 0 ? static_cast<double>(segmentFrames) : 0.0;
+      const double beatsPerSegment =
+          (safeSegFrames / clampDouble(sampleRate, 8000.0, 384000.0)) * (bpm / 60.0);
+      expectedNextPpq_ = ppq + beatsPerSegment;
       hasExpectedPpq_ = true;
     } else {
       hasExpectedPpq_ = false;

@@ -10,7 +10,7 @@
 
 namespace morse_vst3 {
 
-class MorseController : public Steinberg::Vst::EditController {
+class MorseController : public Steinberg::Vst::EditControllerEx1 {
 public:
   MorseController() = default;
   ~MorseController() override = default;
@@ -25,6 +25,10 @@ public:
       Steinberg::Vst::ParamID id,
       Steinberg::Vst::ParamValue valueNormalized,
       Steinberg::Vst::String128 string) override;
+  Steinberg::tresult PLUGIN_API getParamValueByString(
+      Steinberg::Vst::ParamID id,
+      Steinberg::Vst::TChar* string,
+      Steinberg::Vst::ParamValue& valueNormalized) override;
   Steinberg::Vst::ParamValue PLUGIN_API normalizedParamToPlain(
       Steinberg::Vst::ParamID id,
       Steinberg::Vst::ParamValue valueNormalized) override;

@@ -13,15 +13,64 @@ namespace morse_plugin {
 /**
  * Complete POD snapshot of plugin state transferred lock-free from the
  * UI/host thread to the audio thread via a 3-slot triple buffer.
- * Zero mutexes, zero heap allocations, wait-free audio consumption.
+ *
+ * M2.5 Correctness Invariants (P0-1 & P0-2):
+ *  - Every published snapshot carries the COMPLETE parameter array AND all 4
+ *    pattern banks (AL, AR, BL, BR), so a subsequent parameter publish before
+ *    the next audio callback can NEVER erase an unconsumed pattern/preset update.
+ *  - Monotonic per-parameter revisions (`paramRevisions[19]`), `patternRevision`,
+ *    `monoToStereoRevision`, and action sequence counters (`snapSmoothersSeq`,
+ *    `resetClockSeq`, `fullStateRestoreSeq`, `bankSelectForceSeq`) ensure the
+ *    audio thread applies ONLY fields actually mutated by the host/UI thread
+ *    without overwriting unrelated parameters mutated by host automation.
+ *  - Zero mutexes, zero heap allocations, wait-free audio consumption.
  */
 struct MorseControlSnapshot {
   uint64_t generation = 0;
+  uint64_t paramRevisions[kNumPluginParameters] = {};
+  uint64_t patternRevision = 0;
+  uint64_t monoToStereoRevision = 0;
+  uint64_t snapSmoothersSeq = 0;
+  uint64_t resetClockSeq = 0;
+  uint64_t fullStateRestoreSeq = 0;
+  uint64_t bankSelectForceSeq = 0;
+
   double plainParams[kNumPluginParameters] = {};
   uint8_t monoToStereo = 0;
-  uint8_t hasPatternUpdate = 0;
-  uint8_t snapSmoothersOnApply = 0;
-  uint8_t resetClockOnApply = 0;
+  MorseStepData bankAL[kMorseMaxSteps] = {};
+  MorseStepData bankAR[kMorseMaxSteps] = {};
+  MorseStepData bankBL[kMorseMaxSteps] = {};
+  MorseStepData bankBR[kMorseMaxSteps] = {};
+};
+
+/**
+ * Reverse Audio -> Host persistent state mirror (M2.5 P0-1).
+ *
+ * Published wait-free by the audio thread ONLY when host automation (or a
+ * host-automated factory preset switch) mutates persistent state.
+ * NEVER carries transient playback state (playhead, smoothers, Host Sync
+ * temporary tempo).
+ *
+ * Each field carries:
+ *  - `paramAudioSeq[i]`: monotonic counter bumped whenever the audio thread
+ *    applies host automation to parameter `i`.
+ *  - `ackUiParamRev[i]`: the highest UI `paramRevisions[i]` already observed
+ *    by the audio thread for parameter `i`. The host thread only merges
+ *    `persistentParams[i]` if `ackUiParamRev[i] == hostParamRevisions_[i]`,
+ *    preventing a stale audio mirror from reverting a newer UI edit.
+ */
+struct MorsePersistentAudioMirror {
+  uint64_t commitSeq = 0;
+  uint64_t paramAudioSeq[kNumPluginParameters] = {};
+  uint64_t ackUiParamRev[kNumPluginParameters] = {};
+  double persistentParams[kNumPluginParameters] = {};
+
+  uint64_t monoToStereoAudioSeq = 0;
+  uint64_t ackUiMonoToStereoRev = 0;
+  uint8_t monoToStereo = 0;
+
+  uint64_t patternAudioSeq = 0;
+  uint64_t ackUiPatternRev = 0;
   MorseStepData bankAL[kMorseMaxSteps] = {};
   MorseStepData bankAR[kMorseMaxSteps] = {};
   MorseStepData bankBL[kMorseMaxSteps] = {};
@@ -30,10 +79,10 @@ struct MorseControlSnapshot {
 
 /**
  * Wait-free single-producer / single-consumer triple buffer.
- * Producer (UI / setState thread) writes to its private back buffer and
- * atomically exchanges it with the shared mailbox slot.
- * Consumer (audio thread) atomically checks the dirty bit and swaps its
- * private read buffer with the mailbox in O(1) with zero locks and zero allocs.
+ * Producer writes to its private back buffer and atomically exchanges it with
+ * the shared mailbox slot. Consumer atomically checks the dirty bit and swaps
+ * its private read buffer with the mailbox in O(1) with zero locks, zero allocs,
+ * and strict C++20 data-race freedom (clean under ThreadSanitizer).
  */
 template <typename T>
 class TripleBuffer {
@@ -43,7 +92,7 @@ public:
     shared_.store(1u, std::memory_order_relaxed);
   }
 
-  // Producer API (non-RT thread, serialized among producers)
+  // Producer API (single producer)
   T& writeBuffer() noexcept { return slots_[writeIdx_]; }
 
   void publish() noexcept {
@@ -53,7 +102,7 @@ public:
     writeIdx_ = prev & 0x3u;
   }
 
-  // Consumer API (hard real-time audio thread)
+  // Consumer API (single consumer, wait-free)
   bool consume() noexcept {
     const uint32_t cur = shared_.load(std::memory_order_acquire);
     if ((cur & 0x4u) == 0u) {
@@ -74,8 +123,8 @@ private:
 };
 
 /**
- * Lock-free audio->UI telemetry snapshot published via a sequence lock (seqlock)
- * so the audio thread NEVER blocks or allocates while publishing metering/playhead state.
+ * Lock-free audio->UI transient telemetry snapshot (playhead & metering only;
+ * never authoritative for persistent plugin state).
  */
 struct MorsePluginTelemetry {
   int32_t stepIndex = 0;
@@ -98,8 +147,7 @@ struct MorsePluginTelemetry {
 
 /**
  * Strictly C++20 data-race-free audio->UI telemetry mailbox backed by a
- * wait-free TripleBuffer (zero locks, zero allocs, zero atomic_thread_fence,
- * clean under ThreadSanitizer).
+ * wait-free TripleBuffer (zero locks, zero allocs, clean under TSan).
  */
 class AtomicTelemetryMailbox {
 public:

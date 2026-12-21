@@ -68,6 +68,19 @@ static std::atomic<uint64_t> gRtDeallocs{0};
 using namespace morse_plugin;
 using namespace morse_plugin_tests;
 
+namespace morse_plugin_tests {
+void beginRtAllocAudit() noexcept {
+  gRtAllocs.store(0, std::memory_order_seq_cst);
+  gRtDeallocs.store(0, std::memory_order_seq_cst);
+  gTrackRt.store(true, std::memory_order_seq_cst);
+}
+void endRtAllocAudit(uint64_t& outAllocs, uint64_t& outDeallocs) noexcept {
+  gTrackRt.store(false, std::memory_order_seq_cst);
+  outAllocs = gRtAllocs.load(std::memory_order_seq_cst);
+  outDeallocs = gRtDeallocs.load(std::memory_order_seq_cst);
+}
+} // namespace morse_plugin_tests
+
 static std::string jsonEscape(const std::string& s) {
   std::string out;
   out.reserve(s.size() + 8);
@@ -119,8 +132,8 @@ int main(int argc, char** argv) {
     const int32_t lat = eng.latencySamples();
     eng.release();
     r.passed = prepOk && (lat == 0) && allFinite(outL) && allFinite(outR) && !eng.isPrepared() &&
-               std::strcmp(morse_vst3::kPluginVersion, "0.2.0") == 0;
-    r.detail = "version=0.2.0, latency=0 samples, clean release";
+               std::strcmp(morse_vst3::kPluginVersion, "0.2.5") == 0;
+    r.detail = "version=0.2.5, latency=0 samples, clean release";
     results.push_back(r);
   }
 
@@ -837,6 +850,9 @@ int main(int argc, char** argv) {
     r.detail = oss.str();
     results.push_back(r);
   }
+
+  // M2.5 P0 & P1 Regression Suites: S01-S12, P01-P10, H01-H16, A01-A10
+  runM25CorrectnessTests(results);
 
   int passedCount = 0;
   for (const auto& r : results) {

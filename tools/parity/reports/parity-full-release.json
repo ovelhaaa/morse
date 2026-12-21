@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T18:15:22.343Z",
+  "generatedAt": "2026-12-21T19:42:58.342Z",
   "suite": "full",
   "config": "release",
   "tolerances": {
@@ -47,8 +47,8 @@
     "expectedCycles": 1057.714285714286,
     "cppTotalCycles": 1057.714285714286,
     "cppVsAnalyticalCycles": 0,
-    "cppRuntimeMs": 1090.49,
-    "tsClockRuntimeMs": 173.2
+    "cppRuntimeMs": 1170.71,
+    "tsClockRuntimeMs": 188.78
   },
   "results": [
     {

@@ -1,0 +1,135 @@
+{
+  "_runMeta": {
+    "runId": "20261221T194240Z-03091cd2",
+    "timestamp": "2026-12-21T19:42:40.534Z",
+    "commitSha": "unavailable-no-git",
+    "dspSourceHash": "03091cd2ba466c1ccecd8d69fcbda4f7148b31450eb775982122be8e331b614f",
+    "geatscVersion": "1.0.101",
+    "cxxCompiler": "g++ (Debian 12.2.0-14+deb12u1) 12.2.0",
+    "flags": "-std=c++20 -O3 -DNDEBUG -fno-fast-math",
+    "buildConfig": "release"
+  },
+  "strictMode": false,
+  "policies": {
+    "failOnRtAllocation": false,
+    "failOnRtDeallocation": false,
+    "failOnTraceOverflow": false
+  },
+  "rtSummary": {
+    "allocs": 0,
+    "deallocs": 0,
+    "bytes": 0,
+    "traceOverflow": false,
+    "passed": true,
+    "exitCode": 0
+  },
+  "totalEventsRecorded": 0,
+  "eventsStored": 0,
+  "traceCapacity": 2048,
+  "phases": [
+    {
+      "category": "COLD",
+      "name": "cold_first_block_128",
+      "allocs": 0,
+      "deallocs": 0,
+      "bytes": 0
+    },
+    {
+      "category": "COLD",
+      "name": "cold_1000_blocks_crossing_cycle_boundary",
+      "allocs": 0,
+      "deallocs": 0,
+      "bytes": 0
+    },
+    {
+      "category": "WARM",
+      "name": "warm_1000_blocks_steady",
+      "allocs": 0,
+      "deallocs": 0,
+      "bytes": 0
+    },
+    {
+      "category": "AUTOMATION",
+      "name": "transition_all_chain_modes_and_100_boundaries",
+      "allocs": 0,
+      "deallocs": 0,
+      "bytes": 0
+    },
+    {
+      "category": "AUTOMATION",
+      "name": "transition_all_envelope_shapes",
+      "allocs": 0,
+      "deallocs": 0,
+      "bytes": 0
+    },
+    {
+      "category": "AUTOMATION",
+      "name": "transition_all_stereo_modes",
+      "allocs": 0,
+      "deallocs": 0,
+      "bytes": 0
+    },
+    {
+      "category": "RESET",
+      "name": "transition_reset_and_restart",
+      "allocs": 0,
+      "deallocs": 0,
+      "bytes": 0
+    },
+    {
+      "category": "TELEMETRY",
+      "name": "transition_telemetry_fill_100",
+      "allocs": 0,
+      "deallocs": 0,
+      "bytes": 0
+    },
+    {
+      "category": "LONG_RUN",
+      "name": "long_run_5000_blocks",
+      "allocs": 0,
+      "deallocs": 0,
+      "bytes": 0
+    },
+    {
+      "category": "CROSS_THREAD",
+      "name": "cross_thread_sequential_audio_thread",
+      "allocs": 0,
+      "deallocs": 0,
+      "bytes": 0
+    },
+    {
+      "category": "CROSS_THREAD",
+      "name": "cross_thread_worker_warm_check",
+      "allocs": 0,
+      "deallocs": 0,
+      "bytes": 0
+    }
+  ],
+  "lifecyclePhases": [
+    {
+      "category": "INIT",
+      "name": "lifecycle_runtime_init_and_create",
+      "allocs": 242,
+      "deallocs": 101,
+      "bytes": 4927944
+    },
+    {
+      "category": "CONFIG",
+      "name": "lifecycle_initial_configuration",
+      "allocs": 0,
+      "deallocs": 0,
+      "bytes": 0
+    },
+    {
+      "category": "DESTROY",
+      "name": "lifecycle_destroy",
+      "allocs": 0,
+      "deallocs": 61,
+      "bytes": 0
+    }
+  ],
+  "events": [],
+  "binary": "native/build/release/bin/morse_native_alloc_trace",
+  "binaryIsPie": true,
+  "generatedAt": "2026-12-21T19:42:40.533Z"
+}

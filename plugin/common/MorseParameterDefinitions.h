@@ -8,6 +8,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 
 namespace morse_plugin {
 
@@ -223,6 +224,133 @@ inline void formatPlainValue(uint32_t id, double plain, char* buf, size_t bufSiz
       std::snprintf(buf, bufSize, "%.3f", v);
       break;
   }
+}
+
+namespace detail {
+inline bool equalsIgnoreCaseAscii(const char* a, const char* b) {
+  if (!a || !b) return false;
+  while (*a && *b) {
+    char ca = (*a >= 'A' && *a <= 'Z') ? static_cast<char>(*a - 'A' + 'a') : *a;
+    char cb = (*b >= 'A' && *b <= 'Z') ? static_cast<char>(*b - 'A' + 'a') : *b;
+    if (ca != cb) return false;
+    ++a;
+    ++b;
+  }
+  return *a == '\0' && *b == '\0';
+}
+} // namespace detail
+
+/**
+ * Parses a human-readable string from a generic DAW editor into a plain
+ * parameter value. Supports exact/case-insensitive enum labels (divisions,
+ * shapes, stereo modes, chain modes, sync, banks, on/off, all 16 factory
+ * presets) as well as numeric values (with optional %, dB, ms, BPM suffixes).
+ */
+inline bool parsePlainValue(uint32_t id, const char* text, double& outPlain) {
+  if (!text) return false;
+  while (*text == ' ' || *text == '\t') ++text;
+  if (*text == '\0') return false;
+
+  // Trim trailing whitespace into a small stack buffer
+  char trimmed[128];
+  size_t len = 0;
+  while (text[len] != '\0' && len + 1 < sizeof(trimmed)) {
+    trimmed[len] = text[len];
+    ++len;
+  }
+  while (len > 0 && (trimmed[len - 1] == ' ' || trimmed[len - 1] == '\t')) --len;
+  trimmed[len] = '\0';
+  if (len == 0) return false;
+
+  switch (id) {
+    case kParamBypass:
+    case kParamQuantize:
+      if (detail::equalsIgnoreCaseAscii(trimmed, "on") || detail::equalsIgnoreCaseAscii(trimmed, "true") ||
+          detail::equalsIgnoreCaseAscii(trimmed, "1")) {
+        outPlain = 1.0;
+        return true;
+      }
+      if (detail::equalsIgnoreCaseAscii(trimmed, "off") || detail::equalsIgnoreCaseAscii(trimmed, "false") ||
+          detail::equalsIgnoreCaseAscii(trimmed, "0")) {
+        outPlain = 0.0;
+        return true;
+      }
+      break;
+    case kParamSync:
+      for (int i = 0; i < 2; ++i) {
+        if (detail::equalsIgnoreCaseAscii(trimmed, kSyncModeNames[i])) {
+          outPlain = static_cast<double>(i);
+          return true;
+        }
+      }
+      break;
+    case kParamDivision:
+      for (int i = 0; i < kDivisionCount; ++i) {
+        if (detail::equalsIgnoreCaseAscii(trimmed, kDivisionNames[i])) {
+          outPlain = static_cast<double>(i);
+          return true;
+        }
+      }
+      break;
+    case kParamShape:
+      for (int i = 0; i < kShapeCount; ++i) {
+        if (detail::equalsIgnoreCaseAscii(trimmed, kShapeNames[i])) {
+          outPlain = static_cast<double>(i);
+          return true;
+        }
+      }
+      break;
+    case kParamStereoMode:
+      for (int i = 0; i < kStereoModeCount; ++i) {
+        if (detail::equalsIgnoreCaseAscii(trimmed, kStereoModeNames[i])) {
+          outPlain = static_cast<double>(i);
+          return true;
+        }
+      }
+      break;
+    case kParamPattern:
+      for (int i = 0; i < 2; ++i) {
+        if (detail::equalsIgnoreCaseAscii(trimmed, kPatternBankNames[i])) {
+          outPlain = static_cast<double>(i);
+          return true;
+        }
+      }
+      break;
+    case kParamChain:
+      for (int i = 0; i < kChainModeCount; ++i) {
+        if (detail::equalsIgnoreCaseAscii(trimmed, kChainModeNames[i])) {
+          outPlain = static_cast<double>(i);
+          return true;
+        }
+      }
+      break;
+    case kParamFactoryPreset:
+      for (int i = 0; i < kMorseFactoryPresetCount; ++i) {
+        if (detail::equalsIgnoreCaseAscii(trimmed, kMorseFactoryPresets[i].name)) {
+          outPlain = static_cast<double>(i);
+          return true;
+        }
+      }
+      break;
+    default:
+      break;
+  }
+
+  // Fallback: numeric parse (e.g. "128 BPM", "75%", "-6.0 dB", "12.5 ms")
+  char* endPtr = nullptr;
+  const double parsed = std::strtod(trimmed, &endPtr);
+  if (endPtr == trimmed || !std::isfinite(parsed)) {
+    return false;
+  }
+  if (id == kParamGate || id == kParamDepth || id == kParamSwing || id == kParamMix) {
+    // Percentage-formatted parameters accept either "50%" / "72" (>1.0) or normalized-plain "0.72"
+    const bool hasPercent = (endPtr && (*endPtr == '%' || (endPtr[0] == ' ' && endPtr[1] == '%')));
+    const double scaled = (hasPercent || parsed > 1.0) ? (parsed * 0.01) : parsed;
+    outPlain = sanitizePlainValue(id, scaled);
+    return true;
+  }
+  outPlain = sanitizePlainValue(id, parsed);
+  return true;
 }
 
 } // namespace morse_plugin

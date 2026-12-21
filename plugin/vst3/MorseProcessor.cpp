@@ -1,13 +1,14 @@
 #include "MorseProcessor.h"
+#include "MorseStreamUtils.h"
 
 #ifdef MORSE_HAS_VST3_SDK
 
-#include "base/source/fstreamer.h"
 #include "pluginterfaces/base/ibstream.h"
 #include "pluginterfaces/vst/ivstparameterchanges.h"
 #include "pluginterfaces/vst/ivstprocesscontext.h"
 
 #include <algorithm>
+#include <cstring>
 #include <vector>
 
 namespace morse_vst3 {
@@ -17,6 +18,18 @@ using namespace Steinberg::Vst;
 
 static const FUID kMorseControllerFuid(
     kControllerUid0, kControllerUid1, kControllerUid2, kControllerUid3);
+
+static void clearOutputBusBuffers(AudioBusBuffers& outBus, int32 numSamples) noexcept {
+  if (numSamples <= 0 || !outBus.channelBuffers32) return;
+  for (int32 ch = 0; ch < outBus.numChannels; ++ch) {
+    if (outBus.channelBuffers32[ch]) {
+      std::memset(outBus.channelBuffers32[ch], 0, static_cast<size_t>(numSamples) * sizeof(float));
+    }
+  }
+  outBus.silenceFlags = (outBus.numChannels > 0 && outBus.numChannels < 64)
+                            ? ((uint64(1) << outBus.numChannels) - 1u)
+                            : 0u;
+}
 
 MorseProcessor::MorseProcessor() {
   setControllerClass(kMorseControllerFuid);
@@ -34,6 +47,7 @@ tresult PLUGIN_API MorseProcessor::initialize(FUnknown* context) {
 tresult PLUGIN_API MorseProcessor::terminate() {
   engine_.release();
   active_ = false;
+  processing_ = false;
   return AudioEffect::terminate();
 }
 
@@ -42,7 +56,7 @@ tresult PLUGIN_API MorseProcessor::setBusArrangements(
     int32 numIns,
     SpeakerArrangement* outputs,
     int32 numOuts) {
-  if (numIns != 1 || numOuts != 1) return kResultFalse;
+  if (numIns != 1 || numOuts != 1 || !inputs || !outputs) return kResultFalse;
   const bool inValid = (inputs[0] == SpeakerArr::kStereo || inputs[0] == SpeakerArr::kMono);
   const bool outValid = (outputs[0] == SpeakerArr::kStereo || outputs[0] == SpeakerArr::kMono);
   if (!inValid || !outValid) return kResultFalse;
@@ -58,6 +72,9 @@ tresult PLUGIN_API MorseProcessor::canProcessSampleSize(int32 symbolicSampleSize
 }
 
 tresult PLUGIN_API MorseProcessor::setupProcessing(ProcessSetup& newSetup) {
+  if (newSetup.symbolicSampleSize != kSample32) {
+    return kResultFalse;
+  }
   currentSampleRate_ = newSetup.sampleRate > 0.0 ? newSetup.sampleRate : 48000.0;
   currentMaxBlockSize_ = newSetup.maxSamplesPerBlock > 0 ? newSetup.maxSamplesPerBlock : 512;
   return AudioEffect::setupProcessing(newSetup);
@@ -67,12 +84,23 @@ tresult PLUGIN_API MorseProcessor::setActive(TBool state) {
   active_ = (state != 0);
   if (active_) {
     if (!engine_.prepare(currentSampleRate_, currentMaxBlockSize_)) {
+      active_ = false;
       return kResultFalse;
     }
   } else {
+    processing_ = false;
     engine_.release();
   }
   return AudioEffect::setActive(state);
+}
+
+tresult PLUGIN_API MorseProcessor::setProcessing(TBool state) {
+  processing_ = (state != 0);
+  if (!processing_ && engine_.isPrepared()) {
+    // Reset Host Sync continuity tracker across processing pauses so next resume resyncs cleanly
+    engine_.reset();
+  }
+  return kResultOk;
 }
 
 uint32 PLUGIN_API MorseProcessor::getLatencySamples() {
@@ -83,8 +111,12 @@ uint32 PLUGIN_API MorseProcessor::getTailSamples() {
   return kNoTail;
 }
 
+uint32 PLUGIN_API MorseProcessor::getProcessContextRequirements() {
+  return kNeedProjectTimeMusic | kNeedCycleMusic | kNeedTempo | kNeedTransportState;
+}
+
 tresult PLUGIN_API MorseProcessor::process(ProcessData& data) {
-  // Extract sample-accurate parameter automation events (zero-alloc fixed queue)
+  // 1. Extract sample-accurate parameter automation events (zero-alloc fixed queue)
   automationQueue_.clear();
   if (data.inputParameterChanges) {
     const int32 numParamsChanged = data.inputParameterChanges->getParameterCount();
@@ -104,22 +136,30 @@ tresult PLUGIN_API MorseProcessor::process(ProcessData& data) {
     }
   }
 
-  // Handle flush-only / 0-frame parameter updates cleanly
+  // 2. Handle flush-only / zero-frame parameter updates cleanly on the audio thread
+  //    (RT-safe, zero allocations, updates persistent Audio->Host mirror!)
   if (data.numInputs == 0 || data.numOutputs == 0 || data.numSamples <= 0) {
-    for (int32 i = 0; i < automationQueue_.count(); ++i) {
-      const auto& ev = automationQueue_.at(i);
-      engine_.setParameterNormalizedFromUi(ev.paramId, ev.value);
-    }
+    engine_.processParameterFlush(&automationQueue_);
     return kResultOk;
   }
 
-  if (!engine_.isPrepared()) {
+  if (!data.inputs || !data.outputs) {
+    engine_.processParameterFlush(&automationQueue_);
     return kResultOk;
   }
 
   AudioBusBuffers& inBus = data.inputs[0];
   AudioBusBuffers& outBus = data.outputs[0];
-  if (inBus.numChannels < 1 || outBus.numChannels < 1 || !inBus.channelBuffers32 || !outBus.channelBuffers32) {
+
+  // Defensive validation: only 32-bit float processing is supported
+  if (data.symbolicSampleSize != kSample32) {
+    return kResultFalse;
+  }
+
+  if (!engine_.isPrepared() || inBus.numChannels < 1 || outBus.numChannels < 1 ||
+      !inBus.channelBuffers32 || !outBus.channelBuffers32) {
+    clearOutputBusBuffers(outBus, data.numSamples);
+    engine_.processParameterFlush(&automationQueue_);
     return kResultOk;
   }
 
@@ -127,6 +167,12 @@ tresult PLUGIN_API MorseProcessor::process(ProcessData& data) {
   const float* inR = inBus.numChannels >= 2 ? inBus.channelBuffers32[1] : nullptr;
   float* outL = outBus.channelBuffers32[0];
   float* outR = outBus.numChannels >= 2 ? outBus.channelBuffers32[1] : nullptr;
+
+  if (!inL || !outL) {
+    clearOutputBusBuffers(outBus, data.numSamples);
+    engine_.processParameterFlush(&automationQueue_);
+    return kResultOk;
+  }
 
   morse_plugin::MorseHostContext hostCtx{};
   if (data.processContext) {
@@ -152,31 +198,37 @@ tresult PLUGIN_API MorseProcessor::process(ProcessData& data) {
   }
 
   engine_.process(inL, inR, outL, outR, data.numSamples, hostCtx, &automationQueue_);
-  outBus.silenceFlags = 0;
+
+  // MORSE is purely multiplicative (zero self-oscillation): silent inputs always produce silent outputs
+  const uint64 allInSilentMask =
+      (inBus.numChannels > 0 && inBus.numChannels < 64)
+          ? ((uint64(1) << inBus.numChannels) - 1u)
+          : 0u;
+  const uint64 allOutSilentMask =
+      (outBus.numChannels > 0 && outBus.numChannels < 64)
+          ? ((uint64(1) << outBus.numChannels) - 1u)
+          : 0u;
+  outBus.silenceFlags =
+      (allInSilentMask != 0u && (inBus.silenceFlags & allInSilentMask) == allInSilentMask)
+          ? allOutSilentMask
+          : 0u;
+
   return kResultOk;
 }
 
 tresult PLUGIN_API MorseProcessor::getState(IBStream* state) {
   if (!state) return kInvalidArgument;
   const std::vector<uint8_t> bytes = engine_.getStateBinary();
-  int32 written = 0;
-  const tresult res = state->write(
-      const_cast<uint8_t*>(bytes.data()), static_cast<int32>(bytes.size()), &written);
-  return (res == kResultOk && written == static_cast<int32>(bytes.size())) ? kResultOk : kResultFalse;
+  return writeAllToIBStream(state, bytes.data(), bytes.size()) ? kResultOk : kResultFalse;
 }
 
 tresult PLUGIN_API MorseProcessor::setState(IBStream* state) {
   if (!state) return kInvalidArgument;
   std::vector<uint8_t> bytes;
-  uint8_t chunk[1024];
-  int32 numRead = 0;
-  constexpr size_t kMaxStateBytes = 1024 * 1024;
-  while (state->read(chunk, static_cast<int32>(sizeof(chunk)), &numRead) == kResultOk && numRead > 0) {
-    if (bytes.size() + static_cast<size_t>(numRead) > kMaxStateBytes) {
-      return kResultFalse;
-    }
-    bytes.insert(bytes.end(), chunk, chunk + numRead);
+  if (!readAllFromIBStream(state, bytes)) {
+    return kResultFalse;
   }
+  // Transactional: engine_.setStateBinary leaves existing state untouched on invalid payload
   const auto status = engine_.setStateBinary(bytes.data(), bytes.size(), true);
   return status == morse_plugin::StateLoadStatus::Ok ? kResultOk : kResultFalse;
 }
