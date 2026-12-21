@@ -221,6 +221,269 @@ export function evaluateStepEnvelope(
   return currentLevel;
 }
 
+export const PREPARED_MODE_MUTED = 0;
+export const PREPARED_MODE_RATCHET = 1;
+export const PREPARED_MODE_STANDALONE = 2;
+export const PREPARED_MODE_TIE_START = 3;
+export const PREPARED_MODE_TIE_MID = 4;
+export const PREPARED_MODE_TIE_END = 5;
+
+/**
+ * E04: Pre-allocated, fixed-size per-step envelope parameter table (32 steps).
+ * Precomputes ties, ratchets, gate durations, proportionally scaled attack/release,
+ * release start times, and tie-glide durations on pattern/parameter/clock changes
+ * rather than re-deriving them on every audio sample.
+ */
+export interface PreparedPattern {
+  mode: Uint8Array;
+  ratchet: Uint8Array;
+  level: Float64Array;
+  prevLevel: Float64Array;
+  stepDur: Float64Array;
+  subDur: Float64Array;
+  gateDur: Float64Array;
+  effAttack: Float64Array;
+  effRelease: Float64Array;
+  releaseStart: Float64Array;
+  glideDur: Float64Array;
+}
+
+export function createPreparedPattern(): PreparedPattern {
+  return {
+    mode: new Uint8Array(MAX_STEPS),
+    ratchet: new Uint8Array(MAX_STEPS),
+    level: new Float64Array(MAX_STEPS),
+    prevLevel: new Float64Array(MAX_STEPS),
+    stepDur: new Float64Array(MAX_STEPS),
+    subDur: new Float64Array(MAX_STEPS),
+    gateDur: new Float64Array(MAX_STEPS),
+    effAttack: new Float64Array(MAX_STEPS),
+    effRelease: new Float64Array(MAX_STEPS),
+    releaseStart: new Float64Array(MAX_STEPS),
+    glideDur: new Float64Array(MAX_STEPS),
+  };
+}
+
+export function preparePatternEnvelopes(
+  dst: PreparedPattern,
+  pattern: PackedPattern,
+  length: number,
+  nominalStepSec: number,
+  evenStepSec: number,
+  oddStepSec: number,
+  globalGate: number,
+  attackSec: number,
+  releaseSec: number
+): void {
+  const len = Math.round(clamp(length, 1, MAX_STEPS));
+  const isOddLen = (len & 1) === 1;
+  const lastIdx = len - 1;
+  const clampedGlobalGate = clamp(globalGate, 0.01, 1.0);
+  const rawAttack = attackSec > 0.0 ? attackSec : 0.0;
+  const rawRelease = releaseSec > 0.0 ? releaseSec : 0.0;
+  const clampedGlideAttack = clamp(attackSec, 0.006, 0.04);
+
+  for (let idx = 0; idx < len; idx++) {
+    const stepDurationSec =
+      isOddLen && idx === lastIdx
+        ? nominalStepSec
+        : (idx & 1) === 0
+          ? evenStepSec
+          : oddStepSec;
+
+    dst.stepDur[idx] = stepDurationSec;
+
+    if (pattern.enabled[idx] === 0 || stepDurationSec <= 0) {
+      dst.mode[idx] = PREPARED_MODE_MUTED;
+      dst.level[idx] = 0.0;
+      continue;
+    }
+
+    const level = clamp(pattern.level[idx], 0.0, 1.0);
+    const ratchet = Math.round(clamp(pattern.ratchet[idx], 1, 4));
+    const rawGateOverride = pattern.gateOverride[idx];
+    const gateFraction =
+      rawGateOverride >= 0 ? clamp(rawGateOverride, 0.01, 1.0) : clampedGlobalGate;
+
+    dst.level[idx] = level;
+    dst.ratchet[idx] = ratchet;
+
+    if (ratchet > 1) {
+      const subDur = stepDurationSec / ratchet;
+      const gateDur = subDur * gateFraction;
+      let effAttack = rawAttack;
+      let effRelease = rawRelease;
+      const sum = effAttack + effRelease;
+      if (sum > gateDur && sum > 0) {
+        const scale = gateDur / sum;
+        effAttack *= scale;
+        effRelease *= scale;
+      }
+      dst.mode[idx] = PREPARED_MODE_RATCHET;
+      dst.subDur[idx] = subDur;
+      dst.gateDur[idx] = gateDur;
+      dst.effAttack[idx] = effAttack;
+      dst.effRelease[idx] = effRelease;
+      dst.releaseStart[idx] = gateDur - effRelease;
+      continue;
+    }
+
+    const tiedIn = isStepTiedIn(pattern, idx, len);
+    const tiedOut = isStepTiedOut(pattern, idx, len);
+
+    if (!tiedIn && !tiedOut) {
+      const gateDur = stepDurationSec * gateFraction;
+      let effAttack = rawAttack;
+      let effRelease = rawRelease;
+      const sum = effAttack + effRelease;
+      if (sum > gateDur && sum > 0) {
+        const scale = gateDur / sum;
+        effAttack *= scale;
+        effRelease *= scale;
+      }
+      dst.mode[idx] = PREPARED_MODE_STANDALONE;
+      dst.gateDur[idx] = gateDur;
+      dst.effAttack[idx] = effAttack;
+      dst.effRelease[idx] = effRelease;
+      dst.releaseStart[idx] = gateDur - effRelease;
+      continue;
+    }
+
+    if (!tiedIn && tiedOut) {
+      const effAttack = rawAttack < stepDurationSec ? rawAttack : stepDurationSec;
+      dst.mode[idx] = PREPARED_MODE_TIE_START;
+      dst.effAttack[idx] = effAttack;
+      continue;
+    }
+
+    const prevIdx = (idx - 1 + len) % len;
+    const prevLevel = clamp(pattern.level[prevIdx], 0.0, 1.0);
+    dst.prevLevel[idx] = prevLevel;
+    const levelDiff = level - prevLevel;
+    const hasGlide = levelDiff >= 1e-6 || levelDiff <= -1e-6;
+
+    if (tiedIn && tiedOut) {
+      dst.mode[idx] = PREPARED_MODE_TIE_MID;
+      dst.glideDur[idx] = hasGlide
+        ? Math.min(stepDurationSec * 0.35, clampedGlideAttack)
+        : 0.0;
+      continue;
+    }
+
+    // Case D: End of a tied phrase (tiedIn && !tiedOut)
+    const gateDur = stepDurationSec * gateFraction;
+    const effRelease = rawRelease < gateDur ? rawRelease : gateDur;
+    const releaseStart = gateDur - effRelease;
+    let glideDur = 0.0;
+    if (hasGlide) {
+      const maxGlide = Math.max(0.001, Math.min(stepDurationSec * 0.35, releaseStart));
+      glideDur = Math.min(maxGlide, clampedGlideAttack);
+    }
+    dst.mode[idx] = PREPARED_MODE_TIE_END;
+    dst.gateDur[idx] = gateDur;
+    dst.effRelease[idx] = effRelease;
+    dst.releaseStart[idx] = releaseStart;
+    dst.glideDur[idx] = glideDur;
+  }
+}
+
+/**
+ * Fast, allocation-free envelope evaluation using precomputed per-step parameters.
+ * Preserves exact IEEE-754 curve math (zero curve approximations or LUTs).
+ */
+export function evaluatePreparedStepEnvelope(
+  prep: PreparedPattern,
+  idx: number,
+  localTimeSec: number,
+  shape: EnvelopeShapeId
+): number {
+  const mode = prep.mode[idx];
+  if (mode === PREPARED_MODE_MUTED) {
+    return 0.0;
+  }
+
+  const level = prep.level[idx];
+
+  if (mode === PREPARED_MODE_STANDALONE) {
+    const gateDur = prep.gateDur[idx];
+    if (localTimeSec < 0.0 || localTimeSec >= gateDur) {
+      return 0.0;
+    }
+    const effAttack = prep.effAttack[idx];
+    if (effAttack > 0.0 && localTimeSec < effAttack) {
+      return evaluateAttackCurve(localTimeSec / effAttack, shape) * level;
+    }
+    const effRelease = prep.effRelease[idx];
+    const releaseStart = prep.releaseStart[idx];
+    if (effRelease > 0.0 && localTimeSec >= releaseStart) {
+      return evaluateReleaseCurve((localTimeSec - releaseStart) / effRelease, shape) * level;
+    }
+    return level;
+  }
+
+  if (mode === PREPARED_MODE_TIE_START) {
+    const effAttack = prep.effAttack[idx];
+    if (effAttack > 0.0 && localTimeSec < effAttack) {
+      return evaluateAttackCurve(localTimeSec / effAttack, shape) * level;
+    }
+    return level;
+  }
+
+  if (mode === PREPARED_MODE_TIE_MID) {
+    const glideDur = prep.glideDur[idx];
+    if (glideDur > 0.0 && localTimeSec < glideDur) {
+      const prevLevel = prep.prevLevel[idx];
+      const t = localTimeSec / glideDur;
+      const smooth = t * t * (3.0 - 2.0 * t);
+      return prevLevel + (level - prevLevel) * smooth;
+    }
+    return level;
+  }
+
+  if (mode === PREPARED_MODE_TIE_END) {
+    const gateDur = prep.gateDur[idx];
+    if (localTimeSec >= gateDur) {
+      return 0.0;
+    }
+    let currentLevel = level;
+    const glideDur = prep.glideDur[idx];
+    if (glideDur > 0.0 && localTimeSec < glideDur) {
+      const prevLevel = prep.prevLevel[idx];
+      const t = localTimeSec / glideDur;
+      const smooth = t * t * (3.0 - 2.0 * t);
+      currentLevel = prevLevel + (level - prevLevel) * smooth;
+    }
+    const effRelease = prep.effRelease[idx];
+    const releaseStart = prep.releaseStart[idx];
+    if (effRelease > 0.0 && localTimeSec >= releaseStart) {
+      return currentLevel * evaluateReleaseCurve((localTimeSec - releaseStart) / effRelease, shape);
+    }
+    return currentLevel;
+  }
+
+  // PREPARED_MODE_RATCHET
+  const ratchet = prep.ratchet[idx];
+  const subDur = prep.subDur[idx];
+  let subIdx = Math.floor(localTimeSec / subDur);
+  if (subIdx < 0) subIdx = 0;
+  if (subIdx >= ratchet) subIdx = ratchet - 1;
+  const subTime = localTimeSec - subIdx * subDur;
+  const gateDur = prep.gateDur[idx];
+  if (subTime < 0.0 || subTime >= gateDur) {
+    return 0.0;
+  }
+  const effAttack = prep.effAttack[idx];
+  if (effAttack > 0.0 && subTime < effAttack) {
+    return evaluateAttackCurve(subTime / effAttack, shape) * level;
+  }
+  const effRelease = prep.effRelease[idx];
+  const releaseStart = prep.releaseStart[idx];
+  if (effRelease > 0.0 && subTime >= releaseStart) {
+    return evaluateReleaseCurve((subTime - releaseStart) / effRelease, shape) * level;
+  }
+  return level;
+}
+
 /**
  * Computes the final depth-scaled envelope gain:
  *   envelopeGain = (1 - depth) + depth * envelope

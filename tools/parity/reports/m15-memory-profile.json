@@ -1,0 +1,54 @@
+{
+  "maxInstances": 16,
+  "maxBlockFrames": 4096,
+  "theoreticalIoBufferBytesPerInstance": 65536,
+  "poolLimitEnforced": true,
+  "logicalIsolationPass": true,
+  "createDestroy100Cycles": {
+    "liveBytesBefore": 5654973,
+    "liveBytesAfter10": 5654973,
+    "liveBytesAfter50": 5654973,
+    "liveBytesAfter100": 5654973,
+    "unboundedGrowthDetected": false
+  },
+  "blockSizeComparison": [
+    {"blockFrames":128,"theoreticalIoBytes":2048,"allocs":60,"allocBytes":16260,"liveDeltaBytes":16260,"retainedAfterDestroyBytes":0},
+    {"blockFrames":256,"theoreticalIoBytes":4096,"allocs":60,"allocBytes":18308,"liveDeltaBytes":18308,"retainedAfterDestroyBytes":0},
+    {"blockFrames":512,"theoreticalIoBytes":8192,"allocs":60,"allocBytes":22404,"liveDeltaBytes":22404,"retainedAfterDestroyBytes":0},
+    {"blockFrames":1024,"theoreticalIoBytes":16384,"allocs":60,"allocBytes":30596,"liveDeltaBytes":30596,"retainedAfterDestroyBytes":0},
+    {"blockFrames":4096,"theoreticalIoBytes":65536,"allocs":60,"allocBytes":79748,"liveDeltaBytes":79748,"retainedAfterDestroyBytes":0}
+  ],
+  "perInstanceCreation": [
+    {"instance":1,"allocs":70,"allocBytes":1578884,"liveDeltaBytes":1578884},
+    {"instance":2,"allocs":60,"allocBytes":79748,"liveDeltaBytes":79748},
+    {"instance":3,"allocs":60,"allocBytes":79748,"liveDeltaBytes":79748},
+    {"instance":4,"allocs":60,"allocBytes":79748,"liveDeltaBytes":79748},
+    {"instance":5,"allocs":60,"allocBytes":79748,"liveDeltaBytes":79748},
+    {"instance":6,"allocs":60,"allocBytes":79748,"liveDeltaBytes":79748},
+    {"instance":7,"allocs":60,"allocBytes":79748,"liveDeltaBytes":79748},
+    {"instance":8,"allocs":60,"allocBytes":79748,"liveDeltaBytes":79748},
+    {"instance":9,"allocs":60,"allocBytes":79748,"liveDeltaBytes":79748},
+    {"instance":10,"allocs":60,"allocBytes":79748,"liveDeltaBytes":79748},
+    {"instance":11,"allocs":61,"allocBytes":341892,"liveDeltaBytes":341892},
+    {"instance":12,"allocs":61,"allocBytes":210820,"liveDeltaBytes":210820},
+    {"instance":13,"allocs":60,"allocBytes":79748,"liveDeltaBytes":79748},
+    {"instance":14,"allocs":60,"allocBytes":79748,"liveDeltaBytes":79748},
+    {"instance":15,"allocs":60,"allocBytes":79748,"liveDeltaBytes":79748},
+    {"instance":16,"allocs":60,"allocBytes":79748,"liveDeltaBytes":79748}
+  ],
+  "stages": [
+    {"stage":"A_before_init","deltaAllocs":0,"deltaDeallocs":0,"deltaAllocBytes":0,"deltaFreeBytes":0,"deltaMaxSingle":0,"totalAllocs":0,"totalDeallocs":0,"cumAllocBytes":0,"cumFreeBytes":0,"liveBytes":0,"peakLiveBytes":0,"rssKb":8436},
+    {"stage":"B_after_runtime_init","deltaAllocs":174,"deltaDeallocs":101,"deltaAllocBytes":3765595,"deltaFreeBytes":4516,"deltaMaxSingle":1703936,"totalAllocs":174,"totalDeallocs":101,"cumAllocBytes":3765595,"cumFreeBytes":4516,"liveBytes":3761079,"peakLiveBytes":3761079,"rssKb":13424},
+    {"stage":"C_after_1_instance","deltaAllocs":71,"deltaDeallocs":0,"deltaAllocBytes":1578915,"deltaFreeBytes":0,"deltaMaxSingle":262144,"totalAllocs":245,"totalDeallocs":101,"cumAllocBytes":5344510,"cumFreeBytes":4516,"liveBytes":5339994,"peakLiveBytes":5339994,"rssKb":15416},
+    {"stage":"D_after_2_instances","deltaAllocs":61,"deltaDeallocs":0,"deltaAllocBytes":79779,"deltaFreeBytes":0,"deltaMaxSingle":16399,"totalAllocs":306,"totalDeallocs":101,"cumAllocBytes":5424289,"cumFreeBytes":4516,"liveBytes":5419773,"peakLiveBytes":5419773,"rssKb":15548},
+    {"stage":"E_after_4_instances","deltaAllocs":61,"deltaDeallocs":0,"deltaAllocBytes":79779,"deltaFreeBytes":0,"deltaMaxSingle":16399,"totalAllocs":427,"totalDeallocs":101,"cumAllocBytes":5583816,"cumFreeBytes":4516,"liveBytes":5579300,"peakLiveBytes":5579300,"rssKb":15688},
+    {"stage":"F_after_8_instances","deltaAllocs":61,"deltaDeallocs":0,"deltaAllocBytes":79779,"deltaFreeBytes":0,"deltaMaxSingle":16399,"totalAllocs":668,"totalDeallocs":101,"cumAllocBytes":5902839,"cumFreeBytes":4516,"liveBytes":5898323,"peakLiveBytes":5898323,"rssKb":15968},
+    {"stage":"G_after_16_instances","deltaAllocs":61,"deltaDeallocs":0,"deltaAllocBytes":79779,"deltaFreeBytes":0,"deltaMaxSingle":16399,"totalAllocs":1151,"totalDeallocs":101,"cumAllocBytes":6934070,"cumFreeBytes":4516,"liveBytes":6929554,"peakLiveBytes":6929554,"rssKb":17044},
+    {"stage":"H_after_processing_all_16","deltaAllocs":3,"deltaDeallocs":0,"deltaAllocBytes":1263,"deltaFreeBytes":0,"deltaMaxSingle":1208,"totalAllocs":1154,"totalDeallocs":101,"cumAllocBytes":6935333,"cumFreeBytes":4516,"liveBytes":6930817,"peakLiveBytes":6930817,"rssKb":17060},
+    {"stage":"I_after_destroy_half_8","deltaAllocs":1,"deltaDeallocs":480,"deltaAllocBytes":31,"deltaFreeBytes":637984,"deltaMaxSingle":31,"totalAllocs":1155,"totalDeallocs":581,"cumAllocBytes":6935364,"cumFreeBytes":642500,"liveBytes":6292864,"peakLiveBytes":6930817,"rssKb":17060},
+    {"stage":"J_after_destroy_all_16","deltaAllocs":1,"deltaDeallocs":480,"deltaAllocBytes":31,"deltaFreeBytes":637984,"deltaMaxSingle":31,"totalAllocs":1156,"totalDeallocs":1061,"cumAllocBytes":6935395,"cumFreeBytes":1280484,"liveBytes":5654911,"peakLiveBytes":6930817,"rssKb":17060},
+    {"stage":"K_after_recreate_all_16","deltaAllocs":961,"deltaDeallocs":0,"deltaAllocBytes":1275999,"deltaFreeBytes":0,"deltaMaxSingle":16399,"totalAllocs":2117,"totalDeallocs":1061,"cumAllocBytes":8211394,"cumFreeBytes":1280484,"liveBytes":6930910,"peakLiveBytes":6930910,"rssKb":17060},
+    {"stage":"L_after_destroy_recreated_16","deltaAllocs":1,"deltaDeallocs":960,"deltaAllocBytes":31,"deltaFreeBytes":1275968,"deltaMaxSingle":31,"totalAllocs":2118,"totalDeallocs":2021,"cumAllocBytes":8211425,"cumFreeBytes":2556452,"liveBytes":5654973,"peakLiveBytes":6930910,"rssKb":17060},
+    {"stage":"M_after_100_create_destroy_cycles","deltaAllocs":6001,"deltaDeallocs":6000,"deltaAllocBytes":7974834,"deltaFreeBytes":7974800,"deltaMaxSingle":16399,"totalAllocs":8119,"totalDeallocs":8021,"cumAllocBytes":16186259,"cumFreeBytes":10531252,"liveBytes":5655007,"peakLiveBytes":6930910,"rssKb":17060}
+  ]
+}

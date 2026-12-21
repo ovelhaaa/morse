@@ -96,3 +96,37 @@ target_include_directories(morse_native_benchmark PRIVATE "${CMAKE_CURRENT_SOURC
 target_link_libraries(morse_native_benchmark PRIVATE morse_c_api m pthread)
 target_compile_options(morse_native_benchmark PRIVATE ${MORSE_COMMON_FLAGS})
 target_link_options(morse_native_benchmark PRIVATE ${MORSE_LINK_FLAGS})
+
+add_executable(morse_native_memory_profile "${CMAKE_CURRENT_SOURCE_DIR}/allocation/morse_native_memory_profile.cpp")
+target_link_libraries(morse_native_memory_profile PRIVATE morse_c_api m pthread)
+target_compile_options(morse_native_memory_profile PRIVATE ${MORSE_COMMON_FLAGS})
+if(MORSE_CONFIG STREQUAL "san")
+  target_compile_definitions(morse_native_memory_profile PRIVATE MORSE_ALLOC_NO_WRAP=1)
+  target_link_options(morse_native_memory_profile PRIVATE ${MORSE_LINK_FLAGS})
+else()
+  target_link_options(morse_native_memory_profile PRIVATE
+    ${MORSE_LINK_FLAGS}
+    -Wl,--wrap=malloc
+    -Wl,--wrap=calloc
+    -Wl,--wrap=realloc
+    -Wl,--wrap=free
+  )
+endif()
+
+add_executable(morse_native_alloc_trace "${CMAKE_CURRENT_SOURCE_DIR}/allocation/morse_native_alloc_trace.cpp")
+target_link_libraries(morse_native_alloc_trace PRIVATE morse_c_api m pthread)
+target_compile_options(morse_native_alloc_trace PRIVATE ${MORSE_COMMON_FLAGS} -g1 -fno-omit-frame-pointer)
+if(MORSE_CONFIG STREQUAL "san")
+  target_compile_definitions(morse_native_alloc_trace PRIVATE MORSE_ALLOC_NO_WRAP=1)
+  target_link_options(morse_native_alloc_trace PRIVATE ${MORSE_LINK_FLAGS} -rdynamic)
+else()
+  target_link_options(morse_native_alloc_trace PRIVATE
+    ${MORSE_LINK_FLAGS}
+    -rdynamic
+    -Wl,--wrap=malloc
+    -Wl,--wrap=calloc
+    -Wl,--wrap=realloc
+    -Wl,--wrap=free
+  )
+endif()
+

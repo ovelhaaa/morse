@@ -1,0 +1,1656 @@
+{
+  "generatedAt": "2026-12-21T15:30:43.012Z",
+  "suite": "full",
+  "config": "release",
+  "outTag": "m15",
+  "tolerances": {
+    "maxAbsError": 0.00001,
+    "rmsError": 0.000001
+  },
+  "totalScenarios": 69,
+  "bitExactCount": 69,
+  "withinTolCount": 0,
+  "failCount": 0,
+  "totalStereoSamplesCompared": 4480926,
+  "worstMaxAbsError": 0,
+  "worstRmsError": 0,
+  "layerB": {
+    "baselineLabel": "M1-canonical-pre-M1.5",
+    "baselineCapturedAt": "2026-12-20T23:51:33.750Z",
+    "checkedScenarios": 69,
+    "bitExactCount": 69,
+    "withinTolCount": 0,
+    "failCount": 0,
+    "worstMaxAbsError": 0,
+    "worstRmsError": 0
+  },
+  "durationSec": 4.28,
+  "clockDrift10Min": {
+    "pass": true,
+    "sampleRate": 48000,
+    "bpm": 123.4,
+    "division": "1/16T",
+    "length": 7,
+    "swing": 0.57,
+    "durationSeconds": 600,
+    "totalSamples": 28800000,
+    "tsStep": 4,
+    "cppStep": 4,
+    "analyticalStep": 4,
+    "tsCycleCount": 1057,
+    "cppCycleCount": 1057,
+    "analyticalCycleCount": 1057,
+    "tsStepPhase": 0.8771929824572599,
+    "cppStepPhase": 0.8771929824572599,
+    "analyticalStepPhase": 0.8771929824576308,
+    "tsVsCppPhaseDiff": 0,
+    "cppVsAnalyticalPhase": 3.709255125272648e-13,
+    "expectedCycles": 1057.714285714286,
+    "cppTotalCycles": 1057.714285714286,
+    "cppVsAnalyticalCycles": 0,
+    "cppRuntimeMs": 1148.67,
+    "tsClockRuntimeMs": 182.53
+  },
+  "results": [
+    {
+      "id": "P00",
+      "name": "Section 1 PoC (120 BPM, 1/16, len=4, gate=75%, att/rel=1ms, tie 0->1, DC=1, 12000 samples)",
+      "sampleRate": 48000,
+      "totalSamples": 12000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P01",
+      "name": "Adjacent untied steps (Gate 75%, silence gap)",
+      "sampleRate": 48000,
+      "totalSamples": 12000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P02",
+      "name": "Circular all-tied 4-step pattern across 3 loops",
+      "sampleRate": 48000,
+      "totalSamples": 36000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P03",
+      "name": "All steps muted (Depth 100%, Mix 100%)",
+      "sampleRate": 48000,
+      "totalSamples": 8192,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P04",
+      "name": "Depth 0% unity passthrough with output gain 0 dB",
+      "sampleRate": 48000,
+      "totalSamples": 8192,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P05",
+      "name": "Envelope shape: linear (long attack/release + accents)",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P06",
+      "name": "Envelope shape: smooth (long attack/release + accents)",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P07",
+      "name": "Envelope shape: exponential (long attack/release + accents)",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P08",
+      "name": "Envelope shape: optical (long attack/release + accents)",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P09",
+      "name": "Ratchets x2/x3/x4 with per-step gateOverride",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P10",
+      "name": "Stereo mode: offset (offset=3)",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P11",
+      "name": "Stereo mode: inverse",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P12",
+      "name": "Stereo mode: independent",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P13",
+      "name": "Mono-to-Stereo fold with Offset stereo modulation",
+      "sampleRate": 48000,
+      "totalSamples": 16384,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P14",
+      "name": "Odd 7-step pattern with 66.67% triplet swing",
+      "sampleRate": 48000,
+      "totalSamples": 32000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P15",
+      "name": "Chain mode A with mid-chain parameter automation",
+      "sampleRate": 48000,
+      "totalSamples": 48000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P16",
+      "name": "Chain mode B with mid-chain parameter automation",
+      "sampleRate": 48000,
+      "totalSamples": 48000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P17",
+      "name": "Chain mode AB with mid-chain parameter automation",
+      "sampleRate": 48000,
+      "totalSamples": 48000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P18",
+      "name": "Chain mode AABB with mid-chain parameter automation",
+      "sampleRate": 48000,
+      "totalSamples": 48000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P19",
+      "name": "Chain mode AAAB with mid-chain parameter automation",
+      "sampleRate": 48000,
+      "totalSamples": 48000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P20",
+      "name": "Chain mode ABBA with mid-chain parameter automation",
+      "sampleRate": 48000,
+      "totalSamples": 48000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P21",
+      "name": "Quantized bank switch at cycle boundary + immediate bank switch",
+      "sampleRate": 48000,
+      "totalSamples": 48000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P22",
+      "name": "Transport lifecycle (Play/Pause/Restart/Stop/Panic/ReleasePanic)",
+      "sampleRate": 48000,
+      "totalSamples": 32000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P23",
+      "name": "Live BPM change, live step edit, and smooth Bypass toggle",
+      "sampleRate": 48000,
+      "totalSamples": 32000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P24_0",
+      "name": "Division 1/1 @ 123.4 BPM",
+      "sampleRate": 48000,
+      "totalSamples": 16384,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P24_1",
+      "name": "Division 1/2 @ 123.4 BPM",
+      "sampleRate": 48000,
+      "totalSamples": 16384,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P24_2",
+      "name": "Division 1/4 @ 123.4 BPM",
+      "sampleRate": 48000,
+      "totalSamples": 16384,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P24_3",
+      "name": "Division 1/8 @ 123.4 BPM",
+      "sampleRate": 48000,
+      "totalSamples": 16384,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P24_4",
+      "name": "Division 1/16 @ 123.4 BPM",
+      "sampleRate": 48000,
+      "totalSamples": 16384,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P24_5",
+      "name": "Division 1/32 @ 123.4 BPM",
+      "sampleRate": 48000,
+      "totalSamples": 16384,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P24_6",
+      "name": "Division 1/64 @ 123.4 BPM",
+      "sampleRate": 48000,
+      "totalSamples": 16384,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P24_7",
+      "name": "Division 1/4T @ 123.4 BPM",
+      "sampleRate": 48000,
+      "totalSamples": 16384,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P24_8",
+      "name": "Division 1/8T @ 123.4 BPM",
+      "sampleRate": 48000,
+      "totalSamples": 16384,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P24_9",
+      "name": "Division 1/16T @ 123.4 BPM",
+      "sampleRate": 48000,
+      "totalSamples": 16384,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P24_10",
+      "name": "Division 1/32T @ 123.4 BPM",
+      "sampleRate": 48000,
+      "totalSamples": 16384,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P24_11",
+      "name": "Division 1/4D @ 123.4 BPM",
+      "sampleRate": 48000,
+      "totalSamples": 16384,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P24_12",
+      "name": "Division 1/8D @ 123.4 BPM",
+      "sampleRate": 48000,
+      "totalSamples": 16384,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P24_13",
+      "name": "Division 1/16D @ 123.4 BPM",
+      "sampleRate": 48000,
+      "totalSamples": 16384,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P25",
+      "name": "Non-integer BPM 73.7 (1/16T, 7-step, swing 57%)",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P26",
+      "name": "Non-integer BPM 91.3 (1/16T, 7-step, swing 57%)",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P27",
+      "name": "Non-integer BPM 123.4 (1/16T, 7-step, swing 57%)",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P28",
+      "name": "Non-integer BPM 137.9 (1/16T, 7-step, swing 57%)",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P29",
+      "name": "Non-integer BPM 179.5 (1/16T, 7-step, swing 57%)",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P30",
+      "name": "Sample rate 44100 Hz (123.4 BPM, 1/16T, independent stereo)",
+      "sampleRate": 44100,
+      "totalSamples": 22050,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P31",
+      "name": "Sample rate 48000 Hz (123.4 BPM, 1/16T, independent stereo)",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P32",
+      "name": "Sample rate 96000 Hz (123.4 BPM, 1/16T, independent stereo)",
+      "sampleRate": 96000,
+      "totalSamples": 48000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P33",
+      "name": "Block size = 1 sample (per-sample invocation)",
+      "sampleRate": 48000,
+      "totalSamples": 12000,
+      "blockSizes": [
+        1
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P34",
+      "name": "Irregular prime block sizes (16, 127, 257)",
+      "sampleRate": 48000,
+      "totalSamples": 12000,
+      "blockSizes": [
+        16,
+        127,
+        257
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P35",
+      "name": "Power-of-two block sizes (32, 64, 256, 512, 1024)",
+      "sampleRate": 48000,
+      "totalSamples": 12000,
+      "blockSizes": [
+        32,
+        64,
+        256,
+        512,
+        1024
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P36",
+      "name": "Variable mixed block sizes (1, 7, 32, 127, 64, 257, 512, 13)",
+      "sampleRate": 48000,
+      "totalSamples": 12000,
+      "blockSizes": [
+        1,
+        7,
+        32,
+        127,
+        64,
+        257,
+        512,
+        13
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P37",
+      "name": "NaN / +Inf / -Inf input sanitization parity",
+      "sampleRate": 48000,
+      "totalSamples": 4096,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P38_01",
+      "name": "Factory Preset 01: 01. CLASSIC CHOP (2 cycles)",
+      "sampleRate": 48000,
+      "totalSamples": 192000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P38_02",
+      "name": "Factory Preset 02: 02. EIGHTH PULSE (2 cycles)",
+      "sampleRate": 48000,
+      "totalSamples": 195255,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P38_03",
+      "name": "Factory Preset 03: 03. MORSE CODE (2 cycles)",
+      "sampleRate": 48000,
+      "totalSamples": 188853,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P38_04",
+      "name": "Factory Preset 04: 04. BROKEN FUNK (2 cycles)",
+      "sampleRate": 48000,
+      "totalSamples": 217359,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P38_05",
+      "name": "Factory Preset 05: 05. SPACE ROCK (2 cycles)",
+      "sampleRate": 48000,
+      "totalSamples": 235103,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P38_06",
+      "name": "Factory Preset 06: 06. MOTORIK (2 cycles)",
+      "sampleRate": 48000,
+      "totalSamples": 174546,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P38_07",
+      "name": "Factory Preset 07: 07. TRIPLET RIDE (2 cycles)",
+      "sampleRate": 48000,
+      "totalSamples": 202106,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P38_08",
+      "name": "Factory Preset 08: 08. TAPE STUTTER (2 cycles)",
+      "sampleRate": 48000,
+      "totalSamples": 182858,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P38_09",
+      "name": "Factory Preset 09: 09. SOFT OPTICAL (2 cycles)",
+      "sampleRate": 48000,
+      "totalSamples": 250435,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P38_10",
+      "name": "Factory Preset 10: 10. SHOEGAZE (2 cycles)",
+      "sampleRate": 48000,
+      "totalSamples": 411429,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P38_11",
+      "name": "Factory Preset 11: 11. STEREO RUNNER (2 cycles)",
+      "sampleRate": 48000,
+      "totalSamples": 185807,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P38_12",
+      "name": "Factory Preset 12: 12. PING PONG (2 cycles)",
+      "sampleRate": 48000,
+      "totalSamples": 192000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P38_13",
+      "name": "Factory Preset 13: 13. EUCLID FIVE (2 cycles)",
+      "sampleRate": 48000,
+      "totalSamples": 180000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P38_14",
+      "name": "Factory Preset 14: 14. ODD SEVEN (2 cycles)",
+      "sampleRate": 48000,
+      "totalSamples": 86897,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P38_15",
+      "name": "Factory Preset 15: 15. TECHNO GATE (2 cycles)",
+      "sampleRate": 48000,
+      "totalSamples": 169412,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P38_16",
+      "name": "Factory Preset 16: 16. FRACTURED GLASS (2 cycles)",
+      "sampleRate": 48000,
+      "totalSamples": 180000,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P39",
+      "name": "Unsnapped parameter smoothers ramp parity from sample 0",
+      "sampleRate": 48000,
+      "totalSamples": 8192,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    },
+    {
+      "id": "P40",
+      "name": "Extreme envelope bounds (0.1 ms att/rel, 1% & 100% gate, impulse train)",
+      "sampleRate": 48000,
+      "totalSamples": 16384,
+      "blockSizes": [
+        128
+      ],
+      "status": "BIT_EXACT",
+      "maxAbsError": 0,
+      "rmsError": 0,
+      "bitwiseDiffSamples": 0,
+      "nonFiniteCount": 0,
+      "stateMatch": true,
+      "layerB": {
+        "status": "BIT_EXACT",
+        "sha256Match": true,
+        "maxAbsError": 0,
+        "rmsError": 0,
+        "bitwiseDiffSamples": 0,
+        "stateMatch": true
+      }
+    }
+  ]
+}

@@ -9,6 +9,9 @@ coverage/
 native/generated/
 native/build/
 native/build-*/
+native/m1-baseline/
+native/microbench/generated/
+native/microbench/build/
 tools/parity/vectors/
+tools/parity/m1-baseline-vectors/
 tools/parity/reports/*.bin
-

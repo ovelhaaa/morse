@@ -1,0 +1,1181 @@
+{
+  "capturedAt": "2026-12-20T23:51:33.750Z",
+  "baselineLabel": "M1-canonical-pre-M1.5",
+  "totalScenarios": 69,
+  "totalStereoSamples": 4480926,
+  "entries": {
+    "P00": {
+      "id": "P00",
+      "name": "Section 1 PoC (120 BPM, 1/16, len=4, gate=75%, att/rel=1ms, tie 0->1, DC=1, 12000 samples)",
+      "sampleRate": 48000,
+      "totalSamples": 12000,
+      "sha256L": "e17f796107f00b3657a7b532917110a6f4cf3b7a33c31a0cae983a882e999ea3",
+      "sha256R": "e17f796107f00b3657a7b532917110a6f4cf3b7a33c31a0cae983a882e999ea3",
+      "state": {
+        "currentStep": 2,
+        "cycleCount": 0,
+        "stepPhase": 0,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P01": {
+      "id": "P01",
+      "name": "Adjacent untied steps (Gate 75%, silence gap)",
+      "sampleRate": 48000,
+      "totalSamples": 12000,
+      "sha256L": "23576ab87958d0d51b7a5227f8c4b28ab4066ee0fd90d6a18c7c588a433a9523",
+      "sha256R": "23576ab87958d0d51b7a5227f8c4b28ab4066ee0fd90d6a18c7c588a433a9523",
+      "state": {
+        "currentStep": 2,
+        "cycleCount": 0,
+        "stepPhase": 0,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P02": {
+      "id": "P02",
+      "name": "Circular all-tied 4-step pattern across 3 loops",
+      "sampleRate": 48000,
+      "totalSamples": 36000,
+      "sha256L": "5f75fa02fc4e48551415df1815ba3aa80caf55432b8f470ea7909ec8484c2475",
+      "sha256R": "d8def24e1bb1954ece2c2228c8b7eb4d336abcd6de39724e365d6f3ab6fb5209",
+      "state": {
+        "currentStep": 2,
+        "cycleCount": 1,
+        "stepPhase": 0,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P03": {
+      "id": "P03",
+      "name": "All steps muted (Depth 100%, Mix 100%)",
+      "sampleRate": 48000,
+      "totalSamples": 8192,
+      "sha256L": "5d2496cea1fed811343672270c93dbc3177baa3ca480d51d569c9205b6f696b0",
+      "sha256R": "a991b05ebef6b474dba3c6be50c554f13c98195c9a983d60bfccf59659a0e9d1",
+      "state": {
+        "currentStep": 1,
+        "cycleCount": 0,
+        "stepPhase": 0.36533333333333334,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P04": {
+      "id": "P04",
+      "name": "Depth 0% unity passthrough with output gain 0 dB",
+      "sampleRate": 48000,
+      "totalSamples": 8192,
+      "sha256L": "77bea17258b58bf4aa0834b434e4b9b3810b858f63ead68fe266579d7c4dbf67",
+      "sha256R": "4e101f105e2688696c9b1b4c99c52a6739b214abb533f0e77d1c136fa5134b7c",
+      "state": {
+        "currentStep": 1,
+        "cycleCount": 0,
+        "stepPhase": 0.36533333333333334,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P05": {
+      "id": "P05",
+      "name": "Envelope shape: linear (long attack/release + accents)",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "sha256L": "7b144bd6ae7c915c45d122edde2692e02621171b598c743ecc94d40fe004741a",
+      "sha256R": "4270738683b60eb826d4166e23ab5280ef86a96927003c10762c1dac97924645",
+      "state": {
+        "currentStep": 4,
+        "cycleCount": 0,
+        "stepPhase": 0,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P06": {
+      "id": "P06",
+      "name": "Envelope shape: smooth (long attack/release + accents)",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "sha256L": "e689375e9b438232cca05270d9fd175c9772c24c83021eea0b75a3e66478e498",
+      "sha256R": "4c15bbe6d50975cdda8d7db5a586cc880bf53182be71d56dd236ed596b6c7946",
+      "state": {
+        "currentStep": 4,
+        "cycleCount": 0,
+        "stepPhase": 0,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P07": {
+      "id": "P07",
+      "name": "Envelope shape: exponential (long attack/release + accents)",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "sha256L": "e2bb69103daf17a20b222af59801ef5dd6cec4958704050dab95abd34002021d",
+      "sha256R": "a099dbe91129cd55d838ed9cde2882d9f16992a1836d8cb354d9a3d87fad270b",
+      "state": {
+        "currentStep": 4,
+        "cycleCount": 0,
+        "stepPhase": 0,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P08": {
+      "id": "P08",
+      "name": "Envelope shape: optical (long attack/release + accents)",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "sha256L": "4fa109200b6921ca7d767da9c2aa5a5f31b5301f70a735de091f8bdcde234bec",
+      "sha256R": "2bd242c6691e85de44d6c3ee2055badad6d8fb1ef55e3222e1aae4e726f9989c",
+      "state": {
+        "currentStep": 4,
+        "cycleCount": 0,
+        "stepPhase": 0,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P09": {
+      "id": "P09",
+      "name": "Ratchets x2/x3/x4 with per-step gateOverride",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "sha256L": "901103ae4b96bb60d2d0d880e50542bfcf8c4ee0b9b59e0165979169183c8bd6",
+      "sha256R": "3f6f089a8d478c2fe82f2a46fbf6052c92c05fa38a7d74a797bb43af169ac2bc",
+      "state": {
+        "currentStep": 2,
+        "cycleCount": 0,
+        "stepPhase": 0,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P10": {
+      "id": "P10",
+      "name": "Stereo mode: offset (offset=3)",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "sha256L": "58da44e33bbd8fe8cb11df091e76254a20175824cd750316f5d825bb76e5f1f9",
+      "sha256R": "442701e372c2dfe8baf883436c269dc176443ce25e2f1a1cb20c0ab486496db9",
+      "state": {
+        "currentStep": 4,
+        "cycleCount": 0,
+        "stepPhase": 0.26666666666666666,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P11": {
+      "id": "P11",
+      "name": "Stereo mode: inverse",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "sha256L": "58da44e33bbd8fe8cb11df091e76254a20175824cd750316f5d825bb76e5f1f9",
+      "sha256R": "dd166df56ff6415c2c3e631a1394582fb7a393750f4415d923d7da799fefdd56",
+      "state": {
+        "currentStep": 4,
+        "cycleCount": 0,
+        "stepPhase": 0.26666666666666666,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P12": {
+      "id": "P12",
+      "name": "Stereo mode: independent",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "sha256L": "58da44e33bbd8fe8cb11df091e76254a20175824cd750316f5d825bb76e5f1f9",
+      "sha256R": "890e5b78f097d3bbdd771f91a7cf635683276fbd49c77cc118aa6c71f2830410",
+      "state": {
+        "currentStep": 4,
+        "cycleCount": 0,
+        "stepPhase": 0.26666666666666666,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P13": {
+      "id": "P13",
+      "name": "Mono-to-Stereo fold with Offset stereo modulation",
+      "sampleRate": 48000,
+      "totalSamples": 16384,
+      "sha256L": "2cfd32290bfb918840b4c03222512b866fe8b106637d3bc269b466ea3f833b19",
+      "sha256R": "2cfd32290bfb918840b4c03222512b866fe8b106637d3bc269b466ea3f833b19",
+      "state": {
+        "currentStep": 2,
+        "cycleCount": 0,
+        "stepPhase": 0.6851555555555555,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P14": {
+      "id": "P14",
+      "name": "Odd 7-step pattern with 66.67% triplet swing",
+      "sampleRate": 48000,
+      "totalSamples": 32000,
+      "sha256L": "088901a8f9406fd9d5411eda230e7188e0b56564cfa02ba740d091c768a734ba",
+      "sha256R": "ac1ae8c1af7f499e5f11d06184dee073283bafd4d386ec8b71f1d8d4ab6ce0e9",
+      "state": {
+        "currentStep": 5,
+        "cycleCount": 0,
+        "stepPhase": 0,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P15": {
+      "id": "P15",
+      "name": "Chain mode A with mid-chain parameter automation",
+      "sampleRate": 48000,
+      "totalSamples": 48000,
+      "sha256L": "9e91da616990ca16c39451a5ecb4cb566203a516dcef0a709f72d7dd0f84d7bf",
+      "sha256R": "67eb8539bdda68a6c423334d5e3187ecea827be0e433698fc168f1d80c435cf8",
+      "state": {
+        "currentStep": 0,
+        "cycleCount": 4,
+        "stepPhase": 0,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P16": {
+      "id": "P16",
+      "name": "Chain mode B with mid-chain parameter automation",
+      "sampleRate": 48000,
+      "totalSamples": 48000,
+      "sha256L": "43c1796d175294e011e8d79ce393c533ca00c2e0cd24f0b8f69bc605d16b3788",
+      "sha256R": "ec30141a413087fc4e8e29de8c6dbcc66d0ccbf0ce75232d7422e7d91eb0b1b2",
+      "state": {
+        "currentStep": 0,
+        "cycleCount": 4,
+        "stepPhase": 0,
+        "playingBank": 1,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P17": {
+      "id": "P17",
+      "name": "Chain mode AB with mid-chain parameter automation",
+      "sampleRate": 48000,
+      "totalSamples": 48000,
+      "sha256L": "cc7cc9232e4c17e7fa923b52bf57d3bfeb4ebb74352a4276ee6b93a81516d5c9",
+      "sha256R": "6fa3d78758a4ead33df150b18ae3247b392730eb30676e3eaa6129be5c548ecc",
+      "state": {
+        "currentStep": 0,
+        "cycleCount": 4,
+        "stepPhase": 0,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P18": {
+      "id": "P18",
+      "name": "Chain mode AABB with mid-chain parameter automation",
+      "sampleRate": 48000,
+      "totalSamples": 48000,
+      "sha256L": "11afa61e030799edca26435d552c0f15f6c2ef3be91991ab11dd4bae906a2266",
+      "sha256R": "d2cbe1e827adebe7bffff9b9182abd397df2558e1f62a2c00f7777bdc73d97e2",
+      "state": {
+        "currentStep": 0,
+        "cycleCount": 4,
+        "stepPhase": 0,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P19": {
+      "id": "P19",
+      "name": "Chain mode AAAB with mid-chain parameter automation",
+      "sampleRate": 48000,
+      "totalSamples": 48000,
+      "sha256L": "28818393d52de26777b59aaeea8a117c8d5f358c4a8865a0faf79c44325487c3",
+      "sha256R": "2e1bbb208c3451ae6509076f41b9cae5368ad9a73604b383a93c6b1b12fa4dff",
+      "state": {
+        "currentStep": 0,
+        "cycleCount": 4,
+        "stepPhase": 0,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P20": {
+      "id": "P20",
+      "name": "Chain mode ABBA with mid-chain parameter automation",
+      "sampleRate": 48000,
+      "totalSamples": 48000,
+      "sha256L": "d0a3510753ea75c9a841ccc6034ac6426504b75363c0759b4dcd77d6cae23905",
+      "sha256R": "8b526609d8c4e3655e6f239e38a5bada3d2229c25d3f9bcc6348ef09092397bc",
+      "state": {
+        "currentStep": 0,
+        "cycleCount": 4,
+        "stepPhase": 0,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P21": {
+      "id": "P21",
+      "name": "Quantized bank switch at cycle boundary + immediate bank switch",
+      "sampleRate": 48000,
+      "totalSamples": 48000,
+      "sha256L": "9162b122992ecf4a8df50d9910d3c301025a27228b271ee8722669f3b9962bcc",
+      "sha256R": "9162b122992ecf4a8df50d9910d3c301025a27228b271ee8722669f3b9962bcc",
+      "state": {
+        "currentStep": 0,
+        "cycleCount": 4,
+        "stepPhase": 0,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P22": {
+      "id": "P22",
+      "name": "Transport lifecycle (Play/Pause/Restart/Stop/Panic/ReleasePanic)",
+      "sampleRate": 48000,
+      "totalSamples": 32000,
+      "sha256L": "477f4d549ce715f72f0a976100b74196ddb710e488a5a415750f979cf69d658f",
+      "sha256R": "16fdb7ec8b992befe6cce24e2824ef24f0991b83f6c53373ae9c54ac03cdf029",
+      "state": {
+        "currentStep": 0,
+        "cycleCount": 0,
+        "stepPhase": 0,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 0
+      }
+    },
+    "P23": {
+      "id": "P23",
+      "name": "Live BPM change, live step edit, and smooth Bypass toggle",
+      "sampleRate": 48000,
+      "totalSamples": 32000,
+      "sha256L": "af45e8ffb3f4998359e253bdff0c0215c8d26edc81112b9d63fbf145c1848bd8",
+      "sha256R": "01ca3d9164f99c40515bb631f85de4fc34fd692693540b7cab49cae810ffe0e1",
+      "state": {
+        "currentStep": 6,
+        "cycleCount": 0,
+        "stepPhase": 0.24305555555555566,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P24_0": {
+      "id": "P24_0",
+      "name": "Division 1/1 @ 123.4 BPM",
+      "sampleRate": 48000,
+      "totalSamples": 16384,
+      "sha256L": "a234ae3cf373e15f6b8a466f188e859a52534004676bf528834bf096101da6c6",
+      "sha256R": "f7a08be6b7ca242a7f515e445ef5cabad4d1b70d9b576e8541fcaeb480a05783",
+      "state": {
+        "currentStep": 0,
+        "cycleCount": 0,
+        "stepPhase": 0.16250205761316874,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P24_1": {
+      "id": "P24_1",
+      "name": "Division 1/2 @ 123.4 BPM",
+      "sampleRate": 48000,
+      "totalSamples": 16384,
+      "sha256L": "a234ae3cf373e15f6b8a466f188e859a52534004676bf528834bf096101da6c6",
+      "sha256R": "f7a08be6b7ca242a7f515e445ef5cabad4d1b70d9b576e8541fcaeb480a05783",
+      "state": {
+        "currentStep": 0,
+        "cycleCount": 0,
+        "stepPhase": 0.3250041152263375,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P24_2": {
+      "id": "P24_2",
+      "name": "Division 1/4 @ 123.4 BPM",
+      "sampleRate": 48000,
+      "totalSamples": 16384,
+      "sha256L": "ef0a0d1251803a7248f47944b0d5151774a8cc99195a004082735afd5cf4fc56",
+      "sha256R": "1943c6b36521ed73ad7bd2d70bdc7f975846b65ef11398d304699a3e77d8731f",
+      "state": {
+        "currentStep": 0,
+        "cycleCount": 0,
+        "stepPhase": 0.650008230452675,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P24_3": {
+      "id": "P24_3",
+      "name": "Division 1/8 @ 123.4 BPM",
+      "sampleRate": 48000,
+      "totalSamples": 16384,
+      "sha256L": "9799cd9c96ff051dc982f8d2d5db134bcff85e395f00da593d08242611cc72f3",
+      "sha256R": "54ca2362d350d3d887704293ed964d0e8eeaf3453e7a9321c58219814f2efb15",
+      "state": {
+        "currentStep": 1,
+        "cycleCount": 0,
+        "stepPhase": 0.352193236714976,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P24_4": {
+      "id": "P24_4",
+      "name": "Division 1/16 @ 123.4 BPM",
+      "sampleRate": 48000,
+      "totalSamples": 16384,
+      "sha256L": "099cd48a68b7020c4c789e1f01128ff9b2fd692d5d11b2af6168d866fdc8fc60",
+      "sha256R": "35baa55a8c9ee792b331c1c4f480335356d030ac392950840d99c0c9ff0264c7",
+      "state": {
+        "currentStep": 2,
+        "cycleCount": 0,
+        "stepPhase": 0.748181069958848,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P24_5": {
+      "id": "P24_5",
+      "name": "Division 1/32 @ 123.4 BPM",
+      "sampleRate": 48000,
+      "totalSamples": 16384,
+      "sha256L": "81c9f24dfc9d5c5460fa0a75f7712b1daaf13f658486fda5dfe4630db4fb342e",
+      "sha256R": "380e5b4040fb2b93ced6ef69a050a09feae478b41a45a662c67f10d89f119fd6",
+      "state": {
+        "currentStep": 0,
+        "cycleCount": 1,
+        "stepPhase": 0.5704362139917701,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P24_6": {
+      "id": "P24_6",
+      "name": "Division 1/64 @ 123.4 BPM",
+      "sampleRate": 48000,
+      "totalSamples": 16384,
+      "sha256L": "04652f1208e651ec38abcf09d012645c0b05d49a8e5f692735981c47466f3cc1",
+      "sha256R": "ce29d7abda1c52a80f44d3252769cd70bdbaac504e483d4fc223e4a85ada7109",
+      "state": {
+        "currentStep": 1,
+        "cycleCount": 2,
+        "stepPhase": 0.16537198067633,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P24_7": {
+      "id": "P24_7",
+      "name": "Division 1/4T @ 123.4 BPM",
+      "sampleRate": 48000,
+      "totalSamples": 16384,
+      "sha256L": "896e3b0c19fe1f76f7bdbe98fc734c638e0b75b42ea987276d8aa1028b20025f",
+      "sha256R": "0af8b4de254c634ca6f5756ee726daf869006b46c7a32861c621705930aa45e5",
+      "state": {
+        "currentStep": 0,
+        "cycleCount": 0,
+        "stepPhase": 0.9750123456790125,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P24_8": {
+      "id": "P24_8",
+      "name": "Division 1/8T @ 123.4 BPM",
+      "sampleRate": 48000,
+      "totalSamples": 16384,
+      "sha256L": "d9fc1a51e369e3d65ebecc0848a628c2039f568673d872564a3bf9379b6a6c9b",
+      "sha256R": "b90c41430f851fbbcf2d135369607c6960da5e65abafcd3fee06c4c12895d956",
+      "state": {
+        "currentStep": 2,
+        "cycleCount": 0,
+        "stepPhase": 0.09817283950617313,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P24_9": {
+      "id": "P24_9",
+      "name": "Division 1/16T @ 123.4 BPM",
+      "sampleRate": 48000,
+      "totalSamples": 16384,
+      "sha256L": "145e2dcd64b9b307f06a5dbc656e5dc64e97ac0c1e08541446b573d4c15d9193",
+      "sha256R": "5b3a86a2afbe658cbbcb8441c927ac314e77429ba31089d567672213a621cfe2",
+      "state": {
+        "currentStep": 4,
+        "cycleCount": 0,
+        "stepPhase": 0.2120533333333341,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P24_10": {
+      "id": "P24_10",
+      "name": "Division 1/32T @ 123.4 BPM",
+      "sampleRate": 48000,
+      "totalSamples": 16384,
+      "sha256L": "5112058c3b153754daccf65ffb995dc06ce4b64e674b9a9c5d2b6d05c1197585",
+      "sha256R": "eeb0319f81c33b878936bc19aef8264f9b751c70cec410e0a636c4c34afc88e1",
+      "state": {
+        "currentStep": 3,
+        "cycleCount": 1,
+        "stepPhase": 0.3740289855072479,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P24_11": {
+      "id": "P24_11",
+      "name": "Division 1/4D @ 123.4 BPM",
+      "sampleRate": 48000,
+      "totalSamples": 16384,
+      "sha256L": "a234ae3cf373e15f6b8a466f188e859a52534004676bf528834bf096101da6c6",
+      "sha256R": "f7a08be6b7ca242a7f515e445ef5cabad4d1b70d9b576e8541fcaeb480a05783",
+      "state": {
+        "currentStep": 0,
+        "cycleCount": 0,
+        "stepPhase": 0.4333388203017833,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P24_12": {
+      "id": "P24_12",
+      "name": "Division 1/8D @ 123.4 BPM",
+      "sampleRate": 48000,
+      "totalSamples": 16384,
+      "sha256L": "7b8a8807e4d224b5f6e580aaec041960e17bcd444a664fc2b8a220c974e479b8",
+      "sha256R": "354cc766410ca57009e8a65b4a33a891dc97228e29f39114ef6f995faa735d1a",
+      "state": {
+        "currentStep": 0,
+        "cycleCount": 0,
+        "stepPhase": 0.8666776406035666,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P24_13": {
+      "id": "P24_13",
+      "name": "Division 1/16D @ 123.4 BPM",
+      "sampleRate": 48000,
+      "totalSamples": 16384,
+      "sha256L": "c3307e52af7e3613c3aa0eb2bf789a888ffba301af7c23bdf356791501bd955a",
+      "sha256R": "428d2c21641a7f600d308f74e8f8ace51a8e63f0665640502cf6a24c011edff4",
+      "state": {
+        "currentStep": 1,
+        "cycleCount": 0,
+        "stepPhase": 0.8608953301127216,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P25": {
+      "id": "P25",
+      "name": "Non-integer BPM 73.7 (1/16T, 7-step, swing 57%)",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "sha256L": "bdcbad8cf651afb9a48ded9029fe686c078c4bf7c0bb5c455a2a3e2ed362ddcf",
+      "sha256R": "d2abb9912ca613e8de7bc6db348410cf4a7f0a266ac84098082c0c1ce5c0600c",
+      "state": {
+        "currentStep": 3,
+        "cycleCount": 0,
+        "stepPhase": 0.6337209302325583,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P26": {
+      "id": "P26",
+      "name": "Non-integer BPM 91.3 (1/16T, 7-step, swing 57%)",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "sha256L": "4f9c53bfc403ecc640b87f8bfbe95c0acbc989192eb7589a3b72c72b4aa87d36",
+      "sha256R": "18081d4b58a96d36f10e46065d8aac5a882987ff9580c59434c0fbeb94166da6",
+      "state": {
+        "currentStep": 4,
+        "cycleCount": 0,
+        "stepPhase": 0.4956140350877195,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P27": {
+      "id": "P27",
+      "name": "Non-integer BPM 123.4 (1/16T, 7-step, swing 57%)",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "sha256L": "4901c1d914a82e6bb31f92e6f320783a6d44748f9421aec380be08752d21da0f",
+      "sha256R": "58b55ca63a31248344d345ed37e42d7b2daa0cd42c8f42c5501d3c7548a7cf4f",
+      "state": {
+        "currentStep": 6,
+        "cycleCount": 0,
+        "stepPhase": 0.17000000000000115,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P28": {
+      "id": "P28",
+      "name": "Non-integer BPM 137.9 (1/16T, 7-step, swing 57%)",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "sha256L": "68139e837893b6428309b695d788dd3dd3d6aa3a684c5add2a6e5a333943f975",
+      "sha256R": "14789459d3b60c91eadbf2fe2592e44ecf7ec4d1e989099b022e3125551c4a36",
+      "state": {
+        "currentStep": 6,
+        "cycleCount": 0,
+        "stepPhase": 0.8950000000000016,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P29": {
+      "id": "P29",
+      "name": "Non-integer BPM 179.5 (1/16T, 7-step, swing 57%)",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "sha256L": "a32f47373ded3f5605453ee962c13f817c7047e689810839a6b764af02355f1d",
+      "sha256R": "b358236d06b00ad66a5bf30ff739e22ee14823944f64e8c1b327e5fed0197941",
+      "state": {
+        "currentStep": 1,
+        "cycleCount": 1,
+        "stepPhase": 0.9709302325581392,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P30": {
+      "id": "P30",
+      "name": "Sample rate 44100 Hz (123.4 BPM, 1/16T, independent stereo)",
+      "sampleRate": 44100,
+      "totalSamples": 22050,
+      "sha256L": "396044238bf2fca0c8367340ea01baa40936607a36bbdb9f90bf4db53b2cb230",
+      "sha256R": "99fac87794503514cf72c41635fcd4e1cbcf7efea57511061231a132d75c60fd",
+      "state": {
+        "currentStep": 6,
+        "cycleCount": 0,
+        "stepPhase": 0.1545454545454552,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P31": {
+      "id": "P31",
+      "name": "Sample rate 48000 Hz (123.4 BPM, 1/16T, independent stereo)",
+      "sampleRate": 48000,
+      "totalSamples": 24000,
+      "sha256L": "7579365f2e0e1070dbb56b7de59c9c9f003bb4ac9b4f18340b3a8160398a59be",
+      "sha256R": "34f14ade9b764cbfcbd1e5b32cff064122e1a2942be928314b09f0c744d06030",
+      "state": {
+        "currentStep": 6,
+        "cycleCount": 0,
+        "stepPhase": 0.15454545454545557,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P32": {
+      "id": "P32",
+      "name": "Sample rate 96000 Hz (123.4 BPM, 1/16T, independent stereo)",
+      "sampleRate": 96000,
+      "totalSamples": 48000,
+      "sha256L": "cae101d0f46dcdd5fde3c4d0335e734b735b3d2e416d8f007a837533efcf1e4a",
+      "sha256R": "524e83b77779257e8ab707b8d2bd58f47c3ee092cd4aabd4a5f783661bbf8e89",
+      "state": {
+        "currentStep": 6,
+        "cycleCount": 0,
+        "stepPhase": 0.15454545454545557,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P33": {
+      "id": "P33",
+      "name": "Block size = 1 sample (per-sample invocation)",
+      "sampleRate": 48000,
+      "totalSamples": 12000,
+      "sha256L": "0571b40ce5b8ab61e42b0c49accad556388e35c6a79f366dad04a9bb442ce9a1",
+      "sha256R": "a0180b954fac4be9625da68f8c661a128e6e9bc9a9b9c688c04d956d99b8c325",
+      "state": {
+        "currentStep": 2,
+        "cycleCount": 0,
+        "stepPhase": 0.13333333333333333,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P34": {
+      "id": "P34",
+      "name": "Irregular prime block sizes (16, 127, 257)",
+      "sampleRate": 48000,
+      "totalSamples": 12000,
+      "sha256L": "0571b40ce5b8ab61e42b0c49accad556388e35c6a79f366dad04a9bb442ce9a1",
+      "sha256R": "a0180b954fac4be9625da68f8c661a128e6e9bc9a9b9c688c04d956d99b8c325",
+      "state": {
+        "currentStep": 2,
+        "cycleCount": 0,
+        "stepPhase": 0.13333333333333333,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P35": {
+      "id": "P35",
+      "name": "Power-of-two block sizes (32, 64, 256, 512, 1024)",
+      "sampleRate": 48000,
+      "totalSamples": 12000,
+      "sha256L": "0571b40ce5b8ab61e42b0c49accad556388e35c6a79f366dad04a9bb442ce9a1",
+      "sha256R": "a0180b954fac4be9625da68f8c661a128e6e9bc9a9b9c688c04d956d99b8c325",
+      "state": {
+        "currentStep": 2,
+        "cycleCount": 0,
+        "stepPhase": 0.13333333333333333,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P36": {
+      "id": "P36",
+      "name": "Variable mixed block sizes (1, 7, 32, 127, 64, 257, 512, 13)",
+      "sampleRate": 48000,
+      "totalSamples": 12000,
+      "sha256L": "0571b40ce5b8ab61e42b0c49accad556388e35c6a79f366dad04a9bb442ce9a1",
+      "sha256R": "a0180b954fac4be9625da68f8c661a128e6e9bc9a9b9c688c04d956d99b8c325",
+      "state": {
+        "currentStep": 2,
+        "cycleCount": 0,
+        "stepPhase": 0.13333333333333333,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P37": {
+      "id": "P37",
+      "name": "NaN / +Inf / -Inf input sanitization parity",
+      "sampleRate": 48000,
+      "totalSamples": 4096,
+      "sha256L": "7a7e86775ce92e0d7da7f2231007431be3249681a54f9db750707ddcb05fbcdc",
+      "sha256R": "233f767c0764efa7185a3f42d8737700a54e0ecfdf40aa6e17f33bd2321dda00",
+      "state": {
+        "currentStep": 0,
+        "cycleCount": 0,
+        "stepPhase": 0.6826666666666666,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P38_01": {
+      "id": "P38_01",
+      "name": "Factory Preset 01: 01. CLASSIC CHOP (2 cycles)",
+      "sampleRate": 48000,
+      "totalSamples": 192000,
+      "sha256L": "badc6ff23ac706ef82bb1966cbf6ad925ffa001a9fd18b3f9aa06cf19a8601bd",
+      "sha256R": "6a51b39cf78872cea12517d1516d02eee09f3449065bc4072ee85af2c6ec0639",
+      "state": {
+        "currentStep": 0,
+        "cycleCount": 2,
+        "stepPhase": 0,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P38_02": {
+      "id": "P38_02",
+      "name": "Factory Preset 02: 02. EIGHTH PULSE (2 cycles)",
+      "sampleRate": 48000,
+      "totalSamples": 195255,
+      "sha256L": "a05b0567089365c76e2a60318aa66be8be9c244a864ee824a662501ecf9b3ac8",
+      "sha256R": "9fe99b64d68a7f9888fc08451b6baef9f07d79e14e4b2a04c8f7871899ad8cf2",
+      "state": {
+        "currentStep": 0,
+        "cycleCount": 2,
+        "stepPhase": 0.00006249999999955536,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P38_03": {
+      "id": "P38_03",
+      "name": "Factory Preset 03: 03. MORSE CODE (2 cycles)",
+      "sampleRate": 48000,
+      "totalSamples": 188853,
+      "sha256L": "e2d1ca3326d2117ed3d39e9e88eeda53dd32b4f07ebb07a5128e22549cd8202b",
+      "sha256R": "4464e593ecfe4255e902542a1895f3ca287e9d988813097de706f84442b1adea",
+      "state": {
+        "currentStep": 0,
+        "cycleCount": 2,
+        "stepPhase": 0.00009166666666820271,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P38_04": {
+      "id": "P38_04",
+      "name": "Factory Preset 04: 04. BROKEN FUNK (2 cycles)",
+      "sampleRate": 48000,
+      "totalSamples": 217359,
+      "sha256L": "8aa5e1a1839831ddc8513c46900a1b005d4cfa44b8fb58fa0f9e3c02528fac8b",
+      "sha256R": "80f5e720e63a7cbbccbc5a0bbb336e992e2a6178930a90394b86b6ab30eeb905",
+      "state": {
+        "currentStep": 0,
+        "cycleCount": 2,
+        "stepPhase": 0.00006465517241501274,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P38_05": {
+      "id": "P38_05",
+      "name": "Factory Preset 05: 05. SPACE ROCK (2 cycles)",
+      "sampleRate": 48000,
+      "totalSamples": 235103,
+      "sha256L": "14be53b3e0605e4107e98d3b9f3d069bef3bead7a3eb5aaaf74533392b3a096b",
+      "sha256R": "ec4aa591515ca33efae63e2cf89c0aba3434574fb18a7e38b72edc69844dfd1d",
+      "state": {
+        "currentStep": 0,
+        "cycleCount": 2,
+        "stepPhase": 0.00013055555555450458,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P38_06": {
+      "id": "P38_06",
+      "name": "Factory Preset 06: 06. MOTORIK (2 cycles)",
+      "sampleRate": 48000,
+      "totalSamples": 174546,
+      "sha256L": "85d2d6e21916e1d882526ea55861f72639350735827be1e95283cfb0ce111daa",
+      "sha256R": "b7274bc282dc92399faddf4736010017d4b9480a6b68154508d8403dacf00137",
+      "state": {
+        "currentStep": 0,
+        "cycleCount": 2,
+        "stepPhase": 0.0001000000000029104,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P38_07": {
+      "id": "P38_07",
+      "name": "Factory Preset 07: 07. TRIPLET RIDE (2 cycles)",
+      "sampleRate": 48000,
+      "totalSamples": 202106,
+      "sha256L": "383caf6e7e5cefc8833325d005267ea28ed4cde5de2fec738a0b1b1133aecc52",
+      "sha256R": "c832673d5ddb33864c3a326245a749831099c716d9af23fee2163eea48a856ba",
+      "state": {
+        "currentStep": 0,
+        "cycleCount": 2,
+        "stepPhase": 0.0000875000000021828,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P38_08": {
+      "id": "P38_08",
+      "name": "Factory Preset 08: 08. TAPE STUTTER (2 cycles)",
+      "sampleRate": 48000,
+      "totalSamples": 182858,
+      "sha256L": "8e7885e762cf2e802fa11cbe2b03b637073b3b72cbb28fe4e52484999f3d8b55",
+      "sha256R": "ecd2551f5d6f63d19ecd6e4619d281b070c3cc17448a491ed23d7a60a0a1d11a",
+      "state": {
+        "currentStep": 0,
+        "cycleCount": 2,
+        "stepPhase": 0.0001500000000029104,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P38_09": {
+      "id": "P38_09",
+      "name": "Factory Preset 09: 09. SOFT OPTICAL (2 cycles)",
+      "sampleRate": 48000,
+      "totalSamples": 250435,
+      "sha256L": "7ab9742224660853bab55bb9dc6caa97ed635e00d3f8f23a1fc6a6d639d9c895",
+      "sha256R": "d9fede3618cab7f92c09d745f33dd03b360786e1d40ddc3974c6218cb7bfa76a",
+      "state": {
+        "currentStep": 0,
+        "cycleCount": 2,
+        "stepPhase": 0.00001388888888913142,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P38_10": {
+      "id": "P38_10",
+      "name": "Factory Preset 10: 10. SHOEGAZE (2 cycles)",
+      "sampleRate": 48000,
+      "totalSamples": 411429,
+      "sha256L": "18dc4e1cca485e9f44bdd74ab9c646c7b4b49da953d10fa3631039761e636d71",
+      "sha256R": "a4dcf34eaf6546937e4194c506e9ed6e5338ffe5fba7f6465711b6e2e0eb892d",
+      "state": {
+        "currentStep": 0,
+        "cycleCount": 2,
+        "stepPhase": 0.000016666666666990044,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P38_11": {
+      "id": "P38_11",
+      "name": "Factory Preset 11: 11. STEREO RUNNER (2 cycles)",
+      "sampleRate": 48000,
+      "totalSamples": 185807,
+      "sha256L": "a8a35a969093eb78044f5b843ee9834d278e1b71e25aa7edce08ee94c5493a2c",
+      "sha256R": "c99b1fc4fd435008768fcb7d13b4f110cf772b58574c0b9d0957fe7dba828a33",
+      "state": {
+        "currentStep": 0,
+        "cycleCount": 2,
+        "stepPhase": 0.00009444444444169575,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P38_12": {
+      "id": "P38_12",
+      "name": "Factory Preset 12: 12. PING PONG (2 cycles)",
+      "sampleRate": 48000,
+      "totalSamples": 192000,
+      "sha256L": "d06548d716ae32e8c59e14d6ca9e8b581455fa17ab4438c8def4ce887d9a8343",
+      "sha256R": "173ca44d50adf64637b1e9613b8129c587a651631b2b44a20d775f868f37a4e5",
+      "state": {
+        "currentStep": 0,
+        "cycleCount": 2,
+        "stepPhase": 0,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P38_13": {
+      "id": "P38_13",
+      "name": "Factory Preset 13: 13. EUCLID FIVE (2 cycles)",
+      "sampleRate": 48000,
+      "totalSamples": 180000,
+      "sha256L": "1a5c3cbb8e9ce4bb8d132b4921badaeff010a729a796a3bbb8d5fadbaa3b2e27",
+      "sha256R": "d0fed23c3ca1306e131c403553c0009bccc23ae63a8cf206dbce59d06c3dcc78",
+      "state": {
+        "currentStep": 0,
+        "cycleCount": 2,
+        "stepPhase": 0,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P38_14": {
+      "id": "P38_14",
+      "name": "Factory Preset 14: 14. ODD SEVEN (2 cycles)",
+      "sampleRate": 48000,
+      "totalSamples": 86897,
+      "sha256L": "ae3d686b39123657f302ac9a34c8ced8462ba8b0b0e5162075f34f0725884867",
+      "sha256R": "6b37a2af5b513ea996cecc02075356420ea451c915f9cb620cdcd13c4900a11b",
+      "state": {
+        "currentStep": 0,
+        "cycleCount": 2,
+        "stepPhase": 0.00007222222222073671,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P38_15": {
+      "id": "P38_15",
+      "name": "Factory Preset 15: 15. TECHNO GATE (2 cycles)",
+      "sampleRate": 48000,
+      "totalSamples": 169412,
+      "sha256L": "08e251bf2b1b5c19ecda1a9aa22f2069e2ea66d8a0a0b528be3524c77ea65653",
+      "sha256R": "2781e750eee2de1fcf96eca65c697996f9fd71079b96f07dfd7707a1459dd790",
+      "state": {
+        "currentStep": 0,
+        "cycleCount": 2,
+        "stepPhase": 0.0000444444444450912,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P38_16": {
+      "id": "P38_16",
+      "name": "Factory Preset 16: 16. FRACTURED GLASS (2 cycles)",
+      "sampleRate": 48000,
+      "totalSamples": 180000,
+      "sha256L": "3863347140a7c9e573f8636528bbeb3e8620b1bbcee47b7f65710255bb938df2",
+      "sha256R": "784badb2e9ac02d3559051672a2db0bab6c34f1696b0f9ff12ea243ae35441fe",
+      "state": {
+        "currentStep": 0,
+        "cycleCount": 2,
+        "stepPhase": 0,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P39": {
+      "id": "P39",
+      "name": "Unsnapped parameter smoothers ramp parity from sample 0",
+      "sampleRate": 48000,
+      "totalSamples": 8192,
+      "sha256L": "20bd70a822da1f1376725ff6561decd8acc282ddf4b44a9a31acad41ab1f20c8",
+      "sha256R": "20bd70a822da1f1376725ff6561decd8acc282ddf4b44a9a31acad41ab1f20c8",
+      "state": {
+        "currentStep": 1,
+        "cycleCount": 0,
+        "stepPhase": 0.36533333333333334,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    },
+    "P40": {
+      "id": "P40",
+      "name": "Extreme envelope bounds (0.1 ms att/rel, 1% & 100% gate, impulse train)",
+      "sampleRate": 48000,
+      "totalSamples": 16384,
+      "sha256L": "3e32610bb30ff0a25ee21ab1d209fd502f4eb760f2de80d21af407ba962ce64c",
+      "sha256R": "974cfcf2b43216fea4fe6896b41c061e809ee164bd4cb0edcccf3674dbf3b00b",
+      "state": {
+        "currentStep": 2,
+        "cycleCount": 2,
+        "stepPhase": 0.9226666666666666,
+        "playingBank": 0,
+        "pendingBank": -1,
+        "chainPosition": 0,
+        "transportState": 1
+      }
+    }
+  }
+}

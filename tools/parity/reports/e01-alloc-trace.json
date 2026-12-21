@@ -1,0 +1,355 @@
+{
+  "strictMode": false,
+  "totalEventsRecorded": 15,
+  "eventsStored": 15,
+  "phases": [
+    {
+      "category": "COLD",
+      "name": "cold_first_block_128",
+      "allocs": 2,
+      "deallocs": 1,
+      "bytes": 144
+    },
+    {
+      "category": "COLD",
+      "name": "cold_1000_blocks_crossing_cycle_boundary",
+      "allocs": 0,
+      "deallocs": 0,
+      "bytes": 0
+    },
+    {
+      "category": "WARM",
+      "name": "warm_1000_blocks_steady",
+      "allocs": 0,
+      "deallocs": 0,
+      "bytes": 0
+    },
+    {
+      "category": "TRANSITION",
+      "name": "transition_all_chain_modes_and_100_boundaries",
+      "allocs": 1,
+      "deallocs": 1,
+      "bytes": 256
+    },
+    {
+      "category": "TRANSITION",
+      "name": "transition_all_envelope_shapes",
+      "allocs": 0,
+      "deallocs": 0,
+      "bytes": 0
+    },
+    {
+      "category": "TRANSITION",
+      "name": "transition_all_stereo_modes",
+      "allocs": 2,
+      "deallocs": 2,
+      "bytes": 96
+    },
+    {
+      "category": "TRANSITION",
+      "name": "transition_reset_and_restart",
+      "allocs": 0,
+      "deallocs": 0,
+      "bytes": 0
+    },
+    {
+      "category": "TRANSITION",
+      "name": "transition_telemetry_fill_100",
+      "allocs": 1,
+      "deallocs": 1,
+      "bytes": 512
+    },
+    {
+      "category": "LONG_RUN",
+      "name": "long_run_5000_blocks",
+      "allocs": 0,
+      "deallocs": 0,
+      "bytes": 0
+    },
+    {
+      "category": "CROSS_THREAD",
+      "name": "cross_thread_sequential_audio_thread",
+      "allocs": 1,
+      "deallocs": 1,
+      "bytes": 16
+    },
+    {
+      "category": "CROSS_THREAD",
+      "name": "cross_thread_worker_warm_check",
+      "allocs": 1,
+      "deallocs": 1,
+      "bytes": 16
+    }
+  ],
+  "events": [
+    {
+      "kind": "operator_new",
+      "phase": "cold_first_block_128",
+      "thread": 0,
+      "blockIdx": 0,
+      "approxSample": 0,
+      "step": 0,
+      "cycle": 0,
+      "bank": 0,
+      "bytes": 128,
+      "frames": [
+        "<local>+0x8b0e1",
+        "operator new(unsigned long) (+0x8b374)",
+        "<local>+0x19d6ba",
+        "gea_program___gea_top_level::gea_body_fn_decl_f176_1292(gea::Ref<gea_program___gea_top_level::gea_class_decl_f176_47> const&, gea::Ref<gea::TypedArray<float> >) (+0x1a45ec)",
+        "gea_program___gea_top_level::gea_body_fn_decl_f176_1292_thunk(void*, gea::Ref<gea_program___gea_top_level::gea_class_decl_f176_47>, gea::Ref<gea::TypedArray<float> >) (+0x1a5b81)",
+        "void gea::CallableObject<void (gea::Ref<gea_program___gea_top_level::gea_class_decl_f176_47>, gea::Ref<gea::TypedArray<float> >)>::callArgumentFrame<&gea_program___gea_top_level::gea_body_fn_decl_f176_1292_thunk, -1, false, true>(void*, gea::Ref<gea_program___gea_top_level::gea_class_decl_f176_47>, gea::Ref<gea::TypedArray<float> >) (+0x18cbdf)",
+        "gea_program___gea_top_level::gea_body_fn_decl_f174_1250_stable_borrow(gea::Ref<gea_program___gea_top_level::gea_class_decl_f174_162> const&, gea::Optional<gea::Ref<gea::TypedArray<float> > > const&, gea::Optional<gea::Ref<gea::TypedArray<float> > > const&, gea::Ref<gea::TypedArray<float> > const&, gea::Optional<gea::Ref<gea::TypedArray<float> > > const&, long long) (+0x17f00d)",
+        "gea_program___gea_top_level::gea_body_fn_decl_f178_1795(double, double) (+0x1bf5d1)",
+        "main (+0x883a1)",
+        "<local>+0x2724a",
+        "__libc_start_main (+0x27305)",
+        "_start (+0x8ae31)"
+      ]
+    },
+    {
+      "kind": "operator_delete",
+      "phase": "cold_first_block_128",
+      "thread": 0,
+      "blockIdx": 0,
+      "approxSample": 0,
+      "step": 0,
+      "cycle": 0,
+      "bank": 0,
+      "bytes": 0,
+      "frames": []
+    },
+    {
+      "kind": "operator_new",
+      "phase": "cold_first_block_128",
+      "thread": 0,
+      "blockIdx": 0,
+      "approxSample": 0,
+      "step": 0,
+      "cycle": 0,
+      "bank": 0,
+      "bytes": 16,
+      "frames": [
+        "<local>+0x8b0e1",
+        "operator new(unsigned long) (+0x8b374)",
+        "<local>+0x19d6ba",
+        "gea_program___gea_top_level::gea_body_fn_decl_f176_1292(gea::Ref<gea_program___gea_top_level::gea_class_decl_f176_47> const&, gea::Ref<gea::TypedArray<float> >) (+0x1a51e5)",
+        "gea_program___gea_top_level::gea_body_fn_decl_f176_1292_thunk(void*, gea::Ref<gea_program___gea_top_level::gea_class_decl_f176_47>, gea::Ref<gea::TypedArray<float> >) (+0x1a5b81)",
+        "void gea::CallableObject<void (gea::Ref<gea_program___gea_top_level::gea_class_decl_f176_47>, gea::Ref<gea::TypedArray<float> >)>::callArgumentFrame<&gea_program___gea_top_level::gea_body_fn_decl_f176_1292_thunk, -1, false, true>(void*, gea::Ref<gea_program___gea_top_level::gea_class_decl_f176_47>, gea::Ref<gea::TypedArray<float> >) (+0x18cbdf)",
+        "gea_program___gea_top_level::gea_body_fn_decl_f174_1250_stable_borrow(gea::Ref<gea_program___gea_top_level::gea_class_decl_f174_162> const&, gea::Optional<gea::Ref<gea::TypedArray<float> > > const&, gea::Optional<gea::Ref<gea::TypedArray<float> > > const&, gea::Ref<gea::TypedArray<float> > const&, gea::Optional<gea::Ref<gea::TypedArray<float> > > const&, long long) (+0x17f00d)",
+        "gea_program___gea_top_level::gea_body_fn_decl_f178_1795(double, double) (+0x1bf5d1)",
+        "main (+0x883a1)",
+        "<local>+0x2724a",
+        "__libc_start_main (+0x27305)",
+        "_start (+0x8ae31)"
+      ]
+    },
+    {
+      "kind": "operator_new",
+      "phase": "transition_all_chain_modes_and_100_boundaries",
+      "thread": 0,
+      "blockIdx": -1,
+      "approxSample": 0,
+      "step": -1,
+      "cycle": -1,
+      "bank": 0,
+      "bytes": 256,
+      "frames": [
+        "<local>+0x8b0e1",
+        "operator new(unsigned long) (+0x8b374)",
+        "<local>+0x19d6ba",
+        "gea_program___gea_top_level::gea_body_fn_decl_f176_265(gea::Ref<gea_program___gea_top_level::gea_class_decl_f176_47> const&, double) (+0x1a39cd)",
+        "void gea::CallableObject<void (gea::Ref<gea_program___gea_top_level::gea_class_decl_f176_47>, double)>::callArgumentFrame<&gea_program___gea_top_level::gea_body_fn_decl_f176_265_thunk, -1, false, true>(void*, gea::Ref<gea_program___gea_top_level::gea_class_decl_f176_47>, double) (+0x18bf7e)",
+        "gea_program___gea_top_level::gea_body_fn_decl_f174_726_stable_borrow(gea::Ref<gea_program___gea_top_level::gea_class_decl_f174_162> const&, gea::Ref<gea_program___gea_top_level::gea_record_type_280> const&) (+0x179382)",
+        "gea_program___gea_top_level::gea_body_fn_decl_f178_967(double, double, double) (+0x1c27d6)",
+        "main (+0x88641)",
+        "<local>+0x2724a",
+        "__libc_start_main (+0x27305)",
+        "_start (+0x8ae31)"
+      ]
+    },
+    {
+      "kind": "operator_delete",
+      "phase": "transition_all_chain_modes_and_100_boundaries",
+      "thread": 0,
+      "blockIdx": -1,
+      "approxSample": 0,
+      "step": -1,
+      "cycle": -1,
+      "bank": 0,
+      "bytes": 0,
+      "frames": []
+    },
+    {
+      "kind": "operator_new",
+      "phase": "transition_all_stereo_modes",
+      "thread": 0,
+      "blockIdx": -1,
+      "approxSample": 0,
+      "step": -1,
+      "cycle": -1,
+      "bank": 0,
+      "bytes": 32,
+      "frames": [
+        "<local>+0x8b0e1",
+        "operator new(unsigned long) (+0x8b374)",
+        "<local>+0x19d6ba",
+        "gea_program___gea_top_level::gea_body_fn_decl_f176_428(gea::Ref<gea_program___gea_top_level::gea_class_decl_f176_47> const&, double) (+0x1a1abe)",
+        "void gea::CallableObject<void (gea::Ref<gea_program___gea_top_level::gea_class_decl_f176_47>, double)>::callArgumentFrame<&gea_program___gea_top_level::gea_body_fn_decl_f176_428_thunk, -1, false, true>(void*, gea::Ref<gea_program___gea_top_level::gea_class_decl_f176_47>, double) (+0x18c3fe)",
+        "gea_program___gea_top_level::gea_body_fn_decl_f174_726_stable_borrow(gea::Ref<gea_program___gea_top_level::gea_class_decl_f174_162> const&, gea::Ref<gea_program___gea_top_level::gea_record_type_280> const&) (+0x17aac8)",
+        "gea_program___gea_top_level::gea_body_fn_decl_f178_967(double, double, double) (+0x1c3e15)",
+        "main (+0x88943)",
+        "<local>+0x2724a",
+        "__libc_start_main (+0x27305)",
+        "_start (+0x8ae31)"
+      ]
+    },
+    {
+      "kind": "operator_delete",
+      "phase": "transition_all_stereo_modes",
+      "thread": 0,
+      "blockIdx": -1,
+      "approxSample": 0,
+      "step": -1,
+      "cycle": -1,
+      "bank": 0,
+      "bytes": 0,
+      "frames": []
+    },
+    {
+      "kind": "operator_new",
+      "phase": "transition_all_stereo_modes",
+      "thread": 0,
+      "blockIdx": -1,
+      "approxSample": 0,
+      "step": -1,
+      "cycle": -1,
+      "bank": 0,
+      "bytes": 64,
+      "frames": [
+        "<local>+0x8b0e1",
+        "operator new(unsigned long) (+0x8b374)",
+        "<local>+0x19d6ba",
+        "gea_program___gea_top_level::gea_body_fn_decl_f176_445(gea::Ref<gea_program___gea_top_level::gea_class_decl_f176_47> const&, double) (+0x1a173e)",
+        "void gea::CallableObject<void (gea::Ref<gea_program___gea_top_level::gea_class_decl_f176_47>, double)>::callArgumentFrame<&gea_program___gea_top_level::gea_body_fn_decl_f176_445_thunk, -1, false, true>(void*, gea::Ref<gea_program___gea_top_level::gea_class_decl_f176_47>, double) (+0x18c4be)",
+        "gea_program___gea_top_level::gea_body_fn_decl_f174_726_stable_borrow(gea::Ref<gea_program___gea_top_level::gea_class_decl_f174_162> const&, gea::Ref<gea_program___gea_top_level::gea_record_type_280> const&) (+0x179e31)",
+        "gea_program___gea_top_level::gea_body_fn_decl_f178_967(double, double, double) (+0x1c3cd0)",
+        "main (+0x8895d)",
+        "<local>+0x2724a",
+        "__libc_start_main (+0x27305)",
+        "_start (+0x8ae31)"
+      ]
+    },
+    {
+      "kind": "operator_delete",
+      "phase": "transition_all_stereo_modes",
+      "thread": 0,
+      "blockIdx": -1,
+      "approxSample": 0,
+      "step": -1,
+      "cycle": -1,
+      "bank": 0,
+      "bytes": 0,
+      "frames": []
+    },
+    {
+      "kind": "operator_new",
+      "phase": "transition_telemetry_fill_100",
+      "thread": 0,
+      "blockIdx": 0,
+      "approxSample": 0,
+      "step": -1,
+      "cycle": -1,
+      "bank": 0,
+      "bytes": 512,
+      "frames": [
+        "<local>+0x8b0e1",
+        "operator new(unsigned long) (+0x8b374)",
+        "<local>+0x17035a",
+        "gea_program___gea_top_level::gea_body_fn_decl_f174_1876_stable_borrow(gea::Ref<gea_program___gea_top_level::gea_class_decl_f174_162> const&, gea::Ref<gea_program___gea_top_level::gea_record_type_262> const&, gea::Ref<gea::TypedArray<float> > const&, gea::Ref<gea::TypedArray<float> > const&) (+0x182234)",
+        "gea_program___gea_top_level::gea_body_fn_decl_f178_1859(double) (+0x1bfa3a)",
+        "main (+0x88b32)",
+        "<local>+0x2724a",
+        "__libc_start_main (+0x27305)",
+        "_start (+0x8ae31)"
+      ]
+    },
+    {
+      "kind": "operator_delete",
+      "phase": "transition_telemetry_fill_100",
+      "thread": 0,
+      "blockIdx": 0,
+      "approxSample": 0,
+      "step": -1,
+      "cycle": -1,
+      "bank": 0,
+      "bytes": 0,
+      "frames": []
+    },
+    {
+      "kind": "operator_new",
+      "phase": "cross_thread_sequential_audio_thread",
+      "thread": 0,
+      "blockIdx": -1,
+      "approxSample": 0,
+      "step": -1,
+      "cycle": -1,
+      "bank": 0,
+      "bytes": 16,
+      "frames": [
+        "<local>+0x8b0e1",
+        "operator new(unsigned long) (+0x8b374)",
+        "main (+0x88dab)",
+        "<local>+0x2724a",
+        "__libc_start_main (+0x27305)",
+        "_start (+0x8ae31)"
+      ]
+    },
+    {
+      "kind": "operator_delete",
+      "phase": "cross_thread_sequential_audio_thread",
+      "thread": 1,
+      "blockIdx": 960,
+      "approxSample": 122880,
+      "step": 7,
+      "cycle": 8,
+      "bank": 0,
+      "bytes": 0,
+      "frames": []
+    },
+    {
+      "kind": "operator_new",
+      "phase": "cross_thread_worker_warm_check",
+      "thread": 0,
+      "blockIdx": -1,
+      "approxSample": 0,
+      "step": -1,
+      "cycle": -1,
+      "bank": 0,
+      "bytes": 16,
+      "frames": [
+        "<local>+0x8b0e1",
+        "operator new(unsigned long) (+0x8b374)",
+        "main (+0x88e94)",
+        "<local>+0x2724a",
+        "__libc_start_main (+0x27305)",
+        "_start (+0x8ae31)"
+      ]
+    },
+    {
+      "kind": "operator_delete",
+      "phase": "cross_thread_worker_warm_check",
+      "thread": 1,
+      "blockIdx": -1,
+      "approxSample": 0,
+      "step": -1,
+      "cycle": -1,
+      "bank": 0,
+      "bytes": 0,
+      "frames": []
+    }
+  ],
+  "binary": "native/build/release/bin/morse_native_alloc_trace",
+  "binaryIsPie": true,
+  "generatedAt": "2026-12-21T00:03:59.935Z"
+}

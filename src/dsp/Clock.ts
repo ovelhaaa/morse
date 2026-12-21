@@ -4,6 +4,9 @@ import {
   DivisionId,
   MAX_STEPS,
   clamp,
+  divisionMultiplierFromIndex,
+  divisionToIndex,
+  indexToDivision,
 } from './DspTypes';
 
 /**
@@ -15,18 +18,34 @@ import {
  * - Architecture is prepared for an external clock source hook.
  */
 export class Clock {
-  private sampleRate: number;
-  private bpm: number;
-  private division: DivisionId;
-  private divisionMultiplier: number;
-  private length: number;
-  private swing: number; // 0.50 .. 0.75
+  /** @internal Direct numeric fields for zero-dispatch free-function DSP helpers */
+  public _sampleRate: number;
+  public _bpm: number;
+  public _divisionIndex: number;
+  public _divisionMultiplier: number;
+  public _length: number;
+  public _swing: number; // 0.50 .. 0.75
   private clockSource: ClockSourceMode = 'internal';
 
-  private currentStep = 0;
-  private stepSampleCursor = 0.0; // 0.0 .. < currentStepDurationSamples
-  private cycleCount = 0;
-  private totalSamplesElapsed = 0;
+  // E05: Prepared / precomputed timing constants (recomputed only on param change)
+  public _nominalStepSec = 0.125;
+  public _evenStepSec = 0.125;
+  public _oddStepSec = 0.125;
+  public _nominalStepSamples = 6000.0;
+  public _evenStepSamples = 6000.0;
+  public _oddStepSamples = 6000.0;
+  public _cycleDurationSec = 2.0;
+  public _cycleDurationSamples = 96000.0;
+  public _isOddLength = false;
+  public _lastStepIndex = 15;
+  public _currentStepDurSec = 0.125;
+  public _currentStepDurSamples = 6000.0;
+  public _timingRevision = 1;
+
+  public _currentStep = 0;
+  public _stepSampleCursor = 0.0; // 0.0 .. < currentStepDurationSamples
+  public _cycleCount = 0;
+  public _totalSamplesElapsed = 0;
 
   constructor(
     sampleRate = 48000,
@@ -35,66 +54,37 @@ export class Clock {
     length = 16,
     swing = 0.5
   ) {
-    this.sampleRate = clamp(sampleRate, 8000, 384000);
-    this.bpm = clamp(bpm, 30, 300);
-    this.division = division;
-    this.divisionMultiplier = DIVISION_MULTIPLIERS[division] ?? 0.25;
-    this.length = Math.round(clamp(length, 1, MAX_STEPS));
-    this.swing = clamp(swing, 0.5, 0.75);
+    this._sampleRate = clamp(sampleRate, 8000, 384000);
+    this._bpm = clamp(bpm, 30, 300);
+    this._divisionIndex = divisionToIndex(division);
+    this._divisionMultiplier = divisionMultiplierFromIndex(this._divisionIndex);
+    this._length = Math.round(clamp(length, 1, MAX_STEPS));
+    this._swing = clamp(swing, 0.5, 0.75);
+    clockRecomputeDerived(this);
   }
 
   public setSampleRate(sampleRate: number): void {
-    const newSr = clamp(sampleRate, 8000, 384000);
-    if (newSr === this.sampleRate) return;
-    const oldDur = this.getStepDurationSamples(this.currentStep);
-    const phase = oldDur > 0 ? this.stepSampleCursor / oldDur : 0;
-    this.sampleRate = newSr;
-    const newDur = this.getStepDurationSamples(this.currentStep);
-    this.stepSampleCursor = clamp(phase, 0, 0.999999999) * newDur;
+    clockSetSampleRate(this, sampleRate);
   }
 
   public setBpm(bpm: number): void {
-    const newBpm = clamp(bpm, 30, 300);
-    if (newBpm === this.bpm) return;
-    const oldDur = this.getStepDurationSamples(this.currentStep);
-    const phase = oldDur > 0 ? this.stepSampleCursor / oldDur : 0;
-    this.bpm = newBpm;
-    const newDur = this.getStepDurationSamples(this.currentStep);
-    this.stepSampleCursor = clamp(phase, 0, 0.999999999) * newDur;
+    clockSetBpm(this, bpm);
+  }
+
+  public setDivisionIndex(divisionIndex: number): void {
+    clockSetDivisionIndex(this, divisionIndex);
   }
 
   public setDivision(division: DivisionId): void {
-    const mult = DIVISION_MULTIPLIERS[division];
-    if (mult === undefined || division === this.division) return;
-    const oldDur = this.getStepDurationSamples(this.currentStep);
-    const phase = oldDur > 0 ? this.stepSampleCursor / oldDur : 0;
-    this.division = division;
-    this.divisionMultiplier = mult;
-    const newDur = this.getStepDurationSamples(this.currentStep);
-    this.stepSampleCursor = clamp(phase, 0, 0.999999999) * newDur;
+    clockSetDivisionIndex(this, divisionToIndex(division));
   }
 
   public setLength(length: number): void {
-    const newLen = Math.round(clamp(length, 1, MAX_STEPS));
-    if (newLen === this.length) return;
-    const oldDur = this.getStepDurationSamples(this.currentStep);
-    const phase = oldDur > 0 ? this.stepSampleCursor / oldDur : 0;
-    this.length = newLen;
-    if (this.currentStep >= this.length) {
-      this.currentStep = this.currentStep % this.length;
-    }
-    const newDur = this.getStepDurationSamples(this.currentStep);
-    this.stepSampleCursor = clamp(phase, 0, 0.999999999) * newDur;
+    clockSetLength(this, length);
   }
 
   public setSwing(swing: number): void {
-    const newSwing = clamp(swing, 0.5, 0.75);
-    if (newSwing === this.swing) return;
-    const oldDur = this.getStepDurationSamples(this.currentStep);
-    const phase = oldDur > 0 ? this.stepSampleCursor / oldDur : 0;
-    this.swing = newSwing;
-    const newDur = this.getStepDurationSamples(this.currentStep);
-    this.stepSampleCursor = clamp(phase, 0, 0.999999999) * newDur;
+    clockSetSwing(this, swing);
   }
 
   public setClockSource(mode: ClockSourceMode): void {
@@ -106,122 +96,91 @@ export class Clock {
   }
 
   public getSampleRate(): number {
-    return this.sampleRate;
+    return this._sampleRate;
   }
 
   public getBpm(): number {
-    return this.bpm;
+    return this._bpm;
+  }
+
+  public getDivisionIndex(): number {
+    return this._divisionIndex;
   }
 
   public getDivision(): DivisionId {
-    return this.division;
+    return indexToDivision(this._divisionIndex);
   }
 
   public getLength(): number {
-    return this.length;
+    return this._length;
   }
 
   public getSwing(): number {
-    return this.swing;
+    return this._swing;
   }
 
   public getNominalStepSeconds(): number {
-    const quarterNoteSeconds = 60.0 / this.bpm;
-    return quarterNoteSeconds * this.divisionMultiplier;
+    return this._nominalStepSec;
   }
 
   public getNominalStepSamples(): number {
-    return this.getNominalStepSeconds() * this.sampleRate;
+    return this._nominalStepSamples;
   }
 
-  /**
-   * Swing adjusts paired steps (2k, 2k+1) while preserving total pair duration:
-   *   firstStepDuration  = 2 * nominal * swing
-   *   secondStepDuration = 2 * nominal * (1 - swing)
-   * For odd-length patterns, the final unpaired step keeps its nominal duration.
-   */
   public getStepDurationSeconds(stepIndex: number): number {
-    const nominal = this.getNominalStepSeconds();
-    if (this.length % 2 === 1 && stepIndex === this.length - 1) {
-      return nominal;
-    }
-    if ((stepIndex & 1) === 0) {
-      return 2.0 * nominal * this.swing;
-    }
-    return 2.0 * nominal * (1.0 - this.swing);
+    return clockStepDurationSeconds(this, stepIndex);
   }
 
   public getStepDurationSamples(stepIndex: number): number {
-    return this.getStepDurationSeconds(stepIndex) * this.sampleRate;
+    return clockStepDurationSamples(this, stepIndex);
   }
 
   public getCycleDurationSeconds(): number {
-    return this.getNominalStepSeconds() * this.length;
+    return this._cycleDurationSec;
   }
 
   public getCycleDurationSamples(): number {
-    return this.getNominalStepSamples() * this.length;
+    return this._cycleDurationSamples;
   }
 
   public getStepStartTimeSeconds(stepIndex: number): number {
-    const clampedIdx = Math.round(clamp(stepIndex, 0, this.length));
-    const nominal = this.getNominalStepSeconds();
-    const fullPairs = Math.floor(clampedIdx / 2);
-    let t = fullPairs * 2.0 * nominal;
-    if (clampedIdx % 2 === 1) {
-      // Preceded by the first step of this pair
-      if (this.length % 2 === 1 && clampedIdx - 1 === this.length - 1) {
-        t += nominal;
-      } else {
-        t += 2.0 * nominal * this.swing;
-      }
-    }
-    return t;
+    return clockStepStartTimeSeconds(this, stepIndex);
   }
 
   public getCurrentStep(): number {
-    return this.currentStep;
+    return this._currentStep;
   }
 
   public getStepSampleCursor(): number {
-    return this.stepSampleCursor;
+    return this._stepSampleCursor;
   }
 
   public getStepLocalTimeSeconds(): number {
-    return this.stepSampleCursor / this.sampleRate;
+    return this._stepSampleCursor / this._sampleRate;
   }
 
   public getStepPhase(): number {
-    const dur = this.getStepDurationSamples(this.currentStep);
-    return dur > 0 ? clamp(this.stepSampleCursor / dur, 0, 1) : 0;
+    return clockGetStepPhase(this);
   }
 
   public getCycleProgress(): number {
-    const cycleSec = this.getCycleDurationSeconds();
-    if (cycleSec <= 0) return 0;
-    const elapsedSec =
-      this.getStepStartTimeSeconds(this.currentStep) + this.getStepLocalTimeSeconds();
-    return clamp(elapsedSec / cycleSec, 0, 1);
+    return clockGetCycleProgress(this);
   }
 
   public getCycleCount(): number {
-    return this.cycleCount;
+    return this._cycleCount;
   }
 
   public getTotalSamplesElapsed(): number {
-    return this.totalSamplesElapsed;
+    return this._totalSamplesElapsed;
   }
 
   public reset(): void {
-    this.currentStep = 0;
-    this.stepSampleCursor = 0.0;
-    this.cycleCount = 0;
-    this.totalSamplesElapsed = 0;
+    clockReset(this);
   }
 
   public restartPattern(): void {
-    this.currentStep = 0;
-    this.stepSampleCursor = 0.0;
+    clockRestartPattern(this);
   }
 
   /**
@@ -230,16 +189,17 @@ export class Clock {
    */
   public setExternalQuarterNotePosition(quarterNotes: number): void {
     if (!Number.isFinite(quarterNotes) || quarterNotes < 0) return;
-    const cycleQuarterNotes = this.divisionMultiplier * this.length;
+    const cycleQuarterNotes = this._divisionMultiplier * this._length;
     if (cycleQuarterNotes <= 0) return;
-    this.cycleCount = Math.floor(quarterNotes / cycleQuarterNotes);
-    const posInCycleSec = ((quarterNotes % cycleQuarterNotes) * 60.0) / this.bpm;
+    this._cycleCount = Math.floor(quarterNotes / cycleQuarterNotes);
+    const posInCycleSec = ((quarterNotes % cycleQuarterNotes) * 60.0) / this._bpm;
     let acc = 0;
-    for (let i = 0; i < this.length; i++) {
-      const dur = this.getStepDurationSeconds(i);
-      if (posInCycleSec < acc + dur || i === this.length - 1) {
-        this.currentStep = i;
-        this.stepSampleCursor = clamp(posInCycleSec - acc, 0, dur) * this.sampleRate;
+    for (let i = 0; i < this._length; i++) {
+      const dur = clockStepDurationSeconds(this, i);
+      if (posInCycleSec < acc + dur || i === this._length - 1) {
+        this._currentStep = i;
+        this._stepSampleCursor = clamp(posInCycleSec - acc, 0, dur) * this._sampleRate;
+        clockSyncCurrentStepDuration(this);
         return;
       }
       acc += dur;
@@ -251,28 +211,188 @@ export class Clock {
    * Returns true if a new pattern cycle wrapped around on this sample.
    */
   public advanceSample(): boolean {
-    this.totalSamplesElapsed += 1;
-    this.stepSampleCursor += 1.0;
-
-    let wrappedCycle = false;
-    let stepDur = this.getStepDurationSamples(this.currentStep);
-
-    // Guard against tiny step durations with a bounded while loop
-    let guard = 0;
-    while (this.stepSampleCursor >= stepDur && stepDur > 0 && guard < MAX_STEPS + 2) {
-      this.stepSampleCursor -= stepDur;
-      this.currentStep += 1;
-      if (this.currentStep >= this.length) {
-        this.currentStep = 0;
-        this.cycleCount += 1;
-        wrappedCycle = true;
-      }
-      stepDur = this.getStepDurationSamples(this.currentStep);
-      guard += 1;
-    }
-
-    return wrappedCycle;
+    return clockAdvanceSample(this);
   }
+}
+
+export function clockSyncCurrentStepDuration(clock: Clock): void {
+  const stepIndex = clock._currentStep;
+  if (clock._isOddLength && stepIndex === clock._lastStepIndex) {
+    clock._currentStepDurSec = clock._nominalStepSec;
+    clock._currentStepDurSamples = clock._nominalStepSamples;
+  } else if ((stepIndex & 1) === 0) {
+    clock._currentStepDurSec = clock._evenStepSec;
+    clock._currentStepDurSamples = clock._evenStepSamples;
+  } else {
+    clock._currentStepDurSec = clock._oddStepSec;
+    clock._currentStepDurSamples = clock._oddStepSamples;
+  }
+}
+
+export function clockRecomputeDerived(clock: Clock): void {
+  const nominal = (60.0 / clock._bpm) * clock._divisionMultiplier;
+  const evenSec = 2.0 * nominal * clock._swing;
+  const oddSec = 2.0 * nominal * (1.0 - clock._swing);
+
+  clock._nominalStepSec = nominal;
+  clock._evenStepSec = evenSec;
+  clock._oddStepSec = oddSec;
+  clock._nominalStepSamples = nominal * clock._sampleRate;
+  clock._evenStepSamples = evenSec * clock._sampleRate;
+  clock._oddStepSamples = oddSec * clock._sampleRate;
+  clock._cycleDurationSec = nominal * clock._length;
+  clock._cycleDurationSamples = clock._nominalStepSamples * clock._length;
+  clock._isOddLength = (clock._length & 1) === 1;
+  clock._lastStepIndex = clock._length - 1;
+  clock._timingRevision += 1;
+  clockSyncCurrentStepDuration(clock);
+}
+
+export function clockStepDurationSeconds(clock: Clock, stepIndex: number): number {
+  if (clock._isOddLength && stepIndex === clock._lastStepIndex) {
+    return clock._nominalStepSec;
+  }
+  if ((stepIndex & 1) === 0) {
+    return clock._evenStepSec;
+  }
+  return clock._oddStepSec;
+}
+
+export function clockStepDurationSamples(clock: Clock, stepIndex: number): number {
+  if (clock._isOddLength && stepIndex === clock._lastStepIndex) {
+    return clock._nominalStepSamples;
+  }
+  if ((stepIndex & 1) === 0) {
+    return clock._evenStepSamples;
+  }
+  return clock._oddStepSamples;
+}
+
+export function clockStepStartTimeSeconds(clock: Clock, stepIndex: number): number {
+  const clampedIdx = Math.round(clamp(stepIndex, 0, clock._length));
+  const nominal = clock._nominalStepSec;
+  const fullPairs = Math.floor(clampedIdx / 2);
+  let t = fullPairs * 2.0 * nominal;
+  if (clampedIdx % 2 === 1) {
+    if (clock._isOddLength && clampedIdx - 1 === clock._lastStepIndex) {
+      t += nominal;
+    } else {
+      t += clock._evenStepSec;
+    }
+  }
+  return t;
+}
+
+export function clockGetStepPhase(clock: Clock): number {
+  const dur = clock._currentStepDurSamples;
+  return dur > 0 ? clamp(clock._stepSampleCursor / dur, 0, 1) : 0;
+}
+
+export function clockGetCycleProgress(clock: Clock): number {
+  const cycleSec = clock._cycleDurationSec;
+  if (cycleSec <= 0) return 0;
+  const elapsedSec =
+    clockStepStartTimeSeconds(clock, clock._currentStep) +
+    clock._stepSampleCursor / clock._sampleRate;
+  return clamp(elapsedSec / cycleSec, 0, 1);
+}
+
+export function clockReset(clock: Clock): void {
+  clock._currentStep = 0;
+  clock._stepSampleCursor = 0.0;
+  clock._cycleCount = 0;
+  clock._totalSamplesElapsed = 0;
+  clockSyncCurrentStepDuration(clock);
+}
+
+export function clockRestartPattern(clock: Clock): void {
+  clock._currentStep = 0;
+  clock._stepSampleCursor = 0.0;
+  clockSyncCurrentStepDuration(clock);
+}
+
+export function clockSetSampleRate(clock: Clock, sampleRate: number): void {
+  const newSr = clamp(sampleRate, 8000, 384000);
+  if (newSr === clock._sampleRate) return;
+  const oldDur = clock._currentStepDurSamples;
+  const phase = oldDur > 0 ? clock._stepSampleCursor / oldDur : 0;
+  clock._sampleRate = newSr;
+  clockRecomputeDerived(clock);
+  clock._stepSampleCursor = clamp(phase, 0, 0.999999999) * clock._currentStepDurSamples;
+}
+
+export function clockSetBpm(clock: Clock, bpm: number): void {
+  const newBpm = clamp(bpm, 30, 300);
+  if (newBpm === clock._bpm) return;
+  const oldDur = clock._currentStepDurSamples;
+  const phase = oldDur > 0 ? clock._stepSampleCursor / oldDur : 0;
+  clock._bpm = newBpm;
+  clockRecomputeDerived(clock);
+  clock._stepSampleCursor = clamp(phase, 0, 0.999999999) * clock._currentStepDurSamples;
+}
+
+export function clockSetDivisionIndex(clock: Clock, divisionIndex: number): void {
+  const idx = divisionIndex | 0;
+  if (idx < 0 || idx > 13 || idx === clock._divisionIndex) return;
+  const oldDur = clock._currentStepDurSamples;
+  const phase = oldDur > 0 ? clock._stepSampleCursor / oldDur : 0;
+  clock._divisionIndex = idx;
+  clock._divisionMultiplier = divisionMultiplierFromIndex(idx);
+  clockRecomputeDerived(clock);
+  clock._stepSampleCursor = clamp(phase, 0, 0.999999999) * clock._currentStepDurSamples;
+}
+
+export function clockSetLength(clock: Clock, length: number): void {
+  const newLen = Math.round(clamp(length, 1, MAX_STEPS));
+  if (newLen === clock._length) return;
+  const oldDur = clock._currentStepDurSamples;
+  const phase = oldDur > 0 ? clock._stepSampleCursor / oldDur : 0;
+  clock._length = newLen;
+  if (clock._currentStep >= clock._length) {
+    clock._currentStep = clock._currentStep % clock._length;
+  }
+  clockRecomputeDerived(clock);
+  clock._stepSampleCursor = clamp(phase, 0, 0.999999999) * clock._currentStepDurSamples;
+}
+
+export function clockSetSwing(clock: Clock, swing: number): void {
+  const newSwing = clamp(swing, 0.5, 0.75);
+  if (newSwing === clock._swing) return;
+  const oldDur = clock._currentStepDurSamples;
+  const phase = oldDur > 0 ? clock._stepSampleCursor / oldDur : 0;
+  clock._swing = newSwing;
+  clockRecomputeDerived(clock);
+  clock._stepSampleCursor = clamp(phase, 0, 0.999999999) * clock._currentStepDurSamples;
+}
+
+export function clockHandleStepWrap(clock: Clock): boolean {
+  let stepDur = clock._currentStepDurSamples;
+  let wrappedCycle = false;
+  let guard = 0;
+  while (clock._stepSampleCursor >= stepDur && stepDur > 0 && guard < MAX_STEPS + 2) {
+    clock._stepSampleCursor -= stepDur;
+    clock._currentStep += 1;
+    if (clock._currentStep >= clock._length) {
+      clock._currentStep = 0;
+      clock._cycleCount += 1;
+      wrappedCycle = true;
+    }
+    clockSyncCurrentStepDuration(clock);
+    stepDur = clock._currentStepDurSamples;
+    guard += 1;
+  }
+  return wrappedCycle;
+}
+
+export function clockAdvanceSample(clock: Clock): boolean {
+  clock._totalSamplesElapsed += 1;
+  clock._stepSampleCursor += 1.0;
+
+  const stepDur = clock._currentStepDurSamples;
+  if (clock._stepSampleCursor < stepDur || stepDur <= 0) {
+    return false;
+  }
+  return clockHandleStepWrap(clock);
 }
 
 /**

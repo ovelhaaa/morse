@@ -1,0 +1,88 @@
+{
+  "generatedAt": "2026-12-21T15:36:10.914Z",
+  "artifactsPresent": {
+    "parityM1": true,
+    "parityM15": true,
+    "allocM1": true,
+    "allocM15": true,
+    "memM1": true,
+    "memM15": true,
+    "benchComp": true,
+    "e09": true,
+    "e10": true,
+    "rtAudit": true
+  },
+  "parity": {
+    "m15LayerA": {
+      "bitExact": 69,
+      "total": 69,
+      "failed": 0,
+      "framesCompared": 4480926,
+      "worstMaxAbsError": 0,
+      "worstRmsError": 0
+    },
+    "m15LayerB": {
+      "baselineLabel": "M1-canonical-pre-M1.5",
+      "baselineCapturedAt": "2026-12-20T23:51:33.750Z",
+      "checkedScenarios": 69,
+      "bitExactCount": 69,
+      "withinTolCount": 0,
+      "failCount": 0,
+      "worstMaxAbsError": 0,
+      "worstRmsError": 0
+    },
+    "clockDrift10MinPass": true,
+    "clockDrift10MinTsVsCppDiff": 0
+  },
+  "allocations": {
+    "m1TotalHotAllocs": 11,
+    "m1TotalHotBytes": 590864,
+    "m15TotalHotAllocs": 0,
+    "m15TotalHotBytes": 0
+  },
+  "memory": {
+    "m1RuntimeInitBytes": 4095615,
+    "m15DefaultRuntimeInitBytes": 3761079,
+    "m15CompactRuntimeInitBytes": 21820,
+    "m15CompactInst4096Bytes": 79748,
+    "m15Block128Bytes": 16260,
+    "m15Block4096Bytes": 79748,
+    "m15Leak100CyclesBytes": 0
+  },
+  "benchmarks": {
+    "meteringOn_B01_us": {
+      "m1": 78.2585,
+      "m15": 6.163,
+      "manual": 3.2,
+      "speedupM1ToM15": 12.7,
+      "m1OverManual": 24.46,
+      "m15OverManual": 1.93
+    },
+    "meteringOff_B02_us": {
+      "m1": 76.685,
+      "m15": 4.7,
+      "manual": 2.626,
+      "speedupM1ToM15": 16.32,
+      "m1OverManual": 29.2,
+      "m15OverManual": 1.79
+    }
+  },
+  "e09MatrixCount": 6,
+  "e10KernelsCount": 20,
+  "binaryAudit": {
+    "totalSymbols": 3880,
+    "textBytes": 1426136,
+    "strtabBytes": 314432,
+    "gccExceptTableBytes": 211490,
+    "symbolBucketsBytes": {
+      "dsp_user_code": 477103,
+      "gea_typed_array": 121903,
+      "gea_alloc_ref": 102062,
+      "gea_method_callable": 20882,
+      "gea_dynamic_string_record": 530595,
+      "gea_math_num_regex_json": 3565,
+      "manual_ref_and_bench": 0,
+      "std_and_crt": 238251
+    }
+  }
+}

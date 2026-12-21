@@ -1,10 +1,10 @@
-#!/usr/bin/env tsx
+#!/usr/bin/env node
 /**
- * TS-vs-C++ Parity Harness for MORSE M1 (GeaStack Native DSP PoC).
+ * Two-Layer Parity Harness for MORSE M1 / M1.5 (GeaStack DSP Optimization Lab).
  *
- * Executes every scenario in both:
- *   1. Canonical TypeScript `MorseProcessor` (Node.js V8)
- *   2. GeaStack-compiled native C++20 `morse_native_parity`
+ * Layer A — Current TypeScript DSP vs Current GeaStack-compiled C++20 DSP.
+ * Layer B — Current Optimized DSP vs Immutable M1 Baseline Reference
+ *           (SHA-256 bitwise hashes + optional local binary float32 vectors for exact maxAbs/RMS).
  *
  * Enforces strict tolerances (NEVER relaxed):
  *   - maxAbsError <= 1e-5
@@ -13,10 +13,12 @@
  *   - Zero NaN/Inf outputs
  *
  * Usage:
- *   tsx tools/parity/run-parity.ts [--suite quick|full] [--config release|o2|debug|san]
+ *   node --import tsx tools/parity/run-parity.ts [--suite quick|full] [--config release|o2|debug|san]
+ *     [--capture-m1-baseline] [--out-tag <tag>] [--binary <path>]
  */
 
 import { execFileSync } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -57,6 +59,8 @@ const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '../..');
 const VECTORS_DIR = path.join(ROOT, 'tools', 'parity', 'vectors');
 const REPORTS_DIR = path.join(ROOT, 'tools', 'parity', 'reports');
+const BASELINE_MANIFEST = path.join(ROOT, 'tools', 'parity', 'm1-baseline-reference.json');
+const BASELINE_VEC_DIR = path.join(ROOT, 'tools', 'parity', 'm1-baseline-vectors');
 
 const MAX_ABS_TOL = 1e-5;
 const RMS_TOL = 1e-6;
@@ -69,16 +73,34 @@ function getArg(flag: string, fallback: string): string {
 
 const suite = getArg('--suite', 'quick') as 'quick' | 'full';
 const config = getArg('--config', 'release');
-const parityBin = path.join(ROOT, 'native', 'build', config, 'bin', 'morse_native_parity');
+const outTag = getArg('--out-tag', '');
+const customBinary = getArg('--binary', '');
+const captureBaseline = process.argv.includes('--capture-m1-baseline');
+const forceOverwriteBaseline = process.argv.includes('--force-overwrite-baseline');
 
-if (!fs.existsSync(parityBin)) {
+const parityBin = customBinary
+  ? path.resolve(ROOT, customBinary)
+  : path.join(ROOT, 'native', 'build', config, 'bin', 'morse_native_parity');
+
+if (!captureBaseline && !fs.existsSync(parityBin)) {
   console.error(`[parity] Missing native binary: ${parityBin}`);
   console.error(`[parity] Run \`node tools/geastack/build.mjs --config ${config}\` first.`);
   process.exit(1);
 }
 
+if (captureBaseline && fs.existsSync(BASELINE_MANIFEST) && !forceOverwriteBaseline) {
+  console.error(
+    `[parity] Refusing to overwrite immutable M1 baseline ${path.relative(ROOT, BASELINE_MANIFEST)}.`
+  );
+  console.error('[parity] Pass --force-overwrite-baseline only if intentionally regenerating.');
+  process.exit(1);
+}
+
 fs.mkdirSync(VECTORS_DIR, { recursive: true });
 fs.mkdirSync(REPORTS_DIR, { recursive: true });
+if (captureBaseline) {
+  fs.mkdirSync(BASELINE_VEC_DIR, { recursive: true });
+}
 
 function divisionToIdx(d: DivisionId): number {
   const i = DIVISION_LIST.indexOf(d);
@@ -145,6 +167,87 @@ function readF32(filePath: string): Float32Array {
   return out;
 }
 
+function sha256F32(arr: Float32Array): string {
+  const buf = Buffer.from(arr.buffer, arr.byteOffset, arr.byteLength);
+  return crypto.createHash('sha256').update(buf).digest('hex');
+}
+
+function compareStereoBuffers(
+  aL: Float32Array,
+  aR: Float32Array,
+  bL: Float32Array,
+  bR: Float32Array,
+  n: number
+) {
+  const bitsAL = new Uint32Array(aL.buffer, aL.byteOffset, n);
+  const bitsAR = new Uint32Array(aR.buffer, aR.byteOffset, n);
+  const bitsBL = new Uint32Array(bL.buffer, bL.byteOffset, n);
+  const bitsBR = new Uint32Array(bR.buffer, bR.byteOffset, n);
+
+  let maxAbs = 0;
+  let sumSq = 0;
+  let bitDiffs = 0;
+  let nonFinite = 0;
+
+  for (let i = 0; i < n; i++) {
+    const al = aL[i];
+    const ar = aR[i];
+    const bl = bL[i];
+    const br = bR[i];
+    if (!Number.isFinite(al) || !Number.isFinite(ar) || !Number.isFinite(bl) || !Number.isFinite(br)) {
+      nonFinite++;
+    }
+    const dl = Math.abs(al - bl);
+    const dr = Math.abs(ar - br);
+    if (dl > maxAbs) maxAbs = dl;
+    if (dr > maxAbs) maxAbs = dr;
+    sumSq += dl * dl + dr * dr;
+    if (bitsAL[i] !== bitsBL[i] || bitsAR[i] !== bitsBR[i]) {
+      bitDiffs++;
+    }
+  }
+  const rms = Math.sqrt(sumSq / (n * 2));
+  return { maxAbs, rms, bitDiffs, nonFinite };
+}
+
+interface DspFinalState {
+  currentStep: number;
+  cycleCount: number;
+  stepPhase: number;
+  playingBank: number;
+  pendingBank: number;
+  chainPosition: number;
+  transportState: number;
+}
+
+interface BaselineEntry {
+  id: string;
+  name: string;
+  sampleRate: number;
+  totalSamples: number;
+  sha256L: string;
+  sha256R: string;
+  state: DspFinalState;
+}
+
+interface BaselineManifest {
+  capturedAt: string;
+  baselineLabel: string;
+  totalScenarios: number;
+  totalStereoSamples: number;
+  entries: Record<string, BaselineEntry>;
+}
+
+interface LayerBResult {
+  status: 'BIT_EXACT' | 'PASS_WITHIN_TOL' | 'FAIL' | 'NOT_IN_BASELINE' | 'PARTIAL_LENGTH';
+  sha256Match: boolean;
+  maxAbsError: number | null;
+  rmsError: number | null;
+  bitwiseDiffSamples: number | null;
+  stateMatch: boolean;
+  detail?: string;
+}
+
 interface ScenarioReport {
   id: string;
   name: string;
@@ -158,22 +261,21 @@ interface ScenarioReport {
   nonFiniteCount: number;
   stateMatch: boolean;
   stateDiffDetail?: string;
+  layerB?: LayerBResult;
 }
 
-function runScenario(sc: ParityScenario): ScenarioReport {
-  const { inL, inR } = generateTestSignal(sc.signal, sc.totalSamples, sc.sampleRate);
-  const tsOutL = new Float32Array(sc.totalSamples);
-  const tsOutR = new Float32Array(sc.totalSamples);
+function executeTsScenario(sc: ParityScenario, totalSamples: number) {
+  const { inL, inR } = generateTestSignal(sc.signal, totalSamples, sc.sampleRate);
+  const tsOutL = new Float32Array(totalSamples);
+  const tsOutR = new Float32Array(totalSamples);
 
   const dsp = new MorseProcessor(sc.sampleRate);
   const scriptLines: string[] = [];
-  scriptLines.push(`INIT ${sc.sampleRate} ${sc.totalSamples}`);
+  scriptLines.push(`INIT ${sc.sampleRate} ${totalSamples}`);
 
-  // Apply initial parameters
   dsp.applyParameters(sc.params);
   emitParamLines(scriptLines, sc.params);
 
-  // Set patterns
   const loadPattern = (bank: 'A' | 'B', ch: 'L' | 'R', steps: typeof sc.patterns.A.L) => {
     const bankIdx = bank === 'B' ? 1 : 0;
     const chIdx = ch === 'R' ? 1 : 0;
@@ -245,14 +347,14 @@ function runScenario(sc: ParityScenario): ScenarioReport {
     }
   };
 
-  while (cursor < sc.totalSamples) {
+  while (cursor < totalSamples) {
     while (evIdx < events.length && events[evIdx].atSample <= cursor) {
       applyEvent(events[evIdx++]);
     }
-    const nextEventAt = evIdx < events.length ? events[evIdx].atSample : sc.totalSamples;
+    const nextEventAt = evIdx < events.length ? events[evIdx].atSample : totalSamples;
     const requested = sc.blockSizes[bsIdx % sc.blockSizes.length];
     bsIdx++;
-    const n = Math.min(requested, nextEventAt - cursor, sc.totalSamples - cursor);
+    const n = Math.min(requested, nextEventAt - cursor, totalSamples - cursor);
     if (n <= 0) break;
 
     dsp.processBlock(
@@ -266,7 +368,106 @@ function runScenario(sc: ParityScenario): ScenarioReport {
     cursor += n;
   }
 
-  // Write binary inputs & script, execute C++ parity binary
+  const tsTransport =
+    dsp.getTransportState() === 'playing' ? 1 : dsp.getTransportState() === 'paused' ? 2 : 0;
+  const tsPending =
+    dsp.sequencer.getPendingBank() === null
+      ? -1
+      : dsp.sequencer.getPendingBank() === 'B'
+        ? 1
+        : 0;
+  const tsPlaying = dsp.sequencer.getPlayingBank() === 'B' ? 1 : 0;
+
+  const tsState: DspFinalState = {
+    currentStep: dsp.sequencer.clock.getCurrentStep(),
+    cycleCount: dsp.sequencer.clock.getCycleCount(),
+    stepPhase: dsp.sequencer.clock.getStepPhase(),
+    playingBank: tsPlaying,
+    pendingBank: tsPending,
+    chainPosition: dsp.sequencer.getChainPosition(),
+    transportState: tsTransport,
+  };
+
+  return { inL, inR, tsOutL, tsOutR, tsState, scriptLines };
+}
+
+function diffStates(a: DspFinalState, b: DspFinalState, labelA: string, labelB: string): string[] {
+  const mismatches: string[] = [];
+  if (a.currentStep !== b.currentStep) {
+    mismatches.push(`step ${labelA}=${a.currentStep} ${labelB}=${b.currentStep}`);
+  }
+  if (a.cycleCount !== b.cycleCount) {
+    mismatches.push(`cycles ${labelA}=${a.cycleCount} ${labelB}=${b.cycleCount}`);
+  }
+  if (Math.abs(a.stepPhase - b.stepPhase) > 1e-9) {
+    mismatches.push(`phase ${labelA}=${a.stepPhase} ${labelB}=${b.stepPhase}`);
+  }
+  if (a.playingBank !== b.playingBank) {
+    mismatches.push(`playingBank ${labelA}=${a.playingBank} ${labelB}=${b.playingBank}`);
+  }
+  if (a.pendingBank !== b.pendingBank) {
+    mismatches.push(`pendingBank ${labelA}=${a.pendingBank} ${labelB}=${b.pendingBank}`);
+  }
+  if (a.chainPosition !== b.chainPosition) {
+    mismatches.push(`chainPos ${labelA}=${a.chainPosition} ${labelB}=${b.chainPosition}`);
+  }
+  if (a.transportState !== b.transportState) {
+    mismatches.push(`transport ${labelA}=${a.transportState} ${labelB}=${b.transportState}`);
+  }
+  return mismatches;
+}
+
+// Mode 1: Capture Immutable M1 Baseline Reference
+if (captureBaseline) {
+  const allScenarios = buildParityScenarios();
+  console.log(`[parity] Capturing immutable M1 baseline reference for ${allScenarios.length} scenarios...`);
+  const entries: Record<string, BaselineEntry> = {};
+  let totalFrames = 0;
+  const t0 = performance.now();
+
+  for (const sc of allScenarios) {
+    const { tsOutL, tsOutR, tsState } = executeTsScenario(sc, sc.totalSamples);
+    const sha256L = sha256F32(tsOutL);
+    const sha256R = sha256F32(tsOutR);
+    writeF32(path.join(BASELINE_VEC_DIR, `${sc.id}.outL.f32`), tsOutL);
+    writeF32(path.join(BASELINE_VEC_DIR, `${sc.id}.outR.f32`), tsOutR);
+    entries[sc.id] = {
+      id: sc.id,
+      name: sc.name,
+      sampleRate: sc.sampleRate,
+      totalSamples: sc.totalSamples,
+      sha256L,
+      sha256R,
+      state: tsState,
+    };
+    totalFrames += sc.totalSamples;
+  }
+
+  const manifest: BaselineManifest = {
+    capturedAt: new Date().toISOString(),
+    baselineLabel: 'M1-canonical-pre-M1.5',
+    totalScenarios: allScenarios.length,
+    totalStereoSamples: totalFrames,
+    entries,
+  };
+  fs.writeFileSync(BASELINE_MANIFEST, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
+  console.log(
+    `[parity] Captured ${allScenarios.length} scenarios (${totalFrames.toLocaleString('en-US')} stereo frames) in ${((performance.now() - t0) / 1000).toFixed(2)}s -> ${path.relative(ROOT, BASELINE_MANIFEST)}`
+  );
+  process.exit(0);
+}
+
+// Load immutable M1 baseline manifest if available
+let baselineManifest: BaselineManifest | null = null;
+if (fs.existsSync(BASELINE_MANIFEST)) {
+  baselineManifest = JSON.parse(fs.readFileSync(BASELINE_MANIFEST, 'utf8')) as BaselineManifest;
+}
+
+function runScenario(sc: ParityScenario): ScenarioReport {
+  const totalSamples = suite === 'quick' && sc.quickTotalSamples ? sc.quickTotalSamples : sc.totalSamples;
+  const { inL, inR, tsOutL, tsOutR, tsState, scriptLines } = executeTsScenario(sc, totalSamples);
+
+  // Layer A: Run C++ parity binary
   const prefix = path.join(VECTORS_DIR, `${sc.id}_${config}`);
   const scriptPath = `${prefix}.script`;
   const inLPath = `${prefix}.inL.f32`;
@@ -300,79 +501,117 @@ function runScenario(sc: ParityScenario): ScenarioReport {
 
   const cppOutL = readF32(outLPath);
   const cppOutR = readF32(outRPath);
-  const cppState = JSON.parse(fs.readFileSync(statePath, 'utf8'));
+  const cppState = JSON.parse(fs.readFileSync(statePath, 'utf8')) as DspFinalState;
 
-  // Compare sample-by-sample (including bitwise Uint32 comparison)
-  const tsBitsL = new Uint32Array(tsOutL.buffer, tsOutL.byteOffset, tsOutL.length);
-  const tsBitsR = new Uint32Array(tsOutR.buffer, tsOutR.byteOffset, tsOutR.length);
-  const cppBitsL = new Uint32Array(cppOutL.buffer, cppOutL.byteOffset, cppOutL.length);
-  const cppBitsR = new Uint32Array(cppOutR.buffer, cppOutR.byteOffset, cppOutR.length);
-
-  let maxAbs = 0;
-  let sumSq = 0;
-  let bitDiffs = 0;
-  let nonFinite = 0;
-
-  for (let i = 0; i < sc.totalSamples; i++) {
-    const tl = tsOutL[i];
-    const tr = tsOutR[i];
-    const cl = cppOutL[i];
-    const cr = cppOutR[i];
-    if (!Number.isFinite(tl) || !Number.isFinite(tr) || !Number.isFinite(cl) || !Number.isFinite(cr)) {
-      nonFinite++;
-    }
-    const dl = Math.abs(tl - cl);
-    const dr = Math.abs(tr - cr);
-    if (dl > maxAbs) maxAbs = dl;
-    if (dr > maxAbs) maxAbs = dr;
-    sumSq += dl * dl + dr * dr;
-    if (tsBitsL[i] !== cppBitsL[i] || tsBitsR[i] !== cppBitsR[i]) {
-      bitDiffs++;
-    }
-  }
-  const rms = Math.sqrt(sumSq / (sc.totalSamples * 2));
-
-  // Verify final DSP state
-  const tsTransport =
-    dsp.getTransportState() === 'playing' ? 1 : dsp.getTransportState() === 'paused' ? 2 : 0;
-  const tsPending =
-    dsp.sequencer.getPendingBank() === null
-      ? -1
-      : dsp.sequencer.getPendingBank() === 'B'
-        ? 1
-        : 0;
-  const tsPlaying = dsp.sequencer.getPlayingBank() === 'B' ? 1 : 0;
-
-  const stateMismatches: string[] = [];
-  if (dsp.sequencer.clock.getCurrentStep() !== cppState.currentStep) {
-    stateMismatches.push(`step TS=${dsp.sequencer.clock.getCurrentStep()} CPP=${cppState.currentStep}`);
-  }
-  if (dsp.sequencer.clock.getCycleCount() !== cppState.cycleCount) {
-    stateMismatches.push(`cycles TS=${dsp.sequencer.clock.getCycleCount()} CPP=${cppState.cycleCount}`);
-  }
-  if (Math.abs(dsp.sequencer.clock.getStepPhase() - cppState.stepPhase) > 1e-9) {
-    stateMismatches.push(`phase TS=${dsp.sequencer.clock.getStepPhase()} CPP=${cppState.stepPhase}`);
-  }
-  if (tsPlaying !== cppState.playingBank) {
-    stateMismatches.push(`playingBank TS=${tsPlaying} CPP=${cppState.playingBank}`);
-  }
-  if (tsPending !== cppState.pendingBank) {
-    stateMismatches.push(`pendingBank TS=${tsPending} CPP=${cppState.pendingBank}`);
-  }
-  if (dsp.sequencer.getChainPosition() !== cppState.chainPosition) {
-    stateMismatches.push(`chainPos TS=${dsp.sequencer.getChainPosition()} CPP=${cppState.chainPosition}`);
-  }
-  if (tsTransport !== cppState.transportState) {
-    stateMismatches.push(`transport TS=${tsTransport} CPP=${cppState.transportState}`);
-  }
-
+  const cmpA = compareStereoBuffers(tsOutL, tsOutR, cppOutL, cppOutR, totalSamples);
+  const stateMismatches = diffStates(tsState, cppState, 'TS', 'CPP');
   const stateMatch = stateMismatches.length === 0;
+
   let status: 'BIT_EXACT' | 'PASS_WITHIN_TOL' | 'FAIL' = 'FAIL';
-  if (nonFinite === 0 && stateMatch && maxAbs <= MAX_ABS_TOL && rms <= RMS_TOL) {
-    status = bitDiffs === 0 && maxAbs === 0 ? 'BIT_EXACT' : 'PASS_WITHIN_TOL';
+  if (cmpA.nonFinite === 0 && stateMatch && cmpA.maxAbs <= MAX_ABS_TOL && cmpA.rms <= RMS_TOL) {
+    status = cmpA.bitDiffs === 0 && cmpA.maxAbs === 0 ? 'BIT_EXACT' : 'PASS_WITHIN_TOL';
   }
 
-  // Clean up temporary per-scenario binary files to keep disk lean
+  // Layer B: Compare current output against immutable M1 baseline reference
+  let layerB: LayerBResult | undefined;
+  if (baselineManifest) {
+    const baseEntry = baselineManifest.entries[sc.id];
+    if (!baseEntry) {
+      layerB = {
+        status: 'NOT_IN_BASELINE',
+        sha256Match: false,
+        maxAbsError: null,
+        rmsError: null,
+        bitwiseDiffSamples: null,
+        stateMatch: true,
+      };
+    } else if (baseEntry.totalSamples !== totalSamples) {
+      // Quick suite runs a prefix of the full baseline; compare prefix if binary vectors exist
+      const vecLPath = path.join(BASELINE_VEC_DIR, `${sc.id}.outL.f32`);
+      const vecRPath = path.join(BASELINE_VEC_DIR, `${sc.id}.outR.f32`);
+      if (fs.existsSync(vecLPath) && fs.existsSync(vecRPath)) {
+        const refL = readF32(vecLPath);
+        const refR = readF32(vecRPath);
+        const cmpB = compareStereoBuffers(cppOutL, cppOutR, refL, refR, totalSamples);
+        const bStatus =
+          cmpB.nonFinite === 0 && cmpB.maxAbs <= MAX_ABS_TOL && cmpB.rms <= RMS_TOL
+            ? cmpB.bitDiffs === 0 && cmpB.maxAbs === 0
+              ? 'BIT_EXACT'
+              : 'PASS_WITHIN_TOL'
+            : 'FAIL';
+        layerB = {
+          status: bStatus,
+          sha256Match: cmpB.bitDiffs === 0,
+          maxAbsError: cmpB.maxAbs,
+          rmsError: cmpB.rms,
+          bitwiseDiffSamples: cmpB.bitDiffs,
+          stateMatch: true,
+          detail: `prefix ${totalSamples}/${baseEntry.totalSamples}`,
+        };
+      } else {
+        layerB = {
+          status: 'PARTIAL_LENGTH',
+          sha256Match: false,
+          maxAbsError: null,
+          rmsError: null,
+          bitwiseDiffSamples: null,
+          stateMatch: true,
+          detail: `quick ${totalSamples} vs baseline ${baseEntry.totalSamples}`,
+        };
+      }
+    } else {
+      const curShaL = sha256F32(cppOutL);
+      const curShaR = sha256F32(cppOutR);
+      const shaMatch = curShaL === baseEntry.sha256L && curShaR === baseEntry.sha256R;
+      const bStateMismatches = diffStates(cppState, baseEntry.state, 'CUR', 'M1');
+      const bStateMatch = bStateMismatches.length === 0;
+
+      if (shaMatch && bStateMatch) {
+        layerB = {
+          status: 'BIT_EXACT',
+          sha256Match: true,
+          maxAbsError: 0,
+          rmsError: 0,
+          bitwiseDiffSamples: 0,
+          stateMatch: true,
+        };
+      } else {
+        const vecLPath = path.join(BASELINE_VEC_DIR, `${sc.id}.outL.f32`);
+        const vecRPath = path.join(BASELINE_VEC_DIR, `${sc.id}.outR.f32`);
+        if (fs.existsSync(vecLPath) && fs.existsSync(vecRPath)) {
+          const refL = readF32(vecLPath);
+          const refR = readF32(vecRPath);
+          const cmpB = compareStereoBuffers(cppOutL, cppOutR, refL, refR, totalSamples);
+          const bStatus =
+            cmpB.nonFinite === 0 && bStateMatch && cmpB.maxAbs <= MAX_ABS_TOL && cmpB.rms <= RMS_TOL
+              ? cmpB.bitDiffs === 0 && cmpB.maxAbs === 0
+                ? 'BIT_EXACT'
+                : 'PASS_WITHIN_TOL'
+              : 'FAIL';
+          layerB = {
+            status: bStatus,
+            sha256Match: shaMatch,
+            maxAbsError: cmpB.maxAbs,
+            rmsError: cmpB.rms,
+            bitwiseDiffSamples: cmpB.bitDiffs,
+            stateMatch: bStateMatch,
+            detail: bStateMismatches.length ? bStateMismatches.join('; ') : undefined,
+          };
+        } else {
+          layerB = {
+            status: 'FAIL',
+            sha256Match: false,
+            maxAbsError: null,
+            rmsError: null,
+            bitwiseDiffSamples: null,
+            stateMatch: bStateMatch,
+            detail: bStateMismatches.length ? bStateMismatches.join('; ') : 'SHA-256 mismatch (no local .f32 vectors)',
+          };
+        }
+      }
+    }
+  }
+
   for (const p of [scriptPath, inLPath, inRPath, outLPath, outRPath, statePath]) {
     fs.rmSync(p, { force: true });
   }
@@ -381,15 +620,63 @@ function runScenario(sc: ParityScenario): ScenarioReport {
     id: sc.id,
     name: sc.name,
     sampleRate: sc.sampleRate,
-    totalSamples: sc.totalSamples,
+    totalSamples,
     blockSizes: sc.blockSizes,
     status,
-    maxAbsError: maxAbs,
-    rmsError: rms,
-    bitwiseDiffSamples: bitDiffs,
-    nonFiniteCount: nonFinite,
+    maxAbsError: cmpA.maxAbs,
+    rmsError: cmpA.rms,
+    bitwiseDiffSamples: cmpA.bitDiffs,
+    nonFiniteCount: cmpA.nonFinite,
     stateMatch,
     stateDiffDetail: stateMismatches.length ? stateMismatches.join('; ') : undefined,
+    layerB,
+  };
+}
+
+/**
+ * Independent analytical clock calculation (does NOT call Clock's duration methods).
+ * Verifies 10-minute (28,800,000 samples) drift against pure mathematical ground truth.
+ */
+function analyticalClockState(
+  sr: number,
+  bpm: number,
+  divMultiplier: number,
+  length: number,
+  swing: number,
+  totalSamples: number
+) {
+  const nominalStepSamples = (60.0 / bpm) * divMultiplier * sr;
+  const cycleDurationSamples = nominalStepSamples * length;
+  const exactTotalCycles = totalSamples / cycleDurationSamples;
+  const expectedCycleCount = Math.floor(exactTotalCycles);
+  const remSamplesInCycle = totalSamples - expectedCycleCount * cycleDurationSamples;
+
+  let acc = 0.0;
+  let expectedStep = 0;
+  let expectedLocalSample = 0.0;
+  let expectedStepDur = nominalStepSamples;
+  for (let s = 0; s < length; s++) {
+    const dur =
+      length % 2 === 1 && s === length - 1
+        ? nominalStepSamples
+        : (s & 1) === 0
+          ? 2.0 * nominalStepSamples * swing
+          : 2.0 * nominalStepSamples * (1.0 - swing);
+    if (remSamplesInCycle < acc + dur || s === length - 1) {
+      expectedStep = s;
+      expectedLocalSample = remSamplesInCycle - acc;
+      expectedStepDur = dur;
+      break;
+    }
+    acc += dur;
+  }
+  const expectedStepPhase = expectedLocalSample / expectedStepDur;
+  return {
+    cycleDurationSamples,
+    exactTotalCycles,
+    expectedCycleCount,
+    expectedStep,
+    expectedStepPhase,
   };
 }
 
@@ -397,6 +684,7 @@ function runClockDriftAudit() {
   const sr = 48000;
   const bpm = 123.4;
   const division: DivisionId = '1/16T';
+  const divMult = 0.25 * (2.0 / 3.0);
   const divIdx = divisionToIdx(division);
   const length = 7;
   const swing = 0.57;
@@ -428,15 +716,18 @@ function runClockDriftAudit() {
   }
   const tsMs = performance.now() - t1;
 
-  const expectedCycles = totalSamples / clock.getCycleDurationSamples();
-  const tsTotalCycles = clock.getCycleCount() + clock.getCycleProgress();
+  // Independent analytical reference (does NOT invoke Clock.getCycleDurationSamples)
+  const analytical = analyticalClockState(sr, bpm, divMult, length, swing, totalSamples);
   const cppTotalCycles = cpp.cycleCount + cpp.cycleProgress;
   const tsVsCppPhaseDiff = Math.abs(clock.getStepPhase() - cpp.stepPhase);
-  const cppVsAnalyticalCycles = Math.abs(cppTotalCycles - expectedCycles);
+  const cppVsAnalyticalCycles = Math.abs(cppTotalCycles - analytical.exactTotalCycles);
+  const cppVsAnalyticalPhase = Math.abs(cpp.stepPhase - analytical.expectedStepPhase);
 
   const pass =
     clock.getCurrentStep() === cpp.currentStep &&
     clock.getCycleCount() === cpp.cycleCount &&
+    cpp.currentStep === analytical.expectedStep &&
+    cpp.cycleCount === analytical.expectedCycleCount &&
     tsVsCppPhaseDiff < 1e-12 &&
     cppVsAnalyticalCycles < 1e-6;
 
@@ -451,12 +742,16 @@ function runClockDriftAudit() {
     totalSamples,
     tsStep: clock.getCurrentStep(),
     cppStep: cpp.currentStep,
+    analyticalStep: analytical.expectedStep,
     tsCycleCount: clock.getCycleCount(),
     cppCycleCount: cpp.cycleCount,
+    analyticalCycleCount: analytical.expectedCycleCount,
     tsStepPhase: clock.getStepPhase(),
     cppStepPhase: cpp.stepPhase,
+    analyticalStepPhase: analytical.expectedStepPhase,
     tsVsCppPhaseDiff,
-    expectedCycles,
+    cppVsAnalyticalPhase,
+    expectedCycles: analytical.exactTotalCycles,
     cppTotalCycles,
     cppVsAnalyticalCycles,
     cppRuntimeMs: Number(cppMs.toFixed(2)),
@@ -469,7 +764,7 @@ const allScenarios = buildParityScenarios();
 const selected = suite === 'full' ? allScenarios : allScenarios.filter((s) => s.suite === 'quick');
 
 console.log(
-  `[parity] Running ${selected.length} scenarios (suite=${suite}, config=${config}, maxAbs<=${MAX_ABS_TOL}, rms<=${RMS_TOL})`
+  `[parity] Running ${selected.length} scenarios (suite=${suite}, config=${config}, layerB=${baselineManifest ? 'ON' : 'OFF'}, maxAbs<=${MAX_ABS_TOL}, rms<=${RMS_TOL})`
 );
 
 const tStart = performance.now();
@@ -477,12 +772,15 @@ const results: ScenarioReport[] = [];
 for (const sc of selected) {
   const rep = runScenario(sc);
   results.push(rep);
-  const tag = rep.status === 'FAIL' ? 'FAIL' : rep.status;
+  const tagB = rep.layerB ? ` | vsM1=${rep.layerB.status}` : '';
   console.log(
-    `  [${tag.padEnd(15)}] ${rep.id.padEnd(7)} maxAbs=${rep.maxAbsError.toExponential(2)} rms=${rep.rmsError.toExponential(2)} bitDiffs=${rep.bitwiseDiffSamples} | ${rep.name}`
+    `  [${rep.status.padEnd(15)}] ${rep.id.padEnd(7)} maxAbs=${rep.maxAbsError.toExponential(2)} rms=${rep.rmsError.toExponential(2)} bitDiffs=${rep.bitwiseDiffSamples}${tagB} | ${rep.name}`
   );
   if (rep.stateDiffDetail) {
-    console.log(`      state diff: ${rep.stateDiffDetail}`);
+    console.log(`      LayerA state diff: ${rep.stateDiffDetail}`);
+  }
+  if (rep.layerB?.status === 'FAIL' && rep.layerB.detail) {
+    console.log(`      LayerB diff: ${rep.layerB.detail}`);
   }
 }
 
@@ -491,7 +789,7 @@ if (suite === 'full') {
   console.log('[parity] Running 10-minute (28,800,000 samples) long-run clock drift audit...');
   clockDrift = runClockDriftAudit();
   console.log(
-    `  [${clockDrift.pass ? 'PASS' : 'FAIL'}] 10-min Clock Drift: step=${clockDrift.cppStep} cycles=${clockDrift.cppCycleCount} tsVsCppPhaseDiff=${clockDrift.tsVsCppPhaseDiff.toExponential(3)} vsAnalytical=${clockDrift.cppVsAnalyticalCycles.toExponential(3)} (C++ ${(clockDrift.cppRuntimeMs / 1000).toFixed(2)}s)`
+    `  [${clockDrift.pass ? 'PASS' : 'FAIL'}] 10-min Clock Drift: step=${clockDrift.cppStep} (analytical=${clockDrift.analyticalStep}) cycles=${clockDrift.cppCycleCount} (analytical=${clockDrift.analyticalCycleCount}) tsVsCppPhaseDiff=${clockDrift.tsVsCppPhaseDiff.toExponential(3)} vsAnalyticalCycles=${clockDrift.cppVsAnalyticalCycles.toExponential(3)} (C++ ${(clockDrift.cppRuntimeMs / 1000).toFixed(2)}s)`
   );
 }
 
@@ -503,10 +801,18 @@ const worstMaxAbs = results.reduce((m, r) => Math.max(m, r.maxAbsError), 0);
 const worstRms = results.reduce((m, r) => Math.max(m, r.rmsError), 0);
 const totalSamplesCompared = results.reduce((s, r) => s + r.totalSamples, 0);
 
+const layerBChecked = results.filter((r) => r.layerB && r.layerB.status !== 'NOT_IN_BASELINE' && r.layerB.status !== 'PARTIAL_LENGTH');
+const layerBBitExact = layerBChecked.filter((r) => r.layerB!.status === 'BIT_EXACT').length;
+const layerBWithinTol = layerBChecked.filter((r) => r.layerB!.status === 'PASS_WITHIN_TOL').length;
+const layerBFail = layerBChecked.filter((r) => r.layerB!.status === 'FAIL').length;
+const layerBWorstMaxAbs = layerBChecked.reduce((m, r) => Math.max(m, r.layerB!.maxAbsError ?? 0), 0);
+const layerBWorstRms = layerBChecked.reduce((m, r) => Math.max(m, r.layerB!.rmsError ?? 0), 0);
+
 const summary = {
   generatedAt: new Date().toISOString(),
   suite,
   config,
+  outTag: outTag || undefined,
   tolerances: { maxAbsError: MAX_ABS_TOL, rmsError: RMS_TOL },
   totalScenarios: results.length,
   bitExactCount,
@@ -515,50 +821,70 @@ const summary = {
   totalStereoSamplesCompared: totalSamplesCompared,
   worstMaxAbsError: worstMaxAbs,
   worstRmsError: worstRms,
+  layerB: baselineManifest
+    ? {
+        baselineLabel: baselineManifest.baselineLabel,
+        baselineCapturedAt: baselineManifest.capturedAt,
+        checkedScenarios: layerBChecked.length,
+        bitExactCount: layerBBitExact,
+        withinTolCount: layerBWithinTol,
+        failCount: layerBFail,
+        worstMaxAbsError: layerBWorstMaxAbs,
+        worstRmsError: layerBWorstRms,
+      }
+    : null,
   durationSec: Number(totalSec.toFixed(2)),
   clockDrift10Min: clockDrift,
   results,
 };
 
-const jsonOut = path.join(REPORTS_DIR, `parity-${suite}-${config}.json`);
+const tagSuffix = outTag ? `-${outTag}` : '';
+const jsonOut = path.join(REPORTS_DIR, `parity-${suite}-${config}${tagSuffix}.json`);
 fs.writeFileSync(jsonOut, JSON.stringify(summary, null, 2) + '\n', 'utf8');
 
 const mdLines = [
-  `# MORSE Parity Report (${suite.toUpperCase()} / ${config})`,
+  `# MORSE Parity Report (${suite.toUpperCase()} / ${config}${outTag ? ` / ${outTag}` : ''})`,
   '',
   `- Generated: ${summary.generatedAt}`,
-  `- Scenarios: **${results.length}** (${bitExactCount} BIT_EXACT, ${withinTolCount} PASS_WITHIN_TOL, ${failCount} FAIL)`,
-  `- Total stereo frames compared: **${totalSamplesCompared.toLocaleString('en-US')}**`,
-  `- Worst maxAbsError: \`${worstMaxAbs.toExponential(3)}\` (limit \`${MAX_ABS_TOL}\`)`,
-  `- Worst rmsError: \`${worstRms.toExponential(3)}\` (limit \`${RMS_TOL}\`)`,
+  `- Layer A (Current TS vs Current C++): **${results.length}** scenarios (${bitExactCount} BIT_EXACT, ${withinTolCount} PASS_WITHIN_TOL, ${failCount} FAIL)`,
+  `- Total stereo frames compared: **${totalSamplesCompared.toLocaleString('en-US')}** (${(totalSamplesCompared * 2).toLocaleString('en-US')} Float32 samples)`,
+  `- Layer A worst maxAbsError: \`${worstMaxAbs.toExponential(3)}\` (limit \`${MAX_ABS_TOL}\`), worst rmsError: \`${worstRms.toExponential(3)}\` (limit \`${RMS_TOL}\`)`,
+];
+if (summary.layerB) {
+  mdLines.push(
+    `- Layer B (Current C++ vs Immutable M1 Baseline): **${layerBChecked.length}** checked (${layerBBitExact} BIT_EXACT, ${layerBWithinTol} PASS_WITHIN_TOL, ${layerBFail} FAIL) | worstMaxAbs=\`${layerBWorstMaxAbs.toExponential(3)}\` worstRms=\`${layerBWorstRms.toExponential(3)}\``
+  );
+}
+mdLines.push(
   '',
-  '| ID | Scenario | SR | Frames | Status | MaxAbs | RMS | BitDiffs |',
-  '|---|---|---:|---:|---|---:|---:|---:|',
+  '| ID | Scenario | SR | Frames | Layer A | MaxAbs | RMS | Layer B (vs M1) |',
+  '|---|---|---:|---:|---|---:|---:|---|',
   ...results.map(
     (r) =>
-      `| ${r.id} | ${r.name} | ${r.sampleRate} | ${r.totalSamples} | ${r.status} | ${r.maxAbsError.toExponential(2)} | ${r.rmsError.toExponential(2)} | ${r.bitwiseDiffSamples} |`
-  ),
-];
+      `| ${r.id} | ${r.name} | ${r.sampleRate} | ${r.totalSamples} | ${r.status} | ${r.maxAbsError.toExponential(2)} | ${r.rmsError.toExponential(2)} | ${r.layerB?.status ?? 'N/A'} |`
+  )
+);
 if (clockDrift) {
   mdLines.push(
     '',
     '## 10-Minute Clock Drift Audit (28,800,000 samples)',
     `- Status: **${clockDrift.pass ? 'PASS' : 'FAIL'}**`,
     `- Config: ${clockDrift.sampleRate} Hz, ${clockDrift.bpm} BPM, ${clockDrift.division}, length=${clockDrift.length}, swing=${clockDrift.swing}`,
-    `- Final step: TS=${clockDrift.tsStep}, C++=${clockDrift.cppStep} | Cycles: TS=${clockDrift.tsCycleCount}, C++=${clockDrift.cppCycleCount}`,
+    `- Final step: TS=${clockDrift.tsStep}, C++=${clockDrift.cppStep}, Analytical=${clockDrift.analyticalStep}`,
+    `- Cycles: TS=${clockDrift.tsCycleCount}, C++=${clockDrift.cppCycleCount}, Analytical=${clockDrift.analyticalCycleCount}`,
     `- TS vs C++ stepPhase diff: \`${clockDrift.tsVsCppPhaseDiff.toExponential(3)}\``,
-    `- C++ vs analytical cycles diff: \`${clockDrift.cppVsAnalyticalCycles.toExponential(3)}\``
+    `- C++ vs independent analytical cycles diff: \`${clockDrift.cppVsAnalyticalCycles.toExponential(3)}\``
   );
 }
 
-const mdOut = path.join(REPORTS_DIR, `parity-${suite}-${config}.md`);
+const mdOut = path.join(REPORTS_DIR, `parity-${suite}-${config}${tagSuffix}.md`);
 fs.writeFileSync(mdOut, mdLines.join('\n') + '\n', 'utf8');
 
 console.log(
-  `[parity] Summary (${suite}/${config}): ${bitExactCount}/${results.length} BIT_EXACT, ${withinTolCount} WITHIN_TOL, ${failCount} FAIL | worstMaxAbs=${worstMaxAbs.toExponential(2)} | ${totalSec.toFixed(2)}s`
+  `[parity] Summary (${suite}/${config}): LayerA=${bitExactCount}/${results.length} BIT_EXACT (${failCount} FAIL) | LayerB=${layerBBitExact}/${layerBChecked.length} BIT_EXACT (${layerBFail} FAIL) | frames=${totalSamplesCompared.toLocaleString('en-US')} | ${totalSec.toFixed(2)}s`
 );
 console.log(`[parity] Reports -> ${path.relative(ROOT, jsonOut)} & ${path.relative(ROOT, mdOut)}`);
 
-if (failCount > 0 || (clockDrift && !clockDrift.pass)) {
+if (failCount > 0 || layerBFail > 0 || (clockDrift && !clockDrift.pass)) {
   process.exit(1);
 }

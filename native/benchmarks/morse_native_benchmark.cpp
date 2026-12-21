@@ -25,6 +25,7 @@ struct BenchStats {
   double median_us;
   double p95_us;
   double p99_us;
+  double p999_us;
   double min_us;
   double max_us;
   double mean_us;
@@ -32,6 +33,7 @@ struct BenchStats {
   double cpu_budget_pct_median;
   double cpu_budget_pct_p99;
   double realtime_factor_median;
+  int deadline_exceedances;
   double checksum;
 };
 
@@ -77,11 +79,16 @@ BenchStats run_bench(
   const double med = percentile(samples_us, 50.0);
   const double p95 = percentile(samples_us, 95.0);
   const double p99 = percentile(samples_us, 99.0);
+  const double p999 = percentile(samples_us, 99.9);
   const double mn = samples_us.front();
   const double mx = samples_us.back();
   const double mean = sum_us / static_cast<double>(measured_blocks);
   const double budget_us = (static_cast<double>(block_size) / sr) * 1e6;
   const double ns_per_frame = (med * 1000.0) / static_cast<double>(block_size);
+  int exceedances = 0;
+  for (double u : samples_us) {
+    if (u > budget_us) exceedances++;
+  }
 
   return BenchStats{
     id,
@@ -94,6 +101,7 @@ BenchStats run_bench(
     med,
     p95,
     p99,
+    p999,
     mn,
     mx,
     mean,
@@ -101,6 +109,7 @@ BenchStats run_bench(
     (med / budget_us) * 100.0,
     (p99 / budget_us) * 100.0,
     med > 0.0 ? (budget_us / med) : 0.0,
+    exceedances,
     checksum
   };
 }
@@ -183,7 +192,8 @@ int main(int argc, char** argv) {
 
     std::vector<float> in_l(128), in_r(128), g_ol(128), g_or(128), r_ol(128), r_or(128);
     fill_sine(in_l, in_r, 48000.0);
-    for (int blk = 0; blk < 200; blk++) {
+    // 1500 blocks * 128 = 192,000 frames (>2.13 full cycles at 128 BPM / 1/16 / 16 steps = 90,000 frames/cycle)
+    for (int blk = 0; blk < 1500; blk++) {
       morse_process_block(g, in_l.data(), in_r.data(), g_ol.data(), g_or.data(), 128);
       ref.process_block(in_l.data(), in_r.data(), r_ol.data(), r_or.data(), 128);
       for (int i = 0; i < 128; i++) {
@@ -225,12 +235,34 @@ int main(int argc, char** argv) {
       return static_cast<double>(out_l[127]);
     }));
 
+    // E06 granular metering modes (Peak+RMS without scope, Peak-only) & Telemetry pull
+    morse_set_parameter(h, MORSE_PARAM_METERING_MODE, 2.0);
+    results.push_back(run_bench("B01_RMS", "GeaStack Linked 16-step (E06 metering=Peak+RMS, no scope)", 48000.0, 128, warmup, iters, [&](int) {
+      morse_process_internal_buffers(h, 128);
+      return static_cast<double>(out_l[127]);
+    }));
+
+    morse_set_parameter(h, MORSE_PARAM_METERING_MODE, 1.0);
+    results.push_back(run_bench("B01_PEAK", "GeaStack Linked 16-step (E06 metering=PeakOnly)", 48000.0, 128, warmup, iters, [&](int) {
+      morse_process_internal_buffers(h, 128);
+      return static_cast<double>(out_l[127]);
+    }));
+
     // B02: Same with Metering OFF
     morse_set_parameter(h, MORSE_PARAM_METERING_ENABLED, 0.0);
     results.push_back(run_bench("B02", "GeaStack Linked 16-step Smooth+Ties (metering OFF, internal)", 48000.0, 128, warmup, iters, [&](int) {
       morse_process_internal_buffers(h, 128);
       return static_cast<double>(out_l[127]);
     }));
+
+    // E06: Pure telemetry pull cost (morse_fill_telemetry)
+    morse_set_parameter(h, MORSE_PARAM_METERING_ENABLED, 1.0);
+    morse_process_internal_buffers(h, 128);
+    results.push_back(run_bench("B01_TELEM", "GeaStack Telemetry Pull (morse_fill_telemetry + 128-pt scope copy)", 48000.0, 128, warmup, iters, [&](int) {
+      morse_fill_telemetry(h);
+      return morse_get_telemetry_env_l(h);
+    }));
+    morse_set_parameter(h, MORSE_PARAM_METERING_ENABLED, 0.0);
 
     // B03: Same via external C API buffer copy (metering OFF)
     std::vector<float> ext_ol(128), ext_or(128);
@@ -408,9 +440,9 @@ int main(int argc, char** argv) {
       std::printf(
         "    {\"id\":\"%s\",\"label\":\"%s\",\"sampleRate\":%.0f,\"blockSize\":%d,"
         "\"warmupBlocks\":%d,\"measuredBlocks\":%d,\"blockBudgetUs\":%.4f,"
-        "\"medianUs\":%.4f,\"p95Us\":%.4f,\"p99Us\":%.4f,\"minUs\":%.4f,\"maxUs\":%.4f,\"meanUs\":%.4f,"
+        "\"medianUs\":%.4f,\"p95Us\":%.4f,\"p99Us\":%.4f,\"p999Us\":%.4f,\"minUs\":%.4f,\"maxUs\":%.4f,\"meanUs\":%.4f,"
         "\"nsPerStereoFrame\":%.3f,\"cpuBudgetPctMedian\":%.4f,\"cpuBudgetPctP99\":%.4f,"
-        "\"realtimeFactorMedian\":%.2f,\"checksum\":%.6f}%s\n",
+        "\"realtimeFactorMedian\":%.2f,\"deadlineExceedances\":%d,\"checksum\":%.6f}%s\n",
         b.id.c_str(),
         b.label.c_str(),
         b.sample_rate,
@@ -421,6 +453,7 @@ int main(int argc, char** argv) {
         b.median_us,
         b.p95_us,
         b.p99_us,
+        b.p999_us,
         b.min_us,
         b.max_us,
         b.mean_us,
@@ -428,6 +461,7 @@ int main(int argc, char** argv) {
         b.cpu_budget_pct_median,
         b.cpu_budget_pct_p99,
         b.realtime_factor_median,
+        b.deadline_exceedances,
         b.checksum,
         (i + 1 < arr.size()) ? "," : ""
       );

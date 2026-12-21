@@ -722,4 +722,77 @@ describe('MORSE DSP & Preset Automated Validation Suite', () => {
       expect(Math.abs(actualCycles - expectedCycles)).toBeLessThan(1e-4);
     }
   });
+
+  // M1.5 REGRESSION 1: Quantized bank switch in active chain modes (AB, AABB, AAAB, ABBA)
+  it('M15-REG-1: Quantized bank switch takes priority at cycle boundary and aligns chainPosition', () => {
+    const chainModes: Array<{ mode: 'AB' | 'AABB' | 'AAAB' | 'ABBA'; seq: Array<'A' | 'B'> }> = [
+      { mode: 'AB', seq: ['A', 'B'] },
+      { mode: 'AABB', seq: ['A', 'A', 'B', 'B'] },
+      { mode: 'AAAB', seq: ['A', 'A', 'A', 'B'] },
+      { mode: 'ABBA', seq: ['A', 'B', 'B', 'A'] },
+    ];
+
+    for (const { mode, seq } of chainModes) {
+      const dsp = new MorseProcessor(48000);
+      dsp.applyParameters({
+        bpm: 120,
+        division: '1/16',
+        length: 4,
+        chainMode: mode,
+        quantizeBankSwitch: true,
+      });
+      dsp.play();
+      dsp.snapSmoothers();
+
+      // Cycle starts on seq[0] ('A'). Request quantized switch to 'B' mid-cycle.
+      expect(dsp.sequencer.getPlayingBank()).toBe('A');
+      const cycleSamples = Math.round(dsp.sequencer.clock.getCycleDurationSamples());
+      const halfCycle = Math.floor(cycleSamples / 2);
+      const inL = new Float32Array(halfCycle).fill(1.0);
+      const inR = new Float32Array(halfCycle).fill(1.0);
+      const outL = new Float32Array(halfCycle);
+      const outR = new Float32Array(halfCycle);
+
+      dsp.processBlock(inL, inR, outL, outR, halfCycle);
+      dsp.selectBank('B', false);
+      // Pending until cycle boundary
+      expect(dsp.sequencer.getPlayingBank()).toBe('A');
+      expect(dsp.sequencer.getPendingBank()).toBe('B');
+
+      // Editing bank A or B steps directly must NOT disturb playingBank/pendingBank/chainPosition
+      const dummySteps = Array.from({ length: 4 }, () => ({
+        enabled: true,
+        tieToNext: false,
+        level: 0.75,
+        ratchet: 1,
+        gateOverride: null,
+      }));
+      dsp.setPatternSteps('A', 'L', dummySteps);
+      expect(dsp.sequencer.getPlayingBank()).toBe('A');
+      expect(dsp.sequencer.getPendingBank()).toBe('B');
+
+      // Finish cycle -> quantized request MUST win and align chainPosition to first 'B'
+      const rem = cycleSamples - halfCycle;
+      dsp.processBlock(
+        new Float32Array(rem).fill(1.0),
+        new Float32Array(rem).fill(1.0),
+        new Float32Array(rem),
+        new Float32Array(rem),
+        rem
+      );
+      expect(dsp.sequencer.getPlayingBank()).toBe('B');
+      expect(dsp.sequencer.getPendingBank()).toBeNull();
+      const firstBPos = seq.indexOf('B');
+      expect(dsp.sequencer.getChainPosition()).toBe(firstBPos);
+
+      // Next cycle boundary with no pending request advances normally from aligned chainPosition
+      const fullIn = new Float32Array(cycleSamples).fill(1.0);
+      const fullOutL = new Float32Array(cycleSamples);
+      const fullOutR = new Float32Array(cycleSamples);
+      dsp.processBlock(fullIn, fullIn, fullOutL, fullOutR, cycleSamples);
+      const nextPos = (firstBPos + 1) % seq.length;
+      expect(dsp.sequencer.getChainPosition()).toBe(nextPos);
+      expect(dsp.sequencer.getPlayingBank()).toBe(seq[nextPos]);
+    }
+  });
 });

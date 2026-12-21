@@ -8,6 +8,7 @@ void __gea_top_level();
 
 struct MorseDspHandle {
   int32_t slot_index;
+  int32_t max_block_frames;
   float* in_l_ptr;
   float* in_r_ptr;
   float* out_l_ptr;
@@ -69,12 +70,20 @@ int morse_max_block_frames(void) {
   return kMaxBlockFrames;
 }
 
-MorseDspHandle* morse_create(double sample_rate) {
+MorseDspHandle* morse_create_with_block_size(double sample_rate, int32_t max_block_frames) {
   morse_runtime_init();
   auto* a = api();
   if (!a) return nullptr;
 
-  double raw_slot = invoke_gea(a->create, sample_rate);
+  int32_t safe_frames = max_block_frames;
+  if (safe_frames < 32) safe_frames = 32;
+  if (safe_frames > kMaxBlockFrames) safe_frames = kMaxBlockFrames;
+
+  double raw_slot = invoke_gea(
+    a->createWithBlockSize,
+    sample_rate,
+    static_cast<double>(safe_frames)
+  );
   int32_t slot = static_cast<int32_t>(raw_slot);
   if (slot < 0 || slot >= kMaxHandles) {
     return nullptr;
@@ -82,6 +91,7 @@ MorseDspHandle* morse_create(double sample_rate) {
 
   MorseDspHandle* h = &g_handle_pool[slot];
   h->slot_index = slot;
+  h->max_block_frames = safe_frames;
   h->in_l_ptr = extract_typed_array_ptr(invoke_gea(a->getInL, static_cast<double>(slot)));
   h->in_r_ptr = extract_typed_array_ptr(invoke_gea(a->getInR, static_cast<double>(slot)));
   h->out_l_ptr = extract_typed_array_ptr(invoke_gea(a->getOutL, static_cast<double>(slot)));
@@ -90,12 +100,21 @@ MorseDspHandle* morse_create(double sample_rate) {
   return h;
 }
 
+MorseDspHandle* morse_create(double sample_rate) {
+  return morse_create_with_block_size(sample_rate, kMaxBlockFrames);
+}
+
+int32_t morse_instance_max_block_frames(MorseDspHandle* handle) {
+  return (handle && handle->in_use) ? handle->max_block_frames : 0;
+}
+
 void morse_destroy(MorseDspHandle* handle) {
   if (!handle || !handle->in_use) return;
   auto* a = api();
   if (a) {
     invoke_gea(a->destroy, static_cast<double>(handle->slot_index));
   }
+  handle->max_block_frames = 0;
   handle->in_l_ptr = nullptr;
   handle->in_r_ptr = nullptr;
   handle->out_l_ptr = nullptr;
@@ -214,9 +233,10 @@ void morse_process_block(
   const double slot = static_cast<double>(handle->slot_index);
   int32_t offset = 0;
 
+  const int32_t max_chunk = handle->max_block_frames > 0 ? handle->max_block_frames : kMaxBlockFrames;
   while (offset < frames) {
     int32_t chunk = frames - offset;
-    if (chunk > kMaxBlockFrames) chunk = kMaxBlockFrames;
+    if (chunk > max_chunk) chunk = max_chunk;
 
     if (in_l) {
       std::memcpy(handle->in_l_ptr, in_l + offset, static_cast<size_t>(chunk) * sizeof(float));
@@ -260,7 +280,7 @@ float* morse_get_out_r_buffer(MorseDspHandle* handle) {
 }
 
 void morse_process_internal_buffers(MorseDspHandle* handle, int32_t frames) {
-  if (!handle || !handle->in_use || frames <= 0 || frames > kMaxBlockFrames) return;
+  if (!handle || !handle->in_use || frames <= 0 || frames > handle->max_block_frames) return;
   invoke_gea(api()->process, static_cast<double>(handle->slot_index), static_cast<double>(frames));
 }
 

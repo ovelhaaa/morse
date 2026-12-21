@@ -34,7 +34,8 @@ enum MorseParamId {
   MORSE_PARAM_MONO_TO_STEREO = 14,
   MORSE_PARAM_CHAIN_MODE = 15,
   MORSE_PARAM_QUANTIZE_BANK_SWITCH = 16,
-  MORSE_PARAM_METERING_ENABLED = 17
+  MORSE_PARAM_METERING_ENABLED = 17,
+  MORSE_PARAM_METERING_MODE = 18
 };
 
 /* Runtime lifecycle */
@@ -45,6 +46,8 @@ int morse_max_block_frames(void);
 
 /* Instance lifecycle */
 MorseDspHandle* morse_create(double sample_rate);
+MorseDspHandle* morse_create_with_block_size(double sample_rate, int32_t max_block_frames);
+int32_t morse_instance_max_block_frames(MorseDspHandle* handle);
 void morse_destroy(MorseDspHandle* handle);
 
 /* Transport & state control */

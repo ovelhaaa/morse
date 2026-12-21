@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /**
  * Builds MORSE native C++20 libraries & executables using either CMake (if configured)
- * or direct g++20 with GCC Precompiled Header (PCH) acceleration for the 2.75 MB gea_runtime.h.
+ * or direct g++20 with GCC Precompiled Header (PCH) acceleration for gea_runtime.h.
  *
  * Usage:
  *   node tools/geastack/build.mjs [--config release|o2|debug|san] [--jobs N] [--clean]
+ *     [--lto] [--gc-sections] [--out-subdir <name>] [--with-symbols]
  */
 
 import { execFile, execFileSync } from 'node:child_process';
@@ -28,6 +29,17 @@ function getArg(flag, fallback = null) {
 
 const config = (getArg('--config', 'release') || 'release').toLowerCase();
 const clean = process.argv.includes('--clean');
+const useLto = process.argv.includes('--lto');
+const useGcSections = process.argv.includes('--gc-sections');
+const withSymbols = process.argv.includes('--with-symbols');
+const emitLinkerMap = process.argv.includes('--linker-map');
+const outSubdir = getArg('--out-subdir', config);
+const defineArg = getArg('--define', '');
+const targetsArg = getArg('--targets', '');
+const selectedTargets = targetsArg
+  ? new Set(targetsArg.split(',').map((s) => s.trim()).filter(Boolean))
+  : null;
+
 const validConfigs = ['release', 'o2', 'debug', 'san'];
 if (!validConfigs.includes(config)) {
   console.error(`[native:build] Invalid --config "${config}". Expected one of: ${validConfigs.join(', ')}`);
@@ -35,7 +47,7 @@ if (!validConfigs.includes(config)) {
 }
 
 const cpuCount = Math.max(1, os.cpus().length);
-const defaultJobs = config === 'san' ? 1 : Math.min(4, cpuCount);
+const defaultJobs = config === 'san' || useLto ? 1 : Math.min(4, cpuCount);
 const jobs = Math.max(1, Number(getArg('--jobs', String(defaultJobs))) || defaultJobs);
 
 const sourcesFile = path.join(GEN_DIR, 'geatsc-sources.txt');
@@ -44,19 +56,21 @@ if (!fs.existsSync(sourcesFile)) {
   process.exit(1);
 }
 
-const outDir = path.join(BUILD_ROOT, config);
+const outDir = path.join(BUILD_ROOT, outSubdir);
 if (clean) {
   fs.rmSync(outDir, { recursive: true, force: true });
 }
 
-// If CMake is present and configured this build dir, delegate to cmake --build.
+// If CMake is present and configured this build dir (and no direct-only flags requested), delegate to cmake --build.
 const cmakeCache = path.join(outDir, 'CMakeCache.txt');
 let hasCmake = false;
-try {
-  execFileSync('which', ['cmake'], { stdio: 'ignore' });
-  hasCmake = fs.existsSync(cmakeCache);
-} catch {
-  hasCmake = false;
+if (!useLto && !useGcSections && !withSymbols) {
+  try {
+    execFileSync('which', ['cmake'], { stdio: 'ignore' });
+    hasCmake = fs.existsSync(cmakeCache);
+  } catch {
+    hasCmake = false;
+  }
 }
 
 if (hasCmake) {
@@ -97,10 +111,30 @@ const configFlags = {
   },
 }[config];
 
+const extraCompileOpt = [];
+const extraLinkOpt = [];
+if (useLto) {
+  extraCompileOpt.push('-flto=auto');
+  extraLinkOpt.push('-flto=auto');
+}
+if (useGcSections) {
+  extraCompileOpt.push('-ffunction-sections', '-fdata-sections');
+  extraLinkOpt.push('-Wl,--gc-sections');
+}
+if (withSymbols && config !== 'debug' && config !== 'san') {
+  extraCompileOpt.push('-g1', '-fno-omit-frame-pointer');
+}
+if (defineArg) {
+  for (const d of defineArg.split(',').map((s) => s.trim()).filter(Boolean)) {
+    extraCompileOpt.push(`-D${d}`);
+  }
+}
+
 const cxx = 'g++';
 const commonCompileFlags = [
   '-std=c++20',
   ...configFlags.compile,
+  ...extraCompileOpt,
   '-fno-fast-math',
   '-fPIC',
   '-Wall',
@@ -155,65 +189,70 @@ function isUpToDate(outputPath, inputPaths) {
 
 const tTotal = performance.now();
 
-// Step 1: Precompile morse_native_entry.hpp (which pulls in the 2.75 MB gea_runtime.h)
-// into outDir/pch/morse_native_entry.hpp.gch so every TU parses it ONCE instead of 11x!
-const pchWrapperPath = path.join(pchDir, 'morse_native_entry.hpp');
-const pchGchPath = path.join(pchDir, 'morse_native_entry.hpp.gch');
+// Detect per-file/balanced (shared morse_native_entry.hpp) vs single-TU (gea_runtime.h only)
 const realHeaderPath = path.join(GEN_DIR, 'morse_native_entry.hpp');
 const realRuntimePath = path.join(GEN_DIR, 'gea_runtime.h');
+const isSingleTu = !fs.existsSync(realHeaderPath);
 
-const wrapperContent = `#pragma once\n#include "${realHeaderPath.replace(/\\/g, '/')}"\n`;
+const pchTargetHeader = isSingleTu ? realRuntimePath : realHeaderPath;
+const pchName = isSingleTu ? 'gea_runtime.h' : 'morse_native_entry.hpp';
+const pchWrapperPath = path.join(pchDir, pchName);
+const pchGchPath = path.join(pchDir, `${pchName}.gch`);
+const pchDeps = isSingleTu
+  ? [pchWrapperPath, realRuntimePath]
+  : [pchWrapperPath, realHeaderPath, realRuntimePath];
+
+const wrapperContent = `#pragma once\n#include "${pchTargetHeader.replace(/\\/g, '/')}"\n`;
 if (!fs.existsSync(pchWrapperPath) || fs.readFileSync(pchWrapperPath, 'utf8') !== wrapperContent) {
   fs.writeFileSync(pchWrapperPath, wrapperContent, 'utf8');
 }
 
-if (!isUpToDate(pchGchPath, [pchWrapperPath, realHeaderPath, realRuntimePath])) {
-  const tPch = performance.now();
-  console.log(`[native:build:${config}] Precompiling GeaStack PCH (morse_native_entry.hpp.gch)...`);
-  await runAsync(cxx, [
-    ...commonCompileFlags,
-    '-x',
-    'c++-header',
-    '-I',
-    GEN_DIR,
-    pchWrapperPath,
-    '-o',
-    pchGchPath,
-  ]);
-  console.log(
-    `[native:build:${config}] PCH ready in ${((performance.now() - tPch) / 1000).toFixed(2)}s`
-  );
-} else {
-  console.log(`[native:build:${config}] PCH up to date.`);
+// GCC does not allow PCH with -flto in all versions; skip PCH cleanly when --lto is enabled.
+const usePch = !useLto;
+if (usePch) {
+  if (!isUpToDate(pchGchPath, pchDeps)) {
+    const tPch = performance.now();
+    console.log(`[native:build:${outSubdir}] Precompiling GeaStack PCH (${pchName}.gch)...`);
+    await runAsync(cxx, [
+      ...commonCompileFlags,
+      '-x',
+      'c++-header',
+      '-I',
+      GEN_DIR,
+      pchWrapperPath,
+      '-o',
+      pchGchPath,
+    ]);
+    console.log(
+      `[native:build:${outSubdir}] PCH ready in ${((performance.now() - tPch) / 1000).toFixed(2)}s`
+    );
+  } else {
+    console.log(`[native:build:${outSubdir}] PCH up to date.`);
+  }
 }
 
-// Step 2: Compile all GeaStack generated units + adapter using PCH via -include
-// (GCC checks the source file's own directory before -I for quoted #include, so -include guarantees PCH hit!)
-const geaIncludeFlags = [
-  '-Winvalid-pch',
-  '-include',
-  pchWrapperPath,
-  '-I',
-  GEN_DIR,
-  '-I',
-  path.join(NATIVE_DIR, 'adapter'),
-];
+const geaIncludeFlags = usePch
+  ? ['-Winvalid-pch', '-include', pchWrapperPath, '-I', GEN_DIR, '-I', path.join(NATIVE_DIR, 'adapter')]
+  : ['-I', GEN_DIR, '-I', path.join(NATIVE_DIR, 'adapter')];
 
 const genObjects = [];
 const compileTasks = [];
 
-for (const srcPath of generatedSources) {
-  const base = path.basename(srcPath, path.extname(srcPath));
-  const objPath = path.join(objDir, `${base}.o`);
-  genObjects.push(objPath);
-  if (!isUpToDate(objPath, [srcPath, pchGchPath])) {
-    compileTasks.push(async () => {
-      const t0 = performance.now();
-      await runAsync(cxx, [...commonCompileFlags, ...geaIncludeFlags, '-c', srcPath, '-o', objPath]);
-      console.log(
-        `[native:build:${config}] compiled ${path.basename(srcPath)} (${((performance.now() - t0) / 1000).toFixed(2)}s)`
-      );
-    });
+if (!isSingleTu) {
+  for (const srcPath of generatedSources) {
+    const base = path.basename(srcPath, path.extname(srcPath));
+    const objPath = path.join(objDir, `${base}.o`);
+    genObjects.push(objPath);
+    const deps = usePch ? [srcPath, pchGchPath] : [srcPath, realRuntimePath];
+    if (!isUpToDate(objPath, deps)) {
+      compileTasks.push(async () => {
+        const t0 = performance.now();
+        await runAsync(cxx, [...commonCompileFlags, ...geaIncludeFlags, '-c', srcPath, '-o', objPath]);
+        console.log(
+          `[native:build:${outSubdir}] compiled ${path.basename(srcPath)} (${((performance.now() - t0) / 1000).toFixed(2)}s)`
+        );
+      });
+    }
   }
 }
 
@@ -222,34 +261,49 @@ const adapterHdr = path.join(NATIVE_DIR, 'adapter', 'morse_c_api.h');
 const bindingHdr = path.join(NATIVE_DIR, 'adapter', 'morse_generated_binding.hpp');
 const adapterObj = path.join(objDir, 'morse_c_api.o');
 
-if (!isUpToDate(adapterObj, [adapterSrc, adapterHdr, bindingHdr, pchGchPath])) {
+const adapterDeps = [
+  adapterSrc,
+  adapterHdr,
+  bindingHdr,
+  usePch ? pchGchPath : realRuntimePath,
+  ...(isSingleTu ? generatedSources : []),
+];
+if (!isUpToDate(adapterObj, adapterDeps)) {
   compileTasks.push(async () => {
     const t0 = performance.now();
     await runAsync(cxx, [...commonCompileFlags, ...geaIncludeFlags, '-c', adapterSrc, '-o', adapterObj]);
     console.log(
-      `[native:build:${config}] compiled morse_c_api.cpp (${((performance.now() - t0) / 1000).toFixed(2)}s)`
+      `[native:build:${outSubdir}] compiled morse_c_api.cpp (${((performance.now() - t0) / 1000).toFixed(2)}s)`
     );
   });
 }
 
 if (compileTasks.length > 0) {
-  console.log(`[native:build:${config}] Compiling ${compileTasks.length} translation units (jobs=${jobs})...`);
+  console.log(
+    `[native:build:${outSubdir}] Compiling ${compileTasks.length} translation units (jobs=${jobs}, singleTU=${isSingleTu}, lto=${useLto}, gc=${useGcSections})...`
+  );
   await runPool(compileTasks, jobs);
 }
 
-// Step 3: Archive static libraries
+const arTool = useLto ? 'gcc-ar' : 'ar';
 const geaLib = path.join(libDir, 'libmorse_geastack.a');
 const apiLib = path.join(libDir, 'libmorse_c_api.a');
-await runAsync('ar', ['rcs', geaLib, ...genObjects]);
-await runAsync('ar', ['rcs', apiLib, adapterObj]);
+if (!isSingleTu) {
+  await runAsync(arTool, ['rcs', geaLib, ...genObjects]);
+}
+await runAsync(arTool, ['rcs', apiLib, adapterObj]);
 
-// Step 4: Compile & link the 4 native executables
 const hostIncludeFlags = [
   '-I',
   path.join(NATIVE_DIR, 'adapter'),
   '-I',
   path.join(NATIVE_DIR, 'benchmarks'),
 ];
+
+const wrapFlags =
+  config === 'san'
+    ? []
+    : ['-Wl,--wrap=malloc', '-Wl,--wrap=calloc', '-Wl,--wrap=realloc', '-Wl,--wrap=free'];
 
 const executables = [
   {
@@ -268,15 +322,7 @@ const executables = [
     name: 'morse_native_allocation_test',
     src: path.join(NATIVE_DIR, 'allocation', 'morse_native_allocation_test.cpp'),
     extraCompile: config === 'san' ? ['-DMORSE_ALLOC_NO_WRAP=1'] : [],
-    extraLink:
-      config === 'san'
-        ? []
-        : [
-            '-Wl,--wrap=malloc',
-            '-Wl,--wrap=calloc',
-            '-Wl,--wrap=realloc',
-            '-Wl,--wrap=free',
-          ],
+    extraLink: wrapFlags,
   },
   {
     name: 'morse_native_benchmark',
@@ -284,9 +330,29 @@ const executables = [
     extraCompile: [],
     extraLink: [],
   },
+  {
+    name: 'morse_native_memory_profile',
+    src: path.join(NATIVE_DIR, 'allocation', 'morse_native_memory_profile.cpp'),
+    extraCompile: config === 'san' ? ['-DMORSE_ALLOC_NO_WRAP=1'] : [],
+    extraLink: wrapFlags,
+  },
+  {
+    name: 'morse_native_alloc_trace',
+    src: path.join(NATIVE_DIR, 'allocation', 'morse_native_alloc_trace.cpp'),
+    extraCompile: [
+      ...(config === 'san' ? ['-DMORSE_ALLOC_NO_WRAP=1'] : []),
+      '-g1',
+      '-fno-omit-frame-pointer',
+    ],
+    extraLink: ['-rdynamic', ...wrapFlags],
+  },
 ];
 
-const exeTasks = executables.map((exe) => async () => {
+const filteredExes = selectedTargets
+  ? executables.filter((e) => selectedTargets.has(e.name))
+  : executables;
+
+const exeTasks = filteredExes.map((exe) => async () => {
   const exeObj = path.join(objDir, `${exe.name}.o`);
   const exeBin = path.join(binDir, exe.name);
   await runAsync(cxx, [
@@ -298,18 +364,24 @@ const exeTasks = executables.map((exe) => async () => {
     '-o',
     exeObj,
   ]);
+  const mapFlags =
+    emitLinkerMap && exe.name === 'morse_native_benchmark'
+      ? [`-Wl,-Map=${path.join(outDir, 'morse_native_benchmark.map')}`]
+      : [];
   await runAsync(cxx, [
     ...configFlags.link,
+    ...extraLinkOpt,
+    ...mapFlags,
     exeObj,
     apiLib,
-    geaLib,
+    ...(isSingleTu ? [] : [geaLib]),
     ...exe.extraLink,
     '-lm',
     '-lpthread',
     '-o',
     exeBin,
   ]);
-  console.log(`[native:build:${config}] linked ${exe.name}`);
+  console.log(`[native:build:${outSubdir}] linked ${exe.name}`);
 });
 
 await runPool(exeTasks, jobs);
@@ -318,13 +390,18 @@ const totalSec = ((performance.now() - tTotal) / 1000).toFixed(2);
 const buildMeta = {
   builtAt: new Date().toISOString(),
   config,
+  outSubdir,
   jobs,
   compiler: cxx,
+  singleTu: isSingleTu,
+  lto: useLto,
+  gcSections: useGcSections,
+  withSymbols,
   flags: commonCompileFlags,
-  pchUsed: true,
+  pchUsed: usePch,
   durationSec: Number(totalSec),
   libraries: { geaLib: path.relative(ROOT, geaLib), apiLib: path.relative(ROOT, apiLib) },
   binaries: executables.map((e) => path.relative(ROOT, path.join(binDir, e.name))),
 };
 fs.writeFileSync(path.join(outDir, 'build_meta.json'), JSON.stringify(buildMeta, null, 2) + '\n');
-console.log(`[native:build:${config}] Build complete in ${totalSec}s -> native/build/${config}/bin/`);
+console.log(`[native:build:${outSubdir}] Build complete in ${totalSec}s -> native/build/${outSubdir}/bin/`);

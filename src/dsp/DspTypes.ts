@@ -55,6 +55,70 @@ export const DIVISION_MULTIPLIERS: Record<DivisionId, number> = {
   '1/16D': 0.25 * 1.5,
 };
 
+export const DIVISION_MULTIPLIERS_BY_INDEX: readonly number[] = [
+  4.0,
+  2.0,
+  1.0,
+  0.5,
+  0.25,
+  0.125,
+  0.0625,
+  1.0 * (2 / 3),
+  0.5 * (2 / 3),
+  0.25 * (2 / 3),
+  0.125 * (2 / 3),
+  1.0 * 1.5,
+  0.5 * 1.5,
+  0.25 * 1.5,
+];
+
+export function divisionToIndex(division: DivisionId): number {
+  switch (division) {
+    case '1/1': return 0;
+    case '1/2': return 1;
+    case '1/4': return 2;
+    case '1/8': return 3;
+    case '1/16': return 4;
+    case '1/32': return 5;
+    case '1/64': return 6;
+    case '1/4T': return 7;
+    case '1/8T': return 8;
+    case '1/16T': return 9;
+    case '1/32T': return 10;
+    case '1/4D': return 11;
+    case '1/8D': return 12;
+    case '1/16D': return 13;
+  }
+}
+
+export function indexToDivision(index: number): DivisionId {
+  const i = index | 0;
+  if (i >= 0 && i < DIVISION_LIST.length) {
+    return DIVISION_LIST[i];
+  }
+  return '1/16';
+}
+
+export function divisionMultiplierFromIndex(index: number): number {
+  switch (index | 0) {
+    case 0: return 4.0;
+    case 1: return 2.0;
+    case 2: return 1.0;
+    case 3: return 0.5;
+    case 4: return 0.25;
+    case 5: return 0.125;
+    case 6: return 0.0625;
+    case 7: return 1.0 * (2 / 3);
+    case 8: return 0.5 * (2 / 3);
+    case 9: return 0.25 * (2 / 3);
+    case 10: return 0.125 * (2 / 3);
+    case 11: return 1.0 * 1.5;
+    case 12: return 0.5 * 1.5;
+    case 13: return 0.25 * 1.5;
+    default: return 0.25;
+  }
+}
+
 export type EnvelopeShape = 'linear' | 'smooth' | 'exponential' | 'optical';
 
 export enum EnvelopeShapeId {
@@ -99,6 +163,13 @@ export enum StereoModeId {
   Independent = 3,
 }
 
+export enum MeteringModeId {
+  Off = 0,
+  PeakOnly = 1,
+  PeakAndRms = 2,
+  FullWithScope = 3,
+}
+
 export function stereoModeToId(mode: StereoMode): StereoModeId {
   switch (mode) {
     case 'linked':
@@ -116,6 +187,38 @@ export type PatternBankId = 'A' | 'B';
 
 export type ChainMode = 'A' | 'B' | 'AB' | 'AABB' | 'AAAB' | 'ABBA';
 
+export enum ChainModeId {
+  A = 0,
+  B = 1,
+  AB = 2,
+  AABB = 3,
+  AAAB = 4,
+  ABBA = 5,
+}
+
+export function chainModeToId(mode: ChainMode): ChainModeId {
+  switch (mode) {
+    case 'A': return ChainModeId.A;
+    case 'B': return ChainModeId.B;
+    case 'AB': return ChainModeId.AB;
+    case 'AABB': return ChainModeId.AABB;
+    case 'AAAB': return ChainModeId.AAAB;
+    case 'ABBA': return ChainModeId.ABBA;
+  }
+}
+
+export function idToChainMode(id: ChainModeId): ChainMode {
+  switch (id) {
+    case ChainModeId.A: return 'A';
+    case ChainModeId.B: return 'B';
+    case ChainModeId.AB: return 'AB';
+    case ChainModeId.AABB: return 'AABB';
+    case ChainModeId.AAAB: return 'AAAB';
+    case ChainModeId.ABBA: return 'ABBA';
+    default: return 'A';
+  }
+}
+
 export const CHAIN_SEQUENCES: Record<ChainMode, readonly (0 | 1)[]> = {
   A: [0],
   B: [1],
@@ -126,6 +229,20 @@ export const CHAIN_SEQUENCES: Record<ChainMode, readonly (0 | 1)[]> = {
 };
 
 export type TransportState = 'stopped' | 'playing' | 'paused';
+
+export enum TransportStateId {
+  Stopped = 0,
+  Playing = 1,
+  Paused = 2,
+}
+
+export function idToTransportState(id: TransportStateId): TransportState {
+  switch (id) {
+    case TransportStateId.Playing: return 'playing';
+    case TransportStateId.Paused: return 'paused';
+    default: return 'stopped';
+  }
+}
 
 export type ClockSourceMode = 'internal' | 'external';
 

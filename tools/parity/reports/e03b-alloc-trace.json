@@ -1,0 +1,151 @@
+{
+  "strictMode": false,
+  "totalEventsRecorded": 4,
+  "eventsStored": 4,
+  "phases": [
+    {
+      "category": "COLD",
+      "name": "cold_first_block_128",
+      "allocs": 0,
+      "deallocs": 0,
+      "bytes": 0
+    },
+    {
+      "category": "COLD",
+      "name": "cold_1000_blocks_crossing_cycle_boundary",
+      "allocs": 0,
+      "deallocs": 0,
+      "bytes": 0
+    },
+    {
+      "category": "WARM",
+      "name": "warm_1000_blocks_steady",
+      "allocs": 0,
+      "deallocs": 0,
+      "bytes": 0
+    },
+    {
+      "category": "TRANSITION",
+      "name": "transition_all_chain_modes_and_100_boundaries",
+      "allocs": 0,
+      "deallocs": 0,
+      "bytes": 0
+    },
+    {
+      "category": "TRANSITION",
+      "name": "transition_all_envelope_shapes",
+      "allocs": 0,
+      "deallocs": 0,
+      "bytes": 0
+    },
+    {
+      "category": "TRANSITION",
+      "name": "transition_all_stereo_modes",
+      "allocs": 0,
+      "deallocs": 0,
+      "bytes": 0
+    },
+    {
+      "category": "TRANSITION",
+      "name": "transition_reset_and_restart",
+      "allocs": 0,
+      "deallocs": 0,
+      "bytes": 0
+    },
+    {
+      "category": "TRANSITION",
+      "name": "transition_telemetry_fill_100",
+      "allocs": 0,
+      "deallocs": 0,
+      "bytes": 0
+    },
+    {
+      "category": "LONG_RUN",
+      "name": "long_run_5000_blocks",
+      "allocs": 0,
+      "deallocs": 0,
+      "bytes": 0
+    },
+    {
+      "category": "CROSS_THREAD",
+      "name": "cross_thread_sequential_audio_thread",
+      "allocs": 1,
+      "deallocs": 1,
+      "bytes": 16
+    },
+    {
+      "category": "CROSS_THREAD",
+      "name": "cross_thread_worker_warm_check",
+      "allocs": 1,
+      "deallocs": 1,
+      "bytes": 16
+    }
+  ],
+  "events": [
+    {
+      "kind": "operator_new",
+      "phase": "cross_thread_sequential_audio_thread",
+      "thread": 0,
+      "blockIdx": -1,
+      "approxSample": 0,
+      "step": -1,
+      "cycle": -1,
+      "bank": 0,
+      "bytes": 16,
+      "frames": [
+        "<local>+0x70371",
+        "operator new(unsigned long) (+0x70604)",
+        "main (+0x6dd2b)",
+        "<local>+0x2724a",
+        "__libc_start_main (+0x27305)",
+        "_start (+0x700c1)"
+      ]
+    },
+    {
+      "kind": "operator_delete",
+      "phase": "cross_thread_sequential_audio_thread",
+      "thread": 1,
+      "blockIdx": 960,
+      "approxSample": 122880,
+      "step": 7,
+      "cycle": 8,
+      "bank": 0,
+      "bytes": 0,
+      "frames": []
+    },
+    {
+      "kind": "operator_new",
+      "phase": "cross_thread_worker_warm_check",
+      "thread": 0,
+      "blockIdx": -1,
+      "approxSample": 0,
+      "step": -1,
+      "cycle": -1,
+      "bank": 0,
+      "bytes": 16,
+      "frames": [
+        "<local>+0x70371",
+        "operator new(unsigned long) (+0x70604)",
+        "main (+0x6de14)",
+        "<local>+0x2724a",
+        "__libc_start_main (+0x27305)",
+        "_start (+0x700c1)"
+      ]
+    },
+    {
+      "kind": "operator_delete",
+      "phase": "cross_thread_worker_warm_check",
+      "thread": 1,
+      "blockIdx": -1,
+      "approxSample": 0,
+      "step": -1,
+      "cycle": -1,
+      "bank": 0,
+      "bytes": 0,
+      "frames": []
+    }
+  ],
+  "binary": "native/build/release/bin/morse_native_alloc_trace",
+  "binaryIsPie": true,
+  "generatedAt": "2026-12-21T00:21:23.196Z"
+}

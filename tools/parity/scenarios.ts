@@ -7,8 +7,10 @@
  */
 
 import {
+  CHAIN_SEQUENCES,
   ChainMode,
   DIVISION_LIST,
+  DIVISION_MULTIPLIERS,
   DivisionId,
   DspParameters,
   EnvelopeShape,
@@ -45,6 +47,8 @@ export interface ParityScenario {
   suite: 'quick' | 'full';
   sampleRate: number;
   totalSamples: number;
+  /** Optional shorter duration used only when running `--suite quick`. */
+  quickTotalSamples?: number;
   blockSizes: number[];
   signal: SignalKind;
   params: Partial<DspParameters>;
@@ -518,15 +522,23 @@ export function buildParityScenarios(): ParityScenario[] {
     patterns: { A: { L: makeSteps([{ i: 0 }, { i: 1 }, { i: 2 }, { i: 3 }]) } },
   });
 
-  // P38_00..P38_15: ALL 16 Factory Presets!
+  // P38_01..P38_16: ALL 16 Factory Presets — FULL suite covers >= 2 full cycles
+  // (and >= chainLength + 1 cycles when chained so full sequence + wrap-back are tested).
   FACTORY_PRESETS.forEach((preset, idx) => {
     const tag = String(idx + 1).padStart(2, '0');
+    const sr = 48000;
+    const mult = DIVISION_MULTIPLIERS[preset.params.division] ?? 0.25;
+    const cycleSamples = (60.0 / preset.params.bpm) * mult * preset.params.length * sr;
+    const chainLen = CHAIN_SEQUENCES[preset.params.chainMode]?.length ?? 1;
+    const requiredCycles = chainLen > 1 ? Math.max(2, chainLen + 1) : 2;
+    const fullSamples = Math.ceil(cycleSamples * requiredCycles);
     scenarios.push({
       id: `P38_${tag}`,
-      name: `Factory Preset ${tag}: ${preset.name}`,
+      name: `Factory Preset ${tag}: ${preset.name} (${requiredCycles} cycles)`,
       suite: idx === 0 || idx === 2 || idx === 15 ? 'quick' : 'full',
-      sampleRate: 48000,
-      totalSamples: 24000,
+      sampleRate: sr,
+      totalSamples: fullSamples,
+      quickTotalSamples: 24000,
       blockSizes: [128],
       signal: idx % 2 === 0 ? 'sine_stereo' : 'noise_prng',
       params: preset.params,

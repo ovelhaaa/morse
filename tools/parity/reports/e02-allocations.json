@@ -1,0 +1,21 @@
+{
+  "linkerWrapEnabled": true,
+  "allRealtimeCriticalZeroAlloc": false,
+  "postWarmupSteadyStateZeroAlloc": true,
+  "phases": [
+    {"name":"runtime_init","realtimeCritical":false,"allocCount":142,"deallocCount":82,"totalBytes":3712344,"maxSingleBytes":1654784,"operatorNewCount":142,"operatorDeleteCount":82},
+    {"name":"instance_create","realtimeCritical":false,"allocCount":33,"deallocCount":0,"totalBytes":1266024,"maxSingleBytes":253952,"operatorNewCount":33,"operatorDeleteCount":0},
+    {"name":"first_block_128","realtimeCritical":true,"allocCount":2,"deallocCount":1,"totalBytes":144,"maxSingleBytes":128,"operatorNewCount":2,"operatorDeleteCount":1},
+    {"name":"steady_state_1000_blocks_metering_on_run1","realtimeCritical":true,"allocCount":0,"deallocCount":0,"totalBytes":0,"maxSingleBytes":0,"operatorNewCount":0,"operatorDeleteCount":0},
+    {"name":"steady_state_1000_blocks_metering_on_run2","realtimeCritical":true,"allocCount":0,"deallocCount":0,"totalBytes":0,"maxSingleBytes":0,"operatorNewCount":0,"operatorDeleteCount":0},
+    {"name":"steady_state_1000_blocks_metering_off","realtimeCritical":true,"allocCount":0,"deallocCount":0,"totalBytes":0,"maxSingleBytes":0,"operatorNewCount":0,"operatorDeleteCount":0},
+    {"name":"steady_state_1000_blocks_external_copy","realtimeCritical":true,"allocCount":0,"deallocCount":0,"totalBytes":0,"maxSingleBytes":0,"operatorNewCount":0,"operatorDeleteCount":0},
+    {"name":"steady_state_1000_blocks_independent_chain_ab","realtimeCritical":true,"allocCount":0,"deallocCount":0,"totalBytes":0,"maxSingleBytes":0,"operatorNewCount":0,"operatorDeleteCount":0},
+    {"name":"parameter_updates_100","realtimeCritical":true,"allocCount":0,"deallocCount":0,"totalBytes":0,"maxSingleBytes":0,"operatorNewCount":0,"operatorDeleteCount":0},
+    {"name":"pattern_updates_32","realtimeCritical":true,"allocCount":0,"deallocCount":0,"totalBytes":0,"maxSingleBytes":0,"operatorNewCount":0,"operatorDeleteCount":0},
+    {"name":"bank_switch_and_bypass_toggle","realtimeCritical":true,"allocCount":0,"deallocCount":0,"totalBytes":0,"maxSingleBytes":0,"operatorNewCount":0,"operatorDeleteCount":0},
+    {"name":"reset_and_restart","realtimeCritical":true,"allocCount":1,"deallocCount":1,"totalBytes":256,"maxSingleBytes":256,"operatorNewCount":1,"operatorDeleteCount":1},
+    {"name":"telemetry_fill_100","realtimeCritical":false,"allocCount":1,"deallocCount":1,"totalBytes":512,"maxSingleBytes":512,"operatorNewCount":1,"operatorDeleteCount":1},
+    {"name":"instance_destroy","realtimeCritical":false,"allocCount":0,"deallocCount":24,"totalBytes":0,"maxSingleBytes":0,"operatorNewCount":0,"operatorDeleteCount":24}
+  ]
+}

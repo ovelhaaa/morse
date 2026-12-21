@@ -1,0 +1,243 @@
+{
+  "binary": "native/build/release/bin/morse_native_benchmark",
+  "totalSymbols": 3880,
+  "symbolBucketsBytes": {
+    "dsp_user_code": 477103,
+    "gea_typed_array": 121903,
+    "gea_alloc_ref": 102062,
+    "gea_method_callable": 20882,
+    "gea_dynamic_string_record": 530595,
+    "gea_math_num_regex_json": 3565,
+    "manual_ref_and_bench": 0,
+    "std_and_crt": 238251
+  },
+  "top30Symbols": [
+    {
+      "size": 30173,
+      "type": "T",
+      "symbol": "gea_program___gea_top_level::gea_body_region_node_f178_SourceFile_0_module_body()"
+    },
+    {
+      "size": 23189,
+      "type": "T",
+      "symbol": "main"
+    },
+    {
+      "size": 19874,
+      "type": "T",
+      "symbol": "gea_program___gea_top_level::gea_body_fn_decl_f174_3202_stable_borrow(gea::Ref<gea_program___gea_top_level::gea_class_decl_f174_228> const&,"
+    },
+    {
+      "size": 10935,
+      "type": "t",
+      "symbol": "gea_program___gea_top_level::gea_body_region_node_f178_SourceFile_0_module_body() [clone .cold]"
+    },
+    {
+      "size": 10722,
+      "type": "W",
+      "symbol": "gea::Value::getProperty(gea::PropertyKey const&, gea::Value const&) const"
+    },
+    {
+      "size": 10173,
+      "type": "T",
+      "symbol": "gea_program___gea_top_level::gea_body_region_node_f171_SourceFile_0_module_body()"
+    },
+    {
+      "size": 8272,
+      "type": "u",
+      "symbol": "gea::detail::dipCacheCell"
+    },
+    {
+      "size": 7573,
+      "type": "W",
+      "symbol": "gea::runtime::regex::Pattern::matchAt(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) const"
+    },
+    {
+      "size": 7354,
+      "type": "W",
+      "symbol": "gea::Value::defineProperty(gea::PropertyKey const&, gea::PropertyDescriptor const&) const"
+    },
+    {
+      "size": 7034,
+      "type": "T",
+      "symbol": "gea_program___gea_top_level::gea_body_fn_decl_f172_1226_stable_borrow(gea::Ref<gea_program___gea_top_level::gea_record_type_174> const&, gea"
+    },
+    {
+      "size": 6601,
+      "type": "W",
+      "symbol": "gea::Value::ownPropertyKeys() const"
+    },
+    {
+      "size": 6417,
+      "type": "t",
+      "symbol": "gea_program___gea_top_level::gea_body_fn_decl_f174_3202_stable_borrow(gea::Ref<gea_program___gea_top_level::gea_class_decl_f174_228> const&,"
+    },
+    {
+      "size": 6348,
+      "type": "W",
+      "symbol": "gea_program___gea_top_level::gea_record_type_271::~gea_record_type_271()"
+    },
+    {
+      "size": 6348,
+      "type": "W",
+      "symbol": "gea_program___gea_top_level::gea_record_type_271::~gea_record_type_271()"
+    },
+    {
+      "size": 6179,
+      "type": "W",
+      "symbol": "gea::detail::collectReferenceCycles(bool)"
+    },
+    {
+      "size": 6015,
+      "type": "W",
+      "symbol": "void std::__merge_without_buffer<__gnu_cxx::__normal_iterator<gea::PropertyKey*, std::vector<gea::PropertyKey, std::allocator<gea::PropertyK"
+    },
+    {
+      "size": 5964,
+      "type": "t",
+      "symbol": "gea::dynamicArrayPrototypeGet(gea::PropertyKey const&, gea::Value const&)::{lambda()#4}::operator()[abi:cxx11]() const::{lambda(void*, gea::"
+    },
+    {
+      "size": 5325,
+      "type": "W",
+      "symbol": "void std::__insertion_sort<__gnu_cxx::__normal_iterator<gea::PropertyKey*, std::vector<gea::PropertyKey, std::allocator<gea::PropertyKey> > "
+    },
+    {
+      "size": 5228,
+      "type": "W",
+      "symbol": "gea::detail::arrayDocumentKeys(gea::Ref<void> const&, void const*, gea::detail::NativeArrayDocumentBridge const&)"
+    },
+    {
+      "size": 5205,
+      "type": "T",
+      "symbol": "gea_program___gea_top_level::gea_body_region_node_f174_SourceFile_0_module_body()"
+    },
+    {
+      "size": 4769,
+      "type": "W",
+      "symbol": "void std::__merge_adaptive<__gnu_cxx::__normal_iterator<gea::PropertyKey*, std::vector<gea::PropertyKey, std::allocator<gea::PropertyKey> > "
+    },
+    {
+      "size": 4578,
+      "type": "W",
+      "symbol": "gea::Value::ownEnumerableStringKeys[abi:cxx11]() const"
+    },
+    {
+      "size": 4557,
+      "type": "t",
+      "symbol": "gea::dynamicStringPrototypeGet(gea::PropertyKey const&)::{lambda()#1}::operator()[abi:cxx11]() const::{lambda(void*, gea::Value, gea::Ref<ge"
+    },
+    {
+      "size": 4445,
+      "type": "t",
+      "symbol": "morse_ref::ManualMorseLinkedRef::process_block(float const*, float const*, float*, float*, int) [clone .constprop.0]"
+    },
+    {
+      "size": 4273,
+      "type": "W",
+      "symbol": "gea::DynamicObject::defineOwnProperty(gea::PropertyKey const&, gea::PropertyDescriptor const&)"
+    },
+    {
+      "size": 4041,
+      "type": "W",
+      "symbol": "gea::dynamicArrayPrototypeGet(gea::PropertyKey const&, gea::Value const&)"
+    },
+    {
+      "size": 3931,
+      "type": "W",
+      "symbol": "gea::Value::hasProperty(gea::PropertyKey const&) const"
+    },
+    {
+      "size": 3906,
+      "type": "T",
+      "symbol": "gea_program___gea_top_level::gea_body_fn_decl_f178_865(double, double, double)"
+    },
+    {
+      "size": 3872,
+      "type": "W",
+      "symbol": "void std::__introsort_loop<__gnu_cxx::__normal_iterator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >*, st"
+    },
+    {
+      "size": 3847,
+      "type": "W",
+      "symbol": "gea::Value::setProperty(gea::PropertyKey const&, gea::Value const&)"
+    }
+  ],
+  "top15ElfSections": [
+    {
+      "name": ".text",
+      "type": "PROGBITS",
+      "bytes": 1426136
+    },
+    {
+      "name": ".strtab",
+      "type": "STRTAB",
+      "bytes": 314432
+    },
+    {
+      "name": ".gcc_except_table",
+      "type": "PROGBITS",
+      "bytes": 211490
+    },
+    {
+      "name": ".eh_frame",
+      "type": "PROGBITS",
+      "bytes": 146004
+    },
+    {
+      "name": ".symtab",
+      "type": "SYMTAB",
+      "bytes": 97200
+    },
+    {
+      "name": ".rela.dyn",
+      "type": "RELA",
+      "bytes": 30360
+    },
+    {
+      "name": ".eh_frame_hdr",
+      "type": "PROGBITS",
+      "bytes": 22852
+    },
+    {
+      "name": ".rodata",
+      "type": "PROGBITS",
+      "bytes": 20280
+    },
+    {
+      "name": ".bss",
+      "type": "NOBITS",
+      "bytes": 13536
+    },
+    {
+      "name": ".data.rel.ro",
+      "type": "PROGBITS",
+      "bytes": 9616
+    },
+    {
+      "name": ".tdata",
+      "type": "PROGBITS",
+      "bytes": 9168
+    },
+    {
+      "name": ".data",
+      "type": "PROGBITS",
+      "bytes": 6068
+    },
+    {
+      "name": ".dynstr",
+      "type": "STRTAB",
+      "bytes": 4692
+    },
+    {
+      "name": ".dynsym",
+      "type": "DYNSYM",
+      "bytes": 3744
+    },
+    {
+      "name": ".rela.plt",
+      "type": "RELA",
+      "bytes": 2424
+    }
+  ]
+}

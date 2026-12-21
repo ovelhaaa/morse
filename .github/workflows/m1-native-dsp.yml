@@ -95,6 +95,10 @@ jobs:
           node tools/geastack/build.mjs --config san --jobs 1
       - name: Run Linker-Wrapped Dynamic Allocation Audit
         run: npm run native:allocations
+      - name: Run M1.5 Allocation Call-Stack Trace (Cold/Warm/Transition/LongRun/CrossThread)
+        run: npm run m15:allocations
+      - name: Run M1.5 Multi-Instance Memory & Leak Profiler
+        run: ./native/build/release/bin/morse_native_memory_profile --json --out tools/parity/reports/memory-profile-release.json
       - name: Run Static, Footprint & Sanitizer Audit
         run: npm run native:audit
       - name: Upload Audit Reports
@@ -104,6 +108,8 @@ jobs:
           name: m1-audit-reports
           path: |
             tools/parity/reports/allocations-*.json
+            tools/parity/reports/alloc-trace-*.json
+            tools/parity/reports/memory-profile-*.json
             tools/parity/reports/audit-report.json
 
   benchmarks:
