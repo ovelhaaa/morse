@@ -35,8 +35,12 @@ public:
   Steinberg::tresult PLUGIN_API process(Steinberg::Vst::ProcessData& data) override;
   Steinberg::tresult PLUGIN_API setState(Steinberg::IBStream* state) override;
   Steinberg::tresult PLUGIN_API getState(Steinberg::IBStream* state) override;
+  Steinberg::tresult PLUGIN_API notify(Steinberg::Vst::IMessage* message) override;
 
 private:
+  void sendFullPatternSync();
+  void sendTelemetrySnapshot();
+
   morse_plugin::MorsePluginEngine engine_{};
   morse_plugin::SampleAccurateAutomationQueue automationQueue_{};
   double currentSampleRate_ = 48000.0;

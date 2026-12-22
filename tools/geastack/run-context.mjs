@@ -52,7 +52,8 @@ export function computeDspSourceHash() {
     const rel = path.relative(ROOT, f).replace(/\\/g, '/');
     hash.update(rel);
     hash.update('\0');
-    hash.update(fs.readFileSync(f));
+    const normalized = fs.readFileSync(f, 'utf8').replace(/\r\n?/g, '\n');
+    hash.update(normalized, 'utf8');
     hash.update('\0');
   }
   return hash.digest('hex');

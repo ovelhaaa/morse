@@ -112,6 +112,7 @@ for (const name of stageNames) {
   if (name === 'geatsc-sources.txt') {
     const text = buf
       .toString('utf8')
+      .replace(/\r\n?/g, '\n')
       .replace(/\\/g, '/')
       .replaceAll(stageDirPosix, outDirPosix)
       .replaceAll('.generated_stage', 'generated');

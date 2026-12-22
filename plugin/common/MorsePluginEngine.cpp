@@ -672,6 +672,7 @@ void MorsePluginEngine::process(
   int32_t eventIdx = 0;
   int32_t cursor = 0;
   bool lastHostSyncEnabled = audioParams_[paramIdToIndex(kParamSync)] >= 0.5;
+  double lastEffectiveBpm = audioParams_[paramIdToIndex(kParamBpm)];
 
   while (cursor < frames) {
     // 3a. Apply all automation events scheduled exactly at `cursor`
@@ -735,6 +736,7 @@ void MorsePluginEngine::process(
     if (syncDec.applyTempo) {
       morse_set_parameter(dsp_, MORSE_PARAM_BPM, syncDec.effectiveBpm);
     }
+    lastEffectiveBpm = syncDec.effectiveBpm;
     if (syncDec.shouldStop) {
       morse_stop(dsp_);
     } else if (syncDec.shouldPlay) {
@@ -792,6 +794,7 @@ void MorsePluginEngine::process(
   tel.outPeakR = raw.out_peak_r;
   tel.envL = raw.env_l;
   tel.envR = raw.env_r;
+  tel.effectiveBpm = lastEffectiveBpm;
   tel.hostSyncActive = (lastHostSyncEnabled && hostCtx.valid) ? 1 : 0;
   tel.hostPlaying = (hostCtx.valid && hostCtx.isPlaying) ? 1 : 0;
   telemetryMailbox_.publish(tel);

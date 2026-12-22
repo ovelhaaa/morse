@@ -141,6 +141,7 @@ struct MorsePluginTelemetry {
   double outPeakR = 0.0;
   double envL = 0.0;
   double envR = 0.0;
+  double effectiveBpm = 120.0;
   uint8_t hostSyncActive = 0;
   uint8_t hostPlaying = 0;
 };

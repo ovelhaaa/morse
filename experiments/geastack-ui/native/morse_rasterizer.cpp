@@ -383,8 +383,8 @@ void drawTextRun(
   const double totalW = static_cast<double>(len) * charAdvance - 1.2 * unit;
 
   double startX = x;
-  if (align == kTextAlignCenter) startX -= totalW * 0.5;
-  else if (align == kTextAlignRight) startX -= totalW;
+  if (align == 1) startX -= totalW * 0.5;
+  else if (align == 2) startX -= totalW;
 
   const double pxW = bold ? unit * 1.18 : unit * 0.96;
   const double pxH = unit * 0.98;
@@ -438,67 +438,66 @@ void rasterizeCommands(const CommandSnapshot& cmds, Framebuffer& fb, double scal
     return;
   }
 
-  ClipRect clipStack[16]{};
-  int clipDepth = 1;
-  clipStack[0] = { 0, 0, fb.width, fb.height };
+  const ClipRect clip{ 0, 0, fb.width, fb.height };
 
   for (int i = 0; i < cmds.count; ++i) {
-    const int op = cmds.opcodes[i];
-    const Color col = unpackColor(cmds.colors[i]);
-    const double* p = cmds.params + i * kCmdStride;
-    const ClipRect& clip = clipStack[clipDepth - 1];
+    const RenderCommand& cmd = cmds.commands[i];
+    const Color col = unpackColor(cmd.color);
 
-    switch (op) {
+    switch (cmd.opcode) {
+      case kCmdClear:
+        drawFillRect(fb, clip, 0.0, 0.0, static_cast<double>(fb.width), static_cast<double>(fb.height), col);
+        break;
       case kCmdFillRect:
-        drawFillRect(fb, clip, p[0] * scale, p[1] * scale, p[2] * scale, p[3] * scale, col);
+        drawFillRect(fb, clip, cmd.x * scale, cmd.y * scale, cmd.w * scale, cmd.h * scale, col);
         break;
       case kCmdStrokeRect:
-        drawRoundedRect(fb, clip, p[0] * scale, p[1] * scale, p[2] * scale, p[3] * scale,
-                        0.0, p[4] * scale, true, col);
+        drawRoundedRect(fb, clip, cmd.x * scale, cmd.y * scale, cmd.w * scale, cmd.h * scale,
+                        0.0, std::max(1.0, cmd.p0) * scale, true, col);
         break;
-      case kCmdFillRRect:
-        drawRoundedRect(fb, clip, p[0] * scale, p[1] * scale, p[2] * scale, p[3] * scale,
-                        p[4] * scale, 0.0, false, col);
+      case kCmdFillRoundedRect:
+        drawRoundedRect(fb, clip, cmd.x * scale, cmd.y * scale, cmd.w * scale, cmd.h * scale,
+                        cmd.p0 * scale, 0.0, false, col);
         break;
-      case kCmdStrokeRRect:
-        drawRoundedRect(fb, clip, p[0] * scale, p[1] * scale, p[2] * scale, p[3] * scale,
-                        p[4] * scale, p[5] * scale, true, col);
-        break;
-      case kCmdDrawLine:
-        drawLineSegment(fb, clip, p[0] * scale, p[1] * scale, p[2] * scale, p[3] * scale,
-                        p[4] * scale, col);
+      case kCmdStrokeRoundedRect:
+        drawRoundedRect(fb, clip, cmd.x * scale, cmd.y * scale, cmd.w * scale, cmd.h * scale,
+                        cmd.p0 * scale, std::max(1.0, cmd.p1) * scale, true, col);
         break;
       case kCmdFillCircle:
-        drawCircle(fb, clip, p[0] * scale, p[1] * scale, p[2] * scale, col);
+        drawCircle(fb, clip, cmd.x * scale, cmd.y * scale, cmd.w * scale, col);
+        break;
+      case kCmdStrokeCircle:
+        drawThickArc(fb, clip, cmd.x * scale, cmd.y * scale, cmd.w * scale, 0.0, 6.283185307179586,
+                     std::max(1.0, cmd.p0) * scale, col);
         break;
       case kCmdDrawArc:
-        drawThickArc(fb, clip, p[0] * scale, p[1] * scale, p[2] * scale, p[3], p[4],
-                     p[5] * scale, col);
+        drawThickArc(fb, clip, cmd.x * scale, cmd.y * scale, cmd.w * scale, cmd.p0, cmd.p1,
+                     std::max(1.0, cmd.h) * scale, col);
+        break;
+      case kCmdDrawLine:
+        drawLineSegment(fb, clip, cmd.x * scale, cmd.y * scale, cmd.w * scale, cmd.h * scale,
+                        std::max(1.0, cmd.p0) * scale, col);
         break;
       case kCmdDrawText: {
-        const int start = static_cast<int>(p[5]);
-        const int len = static_cast<int>(p[6]);
-        if (start >= 0 && len > 0 && start + len <= cmds.textLen) {
-          drawTextRun(fb, clip, p[0] * scale, p[1] * scale, p[2] * scale,
-                      static_cast<int>(p[3]), p[4] != 0.0, col,
-                      cmds.textArena + start, len);
+        if (cmd.textOffset >= 0 && cmd.textLength > 0 && cmd.textOffset + cmd.textLength <= cmds.textArenaUsed) {
+          drawTextRun(fb, clip, cmd.x * scale, cmd.y * scale, cmd.p0 * scale,
+                      static_cast<int>(cmd.p1), cmd.w != 0.0, col,
+                      cmds.textArena + cmd.textOffset, cmd.textLength);
         }
         break;
       }
-      case kCmdPushClip:
-        if (clipDepth < 16) {
-          ClipRect next{
-              std::max(clip.x0, static_cast<int>(std::floor(p[0] * scale))),
-              std::max(clip.y0, static_cast<int>(std::floor(p[1] * scale))),
-              std::min(clip.x1, static_cast<int>(std::ceil((p[0] + p[2]) * scale))),
-              std::min(clip.y1, static_cast<int>(std::ceil((p[1] + p[3]) * scale))),
-          };
-          clipStack[clipDepth++] = next;
+      case kCmdDrawProgressBar: {
+        const Color fillCol = unpackColor(cmd.color2);
+        const double radius = cmd.p1 * scale;
+        drawRoundedRect(fb, clip, cmd.x * scale, cmd.y * scale, cmd.w * scale, cmd.h * scale,
+                        radius, 0.0, false, col);
+        const double fillW = std::clamp(cmd.p0, 0.0, 1.0) * cmd.w * scale;
+        if (fillW > 0.5) {
+          drawRoundedRect(fb, clip, cmd.x * scale, cmd.y * scale, fillW, cmd.h * scale,
+                          radius, 0.0, false, fillCol);
         }
         break;
-      case kCmdPopClip:
-        if (clipDepth > 1) --clipDepth;
-        break;
+      }
       default:
         break;
     }

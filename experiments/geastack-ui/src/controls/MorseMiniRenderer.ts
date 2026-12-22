@@ -1,586 +1,428 @@
 /**
- * Canonical MORSE Mini Editor UI Command Generator.
- * Translates MorseMiniState -> RenderCommandBuffer (zero allocations per frame).
- * Compiles identically to Web (Canvas 2D) and Native C++20 via GeaStack.
+ * MORSE Studio Native UI Renderer (M2.7)
+ *
+ * Emits a clean, zero-allocation sequence of vector primitives into
+ * RenderCommandBuffer. Shared identically across VSTGUI CDrawContext,
+ * Web Canvas 2D, and C++ offscreen test rasterizer.
+ *
+ * Zero PoC/debug placeholder text ("M2.6", "POC", "GEASTACK").
  */
 
-import {
-  BANK_A_X,
-  BANK_A_Y,
-  BANK_B_X,
-  BANK_B_Y,
-  BANK_BTN_H,
-  BANK_BTN_W,
-  BPM_BOX_H,
-  BPM_BOX_W,
-  BPM_BOX_X,
-  BPM_BOX_Y,
-  BYPASS_H,
-  BYPASS_W,
-  BYPASS_X,
-  BYPASS_Y,
-  DIV_BOX_H,
-  DIV_BOX_W,
-  DIV_BOX_X,
-  DIV_BOX_Y,
-  EDITOR_BASE_HEIGHT,
-  EDITOR_BASE_WIDTH,
-  GRID_H,
-  GRID_W,
-  GRID_X,
-  GRID_Y,
-  KNOB_CENTER_Y,
-  KNOB_COUNT,
-  KNOB_PANEL_H,
-  KNOB_PANEL_W,
-  KNOB_PANEL_X,
-  KNOB_PANEL_Y,
-  KNOB_RADIUS,
-  LAYOUT_HEADER_H,
-  LEN_BTN_H,
-  LEN_BTN_W,
-  LEN_DEC_X,
-  LEN_DEC_Y,
-  LEN_INC_X,
-  LEN_INC_Y,
-  SEQ_PANEL_H,
-  SEQ_PANEL_W,
-  SEQ_PANEL_X,
-  SEQ_PANEL_Y,
-  STEP_CELL_H,
-  STEP_CELL_W,
-  STEP_COUNT,
-  STEP_GAP,
-  TIMING_PANEL_H,
-  TIMING_PANEL_W,
-  TIMING_PANEL_X,
-  TIMING_PANEL_Y,
-  getKnobCenterX,
-  getStepX,
-} from '../layout/MorseLayout';
-import {
-  HIT_BANK_A,
-  HIT_BANK_B,
-  HIT_BYPASS,
-  HIT_DIVISION,
-  HIT_KNOB_BASE,
-  MorseMiniState,
-} from '../core/MorseMiniState';
 import {
   RenderCommandBuffer,
   TEXT_ALIGN_CENTER,
   TEXT_ALIGN_LEFT,
   TEXT_ALIGN_RIGHT,
-} from '../rendering/RenderCommandBuffer';
-import { MORSE_THEME } from '../theme/MorseTheme';
+} from '../geapanel/RenderCommandBuffer';
+import {
+  drawPanelCard,
+  drawRotaryKnob,
+  drawTactileButton,
+} from '../geapanel/Widgets';
+import {
+  MorseMiniState,
+  PARAM_DEPTH,
+  PARAM_GATE,
+  PARAM_MIX,
+  PARAM_SWING,
+  VISIBLE_STEPS,
+  getChainModeLabel,
+  getDivisionLabel,
+  getFactoryPresetName,
+  getShapeLabel,
+  getStereoModeLabel,
+} from '../core/MorseMiniState';
+import {
+  BANK_A_H, BANK_A_W, BANK_A_X, BANK_A_Y,
+  BANK_B_H, BANK_B_W, BANK_B_X, BANK_B_Y,
+  BPM_BOX_H, BPM_BOX_W, BPM_BOX_X, BPM_BOX_Y,
+  BYPASS_BTN_H, BYPASS_BTN_W, BYPASS_BTN_X, BYPASS_BTN_Y,
+  CHAIN_BTN_H, CHAIN_BTN_W, CHAIN_BTN_X, CHAIN_BTN_Y,
+  CH_L_H, CH_L_W, CH_L_X, CH_L_Y,
+  CH_R_H, CH_R_W, CH_R_X, CH_R_Y,
+  DIV_BOX_H, DIV_BOX_W, DIV_BOX_X, DIV_BOX_Y,
+  EDITOR_BASE_HEIGHT, EDITOR_BASE_WIDTH,
+  GRID_STEP_GAP, GRID_STEP_H, GRID_STEP_W, GRID_Y,
+  HIT_KNOB_BASE,
+  KNOB_PANEL_H, KNOB_PANEL_W, KNOB_PANEL_X, KNOB_PANEL_Y,
+  KNOB_RADIUS, KNOB_Y,
+  LAYOUT_HEADER_H,
+  LEN_DEC_H, LEN_DEC_W, LEN_DEC_X, LEN_DEC_Y,
+  LEN_INC_H, LEN_INC_W, LEN_INC_X, LEN_INC_Y,
+  LEN_VAL_H, LEN_VAL_W, LEN_VAL_X, LEN_VAL_Y,
+  METER_H, METER_W, METER_X, METER_Y,
+  PAGE_1_H, PAGE_1_W, PAGE_1_X, PAGE_1_Y,
+  PAGE_2_H, PAGE_2_W, PAGE_2_X, PAGE_2_Y,
+  PRESET_BOX_H, PRESET_BOX_W, PRESET_BOX_X, PRESET_BOX_Y,
+  PRESET_NEXT_H, PRESET_NEXT_W, PRESET_NEXT_X, PRESET_NEXT_Y,
+  PRESET_PREV_H, PRESET_PREV_W, PRESET_PREV_X, PRESET_PREV_Y,
+  PROGRESS_BAR_H, PROGRESS_BAR_W, PROGRESS_BAR_X, PROGRESS_BAR_Y,
+  QUANTIZE_BTN_H, QUANTIZE_BTN_W, QUANTIZE_BTN_X, QUANTIZE_BTN_Y,
+  SEQ_PANEL_H, SEQ_PANEL_W, SEQ_PANEL_X, SEQ_PANEL_Y,
+  SHAPE_BTN_H, SHAPE_BTN_W, SHAPE_BTN_X, SHAPE_BTN_Y,
+  STEREO_BTN_H, STEREO_BTN_W, STEREO_BTN_X, STEREO_BTN_Y,
+  SYNC_PILL_H, SYNC_PILL_W, SYNC_PILL_X, SYNC_PILL_Y,
+  TIMING_PANEL_H, TIMING_PANEL_W, TIMING_PANEL_X, TIMING_PANEL_Y,
+  getKnobCx, getStepX,
+} from '../layout/MorseLayout';
+import {
+  COLOR_AMBER, COLOR_AMBER_DIM, COLOR_BG, COLOR_CYAN, COLOR_CYAN_DIM,
+  COLOR_DIVIDER, COLOR_EMERALD, COLOR_HEADER_BG, COLOR_KNOB_BODY,
+  COLOR_KNOB_RIM, COLOR_KNOB_TRACK, COLOR_PANEL, COLOR_PANEL_ALT,
+  COLOR_PANEL_BORDER, COLOR_PILL_BG, COLOR_PLAYHEAD_GLOW, COLOR_ROSE,
+  COLOR_STEP_ACCENT_FILL, COLOR_STEP_INACTIVE, COLOR_STEP_INACTIVE_BORDER,
+  COLOR_STEP_OFF, COLOR_STEP_OFF_BORDER, COLOR_STEP_ON, COLOR_STEP_ON_FILL,
+  COLOR_TEXT_MUTED, COLOR_TEXT_PRIMARY, COLOR_TEXT_SECONDARY, COLOR_VIOLET,
+} from '../theme/MorseTheme';
 
-const PI = 3.141592653589793;
-const KNOB_START_ANGLE = 0.75 * PI; // 135 deg (7:30 o'clock)
-const KNOB_SWEEP_ANGLE = 1.5 * PI;  // 270 deg clockwise sweep
-
-function drawDivisionLabel(
-  buf: RenderCommandBuffer,
-  divIdx: number,
-  x: number,
-  y: number,
-  color: number
-): void {
-  if (divIdx === 0) buf.drawText(x, y, 16, TEXT_ALIGN_CENTER, 1, color, '1/4');
-  else if (divIdx === 1) buf.drawText(x, y, 16, TEXT_ALIGN_CENTER, 1, color, '1/8');
-  else if (divIdx === 2) buf.drawText(x, y, 16, TEXT_ALIGN_CENTER, 1, color, '1/8T');
-  else if (divIdx === 3) buf.drawText(x, y, 16, TEXT_ALIGN_CENTER, 1, color, '1/16');
-  else if (divIdx === 4) buf.drawText(x, y, 16, TEXT_ALIGN_CENTER, 1, color, '1/16T');
-  else buf.drawText(x, y, 16, TEXT_ALIGN_CENTER, 1, color, '1/32');
+function formatBpmText(bpm: number): string {
+  const rounded = Math.round(bpm * 10);
+  const whole = Math.floor(rounded / 10);
+  const frac = rounded - whole * 10;
+  return `${whole}.${frac}`;
 }
 
-function drawKnobLabel(
-  buf: RenderCommandBuffer,
-  idx: number,
-  x: number,
-  y: number,
-  color: number
-): void {
-  if (idx === 0) buf.drawText(x, y, 11, TEXT_ALIGN_CENTER, 1, color, 'DEPTH');
-  else if (idx === 1) buf.drawText(x, y, 11, TEXT_ALIGN_CENTER, 1, color, 'GATE');
-  else if (idx === 2) buf.drawText(x, y, 11, TEXT_ALIGN_CENTER, 1, color, 'MIX');
-  else buf.drawText(x, y, 11, TEXT_ALIGN_CENTER, 1, color, 'SWING');
-}
+export class MorseMiniRenderer {
+  public render(state: MorseMiniState, cmd: RenderCommandBuffer): void {
+    cmd.reset();
+    cmd.clear(COLOR_BG, EDITOR_BASE_WIDTH, EDITOR_BASE_HEIGHT);
 
-export function renderMorseMiniEditor(state: MorseMiniState, buf: RenderCommandBuffer): void {
-  buf.reset();
+    // =========================================================================
+    // 1. HEADER BAR
+    // =========================================================================
+    cmd.fillRect(0, 0, EDITOR_BASE_WIDTH, LAYOUT_HEADER_H, COLOR_HEADER_BG);
+    cmd.drawLine(0, LAYOUT_HEADER_H, EDITOR_BASE_WIDTH, LAYOUT_HEADER_H, 1.0, COLOR_DIVIDER);
 
-  // 1. Off-white industrial chassis background + subtle frame border
-  buf.fillRect(0, 0, EDITOR_BASE_WIDTH, EDITOR_BASE_HEIGHT, MORSE_THEME.bgCanvas);
-  buf.strokeRect(0.5, 0.5, EDITOR_BASE_WIDTH - 1, EDITOR_BASE_HEIGHT - 1, 1, MORSE_THEME.borderLight);
+    // Brand mark
+    cmd.fillRoundedRect(20, 14, 6, 26, 3, COLOR_AMBER);
+    cmd.drawText('MORSE', 34, 30, 17, COLOR_TEXT_PRIMARY, TEXT_ALIGN_LEFT, 1);
+    cmd.drawText('RHYTHMIC TREMOLO', 34, 44, 9, COLOR_TEXT_MUTED, TEXT_ALIGN_LEFT, 0);
 
-  // 2. Dark header bar (Logo, Subtitle, Bank A/B selector, Bypass switch)
-  buf.fillRect(0, 0, EDITOR_BASE_WIDTH, LAYOUT_HEADER_H, MORSE_THEME.bgHeader);
-  buf.fillRect(0, LAYOUT_HEADER_H - 2, EDITOR_BASE_WIDTH, 2, MORSE_THEME.accentOrange);
+    // Preset Selector (< [NAME] >)
+    drawTactileButton(cmd, PRESET_PREV_X, PRESET_PREV_Y, PRESET_PREV_W, PRESET_PREV_H, '<',
+      COLOR_PILL_BG, COLOR_PANEL_BORDER, COLOR_TEXT_PRIMARY, 12, 4, 1);
+    cmd.fillRoundedRect(PRESET_BOX_X, PRESET_BOX_Y, PRESET_BOX_W, PRESET_BOX_H, 4, COLOR_PANEL_ALT);
+    cmd.strokeRoundedRect(PRESET_BOX_X, PRESET_BOX_Y, PRESET_BOX_W, PRESET_BOX_H, 4, 1.0, COLOR_PANEL_BORDER);
+    cmd.drawText(
+      getFactoryPresetName(state.presetIndex),
+      PRESET_BOX_X + PRESET_BOX_W * 0.5,
+      PRESET_BOX_Y + 19,
+      10,
+      COLOR_TEXT_PRIMARY,
+      TEXT_ALIGN_CENTER,
+      1
+    );
+    drawTactileButton(cmd, PRESET_NEXT_X, PRESET_NEXT_Y, PRESET_NEXT_W, PRESET_NEXT_H, '>',
+      COLOR_PILL_BG, COLOR_PANEL_BORDER, COLOR_TEXT_PRIMARY, 12, 4, 1);
 
-  // Morse code graphic emblem: dot - dash - dot
-  buf.fillCircle(28, 29, 5, MORSE_THEME.accentOrange);
-  buf.fillRoundedRect(40, 24, 22, 10, 5, MORSE_THEME.accentOrange);
-  buf.fillCircle(72, 29, 5, MORSE_THEME.accentOrangeBright);
+    // Bank A / Bank B selector (shows editing bank + playing bank indicator dot)
+    const bankASelected = state.selectedBank === 0;
+    drawTactileButton(
+      cmd, BANK_A_X, BANK_A_Y, BANK_A_W, BANK_A_H, 'BANK A',
+      bankASelected ? COLOR_AMBER_DIM : COLOR_PILL_BG,
+      bankASelected ? COLOR_AMBER : COLOR_PANEL_BORDER,
+      bankASelected ? COLOR_AMBER : COLOR_TEXT_SECONDARY,
+      10, 4, 1
+    );
+    if (state.playingBank === 0) {
+      cmd.fillCircle(BANK_A_X + 8, BANK_A_Y + 7, 2.5, COLOR_EMERALD);
+    }
 
-  buf.drawText(90, 17, 20, TEXT_ALIGN_LEFT, 1, MORSE_THEME.textOnDark, 'MORSE');
-  buf.drawText(180, 22, 11, TEXT_ALIGN_LEFT, 0, MORSE_THEME.textMutedOnDark, 'RHYTHMIC TREMOLO  //  GEASTACK UI POC');
+    const bankBSelected = state.selectedBank === 1;
+    drawTactileButton(
+      cmd, BANK_B_X, BANK_B_Y, BANK_B_W, BANK_B_H, 'BANK B',
+      bankBSelected ? COLOR_CYAN_DIM : COLOR_PILL_BG,
+      bankBSelected ? COLOR_CYAN : COLOR_PANEL_BORDER,
+      bankBSelected ? COLOR_CYAN : COLOR_TEXT_SECONDARY,
+      10, 4, 1
+    );
+    if (state.playingBank === 1) {
+      cmd.fillCircle(BANK_B_X + 8, BANK_B_Y + 7, 2.5, COLOR_EMERALD);
+    }
 
-  // Bank A/B Segmented Switch
-  buf.fillRoundedRect(BANK_A_X - 4, BANK_A_Y - 3, BANK_BTN_W * 2 + 14, BANK_BTN_H + 6, 7, MORSE_THEME.bgPanelInset);
-
-  const bankAActive = state.selectedBank === 0;
-  const bankBActive = state.selectedBank === 1;
-  buf.fillRoundedRect(
-    BANK_A_X,
-    BANK_A_Y,
-    BANK_BTN_W,
-    BANK_BTN_H,
-    5,
-    bankAActive
-      ? MORSE_THEME.accentOrange
-      : state.hoverTarget === HIT_BANK_A
-        ? MORSE_THEME.knobBody
-        : MORSE_THEME.bgPanel
-  );
-  buf.drawText(
-    BANK_A_X + BANK_BTN_W * 0.5,
-    BANK_A_Y + 9,
-    12,
-    TEXT_ALIGN_CENTER,
-    1,
-    bankAActive ? MORSE_THEME.bgHeader : MORSE_THEME.textOnDark,
-    'BANK A'
-  );
-
-  buf.fillRoundedRect(
-    BANK_B_X,
-    BANK_B_Y,
-    BANK_BTN_W,
-    BANK_BTN_H,
-    5,
-    bankBActive
-      ? MORSE_THEME.accentTeal
-      : state.hoverTarget === HIT_BANK_B
-        ? MORSE_THEME.knobBody
-        : MORSE_THEME.bgPanel
-  );
-  buf.drawText(
-    BANK_B_X + BANK_BTN_W * 0.5,
-    BANK_B_Y + 9,
-    12,
-    TEXT_ALIGN_CENTER,
-    1,
-    bankBActive ? MORSE_THEME.bgHeader : MORSE_THEME.textOnDark,
-    'BANK B'
-  );
-
-  // Bypass Toggle Button
-  const bypassed = state.bypass !== 0;
-  buf.fillRoundedRect(
-    BYPASS_X,
-    BYPASS_Y,
-    BYPASS_W,
-    BYPASS_H,
-    6,
-    bypassed
-      ? MORSE_THEME.accentRed
-      : state.hoverTarget === HIT_BYPASS
-        ? MORSE_THEME.knobBody
-        : MORSE_THEME.bgPanel
-  );
-  buf.strokeRoundedRect(
-    BYPASS_X,
-    BYPASS_Y,
-    BYPASS_W,
-    BYPASS_H,
-    6,
-    1.25,
-    bypassed ? MORSE_THEME.accentOrangeBright : MORSE_THEME.borderSubtle
-  );
-  buf.fillCircle(
-    BYPASS_X + 16,
-    BYPASS_Y + BYPASS_H * 0.5,
-    4.5,
-    bypassed ? MORSE_THEME.textOnDark : MORSE_THEME.accentOrange
-  );
-  buf.drawText(
-    BYPASS_X + 66,
-    BYPASS_Y + 9,
-    12,
-    TEXT_ALIGN_CENTER,
-    1,
-    MORSE_THEME.textOnDark,
-    bypassed ? 'BYPASSED' : 'ACTIVE'
-  );
-
-  // 3. Left Timing & Sync Panel (BPM, Division, Active Step Length)
-  buf.fillRoundedRect(
-    TIMING_PANEL_X,
-    TIMING_PANEL_Y,
-    TIMING_PANEL_W,
-    TIMING_PANEL_H,
-    10,
-    MORSE_THEME.bgPanel
-  );
-  buf.strokeRoundedRect(
-    TIMING_PANEL_X,
-    TIMING_PANEL_Y,
-    TIMING_PANEL_W,
-    TIMING_PANEL_H,
-    10,
-    1,
-    MORSE_THEME.borderSubtle
-  );
-  buf.drawText(
-    TIMING_PANEL_X + 14,
-    TIMING_PANEL_Y + 11,
-    10,
-    TEXT_ALIGN_LEFT,
-    1,
-    MORSE_THEME.textMutedOnDark,
-    'CLOCK & RATE'
-  );
-
-  // BPM Box
-  buf.fillRoundedRect(BPM_BOX_X, BPM_BOX_Y, BPM_BOX_W, BPM_BOX_H, 6, MORSE_THEME.bgPanelInset);
-  buf.strokeRoundedRect(BPM_BOX_X, BPM_BOX_Y, BPM_BOX_W, BPM_BOX_H, 6, 1, MORSE_THEME.borderSubtle);
-  buf.drawText(BPM_BOX_X + 8, BPM_BOX_Y + 5, 9, TEXT_ALIGN_LEFT, 0, MORSE_THEME.textMutedOnDark, 'BPM');
-  buf.drawIntWithSuffix(
-    BPM_BOX_X + BPM_BOX_W * 0.5,
-    BPM_BOX_Y + 18,
-    17,
-    TEXT_ALIGN_CENTER,
-    1,
-    MORSE_THEME.textOnDark,
-    state.bpm,
-    0
-  );
-
-  // Division Selector Box
-  buf.fillRoundedRect(
-    DIV_BOX_X,
-    DIV_BOX_Y,
-    DIV_BOX_W,
-    DIV_BOX_H,
-    6,
-    state.hoverTarget === HIT_DIVISION ? MORSE_THEME.knobBody : MORSE_THEME.bgPanelInset
-  );
-  buf.strokeRoundedRect(
-    DIV_BOX_X,
-    DIV_BOX_Y,
-    DIV_BOX_W,
-    DIV_BOX_H,
-    6,
-    1.2,
-    state.hoverTarget === HIT_DIVISION ? MORSE_THEME.accentOrange : MORSE_THEME.borderSubtle
-  );
-  buf.drawText(DIV_BOX_X + 8, DIV_BOX_Y + 5, 9, TEXT_ALIGN_LEFT, 0, MORSE_THEME.textMutedOnDark, 'DIVISION');
-  drawDivisionLabel(buf, state.divisionIndex, DIV_BOX_X + DIV_BOX_W * 0.5, DIV_BOX_Y + 19, MORSE_THEME.accentOrangeBright);
-
-  // Length Stepper (shows activeLength vs 16 total)
-  buf.drawText(TIMING_PANEL_X + 16, LEN_DEC_Y + 7, 10, TEXT_ALIGN_LEFT, 1, MORSE_THEME.textMutedOnDark, 'STEPS');
-  buf.fillRoundedRect(LEN_DEC_X, LEN_DEC_Y, LEN_BTN_W, LEN_BTN_H, 5, MORSE_THEME.bgPanelInset);
-  buf.strokeRoundedRect(LEN_DEC_X, LEN_DEC_Y, LEN_BTN_W, LEN_BTN_H, 5, 1, MORSE_THEME.borderSubtle);
-  buf.drawText(LEN_DEC_X + LEN_BTN_W * 0.5, LEN_DEC_Y + 6, 14, TEXT_ALIGN_CENTER, 1, MORSE_THEME.textOnDark, '-');
-
-  buf.drawIntWithSuffix(
-    LEN_DEC_X + LEN_BTN_W + 22,
-    LEN_DEC_Y + 6,
-    14,
-    TEXT_ALIGN_CENTER,
-    1,
-    MORSE_THEME.accentOrangeBright,
-    state.getActiveLength(),
-    0
-  );
-
-  buf.fillRoundedRect(LEN_INC_X, LEN_INC_Y, LEN_BTN_W, LEN_BTN_H, 5, MORSE_THEME.bgPanelInset);
-  buf.strokeRoundedRect(LEN_INC_X, LEN_INC_Y, LEN_BTN_W, LEN_BTN_H, 5, 1, MORSE_THEME.borderSubtle);
-  buf.drawText(LEN_INC_X + LEN_BTN_W * 0.5, LEN_INC_Y + 6, 14, TEXT_ALIGN_CENTER, 1, MORSE_THEME.textOnDark, '+');
-
-  // 4. Right Rotary Knobs Panel (Depth, Gate, Mix, Swing)
-  buf.fillRoundedRect(
-    KNOB_PANEL_X,
-    KNOB_PANEL_Y,
-    KNOB_PANEL_W,
-    KNOB_PANEL_H,
-    10,
-    MORSE_THEME.bgPanel
-  );
-  buf.strokeRoundedRect(
-    KNOB_PANEL_X,
-    KNOB_PANEL_Y,
-    KNOB_PANEL_W,
-    KNOB_PANEL_H,
-    10,
-    1,
-    MORSE_THEME.borderSubtle
-  );
-  buf.drawText(
-    KNOB_PANEL_X + 16,
-    KNOB_PANEL_Y + 11,
-    10,
-    TEXT_ALIGN_LEFT,
-    1,
-    MORSE_THEME.textMutedOnDark,
-    'MODULATION & DYNAMICS'
-  );
-
-  for (let k = 0; k < KNOB_COUNT; k++) {
-    const cx = getKnobCenterX(k);
-    const cy = KNOB_CENTER_Y;
-    const val = state.getKnobValue(k);
-    const isActive = state.activeDragKnob === k || state.hoverTarget === HIT_KNOB_BASE + k;
-
-    // Background track arc
-    buf.drawArc(
-      cx,
-      cy,
-      KNOB_RADIUS + 6,
-      KNOB_START_ANGLE,
-      KNOB_START_ANGLE + KNOB_SWEEP_ANGLE,
-      4.5,
-      MORSE_THEME.knobTrack
+    // Chain mode button
+    const chainMulti = state.chainMode >= 2;
+    drawTactileButton(
+      cmd, CHAIN_BTN_X, CHAIN_BTN_Y, CHAIN_BTN_W, CHAIN_BTN_H,
+      `CHAIN ${getChainModeLabel(state.chainMode)}`,
+      COLOR_PILL_BG,
+      chainMulti ? COLOR_VIOLET : COLOR_PANEL_BORDER,
+      chainMulti ? COLOR_VIOLET : COLOR_TEXT_SECONDARY,
+      10, 4, 1
     );
 
-    // Value arc
-    const endAngle = KNOB_START_ANGLE + KNOB_SWEEP_ANGLE * val;
-    if (val > 0.005) {
-      buf.drawArc(
-        cx,
-        cy,
-        KNOB_RADIUS + 6,
-        KNOB_START_ANGLE,
-        endAngle,
-        4.5,
-        bypassed
-          ? MORSE_THEME.textMutedOnDark
-          : isActive
-            ? MORSE_THEME.accentOrangeBright
-            : MORSE_THEME.accentOrange
+    // Quantize button
+    const qOn = state.quantize !== 0;
+    drawTactileButton(
+      cmd, QUANTIZE_BTN_X, QUANTIZE_BTN_Y, QUANTIZE_BTN_W, QUANTIZE_BTN_H,
+      qOn ? 'Q ON' : 'Q OFF',
+      COLOR_PILL_BG,
+      qOn ? COLOR_EMERALD : COLOR_PANEL_BORDER,
+      qOn ? COLOR_EMERALD : COLOR_TEXT_MUTED,
+      10, 4, 1
+    );
+
+    // Bypass toggle
+    const bypassed = state.bypass !== 0;
+    drawTactileButton(
+      cmd, BYPASS_BTN_X, BYPASS_BTN_Y, BYPASS_BTN_W, BYPASS_BTN_H,
+      bypassed ? 'BYPASSED' : 'ACTIVE',
+      bypassed ? 0x3b151eff : 0x132b24ff,
+      bypassed ? COLOR_ROSE : COLOR_EMERALD,
+      bypassed ? COLOR_ROSE : COLOR_EMERALD,
+      10, 4, 1
+    );
+
+    // =========================================================================
+    // 2. CLOCK & TIMING PANEL (Left Upper Card)
+    // =========================================================================
+    drawPanelCard(cmd, TIMING_PANEL_X, TIMING_PANEL_Y, TIMING_PANEL_W, TIMING_PANEL_H, 8, COLOR_PANEL, COLOR_PANEL_BORDER);
+    cmd.drawText('CLOCK & TIMING', TIMING_PANEL_X + 14, TIMING_PANEL_Y + 21, 10, COLOR_TEXT_SECONDARY, TEXT_ALIGN_LEFT, 1);
+
+    const syncOn = state.syncEnabled !== 0;
+    const syncLocked = state.hostSyncActive !== 0;
+    drawTactileButton(
+      cmd, SYNC_PILL_X, SYNC_PILL_Y, SYNC_PILL_W, SYNC_PILL_H,
+      syncLocked ? 'DAW LOCK' : syncOn ? 'SYNC ON' : 'INT CLK',
+      syncLocked ? COLOR_CYAN_DIM : syncOn ? COLOR_AMBER_DIM : COLOR_PILL_BG,
+      syncLocked ? COLOR_CYAN : syncOn ? COLOR_AMBER : COLOR_PANEL_BORDER,
+      syncLocked ? COLOR_CYAN : syncOn ? COLOR_AMBER : COLOR_TEXT_SECONDARY,
+      9, 4, 1
+    );
+
+    // BPM digital readout
+    cmd.fillRoundedRect(BPM_BOX_X, BPM_BOX_Y, BPM_BOX_W, BPM_BOX_H, 5, COLOR_PANEL_ALT);
+    cmd.strokeRoundedRect(BPM_BOX_X, BPM_BOX_Y, BPM_BOX_W, BPM_BOX_H, 5, 1.0, syncLocked ? COLOR_CYAN : COLOR_PANEL_BORDER);
+    cmd.drawText(
+      formatBpmText(state.bpm),
+      BPM_BOX_X + BPM_BOX_W * 0.5,
+      BPM_BOX_Y + 24,
+      16,
+      syncLocked ? COLOR_CYAN : COLOR_AMBER,
+      TEXT_ALIGN_CENTER,
+      1
+    );
+    cmd.drawText(
+      syncLocked ? 'HOST BPM' : 'INT BPM',
+      BPM_BOX_X + BPM_BOX_W * 0.5,
+      BPM_BOX_Y + 35,
+      8,
+      COLOR_TEXT_MUTED,
+      TEXT_ALIGN_CENTER,
+      0
+    );
+
+    // Division selector
+    cmd.fillRoundedRect(DIV_BOX_X, DIV_BOX_Y, DIV_BOX_W, DIV_BOX_H, 5, COLOR_PANEL_ALT);
+    cmd.strokeRoundedRect(DIV_BOX_X, DIV_BOX_Y, DIV_BOX_W, DIV_BOX_H, 5, 1.0, COLOR_PANEL_BORDER);
+    cmd.drawText(
+      getDivisionLabel(state.divisionIndex),
+      DIV_BOX_X + DIV_BOX_W * 0.5,
+      DIV_BOX_Y + 24,
+      15,
+      COLOR_TEXT_PRIMARY,
+      TEXT_ALIGN_CENTER,
+      1
+    );
+    cmd.drawText('DIVISION', DIV_BOX_X + DIV_BOX_W * 0.5, DIV_BOX_Y + 35, 8, COLOR_TEXT_MUTED, TEXT_ALIGN_CENTER, 0);
+
+    // Step Length (1..32)
+    cmd.drawText('PATTERN LENGTH', TIMING_PANEL_X + 14, LEN_VAL_Y + 18, 9, COLOR_TEXT_SECONDARY, TEXT_ALIGN_LEFT, 1);
+    drawTactileButton(cmd, LEN_DEC_X, LEN_DEC_Y, LEN_DEC_W, LEN_DEC_H, '-',
+      COLOR_PILL_BG, COLOR_PANEL_BORDER, COLOR_TEXT_PRIMARY, 13, 4, 1);
+    cmd.fillRoundedRect(LEN_VAL_X, LEN_VAL_Y, LEN_VAL_W, LEN_VAL_H, 4, COLOR_PANEL_ALT);
+    cmd.strokeRoundedRect(LEN_VAL_X, LEN_VAL_Y, LEN_VAL_W, LEN_VAL_H, 4, 1.0, COLOR_PANEL_BORDER);
+    cmd.drawText(`${state.activeLength}`, LEN_VAL_X + LEN_VAL_W * 0.5, LEN_VAL_Y + 18, 12, COLOR_TEXT_PRIMARY, TEXT_ALIGN_CENTER, 1);
+    drawTactileButton(cmd, LEN_INC_X, LEN_INC_Y, LEN_INC_W, LEN_INC_H, '+',
+      COLOR_PILL_BG, COLOR_PANEL_BORDER, COLOR_TEXT_PRIMARY, 13, 4, 1);
+
+    // =========================================================================
+    // 3. MODULATION & DYNAMICS PANEL (4 Rotary Knobs)
+    // =========================================================================
+    drawPanelCard(cmd, KNOB_PANEL_X, KNOB_PANEL_Y, KNOB_PANEL_W, KNOB_PANEL_H, 8, COLOR_PANEL, COLOR_PANEL_BORDER);
+    cmd.drawText('MODULATION & ENVELOPE', KNOB_PANEL_X + 16, KNOB_PANEL_Y + 21, 10, COLOR_TEXT_SECONDARY, TEXT_ALIGN_LEFT, 1);
+    cmd.drawText(
+      state.isPlaying !== 0 ? 'TRANSPORT RUN' : 'STANDBY',
+      KNOB_PANEL_X + KNOB_PANEL_W - 16,
+      KNOB_PANEL_Y + 21,
+      9,
+      state.isPlaying !== 0 ? COLOR_EMERALD : COLOR_TEXT_MUTED,
+      TEXT_ALIGN_RIGHT,
+      1
+    );
+
+    const knobLabels = ['DEPTH', 'GATE', 'MIX', 'SWING'];
+    const knobAccents = [COLOR_AMBER, COLOR_CYAN, COLOR_EMERALD, COLOR_VIOLET];
+    for (let k = 0; k < 4; k++) {
+      const val = state.getKnobValue(k);
+      const pct = state.getKnobDisplayPercent(k);
+      const isHi = state.activeDragKnob === k || state.hoverTarget === HIT_KNOB_BASE + k;
+      drawRotaryKnob(
+        cmd,
+        getKnobCx(k),
+        KNOB_Y,
+        KNOB_RADIUS,
+        val,
+        knobLabels[k],
+        `${pct}%`,
+        knobAccents[k],
+        COLOR_KNOB_TRACK,
+        COLOR_KNOB_BODY,
+        COLOR_KNOB_RIM,
+        COLOR_TEXT_SECONDARY,
+        COLOR_TEXT_PRIMARY,
+        isHi
       );
     }
 
-    // Machined knob body
-    buf.fillCircle(cx, cy, KNOB_RADIUS, MORSE_THEME.knobBody);
-    buf.fillCircle(cx, cy, KNOB_RADIUS - 4, MORSE_THEME.knobInner);
-
-    // Indicator pointer needle
-    const ix1 = cx + Math.cos(endAngle) * 8;
-    const iy1 = cy + Math.sin(endAngle) * 8;
-    const ix2 = cx + Math.cos(endAngle) * (KNOB_RADIUS - 5);
-    const iy2 = cy + Math.sin(endAngle) * (KNOB_RADIUS - 5);
-    buf.drawLine(
-      ix1,
-      iy1,
-      ix2,
-      iy2,
-      2.8,
-      bypassed ? MORSE_THEME.textMutedOnDark : MORSE_THEME.accentOrangeBright
+    // =========================================================================
+    // 4. RHYTHMIC STEP SEQUENCER PANEL (1..32 steps via Page 1-16 / 17-32)
+    // =========================================================================
+    drawPanelCard(cmd, SEQ_PANEL_X, SEQ_PANEL_Y, SEQ_PANEL_W, SEQ_PANEL_H, 8, COLOR_PANEL, COLOR_PANEL_BORDER);
+    const bankLabel = state.selectedBank === 0 ? 'BANK A' : 'BANK B';
+    const chTag = state.stereoMode === 3 ? (state.editingChannel === 0 ? ' [L]' : ' [R]') : '';
+    cmd.drawText(
+      `STEP SEQUENCER - ${bankLabel}${chTag}`,
+      SEQ_PANEL_X + 14,
+      SEQ_PANEL_Y + 20,
+      10,
+      state.selectedBank === 0 ? COLOR_AMBER : COLOR_CYAN,
+      TEXT_ALIGN_LEFT,
+      1
     );
 
-    // Label & Percentage readout
-    drawKnobLabel(buf, k, cx, KNOB_PANEL_Y + 26, MORSE_THEME.textMutedOnDark);
-    buf.drawIntWithSuffix(
-      cx,
-      cy + KNOB_RADIUS + 13,
-      12,
-      TEXT_ALIGN_CENTER,
-      1,
-      MORSE_THEME.textOnDark,
-      val * 100,
-      37 // '%'
-    );
-  }
+    // Page 1-16 / 17-32 tabs
+    const p1Active = state.gridPage === 0;
+    const p2Enabled = state.activeLength > VISIBLE_STEPS;
+    const p2Active = state.gridPage === 1 && p2Enabled;
+    drawTactileButton(cmd, PAGE_1_X, PAGE_1_Y, PAGE_1_W, PAGE_1_H, '1-16',
+      p1Active ? COLOR_AMBER_DIM : COLOR_PILL_BG,
+      p1Active ? COLOR_AMBER : COLOR_PANEL_BORDER,
+      p1Active ? COLOR_AMBER : COLOR_TEXT_SECONDARY, 9, 4, 1);
+    drawTactileButton(cmd, PAGE_2_X, PAGE_2_Y, PAGE_2_W, PAGE_2_H, '17-32',
+      p2Active ? COLOR_CYAN_DIM : COLOR_PILL_BG,
+      p2Active ? COLOR_CYAN : p2Enabled ? COLOR_PANEL_BORDER : COLOR_STEP_INACTIVE_BORDER,
+      p2Active ? COLOR_CYAN : p2Enabled ? COLOR_TEXT_SECONDARY : COLOR_TEXT_MUTED, 9, 4, 1);
 
-  // 5. 16-Step Musical Sequencer Panel
-  buf.fillRoundedRect(
-    SEQ_PANEL_X,
-    SEQ_PANEL_Y,
-    SEQ_PANEL_W,
-    SEQ_PANEL_H,
-    10,
-    MORSE_THEME.bgPanel
-  );
-  buf.strokeRoundedRect(
-    SEQ_PANEL_X,
-    SEQ_PANEL_Y,
-    SEQ_PANEL_W,
-    SEQ_PANEL_H,
-    10,
-    1,
-    MORSE_THEME.borderSubtle
-  );
-
-  buf.drawText(
-    SEQ_PANEL_X + 16,
-    SEQ_PANEL_Y + 12,
-    11,
-    TEXT_ALIGN_LEFT,
-    1,
-    MORSE_THEME.textOnDark,
-    state.selectedBank === 0 ? 'STEP SEQUENCER  //  BANK A' : 'STEP SEQUENCER  //  BANK B'
-  );
-  buf.drawText(
-    SEQ_PANEL_X + SEQ_PANEL_W - 16,
-    SEQ_PANEL_Y + 13,
-    10,
-    TEXT_ALIGN_RIGHT,
-    0,
-    MORSE_THEME.textMutedOnDark,
-    'CLICK STEP: MUTE / ACTIVE / STACCATO  |  CLICK GAP: TIE BRIDGE'
-  );
-
-  // Sequencer recessed well
-  buf.fillRoundedRect(GRID_X - 8, GRID_Y - 8, GRID_W + 16, GRID_H + 8, 8, MORSE_THEME.bgPanelInset);
-
-  // Beat group dividers (every 4 steps)
-  for (let b = 4; b < STEP_COUNT; b += 4) {
-    const gx = getStepX(b) - STEP_GAP * 0.5;
-    buf.drawLine(gx, GRID_Y - 4, gx, GRID_Y + STEP_CELL_H + 14, 1, MORSE_THEME.beatDivider);
-  }
-
-  const activeLen = state.getActiveLength();
-  buf.pushClip(GRID_X - 8, GRID_Y - 8, GRID_W + 16, GRID_H + 18);
-
-  // First pass: draw recessed cell slots & out-of-length cues
-  for (let i = 0; i < STEP_COUNT; i++) {
-    const sx = getStepX(i);
-    const inLength = i < activeLen;
-    if (!inLength) {
-      // Out-of-length step: visibly dimmed with diagonal hatch
-      buf.fillRoundedRect(sx, GRID_Y, STEP_CELL_W, STEP_CELL_H, 5, MORSE_THEME.stepOutFill);
-      buf.strokeRoundedRect(sx, GRID_Y, STEP_CELL_W, STEP_CELL_H, 5, 1, MORSE_THEME.stepOutBorder);
-      buf.drawLine(sx + 6, GRID_Y + STEP_CELL_H - 6, sx + STEP_CELL_W - 6, GRID_Y + 6, 1.2, MORSE_THEME.stepOutHatch);
-      buf.drawLine(sx + 16, GRID_Y + STEP_CELL_H - 6, sx + STEP_CELL_W - 6, GRID_Y + 18, 1.0, MORSE_THEME.stepOutHatch);
-    } else {
-      // Active length recessed slot
-      buf.fillRoundedRect(sx, GRID_Y, STEP_CELL_W, STEP_CELL_H, 5, MORSE_THEME.stepMutedFill);
-      buf.strokeRoundedRect(sx, GRID_Y, STEP_CELL_W, STEP_CELL_H, 5, 1, MORSE_THEME.stepMutedBorder);
+    // Independent L / R channel buttons (only visible in Independent stereo mode)
+    if (state.stereoMode === 3) {
+      const lAct = state.editingChannel === 0;
+      drawTactileButton(cmd, CH_L_X, CH_L_Y, CH_L_W, CH_L_H, 'L',
+        lAct ? COLOR_AMBER_DIM : COLOR_PILL_BG, lAct ? COLOR_AMBER : COLOR_PANEL_BORDER,
+        lAct ? COLOR_AMBER : COLOR_TEXT_SECONDARY, 9, 4, 1);
+      drawTactileButton(cmd, CH_R_X, CH_R_Y, CH_R_W, CH_R_H, 'R',
+        !lAct ? COLOR_CYAN_DIM : COLOR_PILL_BG, !lAct ? COLOR_CYAN : COLOR_PANEL_BORDER,
+        !lAct ? COLOR_CYAN : COLOR_TEXT_SECONDARY, 9, 4, 1);
     }
-  }
 
-  // Second pass: draw active bars, staccato articulated gaps, and continuous tied bridges!
-  for (let i = 0; i < STEP_COUNT; i++) {
-    const sx = getStepX(i);
-    const inLength = i < activeLen;
-    const mode = state.getStepMode(i);
-    if (!inLength || mode === 0) continue;
+    // Stereo Mode & Envelope Shape buttons
+    drawTactileButton(cmd, STEREO_BTN_X, STEREO_BTN_Y, STEREO_BTN_W, STEREO_BTN_H,
+      `STEREO: ${getStereoModeLabel(state.stereoMode)}`,
+      COLOR_PILL_BG, COLOR_PANEL_BORDER, COLOR_TEXT_SECONDARY, 9, 4, 1);
+    drawTactileButton(cmd, SHAPE_BTN_X, SHAPE_BTN_Y, SHAPE_BTN_W, SHAPE_BTN_H,
+      getShapeLabel(state.shapeId),
+      COLOR_PILL_BG, COLOR_PANEL_BORDER, COLOR_TEXT_SECONDARY, 9, 4, 1);
 
-    const isAccent = mode === 2;
-    const isStaccato = state.getStepStaccato(i) !== 0;
-    const hasTieToNext =
-      i + 1 < activeLen &&
-      state.getStepTie(i) !== 0 &&
-      state.getStepMode(i + 1) !== 0;
-    const hasTieFromPrev =
-      i > 0 &&
-      state.getStepTie(i - 1) !== 0 &&
-      state.getStepMode(i - 1) !== 0;
+    // 16 Visible Step Pads
+    const offset = state.getVisibleStepOffset();
+    const activeLen = state.activeLength;
+    const isPlayingBankViewed = state.playingBank === state.selectedBank;
 
-    const barTop = isAccent ? GRID_Y + 6 : GRID_Y + 16;
-    const barH = GRID_Y + STEP_CELL_H - 6 - barTop;
+    for (let vis = 0; vis < VISIBLE_STEPS; vis++) {
+      const absIdx = offset + vis;
+      const sx = getStepX(vis);
+      const isInRange = absIdx < activeLen;
+      const isPlayhead = isInRange && isPlayingBankViewed && state.playheadStep === absIdx;
 
-    const barColor = bypassed
-      ? MORSE_THEME.textMutedOnDark
-      : isStaccato
-        ? MORSE_THEME.stepStaccatoFill
-        : isAccent
-          ? MORSE_THEME.stepAccentFill
-          : MORSE_THEME.stepActiveFill;
+      if (!isInRange) {
+        cmd.fillRoundedRect(sx, GRID_Y, GRID_STEP_W, GRID_STEP_H, 5, COLOR_STEP_INACTIVE);
+        cmd.strokeRoundedRect(sx, GRID_Y, GRID_STEP_W, GRID_STEP_H, 5, 1.0, COLOR_STEP_INACTIVE_BORDER);
+        cmd.drawText(`${absIdx + 1}`, sx + GRID_STEP_W * 0.5, GRID_Y + 15, 9, COLOR_TEXT_MUTED, TEXT_ALIGN_CENTER, 0);
+        continue;
+      }
 
-    if (isStaccato && !hasTieToNext && !hasTieFromPrev) {
-      // Staccato: visibly shortened bar + crisp articulated cut-off gap on the right + dot marker
-      const stacW = STEP_CELL_W * 0.56;
-      buf.fillRoundedRect(sx + 4, barTop + 6, stacW, barH - 6, 4, barColor);
-      // Explicit cut gap cue
-      buf.fillRect(sx + 4 + stacW + 2, GRID_Y + 10, STEP_CELL_W - stacW - 10, STEP_CELL_H - 20, MORSE_THEME.stepStaccatoGap);
-      buf.fillCircle(sx + 4 + stacW * 0.5, GRID_Y + 11, 2.5, MORSE_THEME.accentAmber);
-    } else {
-      // Active or continuously tied bar
-      const leftPad = hasTieFromPrev ? 0 : 4;
-      const rightPad = hasTieToNext ? 0 : 4;
-      const drawX = sx + leftPad;
-      const drawW = STEP_CELL_W - leftPad - rightPad;
-      buf.fillRoundedRect(drawX, barTop, drawW, barH, hasTieToNext || hasTieFromPrev ? 2 : 4, barColor);
+      const mode = state.getStepMode(absIdx);     // 0=OFF, 1=ON, 2=ACCENT
+      const tie = state.getStepTie(absIdx);       // 0/1
+      const stac = state.getStepStaccato(absIdx); // 0/1
 
-      // Draw unbroken continuous tie bridge spanning the gap to step i+1!
-      if (hasTieToNext) {
-        const nextAccent = state.getStepMode(i + 1) === 2;
-        const nextTop = nextAccent ? GRID_Y + 6 : GRID_Y + 16;
-        const bridgeTop = barTop > nextTop ? barTop : nextTop;
-        const bridgeH = GRID_Y + STEP_CELL_H - 6 - bridgeTop;
-        buf.fillRect(
-          sx + STEP_CELL_W - 2,
-          bridgeTop,
-          STEP_GAP + 4,
-          bridgeH,
-          bypassed ? MORSE_THEME.textMutedOnDark : MORSE_THEME.stepTieBridge
-        );
-        // Subtle inner tie beam stripe
-        buf.drawLine(
-          sx + STEP_CELL_W * 0.5,
-          bridgeTop + bridgeH * 0.5,
-          sx + STEP_CELL_W + STEP_GAP + STEP_CELL_W * 0.5,
-          bridgeTop + bridgeH * 0.5,
-          2.0,
-          MORSE_THEME.textOnDark
+      const padBg = mode === 0 ? COLOR_STEP_OFF : COLOR_STEP_ON;
+      const padBorder = isPlayhead
+        ? COLOR_PLAYHEAD_GLOW
+        : mode === 2
+        ? COLOR_AMBER
+        : mode === 1
+        ? COLOR_STEP_ON_FILL
+        : COLOR_STEP_OFF_BORDER;
+
+      cmd.fillRoundedRect(sx, GRID_Y, GRID_STEP_W, GRID_STEP_H, 5, padBg);
+      cmd.strokeRoundedRect(sx, GRID_Y, GRID_STEP_W, GRID_STEP_H, 5, isPlayhead ? 2.0 : 1.0, padBorder);
+
+      // Step number (highlight quarter-note beat boundaries 1, 5, 9, 13...)
+      const isBeat = (absIdx % 4) === 0;
+      cmd.drawText(
+        `${absIdx + 1}`,
+        sx + GRID_STEP_W * 0.5,
+        GRID_Y + 15,
+        9,
+        isPlayhead ? COLOR_PLAYHEAD_GLOW : isBeat ? COLOR_TEXT_PRIMARY : COLOR_TEXT_MUTED,
+        TEXT_ALIGN_CENTER,
+        isBeat ? 1 : 0
+      );
+
+      // Level / amplitude bar inside pad
+      if (mode > 0) {
+        const barH = mode === 2 ? 44 : 29;
+        const barY = GRID_Y + 69 - barH;
+        const barColor = mode === 2 ? COLOR_STEP_ACCENT_FILL : COLOR_STEP_ON_FILL;
+        cmd.fillRoundedRect(sx + 6, barY, GRID_STEP_W - 12, barH, 3, barColor);
+      } else {
+        cmd.fillRoundedRect(sx + 10, GRID_Y + 46, GRID_STEP_W - 20, 4, 2, COLOR_STEP_OFF_BORDER);
+      }
+
+      // Staccato pill indicator at bottom of pad
+      cmd.fillRoundedRect(sx + 4, GRID_Y + GRID_STEP_H - 20, GRID_STEP_W - 8, 15, 3,
+        stac !== 0 ? 0x3b151eff : COLOR_PANEL_ALT);
+      cmd.drawText(
+        stac !== 0 ? 'STAC' : mode === 2 ? 'ACC' : mode === 1 ? 'ON' : '---',
+        sx + GRID_STEP_W * 0.5,
+        GRID_Y + GRID_STEP_H - 9,
+        8,
+        stac !== 0 ? COLOR_ROSE : mode === 2 ? COLOR_AMBER : mode === 1 ? COLOR_TEXT_SECONDARY : COLOR_TEXT_MUTED,
+        TEXT_ALIGN_CENTER,
+        stac !== 0 ? 1 : 0
+      );
+
+      // Tie bridge bar connecting to next step
+      if (tie !== 0 && vis < VISIBLE_STEPS - 1 && absIdx + 1 < activeLen) {
+        cmd.fillRoundedRect(
+          sx + GRID_STEP_W - 2,
+          GRID_Y + 38,
+          GRID_STEP_GAP + 4,
+          14,
+          3,
+          COLOR_EMERALD
         );
       }
     }
-  }
 
-  // Third pass: playhead highlight & step indices
-  for (let i = 0; i < STEP_COUNT; i++) {
-    const sx = getStepX(i);
-    const inLength = i < activeLen;
-    const isPlayhead = i === state.playheadStep && inLength;
-
-    if (isPlayhead) {
-      buf.strokeRoundedRect(sx - 1, GRID_Y - 1, STEP_CELL_W + 2, STEP_CELL_H + 2, 6, 2.2, MORSE_THEME.playheadRing);
-      buf.drawLine(sx + STEP_CELL_W * 0.5, GRID_Y - 6, sx + STEP_CELL_W * 0.5, GRID_Y + STEP_CELL_H + 4, 2.0, MORSE_THEME.playheadLine);
-    }
-
-    // Step number label (1..16)
-    buf.drawIntWithSuffix(
-      sx + STEP_CELL_W * 0.5,
-      GRID_Y + STEP_CELL_H + 5,
-      9,
-      TEXT_ALIGN_CENTER,
-      isPlayhead ? 1 : 0,
-      isPlayhead
-        ? MORSE_THEME.accentOrangeBright
-        : inLength
-          ? MORSE_THEME.textMutedOnDark
-          : MORSE_THEME.stepOutHatch,
-      i + 1,
-      0
+    // Sequencer footer: Cycle Progress + Live Envelope L/R Meter
+    cmd.drawProgressBar(
+      PROGRESS_BAR_X,
+      PROGRESS_BAR_Y,
+      PROGRESS_BAR_W,
+      PROGRESS_BAR_H,
+      state.cycleProgress,
+      4,
+      COLOR_PANEL_ALT,
+      state.selectedBank === 0 ? COLOR_AMBER : COLOR_CYAN
     );
+
+    cmd.drawText('ENV L/R', METER_X - 4, METER_Y + 11, 8, COLOR_TEXT_MUTED, TEXT_ALIGN_RIGHT, 1);
+    cmd.drawProgressBar(METER_X, METER_Y, METER_W, 5, state.envL, 2, COLOR_PANEL_ALT, COLOR_EMERALD);
+    cmd.drawProgressBar(METER_X, METER_Y + 8, METER_W, 5, state.envR, 2, COLOR_PANEL_ALT, COLOR_CYAN);
+
+    // Clear dirty flags after producing complete frame commands
+    state.dirty = 0;
+    state.dirtyRegion.clear();
   }
-
-  buf.popClip();
-
-  // 6. Footer Legend inside Sequencer Panel (shows visual key for all 6 grid states)
-  const legY = SEQ_PANEL_Y + SEQ_PANEL_H - 22;
-  buf.fillRoundedRect(34, legY + 1, 14, 10, 2, MORSE_THEME.stepMutedFill);
-  buf.strokeRoundedRect(34, legY + 1, 14, 10, 2, 1, MORSE_THEME.stepMutedBorder);
-  buf.drawText(54, legY + 1, 10, TEXT_ALIGN_LEFT, 0, MORSE_THEME.textMutedOnDark, 'MUTED');
-
-  buf.fillRoundedRect(118, legY + 1, 14, 10, 2, MORSE_THEME.stepActiveFill);
-  buf.drawText(138, legY + 1, 10, TEXT_ALIGN_LEFT, 0, MORSE_THEME.textMutedOnDark, 'ACTIVE');
-
-  buf.fillRoundedRect(208, legY + 1, 24, 10, 2, MORSE_THEME.stepTieBridge);
-  buf.drawLine(212, legY + 6, 228, legY + 6, 1.5, MORSE_THEME.textOnDark);
-  buf.drawText(238, legY + 1, 10, TEXT_ALIGN_LEFT, 0, MORSE_THEME.textMutedOnDark, 'TIED PHRASE');
-
-  buf.fillRoundedRect(346, legY + 1, 9, 10, 2, MORSE_THEME.stepStaccatoFill);
-  buf.fillRect(356, legY + 1, 6, 10, MORSE_THEME.stepStaccatoGap);
-  buf.drawText(368, legY + 1, 10, TEXT_ALIGN_LEFT, 0, MORSE_THEME.textMutedOnDark, 'STACCATO CUT');
-
-  buf.strokeRoundedRect(486, legY + 1, 14, 10, 2, 1.5, MORSE_THEME.playheadRing);
-  buf.drawText(506, legY + 1, 10, TEXT_ALIGN_LEFT, 0, MORSE_THEME.textMutedOnDark, 'PLAYHEAD');
-
-  buf.fillRoundedRect(596, legY + 1, 14, 10, 2, MORSE_THEME.stepOutFill);
-  buf.drawLine(597, legY + 10, 609, legY + 2, 1.0, MORSE_THEME.stepOutHatch);
-  buf.drawText(616, legY + 1, 10, TEXT_ALIGN_LEFT, 0, MORSE_THEME.textMutedOnDark, 'OUT OF LENGTH');
 }

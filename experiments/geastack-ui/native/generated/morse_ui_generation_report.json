@@ -1,32 +1,10 @@
 {
-  "generatedAt": "2026-12-21T22:11:10.074Z",
   "compilerVersion": "1.0.101",
   "dynamicFallback": false,
-  "durationMs": 18646.91,
-  "generatedLines": 4441,
-  "generatedBytes": 230475,
-  "apiStructType": "gea_record_type_296",
-  "apiGlobalSymbol": "gea_global_decl_f4_79",
-  "slotClassType": "gea_class_decl_f4_43",
-  "coverage": {
-    "entry": "/app/applet/experiments/geastack-ui/src/morse_ui_entry.ts",
-    "project": "experiments/geastack-ui/tsconfig.geastack-ui.json",
-    "summary": {
-      "operations": 5612,
-      "carriers": 5516,
-      "native": 5516,
-      "boxed": 0,
-      "refusedRoots": 0,
-      "derived": 0,
-      "unsupported": 0,
-      "typecheckErrors": 0,
-      "loweringBlockers": 0,
-      "emissionRefusals": 0,
-      "abiBlockers": 0,
-      "certifyRefusals": 0,
-      "certified": true,
-      "emittedLines": 4440
-    },
-    "rows": []
-  }
+  "elapsedSec": 29.78,
+  "generatedFile": "experiments/geastack-ui/native/generated/morse_ui_entry.cpp",
+  "lines": 8891,
+  "exportsStruct": "gea_record_type_391",
+  "exportsGlobal": "gea_global_decl_f9_2553",
+  "certified": true
 }

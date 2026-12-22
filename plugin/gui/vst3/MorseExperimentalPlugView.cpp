@@ -1,9 +1,11 @@
-#if defined(MORSE_HAS_VST3_SDK) && defined(MORSE_ENABLE_EXPERIMENTAL_GUI)
+#if defined(MORSE_HAS_VST3_SDK) && \
+    (defined(MORSE_GUI_BACKEND_OFFSCREEN) || defined(MORSE_ENABLE_EXPERIMENTAL_GUI))
 
 #include "MorseExperimentalPlugView.h"
 
 #include "MorseController.h"
 #include "MorseParameterDefinitions.h"
+#include "MorseUiEventDispatcher.h"
 
 #include <algorithm>
 #include <cmath>
@@ -92,12 +94,19 @@ Steinberg::tresult PLUGIN_API MorseExperimentalPlugView::attached(void* parent,
   const int physH = std::max(1, static_cast<int>(std::lround(logicalHeight_ * dpiScale_)));
   framebuffer_.resize(physW, physH);
 
-  syncParametersFromController();
+  if (controller_) {
+    controller_->registerEditorObserver(this);
+    syncParametersFromController();
+    controller_->requestFullSyncFromProcessor();
+  }
   renderOffscreenFrame();
   return Steinberg::kResultOk;
 }
 
 Steinberg::tresult PLUGIN_API MorseExperimentalPlugView::removed() {
+  if (controller_) {
+    controller_->unregisterEditorObserver(this);
+  }
   attached_ = false;
   parentWindow_ = nullptr;
   ui_.reset();
@@ -111,10 +120,9 @@ Steinberg::tresult PLUGIN_API MorseExperimentalPlugView::removed() {
 
 Steinberg::tresult PLUGIN_API MorseExperimentalPlugView::onWheel(float distance) {
   if (!attached_ || !ui_) return Steinberg::kResultFalse;
-  // Default wheel adjusts Depth knob cleanly when pointer coordinates aren't supplied by host
   const bool handled = ui_->wheel(357.0, 146.0, -static_cast<double>(distance));
   if (handled) {
-    pushUiEditToController();
+    dispatchOutgoingUiEvents();
     renderOffscreenFrame();
     return Steinberg::kResultTrue;
   }
@@ -193,19 +201,25 @@ Steinberg::tresult PLUGIN_API MorseExperimentalPlugView::setContentScaleFactor(S
   return Steinberg::kResultOk;
 }
 
+void MorseExperimentalPlugView::onControllerParamChanged(uint32_t paramId, double normalizedValue) {
+  if (!attached_ || !ui_ || dispatchingEvents_) return;
+  MorseUiEventDispatcher::syncSingleParamToUi(*ui_, paramId, normalizedValue);
+}
+
+void MorseExperimentalPlugView::onControllerFullStateSynced() {
+  if (!attached_ || !ui_ || !controller_) return;
+  MorseUiEventDispatcher::syncFullControllerToUi(*controller_, *ui_, true);
+}
+
+void MorseExperimentalPlugView::onControllerTelemetryUpdated(
+    const morse_plugin::MorsePluginTelemetry& tel) {
+  if (!attached_ || !ui_) return;
+  MorseUiEventDispatcher::syncTelemetryToUi(*ui_, tel);
+}
+
 void MorseExperimentalPlugView::syncParametersFromController() {
   if (!controller_ || !ui_) return;
-  auto plainOf = [&](uint32_t pid) {
-    return morse_plugin::normalizedToPlain(
-        pid, controller_->getParamNormalized(static_cast<Steinberg::Vst::ParamID>(pid)));
-  };
-  ui_->setBpm(plainOf(morse_plugin::kParamBpm));
-  ui_->setKnob(0, plainOf(morse_plugin::kParamDepth));
-  ui_->setKnob(1, plainOf(morse_plugin::kParamGate));
-  ui_->setKnob(2, plainOf(morse_plugin::kParamMix));
-  ui_->setKnob(3, plainOf(morse_plugin::kParamSwing));
-  ui_->setBank(plainOf(morse_plugin::kParamPattern) >= 0.5 ? 1 : 0);
-  ui_->setBypass(plainOf(morse_plugin::kParamBypass) >= 0.5);
+  MorseUiEventDispatcher::syncFullControllerToUi(*controller_, *ui_, true);
 }
 
 void MorseExperimentalPlugView::renderOffscreenFrame() {
@@ -222,7 +236,7 @@ bool MorseExperimentalPlugView::dispatchPointerDown(double logicalX, double logi
   if (!attached_ || !ui_) return false;
   const bool handled = ui_->pointerDown(logicalX, logicalY, button);
   if (handled) {
-    pushUiEditToController();
+    dispatchOutgoingUiEvents();
     renderOffscreenFrame();
   }
   return handled;
@@ -232,7 +246,7 @@ bool MorseExperimentalPlugView::dispatchPointerMove(double logicalX, double logi
   if (!attached_ || !ui_) return false;
   const bool handled = ui_->pointerMove(logicalX, logicalY);
   if (handled) {
-    pushUiEditToController();
+    dispatchOutgoingUiEvents();
     renderOffscreenFrame();
   }
   return handled;
@@ -241,38 +255,16 @@ bool MorseExperimentalPlugView::dispatchPointerMove(double logicalX, double logi
 bool MorseExperimentalPlugView::dispatchPointerUp() {
   if (!attached_ || !ui_) return false;
   const bool handled = ui_->pointerUp();
+  dispatchOutgoingUiEvents();
   if (handled) renderOffscreenFrame();
   return handled;
 }
 
-void MorseExperimentalPlugView::pushUiEditToController() {
+void MorseExperimentalPlugView::dispatchOutgoingUiEvents() {
   if (!controller_ || !ui_) return;
-  const int changed = ui_->lastChangedParam();
-  const double val = ui_->lastChangedValue();
-  uint32_t pid = morse_plugin::kParamDepth;
-  double plain = val;
-  if (changed == 0) {
-    pid = morse_plugin::kParamDepth;
-  } else if (changed == 1) {
-    pid = morse_plugin::kParamGate;
-  } else if (changed == 2) {
-    pid = morse_plugin::kParamMix;
-  } else if (changed == 3) {
-    pid = morse_plugin::kParamSwing;
-  } else if (changed == 10) {
-    pid = morse_plugin::kParamChain;
-  } else if (changed == 11) {
-    pid = morse_plugin::kParamBypass;
-  } else {
-    return;
-  }
-
-  const auto vstId = static_cast<Steinberg::Vst::ParamID>(pid);
-  const double norm = morse_plugin::plainToNormalized(pid, plain);
-  controller_->beginEdit(vstId);
-  controller_->setParamNormalized(vstId, norm);
-  controller_->performEdit(vstId, norm);
-  controller_->endEdit(vstId);
+  dispatchingEvents_ = true;
+  MorseUiEventDispatcher::dispatchEvents(*controller_, *ui_);
+  dispatchingEvents_ = false;
 }
 
 } // namespace morse_vst3

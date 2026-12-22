@@ -1,38 +1,91 @@
-#pragma once
+#ifndef MORSE_EXP_UI_BRIDGE_H
+#define MORSE_EXP_UI_BRIDGE_H
 
 #include <cstdint>
-#include <memory>
 
 namespace morse_exp_ui {
 
-constexpr int kMaxCommands = 1024;
-constexpr int kCmdStride = 8;
-constexpr int kMaxTextChars = 4096;
+static constexpr int32_t kBaseWidth = 900;
+static constexpr int32_t kBaseHeight = 420;
+static constexpr int32_t kMaxCommands = 1024;
+static constexpr int32_t kMaxTextArena = 8192;
+static constexpr int32_t kMaxUiEvents = 128;
 
-constexpr int kCmdFillRect = 1;
-constexpr int kCmdStrokeRect = 2;
-constexpr int kCmdFillRRect = 3;
-constexpr int kCmdStrokeRRect = 4;
-constexpr int kCmdDrawLine = 5;
-constexpr int kCmdFillCircle = 6;
-constexpr int kCmdDrawArc = 7;
-constexpr int kCmdDrawText = 8;
-constexpr int kCmdPushClip = 9;
-constexpr int kCmdPopClip = 10;
-
-constexpr int kTextAlignLeft = 0;
-constexpr int kTextAlignCenter = 1;
-constexpr int kTextAlignRight = 2;
-
-struct CommandSnapshot {
-  int count = 0;
-  int textLen = 0;
-  int32_t opcodes[kMaxCommands]{};
-  uint32_t colors[kMaxCommands]{};
-  double params[kMaxCommands * kCmdStride]{};
-  char textArena[kMaxTextChars]{};
+// RenderCommand opcodes (match RenderCommandBuffer.ts)
+enum RenderOpcode : int32_t {
+  kCmdClear = 1,
+  kCmdFillRect = 2,
+  kCmdStrokeRect = 3,
+  kCmdFillRoundedRect = 4,
+  kCmdStrokeRoundedRect = 5,
+  kCmdFillCircle = 6,
+  kCmdStrokeCircle = 7,
+  kCmdDrawArc = 8,
+  kCmdDrawLine = 9,
+  kCmdDrawText = 10,
+  kCmdDrawProgressBar = 11,
 };
 
+// Consumable UI Event types (match UiEvents.ts)
+enum UiEventType : int32_t {
+  kUiEventNone = 0,
+  kUiEventBeginParamEdit = 1,
+  kUiEventChangeParam = 2,
+  kUiEventEndParamEdit = 3,
+  kUiEventSetParamInstant = 4,
+  kUiEventStepEdit = 5,
+  kUiEventSelectBank = 6,
+  kUiEventSelectPreset = 7,
+};
+
+struct RenderCommand {
+  int32_t opcode = 0;
+  double x = 0.0;
+  double y = 0.0;
+  double w = 0.0;
+  double h = 0.0;
+  double p0 = 0.0;
+  double p1 = 0.0;
+  uint32_t color = 0;
+  uint32_t color2 = 0;
+  int32_t textOffset = 0;
+  int32_t textLength = 0;
+};
+
+struct CommandSnapshot {
+  int32_t count = 0;
+  int32_t textArenaUsed = 0;
+  RenderCommand commands[kMaxCommands]{};
+  char textArena[kMaxTextArena]{};
+};
+
+struct UiEvent {
+  int32_t type = kUiEventNone;
+  int32_t idA = 0;
+  int32_t idB = 0;
+  int32_t idC = 0;
+  double valA = 0.0;
+  double valB = 0.0;
+};
+
+struct DirtyRect {
+  bool dirty = false;
+  bool full = false;
+  double x = 0.0;
+  double y = 0.0;
+  double w = 0.0;
+  double h = 0.0;
+};
+
+/**
+ * Multi-instance C++ wrapper around GeaStack-compiled canonical TS MORSE UI.
+ *
+ * Threading invariant:
+ *   All calls into `MorseMiniUiInstance` run strictly on the host UI/message
+ *   thread (serialized internally across slots via a UI-only mutex that is
+ *   NEVER touched by the audio thread!). Audio DSP (`MorsePluginEngine`) and
+ *   UI (`MorseMiniUiInstance`) share ZERO GeaStack `gea::Ref` objects.
+ */
 class MorseMiniUiInstance {
 public:
   MorseMiniUiInstance();
@@ -41,44 +94,64 @@ public:
   MorseMiniUiInstance(const MorseMiniUiInstance&) = delete;
   MorseMiniUiInstance& operator=(const MorseMiniUiInstance&) = delete;
 
-  int baseWidth() const noexcept;
-  int baseHeight() const noexcept;
+  bool isValid() const noexcept { return slot_ >= 0; }
 
-  // Generates render commands via GeaStack-compiled canonical TS into caller-owned snapshot (0 allocs).
-  int renderFrame(CommandSnapshot& out) noexcept;
+  // User pointer / wheel gestures -> mutate local state & enqueue consumable UiEvents
+  void pointerDown(double x, double y, int32_t modifiers = 0);
+  void pointerMove(double x, double y);
+  void pointerUp();
+  void cancelInteraction();
+  void wheel(double x, double y, double deltaY);
 
-  // Pointer & wheel interactions (logical 900x420 coordinates)
-  bool pointerDown(double x, double y, int button = 0) noexcept;
-  bool pointerMove(double x, double y) noexcept;
-  bool pointerUp() noexcept;
-  bool wheel(double x, double y, double deltaY) noexcept;
+  // Silent Host -> GUI synchronization (NEVER emits outgoing UI events!)
+  void setHostParameter(int32_t vst3ParamId, double normalizedValue);
+  void setKnob(int32_t knobIdx, double normalizedValue);
+  void syncStep(
+      int32_t bank,
+      int32_t channel,
+      int32_t stepIdx,
+      uint8_t enabled,
+      uint8_t tieToNext,
+      uint8_t ratchet,
+      double level,
+      double gateOverride);
+  void setPlayhead(int32_t step);
+  void updateTelemetry(
+      int32_t stepIndex,
+      double stepPhase,
+      double cycleProgress,
+      int32_t playingBank,
+      int32_t pendingBank,
+      bool hostSyncActive,
+      bool isPlaying,
+      double effectiveBpm,
+      double envL,
+      double envR);
 
-  // Parameter & state sync API
-  void setBpm(double bpm) noexcept;
-  void setDivision(int divIdx) noexcept;
-  int getDivision() const noexcept;
-  void setKnob(int idx, double normalizedValue) noexcept;
-  double getKnob(int idx) const noexcept;
-  void setBank(int bank) noexcept;
-  int getBank() const noexcept;
-  void setBypass(bool bypassed) noexcept;
-  bool getBypass() const noexcept;
-  void setPlayhead(int step) noexcept;
-  void setActiveLength(int len) noexcept;
-  int getActiveLength() const noexcept;
-  int getStepMode(int idx) const noexcept;
-  int getStepTie(int idx) const noexcept;
-  int getStepStaccato(int idx) const noexcept;
-  void setStepState(int idx, int mode, int tie, int staccato) noexcept;
+  // Dirty-region queries & rendering
+  bool isDirty() const;
+  DirtyRect dirtyRect() const;
+  int32_t renderFrame(CommandSnapshot& outSnapshot);
 
-  bool isDirty() const noexcept;
-  int revision() const noexcept;
-  int lastChangedParam() const noexcept;
-  double lastChangedValue() const noexcept;
+  // Drain & clear consumable outgoing UI events (returns number written to `outEvents`)
+  int32_t drainEvents(UiEvent* outEvents, int32_t maxEvents);
+
+  // Inspection getters (for tests & bindings)
+  double getKnob(int32_t knobIdx) const;
+  int32_t getBank() const;
+  int32_t getChain() const;
+  int32_t getDivision() const;
+  int32_t getLength() const;
+  int32_t getBypass() const;
+  int32_t getPreset() const;
+  int32_t getStepMode(int32_t stepIdx) const;
+  int32_t getStepTie(int32_t stepIdx) const;
+  int32_t getStepStaccato(int32_t stepIdx) const;
 
 private:
-  struct Impl;
-  std::unique_ptr<Impl> impl_;
+  int32_t slot_ = -1;
 };
 
 } // namespace morse_exp_ui
+
+#endif /* MORSE_EXP_UI_BRIDGE_H */

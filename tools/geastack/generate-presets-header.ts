@@ -110,9 +110,11 @@ ${formatStepArray(p.patterns.B.R, '      ')}
   }${comma}`;
 }
 
+const rawPresetsSource = fs.readFileSync(SRC_PRESETS_FILE, 'utf8');
+const normalizedPresetsSource = rawPresetsSource.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
 const sourceHash = crypto
   .createHash('sha256')
-  .update(fs.readFileSync(SRC_PRESETS_FILE))
+  .update(normalizedPresetsSource, 'utf8')
   .digest('hex');
 
 const header = `/* AUTO-GENERATED FILE — DO NOT EDIT MANUALLY.
@@ -173,7 +175,7 @@ ${FACTORY_PRESETS.map((p, idx) => renderPreset(p, idx, FACTORY_PRESETS.length)).
 } // namespace morse_plugin
 
 #endif /* MORSE_FACTORY_PRESETS_H */
-`;
+`.replace(/\r\n/g, '\n');
 
 const checkOnly = process.argv.includes('--check');
 if (checkOnly) {
@@ -181,8 +183,9 @@ if (checkOnly) {
     console.error(`[presets:gen] Missing ${path.relative(ROOT, OUT_FILE)}. Run generator first.`);
     process.exit(1);
   }
-  const existing = fs.readFileSync(OUT_FILE, 'utf8');
-  if (existing !== header) {
+  const existingRaw = fs.readFileSync(OUT_FILE, 'utf8');
+  const existingNorm = existingRaw.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  if (existingNorm !== header) {
     console.error(
       `[presets:gen] Drift detected in ${path.relative(ROOT, OUT_FILE)} vs src/presets/factoryPresets.ts!`
     );

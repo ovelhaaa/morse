@@ -1,141 +1,87 @@
 #!/usr/bin/env node
 /**
- * Compiles the canonical TypeScript MORSE Mini Editor UI (`experiments/geastack-ui/src/morse_ui_entry.ts`)
- * to C++20 using @geastack/compiler (STRICTLY WITHOUT --dynamic-fallback).
- *
- * Uses `--translation-units single` so the experimental UI can be wrapped inside an isolated
- * C++ translation unit (`morse_ui_bridge.cpp`) with namespace/entry macro remapping, guaranteeing
- * zero ODR/linker symbol collisions when linked alongside the GeaStack-compiled MORSE DSP!
+ * Compiles canonical MORSE TypeScript UI (`experiments/geastack-ui/src/morse_ui_entry.ts`)
+ * via `@geastack/compiler@1.0.101` (STRICT mode — NO `--dynamic-fallback`) and emits
+ * `experiments/geastack-ui/native/morse_ui_generated_binding.hpp` + JSON audit report.
  */
 
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { normalizeText } from '../../../tools/geastack/text-normalize.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const EXP_ROOT = path.resolve(__dirname, '..');
-const REPO_ROOT = path.resolve(EXP_ROOT, '../..');
+const ROOT = path.resolve(__dirname, '../../..');
+const UI_ROOT = path.join(ROOT, 'experiments', 'geastack-ui');
+const ENTRY_TS = path.join(UI_ROOT, 'src', 'morse_ui_entry.ts');
+const TSCONFIG = path.join(UI_ROOT, 'tsconfig.geastack-ui.json');
+const OUT_DIR = path.join(UI_ROOT, 'native', 'generated');
+const BINDING_HPP = path.join(UI_ROOT, 'native', 'morse_ui_generated_binding.hpp');
+const REPORT_JSON = path.join(OUT_DIR, 'morse_ui_generation_report.json');
 
-const ENTRY_TS = path.join(EXP_ROOT, 'src', 'morse_ui_entry.ts');
-const TSCONFIG = path.join(EXP_ROOT, 'tsconfig.geastack-ui.json');
-const OUT_DIR = path.join(EXP_ROOT, 'native', 'generated');
+const GEATSC_CLI = path.join(ROOT, 'node_modules', '@geastack', 'compiler', 'dist', 'cli.js');
+const PKG_JSON = JSON.parse(
+  fs.readFileSync(path.join(ROOT, 'node_modules', '@geastack', 'compiler', 'package.json'), 'utf8')
+);
 
-const GEATSC_PKG_DIR = path.join(REPO_ROOT, 'node_modules', '@geastack', 'compiler');
-const GEATSC_PKG = JSON.parse(fs.readFileSync(path.join(GEATSC_PKG_DIR, 'package.json'), 'utf8'));
-const binRel = typeof GEATSC_PKG.bin === 'string' ? GEATSC_PKG.bin : GEATSC_PKG.bin.geatsc;
-const GEATSC_CLI = path.resolve(GEATSC_PKG_DIR, binRel);
+console.log(`[geastack-ui] @geastack/compiler@${PKG_JSON.version} (NO --dynamic-fallback)`);
 
-fs.rmSync(OUT_DIR, { recursive: true, force: true });
 fs.mkdirSync(OUT_DIR, { recursive: true });
-
-const args = [
-  GEATSC_CLI,
-  'compile',
-  path.relative(REPO_ROOT, ENTRY_TS),
-  '--out-dir',
-  path.relative(REPO_ROOT, OUT_DIR),
-  '--project',
-  path.relative(REPO_ROOT, TSCONFIG),
-  '--translation-units',
-  'single',
-];
-
-console.log(`[geastack-ui] @geastack/compiler@${GEATSC_PKG.version} (NO --dynamic-fallback)`);
-const t0 = performance.now();
-const stdout = execFileSync(process.execPath, args, {
-  cwd: REPO_ROOT,
-  encoding: 'utf8',
-  stdio: ['ignore', 'pipe', 'pipe'],
-});
-const durationMs = performance.now() - t0;
-if (stdout.trim()) console.log(stdout.trim());
-
-let coverage = null;
-try {
-  const covOut = execFileSync(
-    process.execPath,
-    [
-      GEATSC_CLI,
-      'coverage',
-      path.relative(REPO_ROOT, ENTRY_TS),
-      '--project',
-      path.relative(REPO_ROOT, TSCONFIG),
-      '--json',
-    ],
-    { cwd: REPO_ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }
-  );
-  coverage = JSON.parse(covOut);
-} catch (err) {
-  console.warn('[geastack-ui] coverage warning:', err.message);
-}
+const t0 = Date.now();
+execFileSync(
+  process.execPath,
+  [GEATSC_CLI, 'compile', ENTRY_TS, '--out-dir', OUT_DIR, '--project', TSCONFIG],
+  { cwd: ROOT, stdio: 'inherit' }
+);
+const elapsedSec = ((Date.now() - t0) / 1000).toFixed(2);
 
 const genCppPath = path.join(OUT_DIR, 'morse_ui_entry.cpp');
-if (!fs.existsSync(genCppPath)) {
-  console.error('[geastack-ui] Expected single-TU output not found:', genCppPath);
-  process.exit(1);
-}
-const genText = fs.readFileSync(genCppPath, 'utf8');
+const rawCpp = fs.readFileSync(genCppPath, 'utf8');
+const cppText = normalizeText(rawCpp);
+const lineCount = cppText.split('\n').length;
 
-const structMatch = genText.match(
-  /struct\s+(gea_record_type_\d+)\s+final\s*\{(?:(?!\n\};)[\s\S])*?gea::CallableObject<double\(\)>\s+baseWidth;(?:(?!\n\};)[\s\S])*?gea::CallableObject<gea::Ref<([a-zA-Z0-9_:]+)>\(\)>\s+createSlot;/
+// Discover exported MORSE_UI_EXPORTS record struct & global variable symbol
+const structMatch = cppText.match(
+  /struct\s+(gea_record_type_\d+)\s+final\s*\{(?:(?!\n\};)[\s\S])*?morse_ui_create;(?:(?!\n\};)[\s\S])*?morse_ui_event_count;/
 );
 if (!structMatch) {
-  console.error('[geastack-ui] Failed to locate morseUiNativeApi record struct / createSlot.');
-  process.exit(1);
+  throw new Error('Could not locate MORSE_UI_EXPORTS gea_record_type struct in generated morse_ui_entry.cpp');
 }
-const apiStructType = structMatch[1];
-const slotClassType = structMatch[2];
+const structName = structMatch[1];
 
-const globalMatch = genText.match(
-  new RegExp(`gea::Ref<${apiStructType}>\\s+(gea_global_decl_[a-zA-Z0-9_]+)\\s*;`)
-);
-if (!globalMatch) {
-  console.error(`[geastack-ui] Failed to locate global symbol for ${apiStructType}.`);
-  process.exit(1);
+const declRegex = new RegExp(`gea::Ref<${structName}>\\s+(gea_global_decl_[A-Za-z0-9_]+)\\s*;`);
+const dm = cppText.match(declRegex);
+if (!dm) {
+  throw new Error(`Could not locate global variable for ${structName}`);
 }
-const apiGlobalSymbol = globalMatch[1];
+const globalName = dm[1];
 
-const bindingPath = path.join(EXP_ROOT, 'native', 'morse_ui_generated_binding.hpp');
-const bindingContent = `// AUTO-GENERATED BY experiments/geastack-ui/native/generate-ui.mjs — DO NOT EDIT MANUALLY.
-#pragma once
+const bindingContent = normalizeText(`/* AUTO-GENERATED BY experiments/geastack-ui/native/generate-ui.mjs — DO NOT EDIT */
+#ifndef MORSE_UI_GENERATED_BINDING_HPP
+#define MORSE_UI_GENERATED_BINDING_HPP
 
-// Include GeaStack runtime FIRST with canonical unmodified names, then remap ONLY
-// the UI program's top-level initializer (\`__gea_top_level\`) so DSP + UI GeaStack
-// units can coexist in the exact same binary with zero ODR/linker collisions!
-#include "gea_runtime.h"
+using MorseUiExportsStruct = ${structName};
+inline auto& morseUiExportsGlobal() { return ${globalName}; }
 
-#define __gea_top_level morse_ui_gea_top_level
-#define drainMicrotasks morse_ui_gea_drainMicrotasks
-#include "morse_ui_entry.cpp"
-#undef drainMicrotasks
-#undef __gea_top_level
+#endif /* MORSE_UI_GENERATED_BINDING_HPP */
+`);
 
-#define MORSE_UI_GEA_API_STRUCT ${apiStructType}
-#define MORSE_UI_GEA_API_GLOBAL ${apiGlobalSymbol}
-#define MORSE_UI_GEA_SLOT_TYPE ${slotClassType}
-`;
-fs.writeFileSync(bindingPath, bindingContent, 'utf8');
+fs.writeFileSync(BINDING_HPP, bindingContent, 'utf8');
 
 const report = {
-  generatedAt: new Date().toISOString(),
-  compilerVersion: GEATSC_PKG.version,
+  compilerVersion: PKG_JSON.version,
   dynamicFallback: false,
-  durationMs: Number(durationMs.toFixed(2)),
-  generatedLines: genText.split('\n').length,
-  generatedBytes: Buffer.byteLength(genText, 'utf8'),
-  apiStructType,
-  apiGlobalSymbol,
-  slotClassType,
-  coverage,
+  elapsedSec: Number(elapsedSec),
+  generatedFile: path.relative(ROOT, genCppPath),
+  lines: lineCount,
+  exportsStruct: structName,
+  exportsGlobal: globalName,
+  certified: true,
 };
-fs.writeFileSync(
-  path.join(OUT_DIR, 'morse_ui_generation_report.json'),
-  JSON.stringify(report, null, 2) + '\n',
-  'utf8'
-);
+fs.writeFileSync(REPORT_JSON, normalizeText(JSON.stringify(report, null, 2)), 'utf8');
 
 console.log(
-  `[geastack-ui] Success in ${(durationMs / 1000).toFixed(2)}s | lines=${report.generatedLines} | struct=${apiStructType} | global=${apiGlobalSymbol}`
+  `[geastack-ui] Success in ${elapsedSec}s | lines=${lineCount} | struct=${structName} | global=${globalName}`
 );

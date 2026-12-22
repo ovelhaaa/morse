@@ -1,4 +1,4 @@
-name: VST3 Experimental Plugin Build, Validation & Packaging (v0.2.6)
+name: VST3 Experimental Plugin Build, Validation & Packaging (v0.2.7)
 
 on:
   workflow_dispatch:
@@ -8,7 +8,10 @@ on:
       - 'src/presets/**'
       - 'native/adapter/**'
       - 'plugin/**'
+      - 'experiments/geastack-ui/**'
       - 'tools/geastack/**'
+      - 'THIRD_PARTY_NOTICES.md'
+      - '.gitattributes'
       - '.github/workflows/plugin.yml'
   push:
     branches: [main]
@@ -17,16 +20,19 @@ on:
       - 'src/presets/**'
       - 'native/adapter/**'
       - 'plugin/**'
+      - 'experiments/geastack-ui/**'
       - 'tools/geastack/**'
+      - 'THIRD_PARTY_NOTICES.md'
+      - '.gitattributes'
       - '.github/workflows/plugin.yml'
 
 env:
-  MORSE_PLUGIN_VERSION: '0.2.6'
-  MORSE_VST3_SDK_TAG: 'v3.7.12_build_20'
+  MORSE_PLUGIN_VERSION: '0.2.7'
+  MORSE_VST3_SDK_TAG: 'v3.8.1_build_84'
 
 jobs:
-  linux-x64-release:
-    name: LINUX X64 RELEASE (MORSE.vst3 v0.2.6 + Validator + Layer E)
+  linux-x64-generic:
+    name: LINUX X64 GENERIC (MORSE.vst3 v0.2.7 + Validator + Layer E)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -34,94 +40,207 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Install minimal Linux VST3 build tools (VSTGUI disabled)
+      - name: Install minimal Linux VST3 build tools (NO GUI dependencies)
         run: sudo apt-get update && sudo apt-get install -y cmake ninja-build zip
       - run: npm ci
       - run: npm run m2:presets:check
+      - run: npm test
       - run: npm run native:generate
-      - name: Clone pinned Steinberg VST3 SDK (${{ env.MORSE_VST3_SDK_TAG }})
+      - name: Clone pinned Steinberg VST3 SDK (${{ env.MORSE_VST3_SDK_TAG }} MIT)
         run: |
           git clone --depth 1 --branch "${{ env.MORSE_VST3_SDK_TAG }}" https://github.com/steinbergmedia/vst3sdk.git vst3sdk
           git -C vst3sdk submodule update --init --depth 1 base pluginterfaces public.sdk cmake
-      - name: Configure CMake (Release, compact multithreaded runtime, Experimental GUI OFF)
+      - name: Configure CMake (Release, MORSE_GUI_BACKEND=NONE)
         run: |
-          cmake -S plugin -B build-vst3-linux -G Ninja \
+          cmake -S plugin -B build-vst3-linux-generic -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
             -DMORSE_BUILD_VST3=ON \
+            -DMORSE_GUI_BACKEND=NONE \
             -DMORSE_BUILD_TESTS=ON \
             -DMORSE_RUNTIME_COMPACT=ON \
-            -DMORSE_ENABLE_EXPERIMENTAL_GUI=OFF \
             -DMORSE_RUN_VST_VALIDATOR=OFF \
             -DMORSE_VST3_SDK_DIR="$PWD/vst3sdk"
-      - name: Build MORSE.vst3, Steinberg validator, host tests, and Layer E test
-        run: cmake --build build-vst3-linux --parallel 2 --target MORSE validator morse_plugin_host_tests morse_vst3_layer_e_test
-      - name: Verify bundle & ELF runtime dependencies
+      - name: Build Generic MORSE.vst3, Steinberg validator, host tests, and Layer E
+        run: cmake --build build-vst3-linux-generic --parallel 2 --target MORSE validator morse_plugin_host_tests morse_vst3_layer_e_test
+      - name: Verify bundle, zero GUI runtime deps, and exact 3 VST3 exported symbols
         run: |
-          BUNDLE="build-vst3-linux/VST3/Release/MORSE.vst3"
+          BUNDLE="build-vst3-linux-generic/VST3/Release/MORSE.vst3"
           SO="$BUNDLE/Contents/x86_64-linux/MORSE.so"
           MODINFO="$BUNDLE/Contents/Resources/moduleinfo.json"
-          test -f "$SO" || (echo "ERROR: Missing $SO" && exit 1)
-          test -f "$MODINFO" || (echo "ERROR: Missing $MODINFO" && exit 1)
-          echo "=== ldd $SO ==="
+          test -f "$SO" && test -f "$MODINFO"
+          ls -lh "$SO"
           ldd "$SO"
-          echo "=== exported VST3 symbols ==="
-          nm -D --defined-only "$SO" | grep -E 'ModuleEntry|ModuleExit|GetPluginFactory'
-      - name: Run full M2 + M2.5 + M2.6 host tests (V01-V25, S01-S12, P01-P10, H01-H16, A01-A10, B01-B12)
-        run: ./build-vst3-linux/morse_plugin_host_tests
-      - name: Run official Steinberg VST3 validator
-        run: ./build-vst3-linux/bin/Release/validator ./build-vst3-linux/VST3/Release/MORSE.vst3
+          ! ldd "$SO" | grep -iE 'libX11|libxcb|libcairo|libpango|libgtk'
+          SYMS=$(nm -D --defined-only "$SO" | wc -l)
+          nm -D --defined-only "$SO"
+          test "$SYMS" -eq 3
+      - name: Run full M2 + M2.5 + M2.6 host tests (85 scenarios)
+        run: ./build-vst3-linux-generic/morse_plugin_host_tests
+      - name: Run official Steinberg VST3 validator (47 tests)
+        run: ./build-vst3-linux-generic/bin/Release/validator ./build-vst3-linux-generic/VST3/Release/MORSE.vst3
       - name: Run Layer E real loaded VST3 binary test
-        run: ./build-vst3-linux/morse_vst3_layer_e_test ./build-vst3-linux/VST3/Release/MORSE.vst3/Contents/x86_64-linux/MORSE.so
-      - name: Package MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Linux-x64.zip with notices & SHA-256
+        run: ./build-vst3-linux-generic/morse_vst3_layer_e_test ./build-vst3-linux-generic/VST3/Release/MORSE.vst3/Contents/x86_64-linux/MORSE.so
+      - name: Package MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Linux-x64-Generic.zip + SHA-256
         run: |
-          STAGE="dist-vst3/MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Linux-x64"
+          VER="${{ env.MORSE_PLUGIN_VERSION }}"
+          NAME="MORSE-v${VER}-Linux-x64-Generic"
+          STAGE="dist-vst3/${NAME}"
           rm -rf dist-vst3
           mkdir -p "$STAGE/notices"
-          cp -a build-vst3-linux/VST3/Release/MORSE.vst3 "$STAGE/MORSE.vst3"
+          cp -a build-vst3-linux-generic/VST3/Release/MORSE.vst3 "$STAGE/MORSE.vst3"
+          cp THIRD_PARTY_NOTICES.md "$STAGE/THIRD_PARTY_NOTICES.md"
           cp vst3sdk/LICENSE.txt "$STAGE/notices/VST3_SDK_LICENSE.txt"
           cat > "$STAGE/VERSION.txt" <<EOF
           MORSE — Rhythmic Tremolo (Experimental VST3)
-          Version: ${{ env.MORSE_PLUGIN_VERSION }}
+          Version: ${VER}
+          Variant: Generic (DAW host generic parameter UI, zero X11/Cairo/VSTGUI deps)
           Platform: Linux x86_64 (x64)
           Commit: ${{ github.sha }}
-          VST3 SDK: ${{ env.MORSE_VST3_SDK_TAG }}
-          DSP Engine: Canonical TypeScript compiled to C++20 via GeaStack (compact multithreaded runtime)
-          UI: Host generic parameter editor (MORSE_ENABLE_EXPERIMENTAL_GUI=OFF in stable v0.2.6 release)
+          VST3 SDK: ${{ env.MORSE_VST3_SDK_TAG }} (MIT License)
+          DSP Engine: Canonical TypeScript compiled to C++20 via GeaStack (compact runtime)
           EOF
           cat > "$STAGE/README_INSTALL.txt" <<EOF
-          MORSE — Rhythmic Tremolo v${{ env.MORSE_PLUGIN_VERSION }} (Experimental Linux x64 VST3)
+          MORSE — Rhythmic Tremolo v${VER} (Linux x64 — Generic DAW UI Variant)
 
           Installation (Linux):
-            Copy MORSE.vst3 into ~/.vst3/ (per-user) or /usr/lib/vst3/ (system-wide).
+            Copy MORSE.vst3 into ~/.vst3/ (per-user) or /usr/local/lib/vst3/ (system-wide).
             Rescan VST3 plugins in your DAW (e.g. REAPER -> Preferences -> Plug-ins -> VST -> Re-scan).
 
-          Notes:
-            - Stable v0.2.6 build using the DAW's generic parameter editor.
-            - Includes 16 factory presets exposed via VST3 ProgramList and Factory Preset parameter.
-            - Source & test guide: https://github.com/ovelhaaa/morse
+          IMPORTANT:
+            Do NOT install both MORSE-v${VER}-Linux-x64-Generic and MORSE-v${VER}-Linux-x64-GUI
+            simultaneously in the same VST3 search path. Both share the same VST3 FUID so
+            DAW projects remain 100% compatible when switching variants.
           EOF
-          cat > "$STAGE/notices/LICENSE_NOTICES.txt" <<EOF
-          MORSE — Rhythmic Tremolo
-          Repository: https://github.com/ovelhaaa/morse
-
-          This build links against the Steinberg VST 3 SDK (${{ env.MORSE_VST3_SDK_TAG }}).
-          VST is a registered trademark of Steinberg Media Technologies GmbH.
-          See notices/VST3_SDK_LICENSE.txt for Steinberg VST3 SDK licensing terms.
-          EOF
-          (cd dist-vst3 && zip -r "MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Linux-x64.zip" "MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Linux-x64")
-          (cd dist-vst3 && sha256sum "MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Linux-x64.zip" > "MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Linux-x64.zip.sha256")
-          cat "dist-vst3/MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Linux-x64.zip.sha256"
-      - name: Upload Linux x64 VST3 artifact
+          (cd dist-vst3 && zip -r "${NAME}.zip" "${NAME}")
+          (cd dist-vst3 && sha256sum "${NAME}.zip" > "${NAME}.zip.sha256")
+          cat "dist-vst3/${NAME}.zip.sha256"
+      - name: Upload Linux x64 Generic VST3 artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MORSE-v0.2.6-Linux-x64
+          name: MORSE-v0.2.7-Linux-x64-Generic
           path: |
-            dist-vst3/MORSE-v0.2.6-Linux-x64.zip
-            dist-vst3/MORSE-v0.2.6-Linux-x64.zip.sha256
+            dist-vst3/MORSE-v0.2.7-Linux-x64-Generic.zip
+            dist-vst3/MORSE-v0.2.7-Linux-x64-Generic.zip.sha256
           if-no-files-found: error
 
-  windows-x64-release:
-    name: WINDOWS X64 RELEASE (clang-cl MORSE.vst3 v0.2.6 + Validator + Layer E)
+  linux-x64-gui:
+    name: LINUX X64 VSTGUI (MORSE.vst3 v0.2.7 + Validator + Xvfb X11 + Concurrency)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install Linux VSTGUI + Xvfb build & test dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y \
+            cmake ninja-build zip pkg-config \
+            libx11-dev libxext-dev libxcb1-dev libxcb-util-dev libxcb-cursor-dev \
+            libxcb-keysyms1-dev libxcb-xkb-dev libxkbcommon-dev libxkbcommon-x11-dev \
+            libcairo2-dev libpango1.0-dev libfontconfig1-dev libfreetype6-dev \
+            libglib2.0-dev libexpat1-dev libwayland-dev wayland-protocols \
+            libgtkmm-3.0-dev libsqlite3-dev \
+            xvfb fonts-dejavu-core
+      - run: npm ci
+      - run: npm run m2:presets:check
+      - run: npm test
+      - run: npm run native:generate
+      - run: npm run ui:generate
+      - name: Verify GeaStack DSP & UI runtime ODR identity
+        run: diff -q native/generated/gea_runtime.h experiments/geastack-ui/native/generated/gea_runtime.h
+      - name: Clone pinned Steinberg VST3 SDK + VSTGUI4 (${{ env.MORSE_VST3_SDK_TAG }} MIT)
+        run: |
+          git clone --depth 1 --branch "${{ env.MORSE_VST3_SDK_TAG }}" https://github.com/steinbergmedia/vst3sdk.git vst3sdk
+          git -C vst3sdk submodule update --init --depth 1 base pluginterfaces public.sdk cmake vstgui4
+      - name: Configure CMake (Release, MORSE_GUI_BACKEND=VSTGUI)
+        run: |
+          cmake -S plugin -B build-vst3-linux-gui -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DMORSE_BUILD_VST3=ON \
+            -DMORSE_GUI_BACKEND=VSTGUI \
+            -DMORSE_BUILD_TESTS=ON \
+            -DMORSE_RUNTIME_COMPACT=ON \
+            -DMORSE_RUN_VST_VALIDATOR=OFF \
+            -DMORSE_VST3_SDK_DIR="$PWD/vst3sdk"
+      - name: Build VSTGUI MORSE.vst3, validator, concurrency, Layer E, and X11 host tests
+        run: |
+          cmake --build build-vst3-linux-gui --parallel 2 --target \
+            MORSE validator morse_plugin_host_tests morse_vst3_layer_e_test \
+            morse_m27_gui_concurrency_tests morse_vstgui_host_window_test
+      - name: Verify VSTGUI bundle, zero gtkmm/sqlite3 runtime deps, and 3 exported symbols
+        run: |
+          BUNDLE="build-vst3-linux-gui/VST3/Release/MORSE.vst3"
+          SO="$BUNDLE/Contents/x86_64-linux/MORSE.so"
+          MODINFO="$BUNDLE/Contents/Resources/moduleinfo.json"
+          test -f "$SO" && test -f "$MODINFO"
+          ls -lh "$SO"
+          ldd "$SO"
+          ! ldd "$SO" | grep -iE 'gtkmm|sqlite3|webkit|electron|juce'
+          SYMS=$(nm -D --defined-only "$SO" | wc -l)
+          nm -D --defined-only "$SO"
+          test "$SYMS" -eq 3
+      - name: Run full host tests (85 scenarios) & M2.7 GUI/Concurrency suite (G01-G25)
+        run: |
+          ./build-vst3-linux-gui/morse_plugin_host_tests
+          ./build-vst3-linux-gui/morse_m27_gui_concurrency_tests build-vst3-linux-gui/m27_gui_benchmarks.json
+      - name: Run official Steinberg VST3 validator (47 tests) & Layer E
+        run: |
+          ./build-vst3-linux-gui/bin/Release/validator ./build-vst3-linux-gui/VST3/Release/MORSE.vst3
+          ./build-vst3-linux-gui/morse_vst3_layer_e_test ./build-vst3-linux-gui/VST3/Release/MORSE.vst3/Contents/x86_64-linux/MORSE.so
+      - name: Run real Xvfb X11 host-window embedding, IMessage, 100 open/close & XGetImage test
+        run: |
+          mkdir -p build-vst3-linux-gui/x11_captures
+          xvfb-run -a -s "-screen 0 1920x1080x24" \
+            ./build-vst3-linux-gui/morse_vstgui_host_window_test \
+            ./build-vst3-linux-gui/VST3/Release/MORSE.vst3/Contents/x86_64-linux/MORSE.so \
+            build-vst3-linux-gui/x11_captures
+          ls -lh build-vst3-linux-gui/x11_captures/vstgui_x11_*.png
+      - name: Package MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Linux-x64-GUI.zip + SHA-256
+        run: |
+          VER="${{ env.MORSE_PLUGIN_VERSION }}"
+          NAME="MORSE-v${VER}-Linux-x64-GUI"
+          STAGE="dist-vst3/${NAME}"
+          rm -rf dist-vst3
+          mkdir -p "$STAGE/notices"
+          cp -a build-vst3-linux-gui/VST3/Release/MORSE.vst3 "$STAGE/MORSE.vst3"
+          cp THIRD_PARTY_NOTICES.md "$STAGE/THIRD_PARTY_NOTICES.md"
+          cp vst3sdk/LICENSE.txt "$STAGE/notices/VST3_SDK_LICENSE.txt"
+          cat > "$STAGE/VERSION.txt" <<EOF
+          MORSE — Rhythmic Tremolo (Experimental VST3)
+          Version: ${VER}
+          Variant: Native VSTGUI Vector Editor (GeaStack TS UI -> RenderCommandBuffer -> VSTGUI CDrawContext)
+          Platform: Linux x86_64 (x64, X11 + Cairo/Pango)
+          Commit: ${{ github.sha }}
+          VST3 SDK: ${{ env.MORSE_VST3_SDK_TAG }} (MIT License) + VSTGUI4 (BSD-3-Clause)
+          DSP Engine: Canonical TypeScript compiled to C++20 via GeaStack (compact runtime)
+          EOF
+          cat > "$STAGE/README_INSTALL.txt" <<EOF
+          MORSE — Rhythmic Tremolo v${VER} (Linux x64 — Native VSTGUI Editor Variant)
+
+          Installation (Linux):
+            Copy MORSE.vst3 into ~/.vst3/ (per-user) or /usr/local/lib/vst3/ (system-wide).
+            Rescan VST3 plugins in your DAW (e.g. REAPER -> Preferences -> Plug-ins -> VST -> Re-scan).
+
+          IMPORTANT:
+            Do NOT install both MORSE-v${VER}-Linux-x64-Generic and MORSE-v${VER}-Linux-x64-GUI
+            simultaneously in the same VST3 search path. Both share the same VST3 FUID so
+            DAW projects remain 100% compatible when switching variants.
+          EOF
+          (cd dist-vst3 && zip -r "${NAME}.zip" "${NAME}")
+          (cd dist-vst3 && sha256sum "${NAME}.zip" > "${NAME}.zip.sha256")
+          cat "dist-vst3/${NAME}.zip.sha256"
+      - name: Upload Linux x64 GUI VST3 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MORSE-v0.2.7-Linux-x64-GUI
+          path: |
+            dist-vst3/MORSE-v0.2.7-Linux-x64-GUI.zip
+            dist-vst3/MORSE-v0.2.7-Linux-x64-GUI.zip.sha256
+          if-no-files-found: error
+
+  windows-x64-generic:
+    name: WINDOWS X64 GENERIC (clang-cl MORSE.vst3 v0.2.7 + Validator + Layer E)
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -131,105 +250,209 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run m2:presets:check
+      - run: npm test
       - run: npm run native:generate
-      - name: Verify generated sources file is POSIX-normalized and non-empty
-        shell: pwsh
-        run: |
-          if (-not (Test-Path "native\generated\geatsc-sources.txt")) { Write-Error "Missing geatsc-sources.txt"; exit 1 }
-          Get-Content "native\generated\geatsc-sources.txt"
-      - name: Clone pinned Steinberg VST3 SDK (${{ env.MORSE_VST3_SDK_TAG }})
+      - name: Clone pinned Steinberg VST3 SDK (${{ env.MORSE_VST3_SDK_TAG }} MIT)
         shell: pwsh
         run: |
           git clone --depth 1 --branch "${{ env.MORSE_VST3_SDK_TAG }}" https://github.com/steinbergmedia/vst3sdk.git vst3sdk
           git -C vst3sdk submodule update --init --depth 1 base pluginterfaces public.sdk cmake
-      - name: Configure CMake with clang-cl (-T ClangCL, MSVC ABI, Experimental GUI OFF)
+      - name: Configure CMake with clang-cl (MORSE_GUI_BACKEND=NONE)
         shell: pwsh
         run: |
-          # GeaStack's generated gea_runtime.h requires Clang/GCC intrinsics; clang-cl
-          # provides full LLVM/Clang builtin support with native Windows x64 MSVC ABI.
           $sdkDir = (Join-Path (Get-Location).Path "vst3sdk")
-          cmake -S plugin -B build-vst3-win64 `
+          cmake -S plugin -B build-vst3-win64-generic `
             -G "Visual Studio 17 2022" -A x64 -T ClangCL `
             -DMORSE_BUILD_VST3=ON `
+            -DMORSE_GUI_BACKEND=NONE `
             -DMORSE_BUILD_TESTS=ON `
             -DMORSE_RUNTIME_COMPACT=ON `
-            -DMORSE_ENABLE_EXPERIMENTAL_GUI=OFF `
             -DMORSE_RUN_VST_VALIDATOR=OFF `
             "-DMORSE_VST3_SDK_DIR=$sdkDir"
-      - name: Build MORSE.vst3, Steinberg validator, host tests, and Layer E test
+      - name: Build Generic MORSE.vst3, validator, host tests, and Layer E
         shell: pwsh
         run: |
-          cmake --build build-vst3-win64 --config Release --parallel 2 `
+          cmake --build build-vst3-win64-generic --config Release --parallel 2 `
             --target MORSE validator morse_plugin_host_tests morse_vst3_layer_e_test
-      - name: Verify Windows bundle & DLL dependencies
+      - name: Verify bundle & run tests (85 host tests, 47 validator tests, Layer E)
         shell: pwsh
         run: |
-          $bundle = "build-vst3-win64\VST3\Release\MORSE.vst3"
+          $bundle = "build-vst3-win64-generic\VST3\Release\MORSE.vst3"
           $bin = "$bundle\Contents\x86_64-win\MORSE.vst3"
           $modinfo = "$bundle\Contents\Resources\moduleinfo.json"
           if (-not (Test-Path $bin)) { Write-Error "Missing $bin"; exit 1 }
           if (-not (Test-Path $modinfo)) { Write-Error "Missing $modinfo"; exit 1 }
           Get-Item $bin | Format-List FullName, Length
-          $dumpbin = Get-Command dumpbin -ErrorAction SilentlyContinue
-          if ($dumpbin) { & dumpbin /dependents $bin }
-      - name: Run full M2 + M2.5 + M2.6 host tests (85 scenarios)
-        shell: pwsh
-        run: .\build-vst3-win64\Release\morse_plugin_host_tests.exe
-      - name: Run official Steinberg VST3 validator
-        shell: pwsh
-        run: .\build-vst3-win64\bin\Release\validator.exe .\build-vst3-win64\VST3\Release\MORSE.vst3
-      - name: Run Layer E real loaded VST3 binary test
-        shell: pwsh
-        run: .\build-vst3-win64\Release\morse_vst3_layer_e_test.exe .\build-vst3-win64\VST3\Release\MORSE.vst3\Contents\x86_64-win\MORSE.vst3
-      - name: Package MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Windows-x64.zip with notices & SHA-256
+          .\build-vst3-win64-generic\Release\morse_plugin_host_tests.exe
+          .\build-vst3-win64-generic\bin\Release\validator.exe $bundle
+          .\build-vst3-win64-generic\Release\morse_vst3_layer_e_test.exe $bin
+      - name: Package MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Windows-x64-Generic.zip + SHA-256
         shell: pwsh
         run: |
           $ver = "${{ env.MORSE_PLUGIN_VERSION }}"
-          $stage = "dist-vst3\MORSE-v$ver-Windows-x64"
+          $name = "MORSE-v$ver-Windows-x64-Generic"
+          $stage = "dist-vst3\$name"
           Remove-Item -Recurse -Force dist-vst3 -ErrorAction SilentlyContinue
           New-Item -ItemType Directory -Force -Path "$stage\notices" | Out-Null
-          Copy-Item -Recurse -Force "build-vst3-win64\VST3\Release\MORSE.vst3" "$stage\MORSE.vst3"
+          Copy-Item -Recurse -Force "build-vst3-win64-generic\VST3\Release\MORSE.vst3" "$stage\MORSE.vst3"
+          Copy-Item -Force "THIRD_PARTY_NOTICES.md" "$stage\THIRD_PARTY_NOTICES.md"
           Copy-Item -Force "vst3sdk\LICENSE.txt" "$stage\notices\VST3_SDK_LICENSE.txt"
           @"
           MORSE — Rhythmic Tremolo (Experimental VST3)
           Version: $ver
+          Variant: Generic (DAW host generic parameter UI)
           Platform: Windows x64 (built with clang-cl / MSVC ABI)
           Commit: ${{ github.sha }}
-          VST3 SDK: ${{ env.MORSE_VST3_SDK_TAG }}
-          DSP Engine: Canonical TypeScript compiled to C++20 via GeaStack (compact multithreaded runtime)
-          UI: Host generic parameter editor (MORSE_ENABLE_EXPERIMENTAL_GUI=OFF in stable v0.2.6 release)
+          VST3 SDK: ${{ env.MORSE_VST3_SDK_TAG }} (MIT License)
+          DSP Engine: Canonical TypeScript compiled to C++20 via GeaStack (compact runtime)
           "@ | Set-Content -Encoding UTF8 "$stage\VERSION.txt"
           @"
-          MORSE — Rhythmic Tremolo v$ver (Experimental Windows x64 VST3)
+          MORSE — Rhythmic Tremolo v$ver (Windows x64 — Generic DAW UI Variant)
 
           Installation (Windows):
             Copy the entire MORSE.vst3 folder to:
               C:\Program Files\Common Files\VST3\MORSE.vst3
-            Then rescan VST3 plugins in your DAW (e.g. REAPER -> Preferences -> Plug-ins -> VST -> Re-scan).
+            Rescan VST3 plugins in your DAW (e.g. REAPER -> Preferences -> Plug-ins -> VST -> Re-scan).
 
-          Notes:
-            - Stable v0.2.6 build using the DAW's generic parameter editor.
-            - Includes 16 factory presets exposed via VST3 ProgramList and Factory Preset parameter.
-            - Source & REAPER test guide: https://github.com/ovelhaaa/morse
+          IMPORTANT:
+            Do NOT install both MORSE-v$ver-Windows-x64-Generic and MORSE-v$ver-Windows-x64-GUI
+            simultaneously in the same VST3 search path. Both share the same VST3 FUID so
+            DAW projects remain 100% compatible when switching variants.
           "@ | Set-Content -Encoding UTF8 "$stage\README_INSTALL.txt"
-          @"
-          MORSE — Rhythmic Tremolo
-          Repository: https://github.com/ovelhaaa/morse
-
-          This build links against the Steinberg VST 3 SDK (${{ env.MORSE_VST3_SDK_TAG }}).
-          VST is a registered trademark of Steinberg Media Technologies GmbH.
-          See notices\VST3_SDK_LICENSE.txt for Steinberg VST3 SDK licensing terms.
-          "@ | Set-Content -Encoding UTF8 "$stage\notices\LICENSE_NOTICES.txt"
-          $zipPath = "dist-vst3\MORSE-v$ver-Windows-x64.zip"
+          $zipPath = "dist-vst3\$name.zip"
           Compress-Archive -Path $stage -DestinationPath $zipPath -Force
           $hash = (Get-FileHash -Algorithm SHA256 $zipPath).Hash.ToLower()
-          "$hash  MORSE-v$ver-Windows-x64.zip" | Set-Content -Encoding ASCII "$zipPath.sha256"
+          "$hash  $name.zip" | Set-Content -Encoding ASCII "$zipPath.sha256"
           Get-Content "$zipPath.sha256"
-      - name: Upload Windows x64 VST3 artifact
+      - name: Upload Windows x64 Generic VST3 artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MORSE-v0.2.6-Windows-x64
+          name: MORSE-v0.2.7-Windows-x64-Generic
           path: |
-            dist-vst3/MORSE-v0.2.6-Windows-x64.zip
-            dist-vst3/MORSE-v0.2.6-Windows-x64.zip.sha256
+            dist-vst3/MORSE-v0.2.7-Windows-x64-Generic.zip
+            dist-vst3/MORSE-v0.2.7-Windows-x64-Generic.zip.sha256
           if-no-files-found: error
+
+  windows-x64-gui:
+    name: WINDOWS X64 VSTGUI (clang-cl MORSE.vst3 v0.2.7 + Validator + Concurrency)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run m2:presets:check
+      - run: npm test
+      - run: npm run native:generate
+      - run: npm run ui:generate
+      - name: Clone pinned Steinberg VST3 SDK + VSTGUI4 (${{ env.MORSE_VST3_SDK_TAG }} MIT)
+        shell: pwsh
+        run: |
+          git clone --depth 1 --branch "${{ env.MORSE_VST3_SDK_TAG }}" https://github.com/steinbergmedia/vst3sdk.git vst3sdk
+          git -C vst3sdk submodule update --init --depth 1 base pluginterfaces public.sdk cmake vstgui4
+      - name: Configure CMake with clang-cl (MORSE_GUI_BACKEND=VSTGUI)
+        shell: pwsh
+        run: |
+          $sdkDir = (Join-Path (Get-Location).Path "vst3sdk")
+          cmake -S plugin -B build-vst3-win64-gui `
+            -G "Visual Studio 17 2022" -A x64 -T ClangCL `
+            -DMORSE_BUILD_VST3=ON `
+            -DMORSE_GUI_BACKEND=VSTGUI `
+            -DMORSE_BUILD_TESTS=ON `
+            -DMORSE_RUNTIME_COMPACT=ON `
+            -DMORSE_RUN_VST_VALIDATOR=OFF `
+            "-DMORSE_VST3_SDK_DIR=$sdkDir"
+      - name: Build VSTGUI MORSE.vst3, validator, host tests, concurrency suite, and Layer E
+        shell: pwsh
+        run: |
+          cmake --build build-vst3-win64-gui --config Release --parallel 2 `
+            --target MORSE validator morse_plugin_host_tests morse_vst3_layer_e_test morse_m27_gui_concurrency_tests
+      - name: Verify bundle & run tests (85 host tests, G01-G25, 47 validator tests, Layer E)
+        shell: pwsh
+        run: |
+          $bundle = "build-vst3-win64-gui\VST3\Release\MORSE.vst3"
+          $bin = "$bundle\Contents\x86_64-win\MORSE.vst3"
+          $modinfo = "$bundle\Contents\Resources\moduleinfo.json"
+          if (-not (Test-Path $bin)) { Write-Error "Missing $bin"; exit 1 }
+          if (-not (Test-Path $modinfo)) { Write-Error "Missing $modinfo"; exit 1 }
+          Get-Item $bin | Format-List FullName, Length
+          .\build-vst3-win64-gui\Release\morse_plugin_host_tests.exe
+          .\build-vst3-win64-gui\Release\morse_m27_gui_concurrency_tests.exe build-vst3-win64-gui\m27_gui_benchmarks.json
+          .\build-vst3-win64-gui\bin\Release\validator.exe $bundle
+          .\build-vst3-win64-gui\Release\morse_vst3_layer_e_test.exe $bin
+      - name: Package MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Windows-x64-GUI.zip + SHA-256
+        shell: pwsh
+        run: |
+          $ver = "${{ env.MORSE_PLUGIN_VERSION }}"
+          $name = "MORSE-v$ver-Windows-x64-GUI"
+          $stage = "dist-vst3\$name"
+          Remove-Item -Recurse -Force dist-vst3 -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force -Path "$stage\notices" | Out-Null
+          Copy-Item -Recurse -Force "build-vst3-win64-gui\VST3\Release\MORSE.vst3" "$stage\MORSE.vst3"
+          Copy-Item -Force "THIRD_PARTY_NOTICES.md" "$stage\THIRD_PARTY_NOTICES.md"
+          Copy-Item -Force "vst3sdk\LICENSE.txt" "$stage\notices\VST3_SDK_LICENSE.txt"
+          @"
+          MORSE — Rhythmic Tremolo (Experimental VST3)
+          Version: $ver
+          Variant: Native VSTGUI Vector Editor (GeaStack TS UI -> RenderCommandBuffer -> VSTGUI CDrawContext)
+          Platform: Windows x64 (Win32 HWND / Direct2D, built with clang-cl / MSVC ABI)
+          Commit: ${{ github.sha }}
+          VST3 SDK: ${{ env.MORSE_VST3_SDK_TAG }} (MIT License) + VSTGUI4 (BSD-3-Clause)
+          DSP Engine: Canonical TypeScript compiled to C++20 via GeaStack (compact runtime)
+          "@ | Set-Content -Encoding UTF8 "$stage\VERSION.txt"
+          @"
+          MORSE — Rhythmic Tremolo v$ver (Windows x64 — Native VSTGUI Editor Variant)
+
+          Installation (Windows):
+            Copy the entire MORSE.vst3 folder to:
+              C:\Program Files\Common Files\VST3\MORSE.vst3
+            Rescan VST3 plugins in your DAW (e.g. REAPER -> Preferences -> Plug-ins -> VST -> Re-scan).
+
+          IMPORTANT:
+            Do NOT install both MORSE-v$ver-Windows-x64-Generic and MORSE-v$ver-Windows-x64-GUI
+            simultaneously in the same VST3 search path. Both share the same VST3 FUID so
+            DAW projects remain 100% compatible when switching variants.
+          "@ | Set-Content -Encoding UTF8 "$stage\README_INSTALL.txt"
+          $zipPath = "dist-vst3\$name.zip"
+          Compress-Archive -Path $stage -DestinationPath $zipPath -Force
+          $hash = (Get-FileHash -Algorithm SHA256 $zipPath).Hash.ToLower()
+          "$hash  $name.zip" | Set-Content -Encoding ASCII "$zipPath.sha256"
+          Get-Content "$zipPath.sha256"
+      - name: Upload Windows x64 GUI VST3 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MORSE-v0.2.7-Windows-x64-GUI
+          path: |
+            dist-vst3/MORSE-v0.2.7-Windows-x64-GUI.zip
+            dist-vst3/MORSE-v0.2.7-Windows-x64-GUI.zip.sha256
+          if-no-files-found: error
+
+  linux-sanitizers:
+    name: LINUX X64 SANITIZERS (ASan+UBSan & TSan — Plugin Common + GeaStack DSP+UI Concurrency)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build
+      - run: npm ci
+      - run: npm run native:generate
+      - run: npm run ui:generate
+      - name: Build & run ASan+UBSan (PluginCommon + GeaStack DSP+UI Concurrency)
+        run: |
+          cmake -S plugin -B build-asan -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+            -DMORSE_BUILD_VST3=OFF -DMORSE_BUILD_TESTS=ON -DMORSE_ENABLE_SANITIZERS=ON
+          cmake --build build-asan --parallel 2 --target morse_plugin_common_sanitizer_test morse_m27_gui_concurrency_tests
+          ./build-asan/morse_plugin_common_sanitizer_test
+          ./build-asan/morse_m27_gui_concurrency_tests --sanitizer
+      - name: Build & run TSan (PluginCommon + GeaStack DSP+UI Concurrency)
+        run: |
+          cmake -S plugin -B build-tsan -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+            -DMORSE_BUILD_VST3=OFF -DMORSE_BUILD_TESTS=ON -DMORSE_ENABLE_TSAN=ON
+          cmake --build build-tsan --parallel 2 --target morse_plugin_common_sanitizer_test morse_m27_gui_concurrency_tests
+          ./build-tsan/morse_plugin_common_sanitizer_test
+          ./build-tsan/morse_m27_gui_concurrency_tests --sanitizer

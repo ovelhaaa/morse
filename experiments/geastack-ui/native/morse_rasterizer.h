@@ -2,6 +2,7 @@
 
 #include "morse_ui_bridge.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <vector>
 

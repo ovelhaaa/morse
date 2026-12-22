@@ -1,184 +1,549 @@
 /**
- * GeaStack C++20 native entry point for MORSE Mini Editor UI PoC.
- * Exports a strictly multi-instance `MorseUiSlot` factory + flat numeric command-buffer
- * accessors so C++ host code (rasterizer / VST3 IPlugView) drives the canonical TS UI
- * with ZERO singletons and ZERO per-frame allocations.
+ * GeaStack Native UI Entry Point — MORSE M2.7 Studio Editor
+ *
+ * Compiles with `@geastack/compiler@1.0.101` (NO `--dynamic-fallback`) into a
+ * self-contained C++20 translation unit bridged by `morse_ui_bridge.cpp`.
+ *
+ * Exposes a strongly-typed singleton API class (`MorseUiNativeApi`) so GeaStack
+ * lowers every entrypoint to a direct, unboxed native C++20 method with 0
+ * dynamic fallbacks and 0 closures.
  */
 
-import { renderMorseMiniEditor } from './controls/MorseMiniRenderer';
 import { MorseMiniState } from './core/MorseMiniState';
-import {
-  handlePointerDown,
-  handlePointerMove,
-  handlePointerUp,
-  handleWheel,
-} from './interaction/MorseMiniController';
-import { EDITOR_BASE_HEIGHT, EDITOR_BASE_WIDTH, STEP_COUNT } from './layout/MorseLayout';
-import { CMD_STRIDE, RenderCommandBuffer } from './rendering/RenderCommandBuffer';
+import { MorseMiniController } from './interaction/MorseMiniController';
+import { MorseMiniRenderer } from './controls/MorseMiniRenderer';
+import { RenderCommandBuffer } from './geapanel/RenderCommandBuffer';
 
-export class MorseUiSlot {
-  public readonly state: MorseMiniState;
-  public readonly commands: RenderCommandBuffer;
+export const MAX_UI_SLOTS = 32;
+
+export class MorseUiNativeApi {
+  private states: Array<MorseMiniState | null> = [];
+  private buffers: Array<RenderCommandBuffer | null> = [];
+  private controller: MorseMiniController = new MorseMiniController();
+  private renderer: MorseMiniRenderer = new MorseMiniRenderer();
 
   constructor() {
-    this.state = new MorseMiniState();
-    this.commands = new RenderCommandBuffer();
+    for (let i = 0; i < MAX_UI_SLOTS; i++) {
+      this.states.push(null);
+      this.buffers.push(null);
+    }
+  }
+
+  private getSlotState(slot: number): MorseMiniState | null {
+    const idx = slot | 0;
+    if (idx < 0 || idx >= MAX_UI_SLOTS) return null;
+    return this.states[idx];
+  }
+
+  private getSlotBuffer(slot: number): RenderCommandBuffer | null {
+    const idx = slot | 0;
+    if (idx < 0 || idx >= MAX_UI_SLOTS) return null;
+    return this.buffers[idx];
+  }
+
+  public morse_ui_create(): number {
+    for (let i = 0; i < MAX_UI_SLOTS; i++) {
+      if (this.states[i] === null) {
+        this.states[i] = new MorseMiniState();
+        this.buffers[i] = new RenderCommandBuffer();
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  public morse_ui_destroy(slot: number): number {
+    const idx = slot | 0;
+    if (idx < 0 || idx >= MAX_UI_SLOTS) return 0;
+    this.states[idx] = null;
+    this.buffers[idx] = null;
+    return 1;
+  }
+
+  public morse_ui_pointer_down(slot: number, x: number, y: number, modifiers: number): number {
+    const s = this.getSlotState(slot);
+    if (s === null) return 0;
+    this.controller.onPointerDown(s, x, y, modifiers | 0);
+    return s.revision;
+  }
+
+  public morse_ui_pointer_move(slot: number, x: number, y: number): number {
+    const s = this.getSlotState(slot);
+    if (s === null) return 0;
+    this.controller.onPointerMove(s, x, y);
+    return s.revision;
+  }
+
+  public morse_ui_pointer_up(slot: number): number {
+    const s = this.getSlotState(slot);
+    if (s === null) return 0;
+    this.controller.onPointerUp(s);
+    return s.revision;
+  }
+
+  public morse_ui_pointer_cancel(slot: number): number {
+    const s = this.getSlotState(slot);
+    if (s === null) return 0;
+    this.controller.onPointerCancel(s);
+    return s.revision;
+  }
+
+  public morse_ui_wheel(slot: number, x: number, y: number, deltaY: number): number {
+    const s = this.getSlotState(slot);
+    if (s === null) return 0;
+    this.controller.onWheel(s, x, y, deltaY);
+    return s.revision;
+  }
+
+  public morse_ui_set_host_param(slot: number, vst3ParamId: number, normalizedValue: number): number {
+    const s = this.getSlotState(slot);
+    if (s === null) return 0;
+    s.setHostParameter(vst3ParamId | 0, normalizedValue);
+    return 1;
+  }
+
+  public morse_ui_set_knob(slot: number, knobIdx: number, normValue: number): number {
+    const s = this.getSlotState(slot);
+    if (s === null) return 0;
+    s.setKnobNormalizedFromHost(knobIdx | 0, normValue);
+    return 1;
+  }
+
+  public morse_ui_sync_step(
+    slot: number,
+    bank: number,
+    channel: number,
+    stepIdx: number,
+    enabled: number,
+    tieToNext: number,
+    ratchet: number,
+    level: number,
+    gateOverride: number
+  ): number {
+    const s = this.getSlotState(slot);
+    if (s === null) return 0;
+    s.syncStepRaw(
+      bank | 0,
+      channel | 0,
+      stepIdx | 0,
+      enabled | 0,
+      tieToNext | 0,
+      ratchet | 0,
+      level,
+      gateOverride
+    );
+    return 1;
+  }
+
+  public morse_ui_set_playhead(slot: number, step: number): number {
+    const s = this.getSlotState(slot);
+    if (s === null) return 0;
+    const clamped = step < 0 ? 0 : (step | 0) % 32;
+    if (s.playheadStep !== clamped) {
+      s.playheadStep = clamped;
+      s.cycleProgress = s.activeLength > 0 ? clamped / s.activeLength : 0.0;
+      s.markPlayheadDirty();
+    }
+    return 1;
+  }
+
+  public morse_ui_update_telemetry(
+    slot: number,
+    stepIndex: number,
+    stepPhase: number,
+    cycleProgress: number,
+    playingBank: number,
+    pendingBank: number,
+    hostSyncActive: number,
+    isPlaying: number,
+    effectiveBpm: number,
+    envL: number,
+    envR: number
+  ): number {
+    const s = this.getSlotState(slot);
+    if (s === null) return 0;
+    s.updateTelemetry(
+      stepIndex | 0,
+      stepPhase,
+      cycleProgress,
+      playingBank | 0,
+      pendingBank | 0,
+      hostSyncActive | 0,
+      isPlaying | 0,
+      effectiveBpm,
+      envL,
+      envR
+    );
+    return 1;
+  }
+
+  public morse_ui_render(slot: number): number {
+    const s = this.getSlotState(slot);
+    const b = this.getSlotBuffer(slot);
+    if (s === null || b === null) return 0;
+    this.renderer.render(s, b);
+    return b.count;
+  }
+
+  public morse_ui_is_dirty(slot: number): number {
+    const s = this.getSlotState(slot);
+    return s !== null ? s.dirty : 0;
+  }
+
+  public morse_ui_dirty_is_full(slot: number): number {
+    const s = this.getSlotState(slot);
+    return s !== null ? s.dirtyRegion.isFull : 0;
+  }
+
+  public morse_ui_dirty_x(slot: number): number {
+    const s = this.getSlotState(slot);
+    return s !== null ? s.dirtyRegion.x0 : 0;
+  }
+
+  public morse_ui_dirty_y(slot: number): number {
+    const s = this.getSlotState(slot);
+    return s !== null ? s.dirtyRegion.y0 : 0;
+  }
+
+  public morse_ui_dirty_w(slot: number): number {
+    const s = this.getSlotState(slot);
+    return s !== null ? s.dirtyRegion.getWidth() : 0;
+  }
+
+  public morse_ui_dirty_h(slot: number): number {
+    const s = this.getSlotState(slot);
+    return s !== null ? s.dirtyRegion.getHeight() : 0;
+  }
+
+  public morse_ui_event_count(slot: number): number {
+    const s = this.getSlotState(slot);
+    return s !== null ? s.events.count : 0;
+  }
+
+  public morse_ui_event_type(slot: number, idx: number): number {
+    const s = this.getSlotState(slot);
+    const i = idx | 0;
+    if (s === null || i < 0 || i >= s.events.count) return 0;
+    return s.events.types[i];
+  }
+
+  public morse_ui_event_id_a(slot: number, idx: number): number {
+    const s = this.getSlotState(slot);
+    const i = idx | 0;
+    if (s === null || i < 0 || i >= s.events.count) return 0;
+    return s.events.idA[i];
+  }
+
+  public morse_ui_event_id_b(slot: number, idx: number): number {
+    const s = this.getSlotState(slot);
+    const i = idx | 0;
+    if (s === null || i < 0 || i >= s.events.count) return 0;
+    return s.events.idB[i];
+  }
+
+  public morse_ui_event_id_c(slot: number, idx: number): number {
+    const s = this.getSlotState(slot);
+    const i = idx | 0;
+    if (s === null || i < 0 || i >= s.events.count) return 0;
+    return s.events.idC[i];
+  }
+
+  public morse_ui_event_val_a(slot: number, idx: number): number {
+    const s = this.getSlotState(slot);
+    const i = idx | 0;
+    if (s === null || i < 0 || i >= s.events.count) return 0.0;
+    return s.events.valA[i];
+  }
+
+  public morse_ui_event_val_b(slot: number, idx: number): number {
+    const s = this.getSlotState(slot);
+    const i = idx | 0;
+    if (s === null || i < 0 || i >= s.events.count) return 0.0;
+    return s.events.valB[i];
+  }
+
+  public morse_ui_events_clear(slot: number): number {
+    const s = this.getSlotState(slot);
+    if (s === null) return 0;
+    s.events.clear();
+    return 1;
+  }
+
+  public morse_ui_cmd_count(slot: number): number {
+    const b = this.getSlotBuffer(slot);
+    return b !== null ? b.count : 0;
+  }
+
+  public morse_ui_cmd_opcode(slot: number, idx: number): number {
+    const b = this.getSlotBuffer(slot);
+    const i = idx | 0;
+    return b !== null && i >= 0 && i < b.count ? b.opcodes[i] : 0;
+  }
+
+  public morse_ui_cmd_x(slot: number, idx: number): number {
+    const b = this.getSlotBuffer(slot);
+    const i = idx | 0;
+    return b !== null && i >= 0 && i < b.count ? b.x[i] : 0;
+  }
+
+  public morse_ui_cmd_y(slot: number, idx: number): number {
+    const b = this.getSlotBuffer(slot);
+    const i = idx | 0;
+    return b !== null && i >= 0 && i < b.count ? b.y[i] : 0;
+  }
+
+  public morse_ui_cmd_w(slot: number, idx: number): number {
+    const b = this.getSlotBuffer(slot);
+    const i = idx | 0;
+    return b !== null && i >= 0 && i < b.count ? b.w[i] : 0;
+  }
+
+  public morse_ui_cmd_h(slot: number, idx: number): number {
+    const b = this.getSlotBuffer(slot);
+    const i = idx | 0;
+    return b !== null && i >= 0 && i < b.count ? b.h[i] : 0;
+  }
+
+  public morse_ui_cmd_p0(slot: number, idx: number): number {
+    const b = this.getSlotBuffer(slot);
+    const i = idx | 0;
+    return b !== null && i >= 0 && i < b.count ? b.p0[i] : 0;
+  }
+
+  public morse_ui_cmd_p1(slot: number, idx: number): number {
+    const b = this.getSlotBuffer(slot);
+    const i = idx | 0;
+    return b !== null && i >= 0 && i < b.count ? b.p1[i] : 0;
+  }
+
+  public morse_ui_cmd_color(slot: number, idx: number): number {
+    const b = this.getSlotBuffer(slot);
+    const i = idx | 0;
+    return b !== null && i >= 0 && i < b.count ? b.color[i] : 0;
+  }
+
+  public morse_ui_cmd_color2(slot: number, idx: number): number {
+    const b = this.getSlotBuffer(slot);
+    const i = idx | 0;
+    return b !== null && i >= 0 && i < b.count ? b.color2[i] : 0;
+  }
+
+  public morse_ui_cmd_text_offset(slot: number, idx: number): number {
+    const b = this.getSlotBuffer(slot);
+    const i = idx | 0;
+    return b !== null && i >= 0 && i < b.count ? b.textOffset[i] : 0;
+  }
+
+  public morse_ui_cmd_text_length(slot: number, idx: number): number {
+    const b = this.getSlotBuffer(slot);
+    const i = idx | 0;
+    return b !== null && i >= 0 && i < b.count ? b.textLength[i] : 0;
+  }
+
+  public morse_ui_text_arena_used(slot: number): number {
+    const b = this.getSlotBuffer(slot);
+    return b !== null ? b.textArenaUsed : 0;
+  }
+
+  public morse_ui_text_arena_char(slot: number, idx: number): number {
+    const b = this.getSlotBuffer(slot);
+    const i = idx | 0;
+    return b !== null && i >= 0 && i < b.textArenaUsed ? b.textArena[i] : 0;
+  }
+
+  public morse_ui_get_knob(slot: number, knobIdx: number): number {
+    const s = this.getSlotState(slot);
+    return s !== null ? s.getKnobValue(knobIdx | 0) : 0;
+  }
+
+  public morse_ui_get_bank(slot: number): number {
+    const s = this.getSlotState(slot);
+    return s !== null ? s.selectedBank : 0;
+  }
+
+  public morse_ui_get_chain(slot: number): number {
+    const s = this.getSlotState(slot);
+    return s !== null ? s.chainMode : 0;
+  }
+
+  public morse_ui_get_division(slot: number): number {
+    const s = this.getSlotState(slot);
+    return s !== null ? s.divisionIndex : 10;
+  }
+
+  public morse_ui_get_length(slot: number): number {
+    const s = this.getSlotState(slot);
+    return s !== null ? s.activeLength : 16;
+  }
+
+  public morse_ui_get_bypass(slot: number): number {
+    const s = this.getSlotState(slot);
+    return s !== null ? s.bypass : 0;
+  }
+
+  public morse_ui_get_preset(slot: number): number {
+    const s = this.getSlotState(slot);
+    return s !== null ? s.presetIndex : 2;
+  }
+
+  public morse_ui_get_step_mode(slot: number, stepIdx: number): number {
+    const s = this.getSlotState(slot);
+    return s !== null ? s.getStepMode(stepIdx | 0) : 0;
+  }
+
+  public morse_ui_get_step_tie(slot: number, stepIdx: number): number {
+    const s = this.getSlotState(slot);
+    return s !== null ? s.getStepTie(stepIdx | 0) : 0;
+  }
+
+  public morse_ui_get_step_staccato(slot: number, stepIdx: number): number {
+    const s = this.getSlotState(slot);
+    return s !== null ? s.getStepStaccato(stepIdx | 0) : 0;
   }
 }
 
-export const morseUiNativeApi = {
-  baseWidth(): number {
-    return EDITOR_BASE_WIDTH;
-  },
-  baseHeight(): number {
-    return EDITOR_BASE_HEIGHT;
-  },
-  createSlot(): MorseUiSlot {
-    return new MorseUiSlot();
-  },
-  renderFrame(slot: MorseUiSlot): number {
-    renderMorseMiniEditor(slot.state, slot.commands);
-    slot.state.dirty = 0;
-    return slot.commands.count;
-  },
-  getCommandCount(slot: MorseUiSlot): number {
-    return slot.commands.count;
-  },
-  getCommandOpcode(slot: MorseUiSlot, idx: number): number {
-    return slot.commands.opcodes[idx];
-  },
-  getCommandColor(slot: MorseUiSlot, idx: number): number {
-    return slot.commands.colors[idx];
-  },
-  getCommandParam(slot: MorseUiSlot, idx: number, field: number): number {
-    return slot.commands.params[idx * CMD_STRIDE + field];
-  },
-  getTextArenaLength(slot: MorseUiSlot): number {
-    return slot.commands.textLen;
-  },
-  getTextArenaChar(slot: MorseUiSlot, idx: number): number {
-    return slot.commands.textArena[idx];
-  },
-  pointerDown(slot: MorseUiSlot, x: number, y: number, button: number): number {
-    return handlePointerDown(slot.state, x, y, button);
-  },
-  pointerMove(slot: MorseUiSlot, x: number, y: number): number {
-    return handlePointerMove(slot.state, x, y);
-  },
-  pointerUp(slot: MorseUiSlot): number {
-    return handlePointerUp(slot.state);
-  },
-  wheel(slot: MorseUiSlot, x: number, y: number, deltaY: number): number {
-    return handleWheel(slot.state, x, y, deltaY);
-  },
-  setBpm(slot: MorseUiSlot, bpm: number): void {
-    slot.state.bpm = bpm;
-    slot.state.markDirty();
-  },
-  setDivision(slot: MorseUiSlot, divIdx: number): void {
-    slot.state.divisionIndex = divIdx | 0;
-    slot.state.markDirty();
-  },
-  setKnob(slot: MorseUiSlot, idx: number, val: number): void {
-    slot.state.setKnobValue(idx | 0, val);
-  },
-  getKnob(slot: MorseUiSlot, idx: number): number {
-    return slot.state.getKnobValue(idx | 0);
-  },
-  setBank(slot: MorseUiSlot, bank: number): void {
-    slot.state.selectedBank = bank ? 1 : 0;
-    slot.state.markDirty();
-  },
-  getBank(slot: MorseUiSlot): number {
-    return slot.state.selectedBank;
-  },
-  setBypass(slot: MorseUiSlot, bypass: number): void {
-    slot.state.bypass = bypass ? 1 : 0;
-    slot.state.markDirty();
-  },
-  getBypass(slot: MorseUiSlot): number {
-    return slot.state.bypass;
-  },
-  setPlayhead(slot: MorseUiSlot, step: number): void {
-    slot.state.playheadStep = step | 0;
-    slot.state.markDirty();
-  },
-  setActiveLength(slot: MorseUiSlot, len: number): void {
-    slot.state.setActiveLength(len | 0);
-  },
-  getActiveLength(slot: MorseUiSlot): number {
-    return slot.state.getActiveLength();
-  },
-  getStepMode(slot: MorseUiSlot, idx: number): number {
-    return slot.state.getStepMode(idx | 0);
-  },
-  getStepTie(slot: MorseUiSlot, idx: number): number {
-    return slot.state.getStepTie(idx | 0);
-  },
-  getStepStaccato(slot: MorseUiSlot, idx: number): number {
-    return slot.state.getStepStaccato(idx | 0);
-  },
-  setStepState(slot: MorseUiSlot, idx: number, mode: number, tie: number, staccato: number): void {
-    if (idx < 0 || idx >= STEP_COUNT) return;
-    slot.state.setStepMode(idx | 0, mode | 0);
-    slot.state.setStepTie(idx | 0, tie | 0);
-    slot.state.setStepStaccato(idx | 0, staccato | 0);
-  },
-  getDirty(slot: MorseUiSlot): number {
-    return slot.state.dirty;
-  },
-  getRevision(slot: MorseUiSlot): number {
-    return slot.state.revision;
-  },
-  getLastChangedParam(slot: MorseUiSlot): number {
-    return slot.state.lastChangedParam;
-  },
-  getLastChangedValue(slot: MorseUiSlot): number {
-    return slot.state.lastChangedValue;
-  },
-  getDivision(slot: MorseUiSlot): number {
-    return slot.state.divisionIndex;
-  },
+const g_api = new MorseUiNativeApi();
+
+export const MORSE_UI_EXPORTS = {
+  morse_ui_create: (): number => g_api.morse_ui_create(),
+  morse_ui_destroy: (slot: number): number => g_api.morse_ui_destroy(slot),
+  morse_ui_pointer_down: (slot: number, x: number, y: number, modifiers: number): number =>
+    g_api.morse_ui_pointer_down(slot, x, y, modifiers),
+  morse_ui_pointer_move: (slot: number, x: number, y: number): number =>
+    g_api.morse_ui_pointer_move(slot, x, y),
+  morse_ui_pointer_up: (slot: number): number => g_api.morse_ui_pointer_up(slot),
+  morse_ui_pointer_cancel: (slot: number): number => g_api.morse_ui_pointer_cancel(slot),
+  morse_ui_wheel: (slot: number, x: number, y: number, deltaY: number): number =>
+    g_api.morse_ui_wheel(slot, x, y, deltaY),
+  morse_ui_set_host_param: (slot: number, vst3ParamId: number, normalizedValue: number): number =>
+    g_api.morse_ui_set_host_param(slot, vst3ParamId, normalizedValue),
+  morse_ui_set_knob: (slot: number, knobIdx: number, normValue: number): number =>
+    g_api.morse_ui_set_knob(slot, knobIdx, normValue),
+  morse_ui_sync_step: (
+    slot: number,
+    bank: number,
+    channel: number,
+    stepIdx: number,
+    enabled: number,
+    tieToNext: number,
+    ratchet: number,
+    level: number,
+    gateOverride: number
+  ): number =>
+    g_api.morse_ui_sync_step(slot, bank, channel, stepIdx, enabled, tieToNext, ratchet, level, gateOverride),
+  morse_ui_set_playhead: (slot: number, step: number): number => g_api.morse_ui_set_playhead(slot, step),
+  morse_ui_update_telemetry: (
+    slot: number,
+    stepIndex: number,
+    stepPhase: number,
+    cycleProgress: number,
+    playingBank: number,
+    pendingBank: number,
+    hostSyncActive: number,
+    isPlaying: number,
+    effectiveBpm: number,
+    envL: number,
+    envR: number
+  ): number =>
+    g_api.morse_ui_update_telemetry(
+      slot, stepIndex, stepPhase, cycleProgress, playingBank, pendingBank,
+      hostSyncActive, isPlaying, effectiveBpm, envL, envR
+    ),
+  morse_ui_render: (slot: number): number => g_api.morse_ui_render(slot),
+  morse_ui_is_dirty: (slot: number): number => g_api.morse_ui_is_dirty(slot),
+  morse_ui_dirty_is_full: (slot: number): number => g_api.morse_ui_dirty_is_full(slot),
+  morse_ui_dirty_x: (slot: number): number => g_api.morse_ui_dirty_x(slot),
+  morse_ui_dirty_y: (slot: number): number => g_api.morse_ui_dirty_y(slot),
+  morse_ui_dirty_w: (slot: number): number => g_api.morse_ui_dirty_w(slot),
+  morse_ui_dirty_h: (slot: number): number => g_api.morse_ui_dirty_h(slot),
+  morse_ui_event_count: (slot: number): number => g_api.morse_ui_event_count(slot),
+  morse_ui_event_type: (slot: number, idx: number): number => g_api.morse_ui_event_type(slot, idx),
+  morse_ui_event_id_a: (slot: number, idx: number): number => g_api.morse_ui_event_id_a(slot, idx),
+  morse_ui_event_id_b: (slot: number, idx: number): number => g_api.morse_ui_event_id_b(slot, idx),
+  morse_ui_event_id_c: (slot: number, idx: number): number => g_api.morse_ui_event_id_c(slot, idx),
+  morse_ui_event_val_a: (slot: number, idx: number): number => g_api.morse_ui_event_val_a(slot, idx),
+  morse_ui_event_val_b: (slot: number, idx: number): number => g_api.morse_ui_event_val_b(slot, idx),
+  morse_ui_events_clear: (slot: number): number => g_api.morse_ui_events_clear(slot),
+  morse_ui_cmd_count: (slot: number): number => g_api.morse_ui_cmd_count(slot),
+  morse_ui_cmd_opcode: (slot: number, idx: number): number => g_api.morse_ui_cmd_opcode(slot, idx),
+  morse_ui_cmd_x: (slot: number, idx: number): number => g_api.morse_ui_cmd_x(slot, idx),
+  morse_ui_cmd_y: (slot: number, idx: number): number => g_api.morse_ui_cmd_y(slot, idx),
+  morse_ui_cmd_w: (slot: number, idx: number): number => g_api.morse_ui_cmd_w(slot, idx),
+  morse_ui_cmd_h: (slot: number, idx: number): number => g_api.morse_ui_cmd_h(slot, idx),
+  morse_ui_cmd_p0: (slot: number, idx: number): number => g_api.morse_ui_cmd_p0(slot, idx),
+  morse_ui_cmd_p1: (slot: number, idx: number): number => g_api.morse_ui_cmd_p1(slot, idx),
+  morse_ui_cmd_color: (slot: number, idx: number): number => g_api.morse_ui_cmd_color(slot, idx),
+  morse_ui_cmd_color2: (slot: number, idx: number): number => g_api.morse_ui_cmd_color2(slot, idx),
+  morse_ui_cmd_text_offset: (slot: number, idx: number): number => g_api.morse_ui_cmd_text_offset(slot, idx),
+  morse_ui_cmd_text_length: (slot: number, idx: number): number => g_api.morse_ui_cmd_text_length(slot, idx),
+  morse_ui_text_arena_used: (slot: number): number => g_api.morse_ui_text_arena_used(slot),
+  morse_ui_text_arena_char: (slot: number, idx: number): number => g_api.morse_ui_text_arena_char(slot, idx),
+  morse_ui_get_knob: (slot: number, knobIdx: number): number => g_api.morse_ui_get_knob(slot, knobIdx),
+  morse_ui_get_bank: (slot: number): number => g_api.morse_ui_get_bank(slot),
+  morse_ui_get_chain: (slot: number): number => g_api.morse_ui_get_chain(slot),
+  morse_ui_get_division: (slot: number): number => g_api.morse_ui_get_division(slot),
+  morse_ui_get_length: (slot: number): number => g_api.morse_ui_get_length(slot),
+  morse_ui_get_bypass: (slot: number): number => g_api.morse_ui_get_bypass(slot),
+  morse_ui_get_preset: (slot: number): number => g_api.morse_ui_get_preset(slot),
+  morse_ui_get_step_mode: (slot: number, stepIdx: number): number => g_api.morse_ui_get_step_mode(slot, stepIdx),
+  morse_ui_get_step_tie: (slot: number, stepIdx: number): number => g_api.morse_ui_get_step_tie(slot, stepIdx),
+  morse_ui_get_step_staccato: (slot: number, stepIdx: number): number => g_api.morse_ui_get_step_staccato(slot, stepIdx),
 };
 
-// Keep every exported API method live through geatsc reachability analysis without runtime overhead.
-if (Math.random() < -1.0) {
-  const s = morseUiNativeApi.createSlot();
-  morseUiNativeApi.setBpm(s, 120);
-  morseUiNativeApi.setDivision(s, 3);
-  morseUiNativeApi.setKnob(s, 0, 0.5);
-  morseUiNativeApi.setBank(s, 0);
-  morseUiNativeApi.setBypass(s, 0);
-  morseUiNativeApi.setPlayhead(s, 0);
-  morseUiNativeApi.setActiveLength(s, 12);
-  morseUiNativeApi.setStepState(s, 0, 1, 0, 0);
-  morseUiNativeApi.pointerDown(s, 10, 10, 0);
-  morseUiNativeApi.pointerMove(s, 12, 12);
-  morseUiNativeApi.pointerUp(s);
-  morseUiNativeApi.wheel(s, 10, 10, 1);
-  const c = morseUiNativeApi.renderFrame(s);
+// Guarded non-executing reference so GeaStack retains the complete MORSE_UI_EXPORTS record struct
+const __morseUiKeepAlive = new Uint8Array(0);
+if (__morseUiKeepAlive.length > 0) {
+  const s = MORSE_UI_EXPORTS.morse_ui_create();
+  MORSE_UI_EXPORTS.morse_ui_pointer_down(s, 0, 0, 0);
+  MORSE_UI_EXPORTS.morse_ui_pointer_move(s, 0, 0);
+  MORSE_UI_EXPORTS.morse_ui_pointer_up(s);
+  MORSE_UI_EXPORTS.morse_ui_pointer_cancel(s);
+  MORSE_UI_EXPORTS.morse_ui_wheel(s, 0, 0, 0);
+  MORSE_UI_EXPORTS.morse_ui_set_host_param(s, 108, 0.5);
+  MORSE_UI_EXPORTS.morse_ui_set_knob(s, 0, 0.5);
+  MORSE_UI_EXPORTS.morse_ui_sync_step(s, 0, 0, 0, 1, 0, 1, 1.0, -1.0);
+  MORSE_UI_EXPORTS.morse_ui_set_playhead(s, 0);
+  MORSE_UI_EXPORTS.morse_ui_update_telemetry(s, 0, 0, 0, 0, -1, 0, 0, 120.0, 0, 0);
   const sink =
-    c +
-    morseUiNativeApi.baseWidth() +
-    morseUiNativeApi.baseHeight() +
-    morseUiNativeApi.getCommandCount(s) +
-    morseUiNativeApi.getCommandOpcode(s, 0) +
-    morseUiNativeApi.getCommandColor(s, 0) +
-    morseUiNativeApi.getCommandParam(s, 0, 0) +
-    morseUiNativeApi.getTextArenaLength(s) +
-    morseUiNativeApi.getTextArenaChar(s, 0) +
-    morseUiNativeApi.getKnob(s, 0) +
-    morseUiNativeApi.getBank(s) +
-    morseUiNativeApi.getBypass(s) +
-    morseUiNativeApi.getActiveLength(s) +
-    morseUiNativeApi.getStepMode(s, 0) +
-    morseUiNativeApi.getStepTie(s, 0) +
-    morseUiNativeApi.getStepStaccato(s, 0) +
-    morseUiNativeApi.getDirty(s) +
-    morseUiNativeApi.getRevision(s) +
-    morseUiNativeApi.getLastChangedParam(s) +
-    morseUiNativeApi.getLastChangedValue(s) +
-    morseUiNativeApi.getDivision(s);
+    MORSE_UI_EXPORTS.morse_ui_render(s) +
+    MORSE_UI_EXPORTS.morse_ui_is_dirty(s) +
+    MORSE_UI_EXPORTS.morse_ui_dirty_is_full(s) +
+    MORSE_UI_EXPORTS.morse_ui_dirty_x(s) +
+    MORSE_UI_EXPORTS.morse_ui_dirty_y(s) +
+    MORSE_UI_EXPORTS.morse_ui_dirty_w(s) +
+    MORSE_UI_EXPORTS.morse_ui_dirty_h(s) +
+    MORSE_UI_EXPORTS.morse_ui_event_count(s) +
+    MORSE_UI_EXPORTS.morse_ui_event_type(s, 0) +
+    MORSE_UI_EXPORTS.morse_ui_event_id_a(s, 0) +
+    MORSE_UI_EXPORTS.morse_ui_event_id_b(s, 0) +
+    MORSE_UI_EXPORTS.morse_ui_event_id_c(s, 0) +
+    MORSE_UI_EXPORTS.morse_ui_event_val_a(s, 0) +
+    MORSE_UI_EXPORTS.morse_ui_event_val_b(s, 0) +
+    MORSE_UI_EXPORTS.morse_ui_events_clear(s) +
+    MORSE_UI_EXPORTS.morse_ui_cmd_count(s) +
+    MORSE_UI_EXPORTS.morse_ui_cmd_opcode(s, 0) +
+    MORSE_UI_EXPORTS.morse_ui_cmd_x(s, 0) +
+    MORSE_UI_EXPORTS.morse_ui_cmd_y(s, 0) +
+    MORSE_UI_EXPORTS.morse_ui_cmd_w(s, 0) +
+    MORSE_UI_EXPORTS.morse_ui_cmd_h(s, 0) +
+    MORSE_UI_EXPORTS.morse_ui_cmd_p0(s, 0) +
+    MORSE_UI_EXPORTS.morse_ui_cmd_p1(s, 0) +
+    MORSE_UI_EXPORTS.morse_ui_cmd_color(s, 0) +
+    MORSE_UI_EXPORTS.morse_ui_cmd_color2(s, 0) +
+    MORSE_UI_EXPORTS.morse_ui_cmd_text_offset(s, 0) +
+    MORSE_UI_EXPORTS.morse_ui_cmd_text_length(s, 0) +
+    MORSE_UI_EXPORTS.morse_ui_text_arena_used(s) +
+    MORSE_UI_EXPORTS.morse_ui_text_arena_char(s, 0) +
+    MORSE_UI_EXPORTS.morse_ui_get_knob(s, 0) +
+    MORSE_UI_EXPORTS.morse_ui_get_bank(s) +
+    MORSE_UI_EXPORTS.morse_ui_get_chain(s) +
+    MORSE_UI_EXPORTS.morse_ui_get_division(s) +
+    MORSE_UI_EXPORTS.morse_ui_get_length(s) +
+    MORSE_UI_EXPORTS.morse_ui_get_bypass(s) +
+    MORSE_UI_EXPORTS.morse_ui_get_preset(s) +
+    MORSE_UI_EXPORTS.morse_ui_get_step_mode(s, 0) +
+    MORSE_UI_EXPORTS.morse_ui_get_step_tie(s, 0) +
+    MORSE_UI_EXPORTS.morse_ui_get_step_staccato(s, 0) +
+    MORSE_UI_EXPORTS.morse_ui_destroy(s);
   console.log(sink);
 }
-

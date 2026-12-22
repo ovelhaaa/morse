@@ -1,5 +1,6 @@
 #include "MorseProcessor.h"
 #include "MorseStreamUtils.h"
+#include "MorseUiMessages.h"
 
 #ifdef MORSE_HAS_VST3_SDK
 
@@ -258,7 +259,100 @@ tresult PLUGIN_API MorseProcessor::setState(IBStream* state) {
   }
   // Transactional: engine_.setStateBinary leaves existing state untouched on invalid payload
   const auto status = engine_.setStateBinary(bytes.data(), bytes.size(), true);
-  return status == morse_plugin::StateLoadStatus::Ok ? kResultOk : kResultFalse;
+  if (status == morse_plugin::StateLoadStatus::Ok) {
+    sendFullPatternSync();
+    return kResultOk;
+  }
+  return kResultFalse;
+}
+
+void MorseProcessor::sendFullPatternSync() {
+  if (auto* msg = allocateMessage()) {
+    FReleaser releaser(msg);
+    msg->setMessageID(kMsgIdFullPatternSync);
+    if (IAttributeList* attrs = msg->getAttributes()) {
+      const auto& st = engine_.hostState();
+      MorseFullPatternSyncMsg payload{};
+      std::memcpy(payload.bankAL, st.bankAL, sizeof(payload.bankAL));
+      std::memcpy(payload.bankAR, st.bankAR, sizeof(payload.bankAR));
+      std::memcpy(payload.bankBL, st.bankBL, sizeof(payload.bankBL));
+      std::memcpy(payload.bankBR, st.bankBR, sizeof(payload.bankBR));
+      attrs->setBinary(kAttrPayload, &payload, sizeof(payload));
+      sendMessage(msg);
+    }
+  }
+}
+
+void MorseProcessor::sendTelemetrySnapshot() {
+  morse_plugin::MorsePluginTelemetry tel{};
+  const bool hasTel = engine_.readTelemetry(tel);
+  if (auto* msg = allocateMessage()) {
+    FReleaser releaser(msg);
+    msg->setMessageID(kMsgIdTelemetrySnapshot);
+    if (IAttributeList* attrs = msg->getAttributes()) {
+      MorseTelemetryMsg payload{};
+      if (hasTel) {
+        payload.stepIndex = tel.stepIndex;
+        payload.playingBank = tel.playingBank;
+        payload.pendingBank = tel.pendingBank;
+        payload.hostSyncActive = tel.hostSyncActive;
+        payload.hostPlaying = tel.hostPlaying;
+        payload.stepPhase = tel.stepPhase;
+        payload.cycleProgress = tel.cycleProgress;
+        payload.effectiveBpm = tel.effectiveBpm;
+        payload.envL = tel.envL;
+        payload.envR = tel.envR;
+      } else {
+        payload.effectiveBpm = engine_.getParameterPlain(morse_plugin::kParamBpm);
+      }
+      attrs->setBinary(kAttrPayload, &payload, sizeof(payload));
+      sendMessage(msg);
+    }
+  }
+}
+
+tresult PLUGIN_API MorseProcessor::notify(IMessage* message) {
+  if (!message) return kInvalidArgument;
+  const char* id = message->getMessageID();
+  if (!id) return AudioEffect::notify(message);
+
+  if (std::strcmp(id, kMsgIdStepEdit) == 0) {
+    if (IAttributeList* attrs = message->getAttributes()) {
+      const void* data = nullptr;
+      uint32 size = 0;
+      if (attrs->getBinary(kAttrPayload, data, size) == kResultOk &&
+          data && size == sizeof(MorseStepEditMsg)) {
+        MorseStepEditMsg edit{};
+        std::memcpy(&edit, data, sizeof(edit));
+        morse_plugin::MorseStepData step{};
+        step.enabled = edit.enabled;
+        step.tieToNext = edit.tieToNext;
+        step.ratchet = edit.ratchet;
+        step.level = edit.level;
+        step.gateOverride = edit.gateOverride;
+        if (edit.channelIndex == 2) {
+          engine_.setStepFromUi(edit.bankIndex, 0, edit.stepIndex, step);
+          engine_.setStepFromUi(edit.bankIndex, 1, edit.stepIndex, step);
+        } else {
+          engine_.setStepFromUi(edit.bankIndex, edit.channelIndex, edit.stepIndex, step);
+        }
+        return kResultOk;
+      }
+    }
+    return kResultFalse;
+  }
+
+  if (std::strcmp(id, kMsgIdRequestFullSync) == 0) {
+    sendFullPatternSync();
+    return kResultOk;
+  }
+
+  if (std::strcmp(id, kMsgIdRequestTelemetry) == 0) {
+    sendTelemetrySnapshot();
+    return kResultOk;
+  }
+
+  return AudioEffect::notify(message);
 }
 
 } // namespace morse_vst3

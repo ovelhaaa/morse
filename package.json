@@ -12,6 +12,7 @@
     "test": "vitest run",
     "test:dsp": "vitest run src/tests/dsp.test.ts",
     "native:generate": "node tools/geastack/generate.mjs",
+    "ui:generate": "node experiments/geastack-ui/native/generate-ui.mjs",
     "native:configure": "node tools/geastack/configure.mjs",
     "native:build": "node tools/geastack/build.mjs",
     "native:test": "node tools/geastack/run-native-tests.mjs",

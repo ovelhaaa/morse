@@ -306,10 +306,10 @@ int main(int argc, char** argv) {
     PClassInfo2 ci{};
     CHECK(factory2->getClassInfo2(i, &ci) == kResultOk, "getClassInfo2 failed");
     if (std::memcmp(ci.cid, procFuid.toTUID(), 16) == 0) {
-      CHECK(std::strcmp(ci.version, "0.2.6") == 0, "Processor version must be 0.2.6");
+      CHECK(std::strcmp(ci.version, "0.2.7") == 0, "Processor version must be 0.2.7");
       foundProc = true;
     } else if (std::memcmp(ci.cid, ctrlFuid.toTUID(), 16) == 0) {
-      CHECK(std::strcmp(ci.version, "0.2.6") == 0, "Controller version must be 0.2.6");
+      CHECK(std::strcmp(ci.version, "0.2.7") == 0, "Controller version must be 0.2.7");
       foundCtrl = true;
     }
   }
@@ -639,7 +639,7 @@ int main(int argc, char** argv) {
   dlclose(handle);
 #endif
 
-  std::printf("[Layer E PASS] Real MORSE.vst3 v0.2.6 passed metadata, FUID, IUnitInfo, IProcessContextRequirements, BIT_EXACT audio (maxDiff=%.12g), partial-chunk IBStream, P0-1 persistence, zero-frame flush, and 16-preset Controller/Processor consistency!\n",
+  std::printf("[Layer E PASS] Real MORSE.vst3 v0.2.7 passed metadata, FUID, IUnitInfo, IProcessContextRequirements, BIT_EXACT audio (maxDiff=%.12g), partial-chunk IBStream, P0-1 persistence, zero-frame flush, and 16-preset Controller/Processor consistency!\n",
               maxDiff);
   return 0;
 }

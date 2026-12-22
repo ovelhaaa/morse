@@ -1,7 +1,9 @@
 #pragma once
 
-#if defined(MORSE_HAS_VST3_SDK) && defined(MORSE_ENABLE_EXPERIMENTAL_GUI)
+#if defined(MORSE_HAS_VST3_SDK) && \
+    (defined(MORSE_GUI_BACKEND_OFFSCREEN) || defined(MORSE_ENABLE_EXPERIMENTAL_GUI))
 
+#include "MorseController.h"
 #include "pluginterfaces/base/funknown.h"
 #include "pluginterfaces/gui/iplugview.h"
 #include "pluginterfaces/gui/iplugviewcontentscalesupport.h"
@@ -14,24 +16,20 @@
 
 namespace morse_vst3 {
 
-class MorseController;
-
 /**
- * Isolated M2.6 Experimental VST3 IPlugView adapter backed by the GeaStack-compiled
- * canonical TypeScript MORSE Mini Editor (`experiments/geastack-ui/`).
+ * Headless/Offscreen VST3 IPlugView backend (`MORSE_GUI_BACKEND=OFFSCREEN`) backed by
+ * GeaStack-compiled canonical TypeScript UI Core + deterministic C++20 RGBA8888 rasterizer.
  *
- * Strictly compiled ONLY when `-DMORSE_ENABLE_EXPERIMENTAL_GUI=ON` (default OFF).
- * Architectural guarantees:
- *   - Per-view instance ownership (zero global singletons; multi-instance safe).
- *   - Zero standalone event loop / blocking message pump.
- *   - Zero audio-thread interaction (all host edits flow strictly via UI-thread EditController).
- *   - Closed-editor CPU cost is identically zero (resources allocated on attach, freed on remove).
+ * Used for automated headless verification, pixel regressions, and deterministic offscreen
+ * benchmarks without requiring a display server. Shares the exact same `MorseUiEventDispatcher`
+ * and `MorseController` protocol as the real VSTGUI desktop backend.
  */
 class MorseExperimentalPlugView final : public Steinberg::IPlugView,
-                                        public Steinberg::IPlugViewContentScaleSupport {
+                                        public Steinberg::IPlugViewContentScaleSupport,
+                                        public IMorseEditorObserver {
 public:
   explicit MorseExperimentalPlugView(MorseController* controller);
-  ~MorseExperimentalPlugView();
+  ~MorseExperimentalPlugView() override;
 
   // FUnknown
   Steinberg::tresult PLUGIN_API queryInterface(const Steinberg::TUID _iid, void** obj) override;
@@ -59,6 +57,11 @@ public:
   // IPlugViewContentScaleSupport
   Steinberg::tresult PLUGIN_API setContentScaleFactor(ScaleFactor factor) override;
 
+  // IMorseEditorObserver
+  void onControllerParamChanged(uint32_t paramId, double normalizedValue) override;
+  void onControllerFullStateSynced() override;
+  void onControllerTelemetryUpdated(const morse_plugin::MorsePluginTelemetry& tel) override;
+
   // Host-safe UI-thread sync & pointer dispatch
   void syncParametersFromController();
   void renderOffscreenFrame();
@@ -67,13 +70,14 @@ public:
   bool dispatchPointerUp();
 
 private:
-  void pushUiEditToController();
+  void dispatchOutgoingUiEvents();
 
   std::atomic<Steinberg::uint32> refCount_{1};
   MorseController* controller_ = nullptr;
   Steinberg::IPlugFrame* plugFrame_ = nullptr;
   void* parentWindow_ = nullptr;
   bool attached_ = false;
+  bool dispatchingEvents_ = false;
 
   int logicalWidth_ = 900;
   int logicalHeight_ = 420;

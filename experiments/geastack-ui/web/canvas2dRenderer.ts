@@ -4,17 +4,17 @@
  */
 
 import {
+  CMD_CLEAR,
   CMD_DRAW_ARC,
   CMD_DRAW_LINE,
+  CMD_DRAW_PROGRESS_BAR,
   CMD_DRAW_TEXT,
   CMD_FILL_CIRCLE,
   CMD_FILL_RECT,
-  CMD_FILL_RRECT,
-  CMD_POP_CLIP,
-  CMD_PUSH_CLIP,
-  CMD_STRIDE,
+  CMD_FILL_ROUNDED_RECT,
+  CMD_STROKE_CIRCLE,
   CMD_STROKE_RECT,
-  CMD_STROKE_RRECT,
+  CMD_STROKE_ROUNDED_RECT,
   RenderCommandBuffer,
   TEXT_ALIGN_CENTER,
   TEXT_ALIGN_RIGHT,
@@ -89,71 +89,78 @@ export function renderCommandBufferToCanvas2D(
   const count = buf.count;
   for (let i = 0; i < count; i++) {
     const op = buf.opcodes[i];
-    const color = unpackRgbaCss(buf.colors[i]);
-    const base = i * CMD_STRIDE;
-    const p0 = buf.params[base];
-    const p1 = buf.params[base + 1];
-    const p2 = buf.params[base + 2];
-    const p3 = buf.params[base + 3];
-    const p4 = buf.params[base + 4];
-    const p5 = buf.params[base + 5];
-    const p6 = buf.params[base + 6];
+    const color = unpackRgbaCss(buf.color[i]);
+    const x = buf.x[i];
+    const y = buf.y[i];
+    const w = buf.w[i];
+    const h = buf.h[i];
+    const p0 = buf.p0[i];
+    const p1 = buf.p1[i];
 
-    if (op === CMD_FILL_RECT) {
+    if (op === CMD_CLEAR || op === CMD_FILL_RECT) {
       ctx.fillStyle = color;
-      ctx.fillRect(p0, p1, p2, p3);
+      ctx.fillRect(x, y, w, h);
     } else if (op === CMD_STROKE_RECT) {
       ctx.strokeStyle = color;
-      ctx.lineWidth = p4;
-      ctx.strokeRect(p0, p1, p2, p3);
-    } else if (op === CMD_FILL_RRECT) {
+      ctx.lineWidth = p0;
+      ctx.strokeRect(x, y, w, h);
+    } else if (op === CMD_FILL_ROUNDED_RECT) {
       ctx.fillStyle = color;
-      traceRoundedRect(ctx, p0, p1, p2, p3, p4);
+      traceRoundedRect(ctx, x, y, w, h, p0);
       ctx.fill();
-    } else if (op === CMD_STROKE_RRECT) {
+    } else if (op === CMD_STROKE_ROUNDED_RECT) {
       ctx.strokeStyle = color;
-      ctx.lineWidth = p5;
-      traceRoundedRect(ctx, p0, p1, p2, p3, p4);
+      ctx.lineWidth = p1;
+      traceRoundedRect(ctx, x, y, w, h, p0);
       ctx.stroke();
     } else if (op === CMD_DRAW_LINE) {
       ctx.strokeStyle = color;
-      ctx.lineWidth = p4;
+      ctx.lineWidth = p0;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(p0, p1);
-      ctx.lineTo(p2, p3);
+      ctx.moveTo(x, y);
+      ctx.lineTo(w, h);
       ctx.stroke();
     } else if (op === CMD_FILL_CIRCLE) {
       ctx.fillStyle = color;
       ctx.beginPath();
-      ctx.arc(p0, p1, p2, 0, Math.PI * 2);
+      ctx.arc(x, y, w, 0, Math.PI * 2);
       ctx.fill();
+    } else if (op === CMD_STROKE_CIRCLE) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = p1;
+      ctx.beginPath();
+      ctx.arc(x, y, w, 0, Math.PI * 2);
+      ctx.stroke();
     } else if (op === CMD_DRAW_ARC) {
       ctx.strokeStyle = color;
-      ctx.lineWidth = p5;
+      ctx.lineWidth = h;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.arc(p0, p1, p2, p3, p4);
+      ctx.arc(x, y, w, p0, p1);
       ctx.stroke();
+    } else if (op === CMD_DRAW_PROGRESS_BAR) {
+      ctx.fillStyle = color;
+      traceRoundedRect(ctx, x, y, w, h, p1);
+      ctx.fill();
+      const fillW = w * p0;
+      if (fillW > 0.5) {
+        ctx.fillStyle = unpackRgbaCss(buf.color2[i]);
+        traceRoundedRect(ctx, x, y, fillW, h, p1);
+        ctx.fill();
+      }
     } else if (op === CMD_DRAW_TEXT) {
-      const start = p5 | 0;
-      const len = p6 | 0;
+      const start = buf.textOffset[i];
+      const len = buf.textLength[i];
       let text = '';
       for (let c = 0; c < len; c++) {
         text += String.fromCharCode(buf.textArena[start + c]);
       }
       ctx.fillStyle = color;
-      ctx.font = `${p4 ? '700' : '500'} ${p2}px ui-monospace, SFMono-Regular, Menlo, monospace`;
-      ctx.textAlign = p3 === TEXT_ALIGN_CENTER ? 'center' : p3 === TEXT_ALIGN_RIGHT ? 'right' : 'left';
+      ctx.font = `${p1 ? '700' : '500'} ${w}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+      ctx.textAlign = p0 === TEXT_ALIGN_CENTER ? 'center' : p0 === TEXT_ALIGN_RIGHT ? 'right' : 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText(text, p0, p1);
-    } else if (op === CMD_PUSH_CLIP) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(p0, p1, p2, p3);
-      ctx.clip();
-    } else if (op === CMD_POP_CLIP) {
-      ctx.restore();
+      ctx.fillText(text, x, y);
     }
   }
   ctx.restore();

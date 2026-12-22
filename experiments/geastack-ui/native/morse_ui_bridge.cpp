@@ -1,170 +1,342 @@
+/**
+ * Native C++20 Bridge to GeaStack-compiled Canonical MORSE UI (M2.7)
+ *
+ * Isolates GeaStack UI top-level symbols (`morse_ui_gea_top_level`,
+ * `morse_ui_gea_drainMicrotasks`) so BOTH GeaStack DSP (`libmorse_geastack.a`)
+ * and GeaStack UI (`morse_ui_bridge.cpp`) coexist inside a single `MORSE.so`
+ * / `MORSE.vst3` binary with ZERO ODR violations and ZERO symbol collisions.
+ *
+ * Thread safety:
+ *   All calls into the GeaStack UI slot table are serialized by a UI-only
+ *   `std::mutex` (NEVER touched by any audio thread). Because `MorseInstance`
+ *   (DSP) and `MorseUiSlot` (UI) share ZERO `gea::Ref` objects and
+ *   `GEA_RUNTIME_COMPACT_ALLOCATION=1` bypasses any global `CellPool`, audio
+ *   DSP threads and UI threads run completely concurrently and data-race free!
+ */
+
 #include "morse_ui_bridge.h"
+
+#include <algorithm>
+#include <cstring>
+#include <mutex>
+
+// Isolate generated top-level entrypoints from DSP translation units
+#define __gea_top_level morse_ui_gea_top_level
+#define drainMicrotasks morse_ui_gea_drainMicrotasks
+#include "generated/morse_ui_entry.cpp"
+#undef drainMicrotasks
+#undef __gea_top_level
 
 #include "morse_ui_generated_binding.hpp"
 
-#include <mutex>
-
+namespace morse_exp_ui {
 namespace {
 
-std::once_flag g_uiRuntimeInitOnce;
+// UI-thread-only mutex (NEVER acquired on audio thread!)
+std::mutex g_uiRuntimeMutex;
+bool g_uiInitialized = false;
 
-void ensureUiRuntimeInitialized() {
-  std::call_once(g_uiRuntimeInitOnce, []() {
+void ensureUiInitializedLocked() {
+  if (!g_uiInitialized) {
     morse_ui_gea_top_level();
-  });
+    g_uiInitialized = true;
+  }
+}
+
+inline MorseUiExportsStruct* exportsLocked() {
+  ensureUiInitializedLocked();
+  return morseUiExportsGlobal().get();
 }
 
 } // namespace
 
-namespace morse_exp_ui {
-
-struct MorseMiniUiInstance::Impl {
-  gea::Ref<MORSE_UI_GEA_SLOT_TYPE> slot;
-};
-
-MorseMiniUiInstance::MorseMiniUiInstance() : impl_(std::make_unique<Impl>()) {
-  ensureUiRuntimeInitialized();
-  impl_->slot = MORSE_UI_GEA_API_GLOBAL->createSlot();
+MorseMiniUiInstance::MorseMiniUiInstance() {
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  if (ex) {
+    slot_ = static_cast<int32_t>(ex->morse_ui_create());
+  }
 }
 
-MorseMiniUiInstance::~MorseMiniUiInstance() = default;
-
-int MorseMiniUiInstance::baseWidth() const noexcept {
-  return static_cast<int>(MORSE_UI_GEA_API_GLOBAL->baseWidth());
-}
-
-int MorseMiniUiInstance::baseHeight() const noexcept {
-  return static_cast<int>(MORSE_UI_GEA_API_GLOBAL->baseHeight());
-}
-
-int MorseMiniUiInstance::renderFrame(CommandSnapshot& out) noexcept {
-  const int count = static_cast<int>(MORSE_UI_GEA_API_GLOBAL->renderFrame(impl_->slot));
-  const int clamped = count < 0 ? 0 : (count > kMaxCommands ? kMaxCommands : count);
-  out.count = clamped;
-
-  for (int i = 0; i < clamped; ++i) {
-    out.opcodes[i] = static_cast<int32_t>(
-        MORSE_UI_GEA_API_GLOBAL->getCommandOpcode(impl_->slot, static_cast<double>(i)));
-    const double packedColor =
-        MORSE_UI_GEA_API_GLOBAL->getCommandColor(impl_->slot, static_cast<double>(i));
-    out.colors[i] = static_cast<uint32_t>(static_cast<uint64_t>(packedColor));
-    const int base = i * kCmdStride;
-    for (int f = 0; f < kCmdStride; ++f) {
-      out.params[base + f] = MORSE_UI_GEA_API_GLOBAL->getCommandParam(
-          impl_->slot, static_cast<double>(i), static_cast<double>(f));
+MorseMiniUiInstance::~MorseMiniUiInstance() {
+  if (slot_ >= 0) {
+    std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+    auto* ex = exportsLocked();
+    if (ex) {
+      ex->morse_ui_destroy(static_cast<double>(slot_));
     }
+    slot_ = -1;
+  }
+}
+
+void MorseMiniUiInstance::pointerDown(double x, double y, int32_t modifiers) {
+  if (slot_ < 0) return;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  if (ex) ex->morse_ui_pointer_down(static_cast<double>(slot_), x, y, static_cast<double>(modifiers));
+}
+
+void MorseMiniUiInstance::pointerMove(double x, double y) {
+  if (slot_ < 0) return;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  if (ex) ex->morse_ui_pointer_move(static_cast<double>(slot_), x, y);
+}
+
+void MorseMiniUiInstance::pointerUp() {
+  if (slot_ < 0) return;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  if (ex) ex->morse_ui_pointer_up(static_cast<double>(slot_));
+}
+
+void MorseMiniUiInstance::cancelInteraction() {
+  if (slot_ < 0) return;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  if (ex) ex->morse_ui_pointer_cancel(static_cast<double>(slot_));
+}
+
+void MorseMiniUiInstance::wheel(double x, double y, double deltaY) {
+  if (slot_ < 0) return;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  if (ex) ex->morse_ui_wheel(static_cast<double>(slot_), x, y, deltaY);
+}
+
+void MorseMiniUiInstance::setHostParameter(int32_t vst3ParamId, double normalizedValue) {
+  if (slot_ < 0) return;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  if (ex) ex->morse_ui_set_host_param(static_cast<double>(slot_), static_cast<double>(vst3ParamId), normalizedValue);
+}
+
+void MorseMiniUiInstance::setKnob(int32_t knobIdx, double normalizedValue) {
+  if (slot_ < 0) return;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  if (ex) ex->morse_ui_set_knob(static_cast<double>(slot_), static_cast<double>(knobIdx), normalizedValue);
+}
+
+void MorseMiniUiInstance::syncStep(
+    int32_t bank,
+    int32_t channel,
+    int32_t stepIdx,
+    uint8_t enabled,
+    uint8_t tieToNext,
+    uint8_t ratchet,
+    double level,
+    double gateOverride) {
+  if (slot_ < 0) return;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  if (ex) {
+    ex->morse_ui_sync_step(
+        static_cast<double>(slot_),
+        static_cast<double>(bank),
+        static_cast<double>(channel),
+        static_cast<double>(stepIdx),
+        static_cast<double>(enabled),
+        static_cast<double>(tieToNext),
+        static_cast<double>(ratchet),
+        level,
+        gateOverride);
+  }
+}
+
+void MorseMiniUiInstance::setPlayhead(int32_t step) {
+  if (slot_ < 0) return;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  if (ex) ex->morse_ui_set_playhead(static_cast<double>(slot_), static_cast<double>(step));
+}
+
+void MorseMiniUiInstance::updateTelemetry(
+    int32_t stepIndex,
+    double stepPhase,
+    double cycleProgress,
+    int32_t playingBank,
+    int32_t pendingBank,
+    bool hostSyncActive,
+    bool isPlaying,
+    double effectiveBpm,
+    double envL,
+    double envR) {
+  if (slot_ < 0) return;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  if (ex) {
+    ex->morse_ui_update_telemetry(
+        static_cast<double>(slot_),
+        static_cast<double>(stepIndex),
+        stepPhase,
+        cycleProgress,
+        static_cast<double>(playingBank),
+        static_cast<double>(pendingBank),
+        hostSyncActive ? 1.0 : 0.0,
+        isPlaying ? 1.0 : 0.0,
+        effectiveBpm,
+        envL,
+        envR);
+  }
+}
+
+bool MorseMiniUiInstance::isDirty() const {
+  if (slot_ < 0) return false;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex && (ex->morse_ui_is_dirty(static_cast<double>(slot_)) != 0.0);
+}
+
+DirtyRect MorseMiniUiInstance::dirtyRect() const {
+  DirtyRect dr{};
+  if (slot_ < 0) return dr;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  if (!ex) return dr;
+  const double s = static_cast<double>(slot_);
+  dr.dirty = (ex->morse_ui_is_dirty(s) != 0.0);
+  dr.full = (ex->morse_ui_dirty_is_full(s) != 0.0);
+  dr.x = ex->morse_ui_dirty_x(s);
+  dr.y = ex->morse_ui_dirty_y(s);
+  dr.w = ex->morse_ui_dirty_w(s);
+  dr.h = ex->morse_ui_dirty_h(s);
+  return dr;
+}
+
+int32_t MorseMiniUiInstance::renderFrame(CommandSnapshot& outSnapshot) {
+  outSnapshot.count = 0;
+  outSnapshot.textArenaUsed = 0;
+  if (slot_ < 0) return 0;
+
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  if (!ex) return 0;
+
+  const double s = static_cast<double>(slot_);
+  const int32_t count = std::min(
+      static_cast<int32_t>(ex->morse_ui_render(s)),
+      kMaxCommands);
+  outSnapshot.count = count;
+
+  for (int32_t i = 0; i < count; ++i) {
+    const double di = static_cast<double>(i);
+    RenderCommand& c = outSnapshot.commands[i];
+    c.opcode = static_cast<int32_t>(ex->morse_ui_cmd_opcode(s, di));
+    c.x = ex->morse_ui_cmd_x(s, di);
+    c.y = ex->morse_ui_cmd_y(s, di);
+    c.w = ex->morse_ui_cmd_w(s, di);
+    c.h = ex->morse_ui_cmd_h(s, di);
+    c.p0 = ex->morse_ui_cmd_p0(s, di);
+    c.p1 = ex->morse_ui_cmd_p1(s, di);
+    c.color = static_cast<uint32_t>(ex->morse_ui_cmd_color(s, di));
+    c.color2 = static_cast<uint32_t>(ex->morse_ui_cmd_color2(s, di));
+    c.textOffset = static_cast<int32_t>(ex->morse_ui_cmd_text_offset(s, di));
+    c.textLength = static_cast<int32_t>(ex->morse_ui_cmd_text_length(s, di));
   }
 
-  const int tLen = static_cast<int>(MORSE_UI_GEA_API_GLOBAL->getTextArenaLength(impl_->slot));
-  const int clampedText = tLen < 0 ? 0 : (tLen > kMaxTextChars ? kMaxTextChars : tLen);
-  out.textLen = clampedText;
-  for (int i = 0; i < clampedText; ++i) {
-    const int ch = static_cast<int>(
-        MORSE_UI_GEA_API_GLOBAL->getTextArenaChar(impl_->slot, static_cast<double>(i)));
-    out.textArena[i] = (ch >= 32 && ch <= 126) ? static_cast<char>(ch) : ' ';
+  const int32_t used = std::min(
+      static_cast<int32_t>(ex->morse_ui_text_arena_used(s)),
+      kMaxTextArena - 1);
+  outSnapshot.textArenaUsed = used;
+  for (int32_t i = 0; i < used; ++i) {
+    outSnapshot.textArena[i] =
+        static_cast<char>(static_cast<uint8_t>(ex->morse_ui_text_arena_char(s, static_cast<double>(i))));
   }
-  return clamped;
+  outSnapshot.textArena[used] = '\0';
+  return count;
 }
 
-bool MorseMiniUiInstance::pointerDown(double x, double y, int button) noexcept {
-  return MORSE_UI_GEA_API_GLOBAL->pointerDown(impl_->slot, x, y, static_cast<double>(button)) != 0.0;
+int32_t MorseMiniUiInstance::drainEvents(UiEvent* outEvents, int32_t maxEvents) {
+  if (slot_ < 0 || !outEvents || maxEvents <= 0) return 0;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  if (!ex) return 0;
+
+  const double s = static_cast<double>(slot_);
+  const int32_t total = static_cast<int32_t>(ex->morse_ui_event_count(s));
+  const int32_t n = std::min(total, maxEvents);
+  for (int32_t i = 0; i < n; ++i) {
+    const double di = static_cast<double>(i);
+    outEvents[i].type = static_cast<int32_t>(ex->morse_ui_event_type(s, di));
+    outEvents[i].idA = static_cast<int32_t>(ex->morse_ui_event_id_a(s, di));
+    outEvents[i].idB = static_cast<int32_t>(ex->morse_ui_event_id_b(s, di));
+    outEvents[i].idC = static_cast<int32_t>(ex->morse_ui_event_id_c(s, di));
+    outEvents[i].valA = ex->morse_ui_event_val_a(s, di);
+    outEvents[i].valB = ex->morse_ui_event_val_b(s, di);
+  }
+  ex->morse_ui_events_clear(s);
+  return n;
 }
 
-bool MorseMiniUiInstance::pointerMove(double x, double y) noexcept {
-  return MORSE_UI_GEA_API_GLOBAL->pointerMove(impl_->slot, x, y) != 0.0;
+double MorseMiniUiInstance::getKnob(int32_t knobIdx) const {
+  if (slot_ < 0) return 0.0;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? ex->morse_ui_get_knob(static_cast<double>(slot_), static_cast<double>(knobIdx)) : 0.0;
 }
 
-bool MorseMiniUiInstance::pointerUp() noexcept {
-  return MORSE_UI_GEA_API_GLOBAL->pointerUp(impl_->slot) != 0.0;
+int32_t MorseMiniUiInstance::getBank() const {
+  if (slot_ < 0) return 0;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? static_cast<int32_t>(ex->morse_ui_get_bank(static_cast<double>(slot_))) : 0;
 }
 
-bool MorseMiniUiInstance::wheel(double x, double y, double deltaY) noexcept {
-  return MORSE_UI_GEA_API_GLOBAL->wheel(impl_->slot, x, y, deltaY) != 0.0;
+int32_t MorseMiniUiInstance::getChain() const {
+  if (slot_ < 0) return 0;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? static_cast<int32_t>(ex->morse_ui_get_chain(static_cast<double>(slot_))) : 0;
 }
 
-void MorseMiniUiInstance::setBpm(double bpm) noexcept {
-  MORSE_UI_GEA_API_GLOBAL->setBpm(impl_->slot, bpm);
+int32_t MorseMiniUiInstance::getDivision() const {
+  if (slot_ < 0) return 10;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? static_cast<int32_t>(ex->morse_ui_get_division(static_cast<double>(slot_))) : 10;
 }
 
-void MorseMiniUiInstance::setDivision(int divIdx) noexcept {
-  MORSE_UI_GEA_API_GLOBAL->setDivision(impl_->slot, static_cast<double>(divIdx));
+int32_t MorseMiniUiInstance::getLength() const {
+  if (slot_ < 0) return 16;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? static_cast<int32_t>(ex->morse_ui_get_length(static_cast<double>(slot_))) : 16;
 }
 
-int MorseMiniUiInstance::getDivision() const noexcept {
-  return static_cast<int>(MORSE_UI_GEA_API_GLOBAL->getDivision(impl_->slot));
+int32_t MorseMiniUiInstance::getBypass() const {
+  if (slot_ < 0) return 0;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? static_cast<int32_t>(ex->morse_ui_get_bypass(static_cast<double>(slot_))) : 0;
 }
 
-void MorseMiniUiInstance::setKnob(int idx, double normalizedValue) noexcept {
-  MORSE_UI_GEA_API_GLOBAL->setKnob(impl_->slot, static_cast<double>(idx), normalizedValue);
+int32_t MorseMiniUiInstance::getPreset() const {
+  if (slot_ < 0) return 2;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? static_cast<int32_t>(ex->morse_ui_get_preset(static_cast<double>(slot_))) : 2;
 }
 
-double MorseMiniUiInstance::getKnob(int idx) const noexcept {
-  return MORSE_UI_GEA_API_GLOBAL->getKnob(impl_->slot, static_cast<double>(idx));
+int32_t MorseMiniUiInstance::getStepMode(int32_t stepIdx) const {
+  if (slot_ < 0) return 0;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? static_cast<int32_t>(ex->morse_ui_get_step_mode(static_cast<double>(slot_), static_cast<double>(stepIdx))) : 0;
 }
 
-void MorseMiniUiInstance::setBank(int bank) noexcept {
-  MORSE_UI_GEA_API_GLOBAL->setBank(impl_->slot, bank ? 1.0 : 0.0);
+int32_t MorseMiniUiInstance::getStepTie(int32_t stepIdx) const {
+  if (slot_ < 0) return 0;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? static_cast<int32_t>(ex->morse_ui_get_step_tie(static_cast<double>(slot_), static_cast<double>(stepIdx))) : 0;
 }
 
-int MorseMiniUiInstance::getBank() const noexcept {
-  return static_cast<int>(MORSE_UI_GEA_API_GLOBAL->getBank(impl_->slot));
-}
-
-void MorseMiniUiInstance::setBypass(bool bypassed) noexcept {
-  MORSE_UI_GEA_API_GLOBAL->setBypass(impl_->slot, bypassed ? 1.0 : 0.0);
-}
-
-bool MorseMiniUiInstance::getBypass() const noexcept {
-  return MORSE_UI_GEA_API_GLOBAL->getBypass(impl_->slot) != 0.0;
-}
-
-void MorseMiniUiInstance::setPlayhead(int step) noexcept {
-  MORSE_UI_GEA_API_GLOBAL->setPlayhead(impl_->slot, static_cast<double>(step));
-}
-
-void MorseMiniUiInstance::setActiveLength(int len) noexcept {
-  MORSE_UI_GEA_API_GLOBAL->setActiveLength(impl_->slot, static_cast<double>(len));
-}
-
-int MorseMiniUiInstance::getActiveLength() const noexcept {
-  return static_cast<int>(MORSE_UI_GEA_API_GLOBAL->getActiveLength(impl_->slot));
-}
-
-int MorseMiniUiInstance::getStepMode(int idx) const noexcept {
-  return static_cast<int>(MORSE_UI_GEA_API_GLOBAL->getStepMode(impl_->slot, static_cast<double>(idx)));
-}
-
-int MorseMiniUiInstance::getStepTie(int idx) const noexcept {
-  return static_cast<int>(MORSE_UI_GEA_API_GLOBAL->getStepTie(impl_->slot, static_cast<double>(idx)));
-}
-
-int MorseMiniUiInstance::getStepStaccato(int idx) const noexcept {
-  return static_cast<int>(
-      MORSE_UI_GEA_API_GLOBAL->getStepStaccato(impl_->slot, static_cast<double>(idx)));
-}
-
-void MorseMiniUiInstance::setStepState(int idx, int mode, int tie, int staccato) noexcept {
-  MORSE_UI_GEA_API_GLOBAL->setStepState(impl_->slot,
-                                        static_cast<double>(idx),
-                                        static_cast<double>(mode),
-                                        static_cast<double>(tie),
-                                        static_cast<double>(staccato));
-}
-
-bool MorseMiniUiInstance::isDirty() const noexcept {
-  return MORSE_UI_GEA_API_GLOBAL->getDirty(impl_->slot) != 0.0;
-}
-
-int MorseMiniUiInstance::revision() const noexcept {
-  return static_cast<int>(MORSE_UI_GEA_API_GLOBAL->getRevision(impl_->slot));
-}
-
-int MorseMiniUiInstance::lastChangedParam() const noexcept {
-  return static_cast<int>(MORSE_UI_GEA_API_GLOBAL->getLastChangedParam(impl_->slot));
-}
-
-double MorseMiniUiInstance::lastChangedValue() const noexcept {
-  return MORSE_UI_GEA_API_GLOBAL->getLastChangedValue(impl_->slot);
+int32_t MorseMiniUiInstance::getStepStaccato(int32_t stepIdx) const {
+  if (slot_ < 0) return 0;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? static_cast<int32_t>(ex->morse_ui_get_step_staccato(static_cast<double>(slot_), static_cast<double>(stepIdx))) : 0;
 }
 
 } // namespace morse_exp_ui

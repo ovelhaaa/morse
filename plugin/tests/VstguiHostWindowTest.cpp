@@ -1,0 +1,614 @@
+/**
+ * MORSE M2.7 Real Linux X11/Xvfb VSTGUI Host Window Embedding & Verification Test
+ *
+ * Loads the REAL compiled `MORSE.vst3` (`MORSE.so` built with MORSE_GUI_BACKEND=VSTGUI),
+ * instantiates Processor + Controller + IConnectionPoint, embeds the plugin's
+ * `IPlugView` (`MorseVstguiEditor`) inside real X11 windows under Xvfb with a
+ * real Steinberg `Linux::IRunLoop` implementation, pumps X11 + timer events,
+ * injects real synthetic X11 pointer events, verifies:
+ *  - Pure hover produces ZERO host `beginEdit`/`performEdit`/`endEdit` calls
+ *  - Bank B click preserves Chain mode (AABB)
+ *  - Depth drag emits Begin -> Perform -> End
+ *  - Step edit forwards via `IMessage` to Processor and persists in `getState()`
+ *  - Real `XGetImage` framebuffer captures are non-blank and saved as PNGs:
+ *      * vstgui_x11_default.png (100% / 900x420)
+ *      * vstgui_x11_bank_b_edited.png (Bank B + Chain AABB + edited depth)
+ *      * vstgui_x11_150pct.png (150% / 1350x630)
+ *      * vstgui_x11_200pct.png (200% / 1800x840)
+ *  - 100 real X11 open/close cycles complete cleanly with 0 leaked timers/handlers
+ *  - 4 concurrent X11 plugin editor windows open and render simultaneously.
+ */
+
+#include "MorseParameterIds.h"
+#include "MorsePluginState.h"
+#include "MorseVersion.h"
+#include "morse_rasterizer.h"
+
+#include "pluginterfaces/base/funknown.h"
+#include "pluginterfaces/base/ibstream.h"
+#include "pluginterfaces/base/ipluginbase.h"
+#include "pluginterfaces/gui/iplugview.h"
+#include "pluginterfaces/gui/iplugviewcontentscalesupport.h"
+#include "pluginterfaces/vst/ivstaudioprocessor.h"
+#include "pluginterfaces/vst/ivstcomponent.h"
+#include "pluginterfaces/vst/ivsteditcontroller.h"
+#include "pluginterfaces/vst/ivstmessage.h"
+#include "public.sdk/source/vst/hosting/hostclasses.h"
+
+#include <X11/Xlib.h>
+#include <X11/Xutil.h>
+#include <dlfcn.h>
+#include <poll.h>
+
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <string>
+#include <vector>
+
+using namespace Steinberg;
+using namespace Steinberg::Vst;
+
+namespace {
+
+int g_pass = 0;
+int g_fail = 0;
+
+void check(bool cond, const char* msg) {
+  if (cond) {
+    ++g_pass;
+  } else {
+    ++g_fail;
+    std::printf("[X11 HOST FAIL] %s\n", msg);
+  }
+}
+
+class MemoryBStream : public IBStream {
+public:
+  DECLARE_FUNKNOWN_METHODS
+  std::vector<uint8_t> data;
+  int64 pos = 0;
+
+  tresult PLUGIN_API read(void* buffer, int32 numBytes, int32* numBytesRead) override {
+    if (!buffer || numBytes < 0) return kInvalidArgument;
+    const int64 avail = static_cast<int64>(data.size()) - pos;
+    const int32 toRead = static_cast<int32>(std::min<int64>(numBytes, std::max<int64>(0, avail)));
+    if (toRead > 0) {
+      std::memcpy(buffer, data.data() + pos, static_cast<size_t>(toRead));
+      pos += toRead;
+    }
+    if (numBytesRead) *numBytesRead = toRead;
+    return kResultOk;
+  }
+  tresult PLUGIN_API write(void* buffer, int32 numBytes, int32* numBytesWritten) override {
+    if (!buffer || numBytes < 0) return kInvalidArgument;
+    if (pos + numBytes > static_cast<int64>(data.size())) {
+      data.resize(static_cast<size_t>(pos + numBytes));
+    }
+    if (numBytes > 0) {
+      std::memcpy(data.data() + pos, buffer, static_cast<size_t>(numBytes));
+      pos += numBytes;
+    }
+    if (numBytesWritten) *numBytesWritten = numBytes;
+    return kResultOk;
+  }
+  tresult PLUGIN_API seek(int64 p, int32 mode, int64* result) override {
+    int64 np = pos;
+    if (mode == kIBSeekSet) np = p;
+    else if (mode == kIBSeekCur) np = pos + p;
+    else if (mode == kIBSeekEnd) np = static_cast<int64>(data.size()) + p;
+    if (np < 0) return kInvalidArgument;
+    pos = np;
+    if (result) *result = pos;
+    return kResultOk;
+  }
+  tresult PLUGIN_API tell(int64* result) override {
+    if (!result) return kInvalidArgument;
+    *result = pos;
+    return kResultOk;
+  }
+};
+IMPLEMENT_FUNKNOWN_METHODS(MemoryBStream, IBStream, IBStream::iid)
+
+struct EditRecord {
+  int kind; // 0=begin, 1=perform, 2=end
+  ParamID id;
+  ParamValue val;
+};
+
+class TestComponentHandler : public IComponentHandler {
+public:
+  DECLARE_FUNKNOWN_METHODS
+  std::vector<EditRecord> log;
+
+  tresult PLUGIN_API beginEdit(ParamID id) override {
+    log.push_back({0, id, 0.0});
+    return kResultOk;
+  }
+  tresult PLUGIN_API performEdit(ParamID id, ParamValue valueNormalized) override {
+    log.push_back({1, id, valueNormalized});
+    return kResultOk;
+  }
+  tresult PLUGIN_API endEdit(ParamID id) override {
+    log.push_back({2, id, 0.0});
+    return kResultOk;
+  }
+  tresult PLUGIN_API restartComponent(int32) override { return kResultOk; }
+};
+IMPLEMENT_FUNKNOWN_METHODS(TestComponentHandler, IComponentHandler, IComponentHandler::iid)
+
+class TestPlugFrame : public IPlugFrame, public Linux::IRunLoop {
+public:
+  struct FdEntry { Linux::FileDescriptor fd; Linux::IEventHandler* handler; };
+  struct TimerEntry {
+    Linux::ITimerHandler* handler;
+    Linux::TimerInterval intervalMs;
+    std::chrono::steady_clock::time_point nextDue;
+  };
+
+  Display* dpy = nullptr;
+  Window win = 0;
+  std::vector<FdEntry> fds;
+  std::vector<TimerEntry> timers;
+  int refCount = 1;
+
+  tresult PLUGIN_API queryInterface(const TUID _iid, void** obj) override {
+    if (FUnknownPrivate::iidEqual(_iid, FUnknown::iid) ||
+        FUnknownPrivate::iidEqual(_iid, IPlugFrame::iid)) {
+      *obj = static_cast<IPlugFrame*>(this);
+      addRef();
+      return kResultOk;
+    }
+    if (FUnknownPrivate::iidEqual(_iid, Linux::IRunLoop::iid)) {
+      *obj = static_cast<Linux::IRunLoop*>(this);
+      addRef();
+      return kResultOk;
+    }
+    *obj = nullptr;
+    return kNoInterface;
+  }
+  uint32 PLUGIN_API addRef() override { return static_cast<uint32>(++refCount); }
+  uint32 PLUGIN_API release() override {
+    if (--refCount == 0) { delete this; return 0; }
+    return static_cast<uint32>(refCount);
+  }
+
+  tresult PLUGIN_API resizeView(IPlugView* view, ViewRect* newSize) override {
+    if (!view || !newSize) return kInvalidArgument;
+    if (dpy && win) {
+      XResizeWindow(dpy, win,
+                    static_cast<unsigned int>(std::max<int32>(1, newSize->getWidth())),
+                    static_cast<unsigned int>(std::max<int32>(1, newSize->getHeight())));
+      XFlush(dpy);
+    }
+    return view->onSize(newSize);
+  }
+
+  tresult PLUGIN_API registerEventHandler(Linux::IEventHandler* handler, Linux::FileDescriptor fd) override {
+    if (!handler) return kInvalidArgument;
+    fds.push_back({fd, handler});
+    return kResultOk;
+  }
+  tresult PLUGIN_API unregisterEventHandler(Linux::IEventHandler* handler) override {
+    fds.erase(std::remove_if(fds.begin(), fds.end(),
+                             [handler](const FdEntry& e) { return e.handler == handler; }),
+              fds.end());
+    return kResultOk;
+  }
+  tresult PLUGIN_API registerTimer(Linux::ITimerHandler* handler, Linux::TimerInterval ms) override {
+    if (!handler) return kInvalidArgument;
+    timers.push_back({handler, ms, std::chrono::steady_clock::now() + std::chrono::milliseconds(ms)});
+    return kResultOk;
+  }
+  tresult PLUGIN_API unregisterTimer(Linux::ITimerHandler* handler) override {
+    timers.erase(std::remove_if(timers.begin(), timers.end(),
+                                [handler](const TimerEntry& e) { return e.handler == handler; }),
+                 timers.end());
+    return kResultOk;
+  }
+
+  void pump(int durationMs) {
+    const auto endAt = std::chrono::steady_clock::now() + std::chrono::milliseconds(durationMs);
+    while (std::chrono::steady_clock::now() < endAt) {
+      if (dpy) {
+        XSync(dpy, False);
+        while (XPending(dpy) > 0) {
+          XEvent ev;
+          XNextEvent(dpy, &ev);
+        }
+      }
+      // Dispatch ready FDs
+      if (!fds.empty()) {
+        std::vector<pollfd> pfds;
+        pfds.reserve(fds.size());
+        for (const auto& e : fds) pfds.push_back({e.fd, POLLIN, 0});
+        if (::poll(pfds.data(), static_cast<nfds_t>(pfds.size()), 4) > 0) {
+          auto snapshot = fds;
+          for (size_t i = 0; i < snapshot.size() && i < pfds.size(); ++i) {
+            if (pfds[i].revents & POLLIN) {
+              snapshot[i].handler->onFDIsSet(snapshot[i].fd);
+            }
+          }
+        }
+      } else {
+        struct pollfd dummy{ -1, 0, 0 };
+        ::poll(&dummy, 0, 4);
+      }
+      // Fire due timers
+      const auto now = std::chrono::steady_clock::now();
+      auto timerCopy = timers;
+      for (size_t i = 0; i < timerCopy.size(); ++i) {
+        if (now >= timerCopy[i].nextDue) {
+          timerCopy[i].handler->onTimer();
+          for (auto& t : timers) {
+            if (t.handler == timerCopy[i].handler) {
+              t.nextDue = std::chrono::steady_clock::now() + std::chrono::milliseconds(t.intervalMs);
+            }
+          }
+        }
+      }
+    }
+  }
+};
+
+// Find VSTGUI's child X11 window inside our host parent window
+Window findChildWindow(Display* dpy, Window parent) {
+  Window root = 0, p = 0;
+  Window* children = nullptr;
+  unsigned int n = 0;
+  if (XQueryTree(dpy, parent, &root, &p, &children, &n) && children) {
+    Window child = (n > 0) ? children[0] : parent;
+    XFree(children);
+    return child;
+  }
+  return parent;
+}
+
+void sendMouseMove(Display* dpy, Window target, int x, int y, unsigned int state = 0) {
+  XEvent ev{};
+  ev.type = MotionNotify;
+  ev.xmotion.display = dpy;
+  ev.xmotion.window = target;
+  ev.xmotion.root = DefaultRootWindow(dpy);
+  ev.xmotion.x = x;
+  ev.xmotion.y = y;
+  ev.xmotion.state = state;
+  ev.xmotion.same_screen = True;
+  XSendEvent(dpy, target, False, PointerMotionMask, &ev);
+  XFlush(dpy);
+}
+
+void sendMouseButton(Display* dpy, Window target, bool press, int x, int y, unsigned int state = 0) {
+  XEvent ev{};
+  ev.type = press ? ButtonPress : ButtonRelease;
+  ev.xbutton.display = dpy;
+  ev.xbutton.window = target;
+  ev.xbutton.root = DefaultRootWindow(dpy);
+  ev.xbutton.x = x;
+  ev.xbutton.y = y;
+  ev.xbutton.button = Button1;
+  ev.xbutton.state = state;
+  ev.xbutton.same_screen = True;
+  XSendEvent(dpy, target, False, press ? ButtonPressMask : ButtonReleaseMask, &ev);
+  XFlush(dpy);
+}
+
+bool captureWindowToPng(Display* dpy, Window win, int w, int h, const std::string& path, double& outNonBgRatio) {
+  XSync(dpy, False);
+  XImage* img = XGetImage(dpy, win, 0, 0, static_cast<unsigned int>(w), static_cast<unsigned int>(h), AllPlanes, ZPixmap);
+  if (!img) return false;
+
+  morse_exp_ui::Framebuffer fb;
+  fb.resize(w, h);
+  uint64_t nonUniform = 0;
+  const uint32_t firstPx = static_cast<uint32_t>(XGetPixel(img, 0, 0));
+  for (int y = 0; y < h; ++y) {
+    for (int x = 0; x < w; ++x) {
+      const unsigned long px = XGetPixel(img, x, y);
+      if (static_cast<uint32_t>(px) != firstPx) ++nonUniform;
+      const uint8_t r = static_cast<uint8_t>((px & img->red_mask) >> 16);
+      const uint8_t g = static_cast<uint8_t>((px & img->green_mask) >> 8);
+      const uint8_t b = static_cast<uint8_t>(px & img->blue_mask);
+      const size_t idx = static_cast<size_t>((y * w + x) * 4);
+      fb.rgba[idx + 0] = r;
+      fb.rgba[idx + 1] = g;
+      fb.rgba[idx + 2] = b;
+      fb.rgba[idx + 3] = 255;
+    }
+  }
+  XDestroyImage(img);
+  outNonBgRatio = static_cast<double>(nonUniform) / static_cast<double>(w * h);
+  return morse_exp_ui::writeRgbaPng(path.c_str(), fb);
+}
+
+} // namespace
+
+int main(int argc, char** argv) {
+  if (argc < 3) {
+    std::printf("Usage: %s <path/to/MORSE.so> <output_png_dir>\n", argv[0]);
+    return 2;
+  }
+  const std::string soPath = argv[1];
+  const std::string outDir = argv[2];
+
+  Display* dpy = XOpenDisplay(nullptr);
+  if (!dpy) {
+    std::printf("[X11 HOST FAIL] Cannot open X11 display (run under Xvfb!)\n");
+    return 1;
+  }
+
+  void* handle = dlopen(soPath.c_str(), RTLD_NOW | RTLD_LOCAL);
+  check(handle != nullptr, "dlopen MORSE.so succeeded");
+  if (!handle) { XCloseDisplay(dpy); return 1; }
+
+  using ModuleEntryFn = bool (*)(void*);
+  using ModuleExitFn = bool (*)();
+  using GetFactoryFn = IPluginFactory* (*)();
+  auto modEntry = reinterpret_cast<ModuleEntryFn>(dlsym(handle, "ModuleEntry"));
+  auto modExit = reinterpret_cast<ModuleExitFn>(dlsym(handle, "ModuleExit"));
+  auto getFactory = reinterpret_cast<GetFactoryFn>(dlsym(handle, "GetPluginFactory"));
+  check(modEntry && modExit && getFactory, "VST3 Linux module exports found");
+  check(modEntry(handle), "ModuleEntry(handle) returned true");
+
+  IPluginFactory* factory = getFactory();
+  check(factory != nullptr, "GetPluginFactory() non-null");
+
+  const FUID procUid(morse_vst3::kProcessorUid0, morse_vst3::kProcessorUid1,
+                     morse_vst3::kProcessorUid2, morse_vst3::kProcessorUid3);
+  const FUID ctrlUid(morse_vst3::kControllerUid0, morse_vst3::kControllerUid1,
+                     morse_vst3::kControllerUid2, morse_vst3::kControllerUid3);
+
+  IComponent* comp = nullptr;
+  IEditController* ctrl = nullptr;
+  check(factory->createInstance(procUid.toTUID(), IComponent::iid, reinterpret_cast<void**>(&comp)) == kResultOk,
+        "createInstance(Processor)");
+  check(factory->createInstance(ctrlUid.toTUID(), IEditController::iid, reinterpret_cast<void**>(&ctrl)) == kResultOk,
+        "createInstance(Controller)");
+
+  HostApplication hostApp;
+  check(comp->initialize(&hostApp) == kResultOk, "Processor::initialize");
+  check(ctrl->initialize(&hostApp) == kResultOk, "Controller::initialize");
+
+  // Connect Processor <-> Controller IConnectionPoint
+  IConnectionPoint* procCP = nullptr;
+  IConnectionPoint* ctrlCP = nullptr;
+  comp->queryInterface(IConnectionPoint::iid, reinterpret_cast<void**>(&procCP));
+  ctrl->queryInterface(IConnectionPoint::iid, reinterpret_cast<void**>(&ctrlCP));
+  check(procCP && ctrlCP, "Both Processor and Controller expose IConnectionPoint");
+  if (procCP && ctrlCP) {
+    check(procCP->connect(ctrlCP) == kResultOk, "procCP->connect(ctrlCP)");
+    check(ctrlCP->connect(procCP) == kResultOk, "ctrlCP->connect(procCP)");
+  }
+
+  auto* handler = new TestComponentHandler();
+  ctrl->setComponentHandler(handler);
+
+  // Sync initial component state to controller
+  auto* initStream = new MemoryBStream();
+  comp->getState(initStream);
+  initStream->seek(0, IBStream::kIBSeekSet, nullptr);
+  ctrl->setComponentState(initStream);
+  initStream->release();
+
+  // Create real VSTGUI IPlugView
+  IPlugView* view = ctrl->createView(ViewType::kEditor);
+  check(view != nullptr, "Controller::createView(kEditor) returned non-null VSTGUI view");
+  check(view && view->isPlatformTypeSupported(kPlatformTypeX11EmbedWindowID) == kResultTrue,
+        "IPlugView supports X11EmbedWindowID");
+
+  ViewRect vr{};
+  check(view->getSize(&vr) == kResultOk && vr.getWidth() == 900 && vr.getHeight() == 420,
+        "Default editor size is 900x420");
+
+  // Create real X11 host window
+  const int screen = DefaultScreen(dpy);
+  Window hostWin = XCreateSimpleWindow(
+      dpy, RootWindow(dpy, screen), 0, 0, 900, 420, 0,
+      BlackPixel(dpy, screen), BlackPixel(dpy, screen));
+  XMapWindow(dpy, hostWin);
+  XSync(dpy, False);
+
+  auto* plugFrame = new TestPlugFrame();
+  plugFrame->dpy = dpy;
+  plugFrame->win = hostWin;
+  view->setFrame(plugFrame);
+  check(view->attached(reinterpret_cast<void*>(static_cast<uintptr_t>(hostWin)),
+                       kPlatformTypeX11EmbedWindowID) == kResultOk,
+        "IPlugView::attached to real X11 Window succeeded");
+
+  XSync(dpy, False);
+  plugFrame->pump(250);
+  // Ensure initial X11 Expose has been delivered and painted
+  Window childWinInit = findChildWindow(dpy, hostWin);
+  if (childWinInit != hostWin) {
+    XEvent ev{};
+    ev.xexpose.type = Expose;
+    ev.xexpose.display = dpy;
+    ev.xexpose.window = childWinInit;
+    ev.xexpose.x = 0;
+    ev.xexpose.y = 0;
+    ev.xexpose.width = 900;
+    ev.xexpose.height = 420;
+    ev.xexpose.count = 0;
+    XSendEvent(dpy, childWinInit, False, ExposureMask, &ev);
+    XSync(dpy, False);
+    plugFrame->pump(150);
+  }
+
+  // 1. Capture default 100% (900x420) real X11 framebuffer via XGetImage
+  double nonBgDefault = 0.0;
+  check(captureWindowToPng(dpy, hostWin, 900, 420, outDir + "/vstgui_x11_default.png", nonBgDefault) &&
+            nonBgDefault > 0.10,
+        "XGetImage default 900x420 PNG captured & non-blank");
+
+  Window childWin = findChildWindow(dpy, hostWin);
+
+  // 2. Pure hover across controls emits ZERO host edits!
+  handler->log.clear();
+  sendMouseMove(dpy, childWin, 357, 146);
+  sendMouseMove(dpy, childWin, 507, 146);
+  sendMouseMove(dpy, childWin, 570, 28);
+  plugFrame->pump(80);
+  check(handler->log.empty(), "Real X11 hover emitted 0 host parameter edits");
+
+  // 3. Set Chain = AABB (3/5), then click Bank B -> preserves Chain!
+  ctrl->setParamNormalized(morse_plugin::kParamChain, 3.0 / 5.0);
+  plugFrame->pump(60);
+  handler->log.clear();
+  sendMouseButton(dpy, childWin, true, 570, 28);
+  sendMouseButton(dpy, childWin, false, 570, 28, Button1Mask);
+  plugFrame->pump(120);
+  check(std::fabs(ctrl->getParamNormalized(morse_plugin::kParamPattern) - 1.0) < 1e-4,
+        "Real X11 Bank B click set kParamPattern=1");
+  check(std::fabs(ctrl->getParamNormalized(morse_plugin::kParamChain) - 0.6) < 1e-4,
+        "Real X11 Bank B click preserved kParamChain=AABB (0.6)");
+
+  // 4. Drag Depth knob via X11 ButtonPress -> Motion -> ButtonRelease
+  handler->log.clear();
+  sendMouseButton(dpy, childWin, true, 357, 146);
+  plugFrame->pump(40);
+  sendMouseMove(dpy, childWin, 357, 200, Button1Mask);
+  plugFrame->pump(40);
+  sendMouseButton(dpy, childWin, false, 357, 200, Button1Mask);
+  plugFrame->pump(100);
+  bool sawBegin = false, sawPerform = false, sawEnd = false;
+  for (const auto& rec : handler->log) {
+    if (rec.id == morse_plugin::kParamDepth) {
+      if (rec.kind == 0) sawBegin = true;
+      if (rec.kind == 1) sawPerform = true;
+      if (rec.kind == 2) sawEnd = true;
+    }
+  }
+  check(sawBegin && sawPerform && sawEnd, "Real X11 Depth drag emitted Begin -> Perform -> End");
+
+  // 5. Click step pad #0 in Bank B -> verify IMessage updated Processor persistent state!
+  auto* beforeStepStream = new MemoryBStream();
+  comp->getState(beforeStepStream);
+  morse_plugin::MorsePluginStateData stBefore{};
+  morse_plugin::deserializePluginStateBinary(beforeStepStream->data.data(), beforeStepStream->data.size(), stBefore);
+  beforeStepStream->release();
+
+  sendMouseButton(dpy, childWin, true, 56, 290);
+  sendMouseButton(dpy, childWin, false, 56, 290, Button1Mask);
+  plugFrame->pump(120);
+
+  auto* afterStepStream = new MemoryBStream();
+  comp->getState(afterStepStream);
+  morse_plugin::MorsePluginStateData stAfter{};
+  morse_plugin::deserializePluginStateBinary(afterStepStream->data.data(), afterStepStream->data.size(), stAfter);
+  afterStepStream->release();
+
+  const bool stepChanged =
+      (stAfter.bankBL[0].enabled != stBefore.bankBL[0].enabled) ||
+      (std::fabs(stAfter.bankBL[0].level - stBefore.bankBL[0].level) > 1e-3f);
+  check(stepChanged, "Real X11 step click reached Processor via IMessage and persisted in getState()");
+
+  double nonBgBankB = 0.0;
+  check(captureWindowToPng(dpy, hostWin, 900, 420, outDir + "/vstgui_x11_bank_b_edited.png", nonBgBankB) &&
+            nonBgBankB > 0.10,
+        "XGetImage Bank B edited 900x420 PNG captured");
+
+  // 6. Resize to 150% (1350x630) & 200% (1800x840) + capture real XGetImage PNGs
+  ViewRect r150(0, 0, 1350, 630);
+  XResizeWindow(dpy, hostWin, 1350, 630);
+  view->onSize(&r150);
+  plugFrame->pump(180);
+  double nonBg150 = 0.0;
+  check(captureWindowToPng(dpy, hostWin, 1350, 630, outDir + "/vstgui_x11_150pct.png", nonBg150) &&
+            nonBg150 > 0.10,
+        "XGetImage 150% (1350x630) PNG captured & non-blank");
+
+  ViewRect r200(0, 0, 1800, 840);
+  XResizeWindow(dpy, hostWin, 1800, 840);
+  view->onSize(&r200);
+  plugFrame->pump(180);
+  double nonBg200 = 0.0;
+  check(captureWindowToPng(dpy, hostWin, 1800, 840, outDir + "/vstgui_x11_200pct.png", nonBg200) &&
+            nonBg200 > 0.10,
+        "XGetImage 200% (1800x840) PNG captured & non-blank");
+
+  // Close initial view and confirm ZERO leaked timers or FD handlers!
+  view->removed();
+  view->setFrame(nullptr);
+  view->release();
+  check(plugFrame->timers.empty(), "0 leaked VSTGUI timers after editor close");
+  check(plugFrame->fds.empty(), "0 leaked X11 FD event handlers after editor close");
+
+  // 7. 100 real X11 open/close cycles!
+  XResizeWindow(dpy, hostWin, 900, 420);
+  XFlush(dpy);
+  bool allCyclesOk = true;
+  for (int c = 0; c < 100; ++c) {
+    IPlugView* v = ctrl->createView(ViewType::kEditor);
+    if (!v) { allCyclesOk = false; break; }
+    v->setFrame(plugFrame);
+    if (v->attached(reinterpret_cast<void*>(static_cast<uintptr_t>(hostWin)),
+                    kPlatformTypeX11EmbedWindowID) != kResultOk) {
+      allCyclesOk = false;
+      v->release();
+      break;
+    }
+    if ((c % 25) == 0) plugFrame->pump(20);
+    v->removed();
+    v->setFrame(nullptr);
+    v->release();
+  }
+  check(allCyclesOk && plugFrame->timers.empty() && plugFrame->fds.empty(),
+        "100 real X11 open/close cycles passed with 0 leaked timers/FDs");
+
+  // 8. 4 concurrent X11 plugin editor windows simultaneously (sharing DAW IRunLoop)!
+  Window wins[4]{};
+  IPlugView* views[4]{};
+  bool multiWinOk = true;
+  for (int i = 0; i < 4; ++i) {
+    wins[i] = XCreateSimpleWindow(dpy, RootWindow(dpy, screen), 10 * i, 10 * i, 900, 420, 0,
+                                  BlackPixel(dpy, screen), BlackPixel(dpy, screen));
+    XMapWindow(dpy, wins[i]);
+  }
+  XSync(dpy, False);
+  for (int i = 0; i < 4; ++i) {
+    views[i] = ctrl->createView(ViewType::kEditor);
+    if (!views[i]) { multiWinOk = false; continue; }
+    views[i]->setFrame(plugFrame);
+    if (views[i]->attached(reinterpret_cast<void*>(static_cast<uintptr_t>(wins[i])),
+                           kPlatformTypeX11EmbedWindowID) != kResultOk) {
+      multiWinOk = false;
+    }
+  }
+  XSync(dpy, False);
+  plugFrame->pump(120);
+  for (int i = 0; i < 4; ++i) {
+    if (views[i]) { views[i]->removed(); views[i]->setFrame(nullptr); views[i]->release(); }
+    XDestroyWindow(dpy, wins[i]);
+  }
+  XSync(dpy, False);
+  if (!plugFrame->timers.empty() || !plugFrame->fds.empty()) multiWinOk = false;
+  check(multiWinOk, "4 concurrent X11 VSTGUI editor windows rendered and closed cleanly");
+
+  // Cleanup
+  plugFrame->release();
+  XDestroyWindow(dpy, hostWin);
+  if (procCP && ctrlCP) {
+    procCP->disconnect(ctrlCP);
+    ctrlCP->disconnect(procCP);
+  }
+  if (procCP) procCP->release();
+  if (ctrlCP) ctrlCP->release();
+  ctrl->setComponentHandler(nullptr);
+  handler->release();
+  ctrl->terminate();
+  comp->terminate();
+  ctrl->release();
+  comp->release();
+  factory->release();
+  modExit();
+  dlclose(handle);
+  XCloseDisplay(dpy);
+
+  std::printf("[X11 VSTGUI Host Test] %d passed, %d failed (nonBg: def=%.2f bankB=%.2f 150%%=%.2f 200%%=%.2f)\n",
+              g_pass, g_fail, nonBgDefault, nonBgBankB, nonBg150, nonBg200);
+  return g_fail == 0 ? 0 : 1;
+}

@@ -1,7 +1,9 @@
 #include "MorseController.h"
 #include "MorseStreamUtils.h"
 
-#ifdef MORSE_ENABLE_EXPERIMENTAL_GUI
+#if defined(MORSE_GUI_BACKEND_VSTGUI)
+#include "../gui/vstgui/MorseVstguiEditor.h"
+#elif defined(MORSE_GUI_BACKEND_OFFSCREEN) || defined(MORSE_ENABLE_EXPERIMENTAL_GUI)
 #include "../gui/vst3/MorseExperimentalPlugView.h"
 #endif
 
@@ -10,6 +12,7 @@
 #include "pluginterfaces/base/ibstream.h"
 #include "pluginterfaces/base/ustring.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstring>
 #include <vector>
@@ -26,8 +29,6 @@ tresult PLUGIN_API MorseController::initialize(FUnknown* context) {
   const tresult result = EditControllerEx1::initialize(context);
   if (result != kResultOk) return result;
 
-  // Register Root Unit + 16-preset VST3 ProgramList so DAW preset bars expose
-  // all canonical MORSE factory presets cleanly by name.
   addUnit(new Unit(STR16("Root"), kRootUnitId, kNoParentUnitId, kFactoryProgramListId));
 
   auto* programList =
@@ -72,7 +73,6 @@ tresult PLUGIN_API MorseController::initialize(FUnknown* context) {
     info.unitId = kRootUnitId;
     info.flags = ParameterInfo::kCanAutomate;
     if (spec.isBypass) {
-      // Steinberg validator requires kIsBypass to only combine with kCanAutomate
       info.flags = ParameterInfo::kCanAutomate | ParameterInfo::kIsBypass;
     } else if (spec.isProgramChange) {
       info.flags |= ParameterInfo::kIsProgramChange | ParameterInfo::kIsList;
@@ -82,19 +82,20 @@ tresult PLUGIN_API MorseController::initialize(FUnknown* context) {
     parameters.addParameter(new Parameter(info));
   }
 
-  // Sync initial controller parameter values to default factory preset state
-  morse_plugin::MorsePluginStateData defState{};
-  morse_plugin::initDefaultPluginState(defState);
+  morse_plugin::initDefaultPluginState(cachedState_);
+  cachedTelemetry_.effectiveBpm =
+      cachedState_.plainParams[morse_plugin::paramIdToIndex(morse_plugin::kParamBpm)];
+
   syncingFromComponentState_ = true;
   for (int32_t i = 0; i < morse_plugin::kNumPluginParameters; ++i) {
     const uint32_t id = morse_plugin::paramIndexToId(i);
     EditControllerEx1::setParamNormalized(
-        id, morse_plugin::plainToNormalized(id, defState.plainParams[i]));
+        id, morse_plugin::plainToNormalized(id, cachedState_.plainParams[i]));
   }
   lastExpandedPreset_ = static_cast<int32_t>(
-      std::lround(defState.plainParams[morse_plugin::paramIdToIndex(morse_plugin::kParamFactoryPreset)]));
+      std::lround(cachedState_.plainParams[morse_plugin::paramIdToIndex(morse_plugin::kParamFactoryPreset)]));
   lastChainMode_ = static_cast<int32_t>(
-      std::lround(defState.plainParams[morse_plugin::paramIdToIndex(morse_plugin::kParamChain)]));
+      std::lround(cachedState_.plainParams[morse_plugin::paramIdToIndex(morse_plugin::kParamChain)]));
   syncingFromComponentState_ = false;
 
   return kResultOk;
@@ -102,11 +103,21 @@ tresult PLUGIN_API MorseController::initialize(FUnknown* context) {
 
 tresult PLUGIN_API MorseController::setParamNormalized(ParamID tag, ParamValue value) {
   const tresult res = EditControllerEx1::setParamNormalized(tag, value);
-  if (res != kResultOk || syncingFromComponentState_ || updatingDependentParams_) {
+  if (res != kResultOk) {
     return res;
   }
 
   const uint32_t paramId = static_cast<uint32_t>(tag);
+  const int32_t idx = morse_plugin::paramIdToIndex(paramId);
+  if (idx >= 0) {
+    cachedState_.plainParams[idx] = morse_plugin::normalizedToPlain(paramId, value);
+  }
+
+  if (syncingFromComponentState_ || updatingDependentParams_) {
+    return res;
+  }
+
+  notifyObserversParam(tag, value);
 
   if (paramId == morse_plugin::kParamFactoryPreset) {
     const int32_t presetIdx = static_cast<int32_t>(
@@ -116,10 +127,14 @@ tresult PLUGIN_API MorseController::setParamNormalized(ParamID tag, ParamValue v
       updatingDependentParams_ = true;
       lastExpandedPreset_ = presetIdx;
 
-      // Expand the exact same canonical factory preset parameters that MorsePluginEngine
-      // applies on the processor side (preserving Bypass and Host Sync).
-      morse_plugin::MorsePluginStateData presetState{};
-      morse_plugin::loadFactoryPresetIntoState(presetIdx, presetState);
+      const int32_t bypassIdx = morse_plugin::paramIdToIndex(morse_plugin::kParamBypass);
+      const int32_t syncIdx = morse_plugin::paramIdToIndex(morse_plugin::kParamSync);
+      const double prevBypass = cachedState_.plainParams[bypassIdx];
+      const double prevSync = cachedState_.plainParams[syncIdx];
+
+      morse_plugin::loadFactoryPresetIntoState(presetIdx, cachedState_);
+      cachedState_.plainParams[bypassIdx] = prevBypass;
+      cachedState_.plainParams[syncIdx] = prevSync;
 
       for (int32_t i = 0; i < morse_plugin::kNumPluginParameters; ++i) {
         const uint32_t depId = morse_plugin::paramIndexToId(i);
@@ -128,17 +143,15 @@ tresult PLUGIN_API MorseController::setParamNormalized(ParamID tag, ParamValue v
             depId == morse_plugin::kParamFactoryPreset) {
           continue;
         }
-        const double depNorm = morse_plugin::plainToNormalized(depId, presetState.plainParams[i]);
+        const double depNorm = morse_plugin::plainToNormalized(depId, cachedState_.plainParams[i]);
         EditControllerEx1::setParamNormalized(depId, depNorm);
       }
 
       lastChainMode_ = static_cast<int32_t>(std::lround(
-          presetState.plainParams[morse_plugin::paramIdToIndex(morse_plugin::kParamChain)]));
+          cachedState_.plainParams[morse_plugin::paramIdToIndex(morse_plugin::kParamChain)]));
       updatingDependentParams_ = false;
 
-      // Notify the host UI to refresh displayed parameter values WITHOUT invoking
-      // beginEdit/performEdit/endEdit (prevents Controller<->Processor feedback loops
-      // and obeys VST3 SDK threading & automation rules).
+      notifyObserversFullState();
       if (componentHandler) {
         componentHandler->restartComponent(kParamValuesChanged);
       }
@@ -150,10 +163,13 @@ tresult PLUGIN_API MorseController::setParamNormalized(ParamID tag, ParamValue v
       lastChainMode_ = nextChain;
       if (nextChain == 0 || nextChain == 1) {
         updatingDependentParams_ = true;
-        EditControllerEx1::setParamNormalized(
-            morse_plugin::kParamPattern,
-            morse_plugin::plainToNormalized(morse_plugin::kParamPattern, static_cast<double>(nextChain)));
+        const double bankNorm =
+            morse_plugin::plainToNormalized(morse_plugin::kParamPattern, static_cast<double>(nextChain));
+        cachedState_.plainParams[morse_plugin::paramIdToIndex(morse_plugin::kParamPattern)] =
+            static_cast<double>(nextChain);
+        EditControllerEx1::setParamNormalized(morse_plugin::kParamPattern, bankNorm);
         updatingDependentParams_ = false;
+        notifyObserversParam(morse_plugin::kParamPattern, bankNorm);
         if (componentHandler) {
           componentHandler->restartComponent(kParamValuesChanged);
         }
@@ -176,8 +192,7 @@ tresult PLUGIN_API MorseController::setComponentState(IBStream* state) {
     return kResultFalse;
   }
 
-  // Guard prevents restoring kParamFactoryPreset or kParamChain from overwriting
-  // user-customized parameters persisted in the component state stream.
+  cachedState_ = loaded;
   syncingFromComponentState_ = true;
   for (int32_t i = 0; i < morse_plugin::kNumPluginParameters; ++i) {
     const uint32_t id = morse_plugin::paramIndexToId(i);
@@ -189,6 +204,8 @@ tresult PLUGIN_API MorseController::setComponentState(IBStream* state) {
   lastChainMode_ = static_cast<int32_t>(
       std::lround(loaded.plainParams[morse_plugin::paramIdToIndex(morse_plugin::kParamChain)]));
   syncingFromComponentState_ = false;
+
+  notifyObserversFullState();
   return kResultOk;
 }
 
@@ -235,7 +252,128 @@ ParamValue PLUGIN_API MorseController::plainParamToNormalized(
   return morse_plugin::plainToNormalized(static_cast<uint32_t>(id), plainValue);
 }
 
-#ifdef MORSE_ENABLE_EXPERIMENTAL_GUI
+tresult PLUGIN_API MorseController::notify(IMessage* message) {
+  if (!message) return kInvalidArgument;
+  const char* id = message->getMessageID();
+  if (!id) return EditControllerEx1::notify(message);
+
+  if (std::strcmp(id, kMsgIdFullPatternSync) == 0) {
+    if (IAttributeList* attrs = message->getAttributes()) {
+      const void* data = nullptr;
+      uint32 size = 0;
+      if (attrs->getBinary(kAttrPayload, data, size) == kResultOk &&
+          data && size == sizeof(MorseFullPatternSyncMsg)) {
+        MorseFullPatternSyncMsg sync{};
+        std::memcpy(&sync, data, sizeof(sync));
+        std::memcpy(cachedState_.bankAL, sync.bankAL, sizeof(cachedState_.bankAL));
+        std::memcpy(cachedState_.bankAR, sync.bankAR, sizeof(cachedState_.bankAR));
+        std::memcpy(cachedState_.bankBL, sync.bankBL, sizeof(cachedState_.bankBL));
+        std::memcpy(cachedState_.bankBR, sync.bankBR, sizeof(cachedState_.bankBR));
+        notifyObserversFullState();
+        return kResultOk;
+      }
+    }
+    return kResultFalse;
+  }
+
+  if (std::strcmp(id, kMsgIdTelemetrySnapshot) == 0) {
+    if (IAttributeList* attrs = message->getAttributes()) {
+      const void* data = nullptr;
+      uint32 size = 0;
+      if (attrs->getBinary(kAttrPayload, data, size) == kResultOk &&
+          data && size == sizeof(MorseTelemetryMsg)) {
+        std::memcpy(&cachedTelemetry_, data, sizeof(cachedTelemetry_));
+        notifyObserversTelemetry();
+        return kResultOk;
+      }
+    }
+    return kResultFalse;
+  }
+
+  return EditControllerEx1::notify(message);
+}
+
+void MorseController::addEditorObserver(IMorseEditorObserver* obs) {
+  if (!obs) return;
+  if (std::find(observers_.begin(), observers_.end(), obs) == observers_.end()) {
+    observers_.push_back(obs);
+  }
+}
+
+void MorseController::removeEditorObserver(IMorseEditorObserver* obs) {
+  observers_.erase(std::remove(observers_.begin(), observers_.end(), obs), observers_.end());
+}
+
+void MorseController::notifyObserversParam(ParamID id, ParamValue normValue) {
+  for (auto* obs : observers_) {
+    if (obs) obs->onControllerParamChanged(id, normValue);
+  }
+}
+
+void MorseController::notifyObserversFullState() {
+  for (auto* obs : observers_) {
+    if (obs) obs->onControllerFullStateSynced(cachedState_);
+  }
+}
+
+void MorseController::notifyObserversTelemetry() {
+  for (auto* obs : observers_) {
+    if (obs) obs->onControllerTelemetryReceived(cachedTelemetry_);
+  }
+}
+
+void MorseController::sendStepEditToProcessor(const MorseStepEditMsg& edit) {
+  // Update local cached state immediately so newly opened views stay consistent
+  if (edit.stepIndex >= 0 && edit.stepIndex < morse_plugin::kMorseMaxSteps) {
+    morse_plugin::MorseStepData step{};
+    step.enabled = edit.enabled;
+    step.tieToNext = edit.tieToNext;
+    step.ratchet = edit.ratchet;
+    step.level = edit.level;
+    step.gateOverride = edit.gateOverride;
+    if (edit.bankIndex == 0) {
+      if (edit.channelIndex == 0 || edit.channelIndex == 2) cachedState_.bankAL[edit.stepIndex] = step;
+      if (edit.channelIndex == 1 || edit.channelIndex == 2) cachedState_.bankAR[edit.stepIndex] = step;
+    } else if (edit.bankIndex == 1) {
+      if (edit.channelIndex == 0 || edit.channelIndex == 2) cachedState_.bankBL[edit.stepIndex] = step;
+      if (edit.channelIndex == 1 || edit.channelIndex == 2) cachedState_.bankBR[edit.stepIndex] = step;
+    }
+  }
+
+  if (auto* msg = allocateMessage()) {
+    FReleaser releaser(msg);
+    msg->setMessageID(kMsgIdStepEdit);
+    if (IAttributeList* attrs = msg->getAttributes()) {
+      attrs->setBinary(kAttrPayload, &edit, sizeof(edit));
+      sendMessage(msg);
+    }
+  }
+}
+
+void MorseController::requestFullSyncFromProcessor() {
+  if (auto* msg = allocateMessage()) {
+    FReleaser releaser(msg);
+    msg->setMessageID(kMsgIdRequestFullSync);
+    sendMessage(msg);
+  }
+}
+
+void MorseController::requestTelemetryFromProcessor() {
+  if (auto* msg = allocateMessage()) {
+    FReleaser releaser(msg);
+    msg->setMessageID(kMsgIdRequestTelemetry);
+    sendMessage(msg);
+  }
+}
+
+#if defined(MORSE_GUI_BACKEND_VSTGUI)
+IPlugView* PLUGIN_API MorseController::createView(FIDString name) {
+  if (name && std::strcmp(name, ViewType::kEditor) == 0) {
+    return new MorseVstguiEditor(this);
+  }
+  return nullptr;
+}
+#elif defined(MORSE_GUI_BACKEND_OFFSCREEN) || defined(MORSE_ENABLE_EXPERIMENTAL_GUI)
 IPlugView* PLUGIN_API MorseController::createView(FIDString name) {
   if (name && std::strcmp(name, ViewType::kEditor) == 0) {
     return new MorseExperimentalPlugView(this);

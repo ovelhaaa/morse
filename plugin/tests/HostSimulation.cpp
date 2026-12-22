@@ -132,8 +132,8 @@ int main(int argc, char** argv) {
     const int32_t lat = eng.latencySamples();
     eng.release();
     r.passed = prepOk && (lat == 0) && allFinite(outL) && allFinite(outR) && !eng.isPrepared() &&
-               std::strcmp(morse_vst3::kPluginVersion, "0.2.6") == 0;
-    r.detail = "version=0.2.6, latency=0 samples, clean release";
+               std::strcmp(morse_vst3::kPluginVersion, "0.2.7") == 0;
+    r.detail = "version=0.2.7, latency=0 samples, clean release";
     results.push_back(r);
   }
 

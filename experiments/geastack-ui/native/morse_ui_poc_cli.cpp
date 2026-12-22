@@ -130,7 +130,7 @@ int main(int argc, char** argv) {
   }
 
   // Capture 3: Bank B + Bypassed state via real clicks on Bank B and Bypass buttons
-  ui.pointerDown(660.0, 28.0, 0); // Bank B
+  ui.pointerDown(570.0, 28.0, 0); // Bank B
   ui.pointerDown(820.0, 28.0, 0); // Bypass
   ui.setPlayhead(8);
   ui.renderFrame(*cmdBuf);
@@ -142,7 +142,7 @@ int main(int argc, char** argv) {
   }
 
   // Capture 4: 200% HiDPI render (1800x840) on Bank A active
-  ui.pointerDown(590.0, 28.0, 0); // Bank A
+  ui.pointerDown(504.0, 28.0, 0); // Bank A
   ui.pointerDown(820.0, 28.0, 0); // Un-bypass
   ui.setPlayhead(6);
   morse_exp_ui::Framebuffer fb2x;
@@ -167,7 +167,7 @@ int main(int argc, char** argv) {
     return 1;
   }
 
-  // Drive dspControlled from UI Depth knob drag + Bank B switch + Division click
+  // Drive dspControlled from UI Depth knob drag + Bank B switch (via kParamPattern, NOT kParamChain!)
   dspControlled.setParameterPlainFromUi(morse_plugin::kParamSync, 0.0);
   morse_exp_ui::MorseMiniUiInstance linkedUi;
   linkedUi.pointerDown(357.0, 146.0, 0);
@@ -175,8 +175,8 @@ int main(int argc, char** argv) {
   linkedUi.pointerUp();
   const double uiDepth = linkedUi.getKnob(0);
   dspControlled.setParameterPlainFromUi(morse_plugin::kParamDepth, uiDepth);
-  linkedUi.pointerDown(660.0, 28.0, 0); // Bank B
-  dspControlled.setParameterPlainFromUi(morse_plugin::kParamChain, static_cast<double>(linkedUi.getBank()));
+  linkedUi.pointerDown(570.0, 28.0, 0); // Bank B
+  dspControlled.setParameterPlainFromUi(morse_plugin::kParamPattern, static_cast<double>(linkedUi.getBank()));
   // Also exercise real grid step edit on UI (toggle step 2 active)
   linkedUi.pointerDown(160.0, 290.0, 0);
   const bool uiStepChanged = (linkedUi.getStepMode(2) != 0);

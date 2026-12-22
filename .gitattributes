@@ -1,0 +1,28 @@
+# Enforce LF line endings across all text, code, script, and generated files
+# so Windows CI checkouts never suffer LF/CRLF drift (e.g. MorseFactoryPresets.h).
+* text=auto eol=lf
+
+*.ts text eol=lf
+*.tsx text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.h text eol=lf
+*.hpp text eol=lf
+*.c text eol=lf
+*.cpp text eol=lf
+*.cmake text eol=lf
+CMakeLists.txt text eol=lf
+*.sh text eol=lf
+*.txt text eol=lf
+
+*.png binary
+*.wav binary
+*.zip binary
+*.so binary
+*.dll binary
+*.vst3 binary
