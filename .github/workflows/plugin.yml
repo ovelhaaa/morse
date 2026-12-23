@@ -1,4 +1,4 @@
-name: VST3 Experimental Plugin Build, Validation & Packaging (v0.2.7)
+name: VST3 Experimental Plugin Build, Validation & Packaging (v0.2.7.1)
 
 on:
   workflow_dispatch:
@@ -6,10 +6,12 @@ on:
     paths:
       - 'src/dsp/**'
       - 'src/presets/**'
+      - 'src/tests/**'
       - 'native/adapter/**'
       - 'plugin/**'
       - 'experiments/geastack-ui/**'
       - 'tools/geastack/**'
+      - 'tools/demos/**'
       - 'THIRD_PARTY_NOTICES.md'
       - '.gitattributes'
       - '.github/workflows/plugin.yml'
@@ -18,21 +20,62 @@ on:
     paths:
       - 'src/dsp/**'
       - 'src/presets/**'
+      - 'src/tests/**'
       - 'native/adapter/**'
       - 'plugin/**'
       - 'experiments/geastack-ui/**'
       - 'tools/geastack/**'
+      - 'tools/demos/**'
       - 'THIRD_PARTY_NOTICES.md'
       - '.gitattributes'
       - '.github/workflows/plugin.yml'
 
 env:
-  MORSE_PLUGIN_VERSION: '0.2.7'
+  MORSE_PLUGIN_VERSION: '0.2.7.1'
   MORSE_VST3_SDK_TAG: 'v3.8.1_build_84'
 
 jobs:
+  parity-and-demos:
+    name: PARITY + OFFLINE WAV DEMOS (v0.2.7.1)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: sudo apt-get update && sudo apt-get install -y zip
+      - run: npm ci
+      - run: npm run m2:presets:check
+      - run: npm test
+      - run: npm run native:generate
+      - run: npm run native:build
+      - run: npm run parity:full
+      - run: npm run demo:render
+      - name: Package MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Audio-Demos.zip + SHA-256
+        run: |
+          VER="${{ env.MORSE_PLUGIN_VERSION }}"
+          NAME="MORSE-v${VER}-Audio-Demos"
+          STAGE="dist-vst3/${NAME}"
+          rm -rf dist-vst3
+          mkdir -p "$STAGE"
+          cp dist-demos/*.wav "$STAGE/"
+          cp dist-demos/manifest.json "$STAGE/"
+          test "$(ls -1 "$STAGE"/*.wav | wc -l)" -eq 9
+          (cd dist-vst3 && zip -r "${NAME}.zip" "${NAME}")
+          (cd dist-vst3 && sha256sum "${NAME}.zip" > "${NAME}.zip.sha256")
+          cat "dist-vst3/${NAME}.zip.sha256"
+      - name: Upload Audio Demos artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MORSE-v0.2.7.1-Audio-Demos
+          path: |
+            dist-vst3/MORSE-v0.2.7.1-Audio-Demos.zip
+            dist-vst3/MORSE-v0.2.7.1-Audio-Demos.zip.sha256
+          if-no-files-found: error
+
   linux-x64-generic:
-    name: LINUX X64 GENERIC (MORSE.vst3 v0.2.7 + Validator + Layer E)
+    name: LINUX X64 GENERIC (MORSE.vst3 v0.2.7.1 + Validator + Layer E)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -74,13 +117,13 @@ jobs:
           SYMS=$(nm -D --defined-only "$SO" | wc -l)
           nm -D --defined-only "$SO"
           test "$SYMS" -eq 3
-      - name: Run full M2 + M2.5 + M2.6 host tests (85 scenarios)
-        run: ./build-vst3-linux-generic/morse_plugin_host_tests
-      - name: Run official Steinberg VST3 validator (47 tests)
-        run: ./build-vst3-linux-generic/bin/Release/validator ./build-vst3-linux-generic/VST3/Release/MORSE.vst3
-      - name: Run Layer E real loaded VST3 binary test
-        run: ./build-vst3-linux-generic/morse_vst3_layer_e_test ./build-vst3-linux-generic/VST3/Release/MORSE.vst3/Contents/x86_64-linux/MORSE.so
-      - name: Package MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Linux-x64-Generic.zip + SHA-256
+      - name: Run host tests (85 scenarios), Steinberg validator (47 tests), and Layer E
+        run: |
+          mkdir -p ci-logs
+          ./build-vst3-linux-generic/morse_plugin_host_tests | tee ci-logs/host_tests.log
+          ./build-vst3-linux-generic/bin/Release/validator ./build-vst3-linux-generic/VST3/Release/MORSE.vst3 | tee ci-logs/validator.log
+          ./build-vst3-linux-generic/morse_vst3_layer_e_test ./build-vst3-linux-generic/VST3/Release/MORSE.vst3/Contents/x86_64-linux/MORSE.so | tee ci-logs/layer_e.log
+      - name: Package clean MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Linux-x64-Generic.zip + SHA-256
         run: |
           VER="${{ env.MORSE_PLUGIN_VERSION }}"
           NAME="MORSE-v${VER}-Linux-x64-Generic"
@@ -99,7 +142,7 @@ jobs:
           VST3 SDK: ${{ env.MORSE_VST3_SDK_TAG }} (MIT License)
           DSP Engine: Canonical TypeScript compiled to C++20 via GeaStack (compact runtime)
           EOF
-          cat > "$STAGE/README_INSTALL.txt" <<EOF
+          cat > "$STAGE/INSTALL.txt" <<EOF
           MORSE — Rhythmic Tremolo v${VER} (Linux x64 — Generic DAW UI Variant)
 
           Installation (Linux):
@@ -107,24 +150,33 @@ jobs:
             Rescan VST3 plugins in your DAW (e.g. REAPER -> Preferences -> Plug-ins -> VST -> Re-scan).
 
           IMPORTANT:
-            Do NOT install both MORSE-v${VER}-Linux-x64-Generic and MORSE-v${VER}-Linux-x64-GUI
-            simultaneously in the same VST3 search path. Both share the same VST3 FUID so
-            DAW projects remain 100% compatible when switching variants.
+            Do NOT install both Generic and GUI variants simultaneously in the same VST3 search path.
+            Both share the exact same VST3 FUID so DAW projects remain 100% compatible when switching.
           EOF
+          (cd "$STAGE" && find . -type f ! -name SHA256SUMS.txt | sort | xargs sha256sum > SHA256SUMS.txt)
+          ! find "$STAGE" -type f \( -name '*.pdb' -o -name '*.obj' -o -name '*test*' -o -name 'validator*' \) | grep -q .
           (cd dist-vst3 && zip -r "${NAME}.zip" "${NAME}")
+          test -s "dist-vst3/${NAME}.zip"
           (cd dist-vst3 && sha256sum "${NAME}.zip" > "${NAME}.zip.sha256")
           cat "dist-vst3/${NAME}.zip.sha256"
       - name: Upload Linux x64 Generic VST3 artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MORSE-v0.2.7-Linux-x64-Generic
+          name: MORSE-v0.2.7.1-Linux-x64-Generic
           path: |
-            dist-vst3/MORSE-v0.2.7-Linux-x64-Generic.zip
-            dist-vst3/MORSE-v0.2.7-Linux-x64-Generic.zip.sha256
+            dist-vst3/MORSE-v0.2.7.1-Linux-x64-Generic.zip
+            dist-vst3/MORSE-v0.2.7.1-Linux-x64-Generic.zip.sha256
           if-no-files-found: error
+      - name: Upload diagnostic logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-linux-x64-generic
+          path: ci-logs/
+          if-no-files-found: ignore
 
   linux-x64-gui:
-    name: LINUX X64 VSTGUI (MORSE.vst3 v0.2.7 + Validator + Xvfb X11 + Concurrency)
+    name: LINUX X64 VSTGUI (MORSE.vst3 v0.2.7.1 + Articulation + E2E + Concurrency + Xvfb)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -160,14 +212,17 @@ jobs:
             -DMORSE_BUILD_VST3=ON \
             -DMORSE_GUI_BACKEND=VSTGUI \
             -DMORSE_BUILD_TESTS=ON \
+            -DMORSE_BUILD_BENCHMARKS=ON \
             -DMORSE_RUNTIME_COMPACT=ON \
             -DMORSE_RUN_VST_VALIDATOR=OFF \
             -DMORSE_VST3_SDK_DIR="$PWD/vst3sdk"
-      - name: Build VSTGUI MORSE.vst3, validator, concurrency, Layer E, and X11 host tests
+      - name: Build VSTGUI MORSE.vst3, validator, M2.7.1 test suites, and X11 host tests
         run: |
           cmake --build build-vst3-linux-gui --parallel 2 --target \
             MORSE validator morse_plugin_host_tests morse_vst3_layer_e_test \
-            morse_m27_gui_concurrency_tests morse_vstgui_host_window_test
+            morse_m271_articulation_tests morse_m271_e2e_audio_tests \
+            morse_m27_gui_concurrency_tests morse_m271_benchmarks \
+            morse_vstgui_host_window_test
       - name: Verify VSTGUI bundle, zero gtkmm/sqlite3 runtime deps, and 3 exported symbols
         run: |
           BUNDLE="build-vst3-linux-gui/VST3/Release/MORSE.vst3"
@@ -180,23 +235,27 @@ jobs:
           SYMS=$(nm -D --defined-only "$SO" | wc -l)
           nm -D --defined-only "$SO"
           test "$SYMS" -eq 3
-      - name: Run full host tests (85 scenarios) & M2.7 GUI/Concurrency suite (G01-G25)
+      - name: Run host tests (85), M01-M25, E01-E15, G01-G25+C01-C12, and Benchmarks A-G
         run: |
-          ./build-vst3-linux-gui/morse_plugin_host_tests
-          ./build-vst3-linux-gui/morse_m27_gui_concurrency_tests build-vst3-linux-gui/m27_gui_benchmarks.json
+          mkdir -p ci-logs
+          ./build-vst3-linux-gui/morse_plugin_host_tests | tee ci-logs/host_tests.log
+          ./build-vst3-linux-gui/morse_m271_articulation_tests | tee ci-logs/articulation.log
+          ./build-vst3-linux-gui/morse_m271_e2e_audio_tests | tee ci-logs/e2e_audio.log
+          ./build-vst3-linux-gui/morse_m27_gui_concurrency_tests ci-logs/m27_gui_benchmarks.json | tee ci-logs/concurrency.log
+          ./build-vst3-linux-gui/morse_m271_benchmarks ci-logs/m271_benchmarks.json | tee ci-logs/benchmarks.log
       - name: Run official Steinberg VST3 validator (47 tests) & Layer E
         run: |
-          ./build-vst3-linux-gui/bin/Release/validator ./build-vst3-linux-gui/VST3/Release/MORSE.vst3
-          ./build-vst3-linux-gui/morse_vst3_layer_e_test ./build-vst3-linux-gui/VST3/Release/MORSE.vst3/Contents/x86_64-linux/MORSE.so
+          ./build-vst3-linux-gui/bin/Release/validator ./build-vst3-linux-gui/VST3/Release/MORSE.vst3 | tee ci-logs/validator.log
+          ./build-vst3-linux-gui/morse_vst3_layer_e_test ./build-vst3-linux-gui/VST3/Release/MORSE.vst3/Contents/x86_64-linux/MORSE.so | tee ci-logs/layer_e.log
       - name: Run real Xvfb X11 host-window embedding, IMessage, 100 open/close & XGetImage test
         run: |
           mkdir -p build-vst3-linux-gui/x11_captures
           xvfb-run -a -s "-screen 0 1920x1080x24" \
             ./build-vst3-linux-gui/morse_vstgui_host_window_test \
             ./build-vst3-linux-gui/VST3/Release/MORSE.vst3/Contents/x86_64-linux/MORSE.so \
-            build-vst3-linux-gui/x11_captures
+            build-vst3-linux-gui/x11_captures | tee ci-logs/xvfb_x11.log
           ls -lh build-vst3-linux-gui/x11_captures/vstgui_x11_*.png
-      - name: Package MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Linux-x64-GUI.zip + SHA-256
+      - name: Package clean MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Linux-x64-GUI.zip + SHA-256
         run: |
           VER="${{ env.MORSE_PLUGIN_VERSION }}"
           NAME="MORSE-v${VER}-Linux-x64-GUI"
@@ -215,7 +274,7 @@ jobs:
           VST3 SDK: ${{ env.MORSE_VST3_SDK_TAG }} (MIT License) + VSTGUI4 (BSD-3-Clause)
           DSP Engine: Canonical TypeScript compiled to C++20 via GeaStack (compact runtime)
           EOF
-          cat > "$STAGE/README_INSTALL.txt" <<EOF
+          cat > "$STAGE/INSTALL.txt" <<EOF
           MORSE — Rhythmic Tremolo v${VER} (Linux x64 — Native VSTGUI Editor Variant)
 
           Installation (Linux):
@@ -223,24 +282,33 @@ jobs:
             Rescan VST3 plugins in your DAW (e.g. REAPER -> Preferences -> Plug-ins -> VST -> Re-scan).
 
           IMPORTANT:
-            Do NOT install both MORSE-v${VER}-Linux-x64-Generic and MORSE-v${VER}-Linux-x64-GUI
-            simultaneously in the same VST3 search path. Both share the same VST3 FUID so
-            DAW projects remain 100% compatible when switching variants.
+            Do NOT install both Generic and GUI variants simultaneously in the same VST3 search path.
+            Both share the exact same VST3 FUID so DAW projects remain 100% compatible when switching.
           EOF
+          (cd "$STAGE" && find . -type f ! -name SHA256SUMS.txt | sort | xargs sha256sum > SHA256SUMS.txt)
+          ! find "$STAGE" -type f \( -name '*.pdb' -o -name '*.obj' -o -name '*test*' -o -name 'validator*' \) | grep -q .
           (cd dist-vst3 && zip -r "${NAME}.zip" "${NAME}")
+          test -s "dist-vst3/${NAME}.zip"
           (cd dist-vst3 && sha256sum "${NAME}.zip" > "${NAME}.zip.sha256")
           cat "dist-vst3/${NAME}.zip.sha256"
       - name: Upload Linux x64 GUI VST3 artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MORSE-v0.2.7-Linux-x64-GUI
+          name: MORSE-v0.2.7.1-Linux-x64-GUI
           path: |
-            dist-vst3/MORSE-v0.2.7-Linux-x64-GUI.zip
-            dist-vst3/MORSE-v0.2.7-Linux-x64-GUI.zip.sha256
+            dist-vst3/MORSE-v0.2.7.1-Linux-x64-GUI.zip
+            dist-vst3/MORSE-v0.2.7.1-Linux-x64-GUI.zip.sha256
           if-no-files-found: error
+      - name: Upload diagnostic logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-linux-x64-gui
+          path: ci-logs/
+          if-no-files-found: ignore
 
   windows-x64-generic:
-    name: WINDOWS X64 GENERIC (clang-cl MORSE.vst3 v0.2.7 + Validator + Layer E)
+    name: WINDOWS X64 GENERIC (clang-cl MORSE.vst3 v0.2.7.1 + Validator + Layer E)
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -277,16 +345,20 @@ jobs:
       - name: Verify bundle & run tests (85 host tests, 47 validator tests, Layer E)
         shell: pwsh
         run: |
+          New-Item -ItemType Directory -Force -Path ci-logs | Out-Null
           $bundle = "build-vst3-win64-generic\VST3\Release\MORSE.vst3"
           $bin = "$bundle\Contents\x86_64-win\MORSE.vst3"
           $modinfo = "$bundle\Contents\Resources\moduleinfo.json"
           if (-not (Test-Path $bin)) { Write-Error "Missing $bin"; exit 1 }
           if (-not (Test-Path $modinfo)) { Write-Error "Missing $modinfo"; exit 1 }
           Get-Item $bin | Format-List FullName, Length
-          .\build-vst3-win64-generic\Release\morse_plugin_host_tests.exe
-          .\build-vst3-win64-generic\bin\Release\validator.exe $bundle
-          .\build-vst3-win64-generic\Release\morse_vst3_layer_e_test.exe $bin
-      - name: Package MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Windows-x64-Generic.zip + SHA-256
+          .\build-vst3-win64-generic\Release\morse_plugin_host_tests.exe | Tee-Object -FilePath ci-logs\host_tests.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\build-vst3-win64-generic\bin\Release\validator.exe $bundle | Tee-Object -FilePath ci-logs\validator.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\build-vst3-win64-generic\Release\morse_vst3_layer_e_test.exe $bin | Tee-Object -FilePath ci-logs\layer_e.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Package clean MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Windows-x64-Generic.zip + SHA-256
         shell: pwsh
         run: |
           $ver = "${{ env.MORSE_PLUGIN_VERSION }}"
@@ -295,6 +367,7 @@ jobs:
           Remove-Item -Recurse -Force dist-vst3 -ErrorAction SilentlyContinue
           New-Item -ItemType Directory -Force -Path "$stage\notices" | Out-Null
           Copy-Item -Recurse -Force "build-vst3-win64-generic\VST3\Release\MORSE.vst3" "$stage\MORSE.vst3"
+          Get-ChildItem -Path "$stage" -Recurse -Include *.pdb,*.ilk,*.exp,*.lib | Remove-Item -Force
           Copy-Item -Force "THIRD_PARTY_NOTICES.md" "$stage\THIRD_PARTY_NOTICES.md"
           Copy-Item -Force "vst3sdk\LICENSE.txt" "$stage\notices\VST3_SDK_LICENSE.txt"
           @"
@@ -310,31 +383,48 @@ jobs:
           MORSE — Rhythmic Tremolo v$ver (Windows x64 — Generic DAW UI Variant)
 
           Installation (Windows):
-            Copy the entire MORSE.vst3 folder to:
-              C:\Program Files\Common Files\VST3\MORSE.vst3
-            Rescan VST3 plugins in your DAW (e.g. REAPER -> Preferences -> Plug-ins -> VST -> Re-scan).
+            1. Extract this ZIP archive.
+            2. Copy the entire MORSE.vst3 folder to:
+                 C:\Program Files\Common Files\VST3\MORSE.vst3
+            3. Rescan VST3 plugins in your DAW (REAPER -> Preferences -> Plug-ins -> VST -> Re-scan).
 
           IMPORTANT:
-            Do NOT install both MORSE-v$ver-Windows-x64-Generic and MORSE-v$ver-Windows-x64-GUI
-            simultaneously in the same VST3 search path. Both share the same VST3 FUID so
-            DAW projects remain 100% compatible when switching variants.
-          "@ | Set-Content -Encoding UTF8 "$stage\README_INSTALL.txt"
+            Do NOT install both Generic and GUI variants simultaneously in the same VST3 folder.
+            Both share the exact same VST3 FUID so REAPER projects remain 100% compatible when switching.
+          "@ | Set-Content -Encoding UTF8 "$stage\INSTALL.txt"
+          $stageFull = (Resolve-Path $stage).Path
+          $sums = Get-ChildItem -Path $stage -Recurse -File | Where-Object { $_.Name -ne "SHA256SUMS.txt" } | Sort-Object FullName | ForEach-Object {
+            $rel = $_.FullName.Substring($stageFull.Length + 1).Replace('\', '/')
+            $h = (Get-FileHash -Algorithm SHA256 $_.FullName).Hash.ToLower()
+            "$h  $rel"
+          }
+          $sums | Set-Content -Encoding ASCII "$stage\SHA256SUMS.txt"
+          $forbidden = Get-ChildItem -Path $stage -Recurse -File | Where-Object { $_.Extension -in ".pdb",".exe",".obj" }
+          if ($forbidden.Count -gt 0) { Write-Error "Forbidden dev artifacts found in package!"; exit 1 }
           $zipPath = "dist-vst3\$name.zip"
           Compress-Archive -Path $stage -DestinationPath $zipPath -Force
+          if ((Get-Item $zipPath).Length -lt 100000) { Write-Error "Packaged ZIP unexpectedly small!"; exit 1 }
           $hash = (Get-FileHash -Algorithm SHA256 $zipPath).Hash.ToLower()
           "$hash  $name.zip" | Set-Content -Encoding ASCII "$zipPath.sha256"
           Get-Content "$zipPath.sha256"
       - name: Upload Windows x64 Generic VST3 artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MORSE-v0.2.7-Windows-x64-Generic
+          name: MORSE-v0.2.7.1-Windows-x64-Generic
           path: |
-            dist-vst3/MORSE-v0.2.7-Windows-x64-Generic.zip
-            dist-vst3/MORSE-v0.2.7-Windows-x64-Generic.zip.sha256
+            dist-vst3/MORSE-v0.2.7.1-Windows-x64-Generic.zip
+            dist-vst3/MORSE-v0.2.7.1-Windows-x64-Generic.zip.sha256
           if-no-files-found: error
+      - name: Upload diagnostic logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-windows-x64-generic
+          path: ci-logs/
+          if-no-files-found: ignore
 
   windows-x64-gui:
-    name: WINDOWS X64 VSTGUI (clang-cl MORSE.vst3 v0.2.7 + Validator + Concurrency)
+    name: WINDOWS X64 VSTGUI (clang-cl MORSE.vst3 v0.2.7.1 + Articulation + E2E + Concurrency)
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -347,6 +437,13 @@ jobs:
       - run: npm test
       - run: npm run native:generate
       - run: npm run ui:generate
+      - name: Verify GeaStack DSP & UI runtime ODR identity
+        shell: pwsh
+        run: |
+          $h1 = (Get-FileHash -Algorithm SHA256 native\generated\gea_runtime.h).Hash
+          $h2 = (Get-FileHash -Algorithm SHA256 experiments\geastack-ui\native\generated\gea_runtime.h).Hash
+          if ($h1 -ne $h2) { Write-Error "gea_runtime.h ODR mismatch: $h1 vs $h2"; exit 1 }
+          Write-Host "gea_runtime.h SHA-256 verified identical: $h1"
       - name: Clone pinned Steinberg VST3 SDK + VSTGUI4 (${{ env.MORSE_VST3_SDK_TAG }} MIT)
         shell: pwsh
         run: |
@@ -361,28 +458,42 @@ jobs:
             -DMORSE_BUILD_VST3=ON `
             -DMORSE_GUI_BACKEND=VSTGUI `
             -DMORSE_BUILD_TESTS=ON `
+            -DMORSE_BUILD_BENCHMARKS=ON `
             -DMORSE_RUNTIME_COMPACT=ON `
             -DMORSE_RUN_VST_VALIDATOR=OFF `
             "-DMORSE_VST3_SDK_DIR=$sdkDir"
-      - name: Build VSTGUI MORSE.vst3, validator, host tests, concurrency suite, and Layer E
+      - name: Build VSTGUI MORSE.vst3, validator, and all M2.7.1 test suites
         shell: pwsh
         run: |
           cmake --build build-vst3-win64-gui --config Release --parallel 2 `
-            --target MORSE validator morse_plugin_host_tests morse_vst3_layer_e_test morse_m27_gui_concurrency_tests
-      - name: Verify bundle & run tests (85 host tests, G01-G25, 47 validator tests, Layer E)
+            --target MORSE validator morse_plugin_host_tests morse_vst3_layer_e_test `
+            morse_m271_articulation_tests morse_m271_e2e_audio_tests `
+            morse_m27_gui_concurrency_tests morse_m271_benchmarks
+      - name: Verify bundle & run all Windows test suites + Steinberg validator
         shell: pwsh
         run: |
+          New-Item -ItemType Directory -Force -Path ci-logs | Out-Null
           $bundle = "build-vst3-win64-gui\VST3\Release\MORSE.vst3"
           $bin = "$bundle\Contents\x86_64-win\MORSE.vst3"
           $modinfo = "$bundle\Contents\Resources\moduleinfo.json"
           if (-not (Test-Path $bin)) { Write-Error "Missing $bin"; exit 1 }
           if (-not (Test-Path $modinfo)) { Write-Error "Missing $modinfo"; exit 1 }
           Get-Item $bin | Format-List FullName, Length
-          .\build-vst3-win64-gui\Release\morse_plugin_host_tests.exe
-          .\build-vst3-win64-gui\Release\morse_m27_gui_concurrency_tests.exe build-vst3-win64-gui\m27_gui_benchmarks.json
-          .\build-vst3-win64-gui\bin\Release\validator.exe $bundle
-          .\build-vst3-win64-gui\Release\morse_vst3_layer_e_test.exe $bin
-      - name: Package MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Windows-x64-GUI.zip + SHA-256
+          .\build-vst3-win64-gui\Release\morse_plugin_host_tests.exe | Tee-Object -FilePath ci-logs\host_tests.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\build-vst3-win64-gui\Release\morse_m271_articulation_tests.exe | Tee-Object -FilePath ci-logs\articulation.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\build-vst3-win64-gui\Release\morse_m271_e2e_audio_tests.exe | Tee-Object -FilePath ci-logs\e2e_audio.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\build-vst3-win64-gui\Release\morse_m27_gui_concurrency_tests.exe ci-logs\m27_gui_benchmarks.json | Tee-Object -FilePath ci-logs\concurrency.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\build-vst3-win64-gui\Release\morse_m271_benchmarks.exe ci-logs\m271_benchmarks.json | Tee-Object -FilePath ci-logs\benchmarks.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\build-vst3-win64-gui\bin\Release\validator.exe $bundle | Tee-Object -FilePath ci-logs\validator.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\build-vst3-win64-gui\Release\morse_vst3_layer_e_test.exe $bin | Tee-Object -FilePath ci-logs\layer_e.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Package clean MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Windows-x64-GUI.zip + SHA-256
         shell: pwsh
         run: |
           $ver = "${{ env.MORSE_PLUGIN_VERSION }}"
@@ -391,6 +502,7 @@ jobs:
           Remove-Item -Recurse -Force dist-vst3 -ErrorAction SilentlyContinue
           New-Item -ItemType Directory -Force -Path "$stage\notices" | Out-Null
           Copy-Item -Recurse -Force "build-vst3-win64-gui\VST3\Release\MORSE.vst3" "$stage\MORSE.vst3"
+          Get-ChildItem -Path "$stage" -Recurse -Include *.pdb,*.ilk,*.exp,*.lib | Remove-Item -Force
           Copy-Item -Force "THIRD_PARTY_NOTICES.md" "$stage\THIRD_PARTY_NOTICES.md"
           Copy-Item -Force "vst3sdk\LICENSE.txt" "$stage\notices\VST3_SDK_LICENSE.txt"
           @"
@@ -406,31 +518,48 @@ jobs:
           MORSE — Rhythmic Tremolo v$ver (Windows x64 — Native VSTGUI Editor Variant)
 
           Installation (Windows):
-            Copy the entire MORSE.vst3 folder to:
-              C:\Program Files\Common Files\VST3\MORSE.vst3
-            Rescan VST3 plugins in your DAW (e.g. REAPER -> Preferences -> Plug-ins -> VST -> Re-scan).
+            1. Extract this ZIP archive.
+            2. Copy the entire MORSE.vst3 folder to:
+                 C:\Program Files\Common Files\VST3\MORSE.vst3
+            3. Rescan VST3 plugins in your DAW (REAPER -> Preferences -> Plug-ins -> VST -> Re-scan).
 
           IMPORTANT:
-            Do NOT install both MORSE-v$ver-Windows-x64-Generic and MORSE-v$ver-Windows-x64-GUI
-            simultaneously in the same VST3 search path. Both share the same VST3 FUID so
-            DAW projects remain 100% compatible when switching variants.
-          "@ | Set-Content -Encoding UTF8 "$stage\README_INSTALL.txt"
+            Do NOT install both Generic and GUI variants simultaneously in the same VST3 folder.
+            Both share the exact same VST3 FUID so REAPER projects remain 100% compatible when switching.
+          "@ | Set-Content -Encoding UTF8 "$stage\INSTALL.txt"
+          $stageFull = (Resolve-Path $stage).Path
+          $sums = Get-ChildItem -Path $stage -Recurse -File | Where-Object { $_.Name -ne "SHA256SUMS.txt" } | Sort-Object FullName | ForEach-Object {
+            $rel = $_.FullName.Substring($stageFull.Length + 1).Replace('\', '/')
+            $h = (Get-FileHash -Algorithm SHA256 $_.FullName).Hash.ToLower()
+            "$h  $rel"
+          }
+          $sums | Set-Content -Encoding ASCII "$stage\SHA256SUMS.txt"
+          $forbidden = Get-ChildItem -Path $stage -Recurse -File | Where-Object { $_.Extension -in ".pdb",".exe",".obj" }
+          if ($forbidden.Count -gt 0) { Write-Error "Forbidden dev artifacts found in package!"; exit 1 }
           $zipPath = "dist-vst3\$name.zip"
           Compress-Archive -Path $stage -DestinationPath $zipPath -Force
+          if ((Get-Item $zipPath).Length -lt 100000) { Write-Error "Packaged ZIP unexpectedly small!"; exit 1 }
           $hash = (Get-FileHash -Algorithm SHA256 $zipPath).Hash.ToLower()
           "$hash  $name.zip" | Set-Content -Encoding ASCII "$zipPath.sha256"
           Get-Content "$zipPath.sha256"
       - name: Upload Windows x64 GUI VST3 artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MORSE-v0.2.7-Windows-x64-GUI
+          name: MORSE-v0.2.7.1-Windows-x64-GUI
           path: |
-            dist-vst3/MORSE-v0.2.7-Windows-x64-GUI.zip
-            dist-vst3/MORSE-v0.2.7-Windows-x64-GUI.zip.sha256
+            dist-vst3/MORSE-v0.2.7.1-Windows-x64-GUI.zip
+            dist-vst3/MORSE-v0.2.7.1-Windows-x64-GUI.zip.sha256
           if-no-files-found: error
+      - name: Upload diagnostic logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-windows-x64-gui
+          path: ci-logs/
+          if-no-files-found: ignore
 
   linux-sanitizers:
-    name: LINUX X64 SANITIZERS (ASan+UBSan & TSan — Plugin Common + GeaStack DSP+UI Concurrency)
+    name: LINUX X64 SANITIZERS (ASan+UBSan & TSan — Plugin Common + M2.7.1 Suites)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -442,17 +571,25 @@ jobs:
       - run: npm ci
       - run: npm run native:generate
       - run: npm run ui:generate
-      - name: Build & run ASan+UBSan (PluginCommon + GeaStack DSP+UI Concurrency)
+      - name: Build & run ASan+UBSan (PluginCommon + Articulation + E2E + Concurrency)
         run: |
           cmake -S plugin -B build-asan -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \
             -DMORSE_BUILD_VST3=OFF -DMORSE_BUILD_TESTS=ON -DMORSE_ENABLE_SANITIZERS=ON
-          cmake --build build-asan --parallel 2 --target morse_plugin_common_sanitizer_test morse_m27_gui_concurrency_tests
+          cmake --build build-asan --parallel 2 --target \
+            morse_plugin_common_sanitizer_test morse_m271_articulation_tests \
+            morse_m271_e2e_audio_tests morse_m27_gui_concurrency_tests
           ./build-asan/morse_plugin_common_sanitizer_test
+          ./build-asan/morse_m271_articulation_tests
+          ./build-asan/morse_m271_e2e_audio_tests
           ./build-asan/morse_m27_gui_concurrency_tests --sanitizer
-      - name: Build & run TSan (PluginCommon + GeaStack DSP+UI Concurrency)
+      - name: Build & run TSan (PluginCommon + Articulation + E2E + Concurrency)
         run: |
           cmake -S plugin -B build-tsan -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \
             -DMORSE_BUILD_VST3=OFF -DMORSE_BUILD_TESTS=ON -DMORSE_ENABLE_TSAN=ON
-          cmake --build build-tsan --parallel 2 --target morse_plugin_common_sanitizer_test morse_m27_gui_concurrency_tests
+          cmake --build build-tsan --parallel 2 --target \
+            morse_plugin_common_sanitizer_test morse_m271_articulation_tests \
+            morse_m271_e2e_audio_tests morse_m27_gui_concurrency_tests
           ./build-tsan/morse_plugin_common_sanitizer_test
+          ./build-tsan/morse_m271_articulation_tests
+          ./build-tsan/morse_m271_e2e_audio_tests
           ./build-tsan/morse_m27_gui_concurrency_tests --sanitizer

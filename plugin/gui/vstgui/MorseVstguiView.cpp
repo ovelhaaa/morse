@@ -70,12 +70,19 @@ void MorseVstguiView::processPostGesture() {
 }
 
 void MorseVstguiView::onMouseDownEvent(MouseDownEvent& event) {
-  if (!ui_ || !event.buttonState.isLeft()) return;
+  if (!ui_) return;
+  const bool isLeft = event.buttonState.isLeft();
+  const bool isRight = event.buttonState.isRight();
+  if (!isLeft && !isRight) return;
   double lx = 0.0, ly = 0.0;
   toLogicalCoords(event.mousePosition, lx, ly);
   int32_t mods = 0;
   if (event.modifiers.has(ModifierKey::Shift)) mods |= 1;
   if (event.modifiers.has(ModifierKey::Alt)) mods |= 2;
+  if (isLeft && event.clickCount >= 2) mods |= 4;
+  if (isRight || event.modifiers.has(ModifierKey::Control) || event.modifiers.has(ModifierKey::Super)) {
+    mods |= 8;
+  }
   ui_->pointerDown(lx, ly, mods);
   processPostGesture();
   event.consumed = true;
@@ -85,7 +92,10 @@ void MorseVstguiView::onMouseMoveEvent(MouseMoveEvent& event) {
   if (!ui_) return;
   double lx = 0.0, ly = 0.0;
   toLogicalCoords(event.mousePosition, lx, ly);
-  ui_->pointerMove(lx, ly);
+  int32_t mods = 0;
+  if (event.modifiers.has(ModifierKey::Shift)) mods |= 1;
+  if (event.modifiers.has(ModifierKey::Alt)) mods |= 2;
+  ui_->pointerMove(lx, ly, mods);
   processPostGesture();
   event.consumed = true;
 }

@@ -67,10 +67,10 @@ export class MorseUiNativeApi {
     return s.revision;
   }
 
-  public morse_ui_pointer_move(slot: number, x: number, y: number): number {
+  public morse_ui_pointer_move(slot: number, x: number, y: number, modifiers: number): number {
     const s = this.getSlotState(slot);
     if (s === null) return 0;
-    this.controller.onPointerMove(s, x, y);
+    this.controller.onPointerMove(s, x, y, modifiers | 0);
     return s.revision;
   }
 
@@ -400,6 +400,26 @@ export class MorseUiNativeApi {
     const s = this.getSlotState(slot);
     return s !== null ? s.getStepStaccato(stepIdx | 0) : 0;
   }
+
+  public morse_ui_get_step_enabled(slot: number, stepIdx: number): number {
+    const s = this.getSlotState(slot);
+    return s !== null ? s.getStepEnabled(stepIdx | 0) : 0;
+  }
+
+  public morse_ui_get_step_ratchet(slot: number, stepIdx: number): number {
+    const s = this.getSlotState(slot);
+    return s !== null ? s.getStepRatchet(stepIdx | 0) : 1;
+  }
+
+  public morse_ui_get_step_level(slot: number, stepIdx: number): number {
+    const s = this.getSlotState(slot);
+    return s !== null ? s.getStepLevel(stepIdx | 0) : 1.0;
+  }
+
+  public morse_ui_get_step_gate_override(slot: number, stepIdx: number): number {
+    const s = this.getSlotState(slot);
+    return s !== null ? s.getStepGateOverride(stepIdx | 0) : -1.0;
+  }
 }
 
 const g_api = new MorseUiNativeApi();
@@ -409,8 +429,8 @@ export const MORSE_UI_EXPORTS = {
   morse_ui_destroy: (slot: number): number => g_api.morse_ui_destroy(slot),
   morse_ui_pointer_down: (slot: number, x: number, y: number, modifiers: number): number =>
     g_api.morse_ui_pointer_down(slot, x, y, modifiers),
-  morse_ui_pointer_move: (slot: number, x: number, y: number): number =>
-    g_api.morse_ui_pointer_move(slot, x, y),
+  morse_ui_pointer_move: (slot: number, x: number, y: number, modifiers: number): number =>
+    g_api.morse_ui_pointer_move(slot, x, y, modifiers),
   morse_ui_pointer_up: (slot: number): number => g_api.morse_ui_pointer_up(slot),
   morse_ui_pointer_cancel: (slot: number): number => g_api.morse_ui_pointer_cancel(slot),
   morse_ui_wheel: (slot: number, x: number, y: number, deltaY: number): number =>
@@ -488,6 +508,10 @@ export const MORSE_UI_EXPORTS = {
   morse_ui_get_step_mode: (slot: number, stepIdx: number): number => g_api.morse_ui_get_step_mode(slot, stepIdx),
   morse_ui_get_step_tie: (slot: number, stepIdx: number): number => g_api.morse_ui_get_step_tie(slot, stepIdx),
   morse_ui_get_step_staccato: (slot: number, stepIdx: number): number => g_api.morse_ui_get_step_staccato(slot, stepIdx),
+  morse_ui_get_step_enabled: (slot: number, stepIdx: number): number => g_api.morse_ui_get_step_enabled(slot, stepIdx),
+  morse_ui_get_step_ratchet: (slot: number, stepIdx: number): number => g_api.morse_ui_get_step_ratchet(slot, stepIdx),
+  morse_ui_get_step_level: (slot: number, stepIdx: number): number => g_api.morse_ui_get_step_level(slot, stepIdx),
+  morse_ui_get_step_gate_override: (slot: number, stepIdx: number): number => g_api.morse_ui_get_step_gate_override(slot, stepIdx),
 };
 
 // Guarded non-executing reference so GeaStack retains the complete MORSE_UI_EXPORTS record struct
@@ -495,7 +519,7 @@ const __morseUiKeepAlive = new Uint8Array(0);
 if (__morseUiKeepAlive.length > 0) {
   const s = MORSE_UI_EXPORTS.morse_ui_create();
   MORSE_UI_EXPORTS.morse_ui_pointer_down(s, 0, 0, 0);
-  MORSE_UI_EXPORTS.morse_ui_pointer_move(s, 0, 0);
+  MORSE_UI_EXPORTS.morse_ui_pointer_move(s, 0, 0, 0);
   MORSE_UI_EXPORTS.morse_ui_pointer_up(s);
   MORSE_UI_EXPORTS.morse_ui_pointer_cancel(s);
   MORSE_UI_EXPORTS.morse_ui_wheel(s, 0, 0, 0);
@@ -544,6 +568,10 @@ if (__morseUiKeepAlive.length > 0) {
     MORSE_UI_EXPORTS.morse_ui_get_step_mode(s, 0) +
     MORSE_UI_EXPORTS.morse_ui_get_step_tie(s, 0) +
     MORSE_UI_EXPORTS.morse_ui_get_step_staccato(s, 0) +
+    MORSE_UI_EXPORTS.morse_ui_get_step_enabled(s, 0) +
+    MORSE_UI_EXPORTS.morse_ui_get_step_ratchet(s, 0) +
+    MORSE_UI_EXPORTS.morse_ui_get_step_level(s, 0) +
+    MORSE_UI_EXPORTS.morse_ui_get_step_gate_override(s, 0) +
     MORSE_UI_EXPORTS.morse_ui_destroy(s);
   console.log(sink);
 }

@@ -37,6 +37,7 @@ import {
   randomizePatternSteps,
   reversePatternSteps,
   setStepEnabled,
+  setStepGateOverride,
   setStepRatchet,
   setStepTie,
   shiftPatternSteps,
@@ -371,18 +372,11 @@ export default function App() {
   const handleChangeGateOverride = useCallback(
     (index: number, gate: number | null) => {
       mutateActiveChannels(
-        (s) => {
-          const out = cloneSteps(s);
-          out[index] = {
-            ...out[index],
-            gateOverride: gate === null ? null : clamp(gate, 0.01, 1.0),
-          };
-          return out;
-        },
+        (s) => setStepGateOverride(s, index, gate, params.length),
         false
       );
     },
-    [mutateActiveChannels]
+    [mutateActiveChannels, params.length]
   );
 
   // Pattern toolbar operations

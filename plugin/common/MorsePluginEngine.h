@@ -52,11 +52,19 @@ public:
   int32_t maxBlockFrames() const noexcept { return maxBlockFrames_; }
   int32_t latencySamples() const noexcept { return morse_get_latency_samples(); }
 
+  struct MorseStepBatchItem {
+    int32_t bankIndex = 0;
+    int32_t channelIndex = 0; // 0=L, 1=R, 2=both L+R
+    int32_t stepIndex = 0;
+    MorseStepData step{};
+  };
+
   // Non-RT parameter & preset management (publishes lock-free complete snapshot)
   void loadFactoryPreset(int32_t presetIndex, bool snapSmoothers = false);
   void setParameterPlainFromUi(uint32_t paramId, double plainValue);
   void setParameterNormalizedFromUi(uint32_t paramId, double normalizedValue);
   void setStepFromUi(int32_t bankIndex, int32_t channelIndex, int32_t stepIndex, const MorseStepData& step);
+  void setStepsBatchFromUi(const MorseStepBatchItem* items, int32_t count);
   void setMonoToStereoFromUi(bool enabled);
 
   // Non-RT authoritative reads (wait-free merge from Audio -> Host mirror)
@@ -106,7 +114,8 @@ private:
       const MorseStepData bankAL[kMorseMaxSteps],
       const MorseStepData bankAR[kMorseMaxSteps],
       const MorseStepData bankBL[kMorseMaxSteps],
-      const MorseStepData bankBR[kMorseMaxSteps]) noexcept;
+      const MorseStepData bankBR[kMorseMaxSteps],
+      bool forceAll = false) noexcept;
   void applyAutomationEventOnAudioThread(const MorseParamEvent& ev) noexcept;
   void publishPersistentMirrorOnAudioThread() noexcept;
 

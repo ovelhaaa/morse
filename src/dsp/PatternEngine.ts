@@ -1,10 +1,34 @@
 import { MAX_STEPS, PackedPattern, Step, clamp } from './DspTypes';
 
+/** Canonical musical articulation constants shared across Web, DSP, and Native UI. */
+export const STACCATO_GATE_OVERRIDE = 0.25;
+export const STACCATO_GATE_THRESHOLD = 0.40;
+export const ACCENT_LEVEL_VALUE = 1.0;
+export const NORMAL_LEVEL_VALUE = 0.85;
+export const ACCENT_LEVEL_THRESHOLD = 0.94;
+
+export interface PatternValidationResult {
+  valid: boolean;
+  violations: string[];
+}
+
+export function isStepStaccato(step: Pick<Step, 'enabled' | 'gateOverride'>): boolean {
+  return (
+    Boolean(step.enabled) &&
+    step.gateOverride !== null &&
+    Number.isFinite(step.gateOverride) &&
+    step.gateOverride >= 0.0 &&
+    step.gateOverride <= STACCATO_GATE_THRESHOLD
+  );
+}
+
 /**
  * Normalizes a PackedPattern in-place for an active pattern length without destroying
- * steps beyond `length`, enforcing all MORSE tie consistency rules:
+ * steps beyond `length`, enforcing all MORSE articulation consistency rules:
  * - A tie cannot originate from or enter a muted step.
  * - A step with ratchet > 1 cannot have an incoming or outgoing tie.
+ * - A step with an active outgoing tie cannot simultaneously have a Staccato gate override
+ *   (<= 0.40); outgoing Tie dominates and clears the incompatible Staccato gate override.
  * - Levels, ratchets, and gate overrides are clamped to safe numeric ranges.
  */
 export function normalizePackedPattern(pattern: PackedPattern, length: number): void {
@@ -31,6 +55,11 @@ export function normalizePackedPattern(pattern: PackedPattern, length: number): 
         pattern.ratchet[next] === 1;
       if (!valid) {
         pattern.tieToNext[i] = 0;
+      } else if (
+        pattern.gateOverride[i] >= 0 &&
+        pattern.gateOverride[i] <= STACCATO_GATE_THRESHOLD
+      ) {
+        pattern.gateOverride[i] = -1.0;
       }
     }
   }
@@ -70,8 +99,8 @@ export function isStepTiedIn(
 }
 
 /**
- * Immutable UI-level step normalization enforcing the exact same tie rules.
- * Preserves steps beyond `length`.
+ * Immutable UI-level step normalization enforcing the exact same articulation rules.
+ * Preserves steps beyond `length` and preserves recoverable properties on muted steps.
  */
 export function normalizeSteps(steps: readonly Step[], length: number): Step[] {
   const len = Math.round(clamp(length, 1, MAX_STEPS));
@@ -109,6 +138,11 @@ export function normalizeSteps(steps: readonly Step[], length: number): Step[] {
         out[next].ratchet === 1;
       if (!valid) {
         out[i] = { ...out[i], tieToNext: false };
+      } else if (
+        out[i].gateOverride !== null &&
+        out[i].gateOverride! <= STACCATO_GATE_THRESHOLD
+      ) {
+        out[i] = { ...out[i], gateOverride: null };
       }
     }
   }
@@ -117,7 +151,62 @@ export function normalizeSteps(steps: readonly Step[], length: number): Step[] {
 }
 
 /**
+ * Validates that a pattern obeys every canonical MORSE articulation invariant.
+ */
+export function validatePattern(
+  steps: readonly Step[],
+  length: number
+): PatternValidationResult {
+  const len = Math.round(clamp(length, 1, MAX_STEPS));
+  const violations: string[] = [];
+
+  for (let i = 0; i < len; i++) {
+    const s = steps[i];
+    if (!s) {
+      violations.push(`step[${i}]: missing`);
+      continue;
+    }
+    if (!Number.isFinite(s.level) || s.level < 0.0 || s.level > 1.0) {
+      violations.push(`step[${i}]: level out of range (${s.level})`);
+    }
+    if (!Number.isInteger(s.ratchet) || s.ratchet < 1 || s.ratchet > 4) {
+      violations.push(`step[${i}]: ratchet out of range (${s.ratchet})`);
+    }
+    if (
+      s.gateOverride !== null &&
+      (!Number.isFinite(s.gateOverride) || s.gateOverride < 0.01 || s.gateOverride > 1.0)
+    ) {
+      violations.push(`step[${i}]: gateOverride out of range (${s.gateOverride})`);
+    }
+    if (s.tieToNext) {
+      const next = (i + 1) % len;
+      const ns = steps[next];
+      if (!s.enabled) {
+        violations.push(`step[${i}]: outgoing tie on muted step`);
+      }
+      if (!ns || !ns.enabled) {
+        violations.push(`step[${i}]: outgoing tie into muted step[${next}]`);
+      }
+      if (s.ratchet > 1) {
+        violations.push(`step[${i}]: outgoing tie with ratchet=${s.ratchet}`);
+      }
+      if (ns && ns.ratchet > 1) {
+        violations.push(`step[${i}]: outgoing tie into step[${next}] with ratchet=${ns.ratchet}`);
+      }
+      if (s.gateOverride !== null && s.gateOverride <= STACCATO_GATE_THRESHOLD) {
+        violations.push(
+          `step[${i}]: contradictory outgoing tie + staccato gateOverride=${s.gateOverride}`
+        );
+      }
+    }
+  }
+
+  return { valid: violations.length === 0, violations };
+}
+
+/**
  * Toggle step enabled state and automatically clean up dependent incoming/outgoing ties.
+ * Preserves recoverable properties (`level`, `ratchet`, `gateOverride`) when muting.
  */
 export function setStepEnabled(
   steps: readonly Step[],
@@ -125,24 +214,30 @@ export function setStepEnabled(
   enabled: boolean,
   length: number
 ): Step[] {
-  const nextSteps = normalizeSteps(steps, length);
+  const len = Math.round(clamp(length, 1, MAX_STEPS));
+  const nextSteps = normalizeSteps(steps, len);
   if (index < 0 || index >= MAX_STEPS) return nextSteps;
   nextSteps[index] = {
     ...nextSteps[index],
     enabled,
     tieToNext: enabled ? nextSteps[index].tieToNext : false,
   };
-  if (!enabled && index < length) {
-    const prev = (index - 1 + length) % length;
+  if (!enabled && index < len) {
+    const prev = (index - 1 + len) % len;
     nextSteps[prev] = { ...nextSteps[prev], tieToNext: false };
   }
-  return normalizeSteps(nextSteps, length);
+  return normalizeSteps(nextSteps, len);
 }
 
 /**
  * Toggle tie between step `index` and `(index + 1) % length`.
- * When creating a tie, both involved steps are ensured enabled (only if already enabled;
- * ties cannot span muted steps) and their ratchets are normalized to 1.
+ * Canonical M2.7.1 contract when `tie = true`:
+ *  - Auto-activates both `index` and `next = (index + 1) % length`.
+ *  - Normalizes `ratchet = 1` on both `index` and `next`.
+ *  - Clears incompatible Staccato (`gateOverride <= 0.40`) on `index` ONLY,
+ *    preserving `next`'s gateOverride (including Staccato phrase endings!).
+ *  - Preserves `level` (Accent/Normal) on both steps.
+ *  - Supports cross-page `16 -> 17` and circular wrap `(len - 1) -> 0`.
  */
 export function setStepTie(
   steps: readonly Step[],
@@ -160,19 +255,124 @@ export function setStepTie(
     return normalizeSteps(nextSteps, len);
   }
 
-  // Cannot create a tie across muted steps
-  if (!nextSteps[index].enabled || !nextSteps[nextIdx].enabled) {
-    return nextSteps;
+  const curGate = nextSteps[index].gateOverride;
+  const clearedStaccatoGate =
+    curGate !== null && curGate <= STACCATO_GATE_THRESHOLD ? null : curGate;
+
+  nextSteps[index] = {
+    ...nextSteps[index],
+    enabled: true,
+    ratchet: 1,
+    tieToNext: true,
+    gateOverride: clearedStaccatoGate,
+  };
+
+  if (nextIdx !== index) {
+    nextSteps[nextIdx] = {
+      ...nextSteps[nextIdx],
+      enabled: true,
+      ratchet: 1,
+    };
   }
 
-  // Normalize ratchet to 1 for both tied steps
-  nextSteps[index] = { ...nextSteps[index], ratchet: 1, tieToNext: true };
-  nextSteps[nextIdx] = { ...nextSteps[nextIdx], ratchet: 1 };
   return normalizeSteps(nextSteps, len);
 }
 
 /**
- * Set ratchet on a step (1..4). If ratchet > 1, removes incoming and outgoing ties.
+ * Toggle Staccato on step `index`.
+ * Canonical M2.7.1 contract:
+ *  - `staccato = true`: enables `index`, sets `gateOverride = 0.25`, clears OUTGOING
+ *    `tieToNext` on `index`, PRESERVES incoming tie from `prev`, PRESERVES `level`
+ *    (Accent) and `ratchet`.
+ *  - `staccato = false`: clears `gateOverride` to `null` ONLY if currently in the
+ *    Staccato range (`<= 0.40`); never recreates previously removed ties.
+ */
+export function setStepStaccato(
+  steps: readonly Step[],
+  index: number,
+  staccato: boolean,
+  length: number
+): Step[] {
+  const len = Math.round(clamp(length, 1, MAX_STEPS));
+  const nextSteps = normalizeSteps(steps, len);
+  if (index < 0 || index >= MAX_STEPS) return nextSteps;
+
+  if (staccato) {
+    nextSteps[index] = {
+      ...nextSteps[index],
+      enabled: true,
+      tieToNext: false,
+      gateOverride: STACCATO_GATE_OVERRIDE,
+    };
+  } else {
+    const curGate = nextSteps[index].gateOverride;
+    if (curGate !== null && curGate <= STACCATO_GATE_THRESHOLD) {
+      nextSteps[index] = {
+        ...nextSteps[index],
+        gateOverride: null,
+      };
+    }
+  }
+
+  return normalizeSteps(nextSteps, len);
+}
+
+/**
+ * Set custom per-step gate override (or null for global gate).
+ * If the override is in the Staccato range (`<= 0.40`), clears outgoing `tieToNext`
+ * to maintain strict Tie vs Staccato consistency.
+ */
+export function setStepGateOverride(
+  steps: readonly Step[],
+  index: number,
+  gateOverride: number | null,
+  length: number
+): Step[] {
+  const len = Math.round(clamp(length, 1, MAX_STEPS));
+  const nextSteps = normalizeSteps(steps, len);
+  if (index < 0 || index >= MAX_STEPS) return nextSteps;
+
+  const cleanGate =
+    gateOverride === null || !Number.isFinite(gateOverride)
+      ? null
+      : clamp(gateOverride, 0.01, 1.0);
+  const clearOutgoingTie = cleanGate !== null && cleanGate <= STACCATO_GATE_THRESHOLD;
+
+  nextSteps[index] = {
+    ...nextSteps[index],
+    gateOverride: cleanGate,
+    tieToNext: clearOutgoingTie ? false : nextSteps[index].tieToNext,
+  };
+
+  return normalizeSteps(nextSteps, len);
+}
+
+/**
+ * Set Accent on step `index` (`accent = true` -> level 1.0, `false` -> level 0.85),
+ * ensuring the step is enabled while preserving Tie, Ratchet, and Staccato.
+ */
+export function setStepAccent(
+  steps: readonly Step[],
+  index: number,
+  accent: boolean,
+  length: number
+): Step[] {
+  const len = Math.round(clamp(length, 1, MAX_STEPS));
+  const nextSteps = normalizeSteps(steps, len);
+  if (index < 0 || index >= MAX_STEPS) return nextSteps;
+
+  nextSteps[index] = {
+    ...nextSteps[index],
+    enabled: true,
+    level: accent ? ACCENT_LEVEL_VALUE : NORMAL_LEVEL_VALUE,
+  };
+
+  return normalizeSteps(nextSteps, len);
+}
+
+/**
+ * Set ratchet on a step (1..4). If ratchet > 1, removes incoming and outgoing ties
+ * while preserving `enabled`, `level`, and `gateOverride`.
  */
 export function setStepRatchet(
   steps: readonly Step[],

@@ -69,8 +69,20 @@ public:
     if (!controller) return;
     morse_exp_ui::UiEvent events[morse_exp_ui::kMaxUiEvents]{};
     const int32_t count = ui.drainEvents(events, morse_exp_ui::kMaxUiEvents);
+
+    MorseStepBatchEditMsg pendingBatch{};
+    auto flushPendingBatch = [&]() {
+      if (pendingBatch.count > 0) {
+        controller->sendStepBatchEditToProcessor(pendingBatch);
+        pendingBatch.count = 0;
+      }
+    };
+
     for (int32_t i = 0; i < count; ++i) {
       const auto& ev = events[i];
+      if (ev.type != morse_exp_ui::kUiEventStepEdit) {
+        flushPendingBatch();
+      }
       switch (ev.type) {
         case morse_exp_ui::kUiEventBeginParamEdit:
           controller->beginEdit(static_cast<Steinberg::Vst::ParamID>(ev.idA));
@@ -109,7 +121,10 @@ public:
           break;
         }
         case morse_exp_ui::kUiEventStepEdit: {
-          MorseStepEditMsg msg{};
+          if (pendingBatch.count >= kMaxBatchStepEdits) {
+            flushPendingBatch();
+          }
+          MorseStepEditMsg& msg = pendingBatch.items[pendingBatch.count++];
           msg.bankIndex = ev.idA;
           msg.channelIndex = ev.idB;
           msg.stepIndex = ev.idC & 63;
@@ -119,13 +134,13 @@ public:
           if (msg.ratchet < 1) msg.ratchet = 1;
           msg.level = static_cast<float>(ev.valA);
           msg.gateOverride = static_cast<float>(ev.valB);
-          controller->sendStepEditToProcessor(msg);
           break;
         }
         default:
           break;
       }
     }
+    flushPendingBatch();
   }
 };
 

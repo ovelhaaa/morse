@@ -73,9 +73,9 @@ inline void initDefaultPluginState(MorsePluginStateData& state) {
 
 inline void sanitizeStep(MorseStepData& s) {
   s.enabled = s.enabled ? 1 : 0;
-  s.tieToNext = s.tieToNext ? 1 : 0;
   if (s.ratchet < 1) s.ratchet = 1;
   if (s.ratchet > 4) s.ratchet = 4;
+  s.tieToNext = (s.enabled && s.ratchet == 1 && s.tieToNext) ? 1 : 0;
   if (!std::isfinite(s.level)) s.level = 1.0f;
   if (s.level < 0.0f) s.level = 0.0f;
   if (s.level > 1.0f) s.level = 1.0f;
@@ -84,6 +84,9 @@ inline void sanitizeStep(MorseStepData& s) {
   } else {
     if (s.gateOverride < 0.01f) s.gateOverride = 0.01f;
     if (s.gateOverride > 1.0f) s.gateOverride = 1.0f;
+    if (s.tieToNext && s.gateOverride <= 0.40f) {
+      s.gateOverride = -1.0f;
+    }
   }
 }
 

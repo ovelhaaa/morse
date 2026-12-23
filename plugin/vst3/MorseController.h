@@ -63,10 +63,12 @@ public:
   const MorseTelemetryMsg& cachedTelemetry() const noexcept { return cachedTelemetry_; }
 
   void sendStepEditToProcessor(const MorseStepEditMsg& edit);
+  void sendStepBatchEditToProcessor(const MorseStepBatchEditMsg& batch);
   void requestFullSyncFromProcessor();
   void requestTelemetryFromProcessor();
 
 private:
+  void markComponentDirty();
   void notifyObserversParam(Steinberg::Vst::ParamID id, Steinberg::Vst::ParamValue normValue);
   void notifyObserversFullState();
   void notifyObserversTelemetry();

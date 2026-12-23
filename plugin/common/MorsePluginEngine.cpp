@@ -241,17 +241,46 @@ void MorsePluginEngine::setStepFromUi(
     int32_t channelIndex,
     int32_t stepIndex,
     const MorseStepData& step) {
+  MorseStepBatchItem item{};
+  item.bankIndex = bankIndex;
+  item.channelIndex = channelIndex;
+  item.stepIndex = stepIndex;
+  item.step = step;
+  setStepsBatchFromUi(&item, 1);
+}
+
+void MorsePluginEngine::setStepsBatchFromUi(const MorseStepBatchItem* items, int32_t count) {
+  if (!items || count <= 0) return;
   syncHostStateFromAudioMirror();
 
-  if (stepIndex < 0 || stepIndex >= kMorseMaxSteps) return;
-  MorseStepData clean = step;
-  sanitizeStep(clean);
-  if (bankIndex == 0 && channelIndex == 0) hostState_.bankAL[stepIndex] = clean;
-  else if (bankIndex == 0 && channelIndex == 1) hostState_.bankAR[stepIndex] = clean;
-  else if (bankIndex == 1 && channelIndex == 0) hostState_.bankBL[stepIndex] = clean;
-  else if (bankIndex == 1 && channelIndex == 1) hostState_.bankBR[stepIndex] = clean;
-  else return;
+  bool mutated = false;
+  for (int32_t i = 0; i < count; ++i) {
+    const auto& it = items[i];
+    if (it.stepIndex < 0 || it.stepIndex >= kMorseMaxSteps) continue;
+    MorseStepData clean = it.step;
+    sanitizeStep(clean);
+    if (it.bankIndex == 0) {
+      if (it.channelIndex == 0 || it.channelIndex == 2) {
+        hostState_.bankAL[it.stepIndex] = clean;
+        mutated = true;
+      }
+      if (it.channelIndex == 1 || it.channelIndex == 2) {
+        hostState_.bankAR[it.stepIndex] = clean;
+        mutated = true;
+      }
+    } else if (it.bankIndex == 1) {
+      if (it.channelIndex == 0 || it.channelIndex == 2) {
+        hostState_.bankBL[it.stepIndex] = clean;
+        mutated = true;
+      }
+      if (it.channelIndex == 1 || it.channelIndex == 2) {
+        hostState_.bankBR[it.stepIndex] = clean;
+        mutated = true;
+      }
+    }
+  }
 
+  if (!mutated) return;
   hostPatternRevision_ += 1;
   publishControlSnapshot(false, false, false, false);
 }
@@ -325,25 +354,50 @@ bool MorsePluginEngine::importWebJson(const std::string& json, bool snapSmoother
   return true;
 }
 
+static inline bool stepDataEqual(const MorseStepData& a, const MorseStepData& b) noexcept {
+  return a.enabled == b.enabled &&
+         a.tieToNext == b.tieToNext &&
+         a.ratchet == b.ratchet &&
+         a.level == b.level &&
+         a.gateOverride == b.gateOverride;
+}
+
 void MorsePluginEngine::applyPatternsOnAudioThread(
     const MorseStepData bankAL[kMorseMaxSteps],
     const MorseStepData bankAR[kMorseMaxSteps],
     const MorseStepData bankBL[kMorseMaxSteps],
-    const MorseStepData bankBR[kMorseMaxSteps]) noexcept {
-  std::memcpy(audioBankAL_, bankAL, sizeof(audioBankAL_));
-  std::memcpy(audioBankAR_, bankAR, sizeof(audioBankAR_));
-  std::memcpy(audioBankBL_, bankBL, sizeof(audioBankBL_));
-  std::memcpy(audioBankBR_, bankBR, sizeof(audioBankBR_));
-  if (!dsp_) return;
+    const MorseStepData bankBR[kMorseMaxSteps],
+    bool forceAll) noexcept {
+  const bool pushAll = forceAll || !audioInitialized_;
   for (int32_t i = 0; i < kMorseMaxSteps; ++i) {
-    morse_set_step(dsp_, 0, 0, i, bankAL[i].enabled, bankAL[i].tieToNext,
-                   bankAL[i].level, bankAL[i].ratchet, bankAL[i].gateOverride);
-    morse_set_step(dsp_, 0, 1, i, bankAR[i].enabled, bankAR[i].tieToNext,
-                   bankAR[i].level, bankAR[i].ratchet, bankAR[i].gateOverride);
-    morse_set_step(dsp_, 1, 0, i, bankBL[i].enabled, bankBL[i].tieToNext,
-                   bankBL[i].level, bankBL[i].ratchet, bankBL[i].gateOverride);
-    morse_set_step(dsp_, 1, 1, i, bankBR[i].enabled, bankBR[i].tieToNext,
-                   bankBR[i].level, bankBR[i].ratchet, bankBR[i].gateOverride);
+    if (pushAll || !stepDataEqual(audioBankAL_[i], bankAL[i])) {
+      audioBankAL_[i] = bankAL[i];
+      if (dsp_) {
+        morse_set_step(dsp_, 0, 0, i, bankAL[i].enabled, bankAL[i].tieToNext,
+                       bankAL[i].level, bankAL[i].ratchet, bankAL[i].gateOverride);
+      }
+    }
+    if (pushAll || !stepDataEqual(audioBankAR_[i], bankAR[i])) {
+      audioBankAR_[i] = bankAR[i];
+      if (dsp_) {
+        morse_set_step(dsp_, 0, 1, i, bankAR[i].enabled, bankAR[i].tieToNext,
+                       bankAR[i].level, bankAR[i].ratchet, bankAR[i].gateOverride);
+      }
+    }
+    if (pushAll || !stepDataEqual(audioBankBL_[i], bankBL[i])) {
+      audioBankBL_[i] = bankBL[i];
+      if (dsp_) {
+        morse_set_step(dsp_, 1, 0, i, bankBL[i].enabled, bankBL[i].tieToNext,
+                       bankBL[i].level, bankBL[i].ratchet, bankBL[i].gateOverride);
+      }
+    }
+    if (pushAll || !stepDataEqual(audioBankBR_[i], bankBR[i])) {
+      audioBankBR_[i] = bankBR[i];
+      if (dsp_) {
+        morse_set_step(dsp_, 1, 1, i, bankBR[i].enabled, bankBR[i].tieToNext,
+                       bankBR[i].level, bankBR[i].ratchet, bankBR[i].gateOverride);
+      }
+    }
   }
 }
 
@@ -515,7 +569,7 @@ void MorsePluginEngine::applySnapshotOnAudioThread(const MorseControlSnapshot& s
 
   // Always apply complete patterns whenever patternRevision advanced (P0-2)
   if (fullRestore || snap.patternRevision > appliedPatternRevision_) {
-    applyPatternsOnAudioThread(snap.bankAL, snap.bankAR, snap.bankBL, snap.bankBR);
+    applyPatternsOnAudioThread(snap.bankAL, snap.bankAR, snap.bankBL, snap.bankBR, fullRestore);
     appliedPatternRevision_ = snap.patternRevision;
   }
 

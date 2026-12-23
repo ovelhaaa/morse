@@ -177,28 +177,45 @@ ${FACTORY_PRESETS.map((p, idx) => renderPreset(p, idx, FACTORY_PRESETS.length)).
 #endif /* MORSE_FACTORY_PRESETS_H */
 `.replace(/\r\n/g, '\n');
 
+function getCliArg(flag: string): string | null {
+  const idx = process.argv.indexOf(flag);
+  if (idx !== -1 && idx + 1 < process.argv.length) {
+    return process.argv[idx + 1];
+  }
+  return null;
+}
+
 const checkOnly = process.argv.includes('--check');
-if (checkOnly) {
-  if (!fs.existsSync(OUT_FILE)) {
-    console.error(`[presets:gen] Missing ${path.relative(ROOT, OUT_FILE)}. Run generator first.`);
+const checkFileArg = getCliArg('--check-file');
+const outFileArg = getCliArg('--out');
+const targetFile = checkFileArg
+  ? path.resolve(process.cwd(), checkFileArg)
+  : outFileArg
+    ? path.resolve(process.cwd(), outFileArg)
+    : OUT_FILE;
+const displayPath = path.relative(ROOT, targetFile) || targetFile;
+
+if (checkOnly || checkFileArg !== null) {
+  if (!fs.existsSync(targetFile)) {
+    console.error(`[presets:gen] Missing ${displayPath}. Run generator first.`);
     process.exit(1);
   }
-  const existingRaw = fs.readFileSync(OUT_FILE, 'utf8');
+  const existingRaw = fs.readFileSync(targetFile, 'utf8');
   const existingNorm = existingRaw.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
   if (existingNorm !== header) {
     console.error(
-      `[presets:gen] Drift detected in ${path.relative(ROOT, OUT_FILE)} vs src/presets/factoryPresets.ts!`
+      `[presets:gen] Drift detected in ${displayPath} vs src/presets/factoryPresets.ts!`
     );
     process.exit(1);
   }
   console.log(
-    `[presets:gen] OK — ${path.relative(ROOT, OUT_FILE)} matches canonical TS (${FACTORY_PRESETS.length} presets, sha256:${sourceHash.slice(0, 12)})`
+    `[presets:gen] OK — ${displayPath} matches canonical TS (${FACTORY_PRESETS.length} presets, sha256:${sourceHash.slice(0, 12)})`
   );
   process.exit(0);
 }
 
-fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
-fs.writeFileSync(OUT_FILE, header, 'utf8');
+fs.mkdirSync(path.dirname(targetFile), { recursive: true });
+fs.writeFileSync(targetFile, header, 'utf8');
 console.log(
-  `[presets:gen] Generated ${path.relative(ROOT, OUT_FILE)} (${FACTORY_PRESETS.length} factory presets, default=#${DEFAULT_INITIAL_PRESET_INDEX}, sha256:${sourceHash.slice(0, 12)})`
+  `[presets:gen] Generated ${displayPath} (${FACTORY_PRESETS.length} factory presets, default=#${DEFAULT_INITIAL_PRESET_INDEX}, sha256:${sourceHash.slice(0, 12)})`
 );

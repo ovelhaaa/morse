@@ -322,15 +322,36 @@ void MorseController::notifyObserversTelemetry() {
   }
 }
 
+void MorseController::markComponentDirty() {
+  if (!componentHandler) return;
+  FUnknownPtr<IComponentHandler2> handler2(componentHandler);
+  if (handler2) {
+    handler2->setDirty(true);
+  }
+}
+
 void MorseController::sendStepEditToProcessor(const MorseStepEditMsg& edit) {
+  MorseStepBatchEditMsg batch{};
+  batch.count = 1;
+  batch.items[0] = edit;
+  sendStepBatchEditToProcessor(batch);
+}
+
+void MorseController::sendStepBatchEditToProcessor(const MorseStepBatchEditMsg& batch) {
+  const int32_t safeCount = std::min<int32_t>(std::max<int32_t>(0, batch.count), kMaxBatchStepEdits);
+  if (safeCount <= 0) return;
+
   // Update local cached state immediately so newly opened views stay consistent
-  if (edit.stepIndex >= 0 && edit.stepIndex < morse_plugin::kMorseMaxSteps) {
+  for (int32_t i = 0; i < safeCount; ++i) {
+    const auto& edit = batch.items[i];
+    if (edit.stepIndex < 0 || edit.stepIndex >= morse_plugin::kMorseMaxSteps) continue;
     morse_plugin::MorseStepData step{};
     step.enabled = edit.enabled;
     step.tieToNext = edit.tieToNext;
     step.ratchet = edit.ratchet;
     step.level = edit.level;
     step.gateOverride = edit.gateOverride;
+    morse_plugin::sanitizeStep(step);
     if (edit.bankIndex == 0) {
       if (edit.channelIndex == 0 || edit.channelIndex == 2) cachedState_.bankAL[edit.stepIndex] = step;
       if (edit.channelIndex == 1 || edit.channelIndex == 2) cachedState_.bankAR[edit.stepIndex] = step;
@@ -342,12 +363,23 @@ void MorseController::sendStepEditToProcessor(const MorseStepEditMsg& edit) {
 
   if (auto* msg = allocateMessage()) {
     FReleaser releaser(msg);
-    msg->setMessageID(kMsgIdStepEdit);
-    if (IAttributeList* attrs = msg->getAttributes()) {
-      attrs->setBinary(kAttrPayload, &edit, sizeof(edit));
-      sendMessage(msg);
+    if (safeCount == 1) {
+      msg->setMessageID(kMsgIdStepEdit);
+      if (IAttributeList* attrs = msg->getAttributes()) {
+        attrs->setBinary(kAttrPayload, &batch.items[0], sizeof(MorseStepEditMsg));
+        sendMessage(msg);
+      }
+    } else {
+      msg->setMessageID(kMsgIdStepBatchEdit);
+      if (IAttributeList* attrs = msg->getAttributes()) {
+        attrs->setBinary(kAttrPayload, &batch, sizeof(MorseStepBatchEditMsg));
+        sendMessage(msg);
+      }
     }
   }
+
+  // Notify host that non-parameter pattern state was modified by the user
+  markComponentDirty();
 }
 
 void MorseController::requestFullSyncFromProcessor() {

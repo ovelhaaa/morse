@@ -76,11 +76,11 @@ void MorseMiniUiInstance::pointerDown(double x, double y, int32_t modifiers) {
   if (ex) ex->morse_ui_pointer_down(static_cast<double>(slot_), x, y, static_cast<double>(modifiers));
 }
 
-void MorseMiniUiInstance::pointerMove(double x, double y) {
+void MorseMiniUiInstance::pointerMove(double x, double y, int32_t modifiers) {
   if (slot_ < 0) return;
   std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
   auto* ex = exportsLocked();
-  if (ex) ex->morse_ui_pointer_move(static_cast<double>(slot_), x, y);
+  if (ex) ex->morse_ui_pointer_move(static_cast<double>(slot_), x, y, static_cast<double>(modifiers));
 }
 
 void MorseMiniUiInstance::pointerUp() {
@@ -337,6 +337,34 @@ int32_t MorseMiniUiInstance::getStepStaccato(int32_t stepIdx) const {
   std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
   auto* ex = exportsLocked();
   return ex ? static_cast<int32_t>(ex->morse_ui_get_step_staccato(static_cast<double>(slot_), static_cast<double>(stepIdx))) : 0;
+}
+
+int32_t MorseMiniUiInstance::getStepEnabled(int32_t stepIdx) const {
+  if (slot_ < 0) return 0;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? static_cast<int32_t>(ex->morse_ui_get_step_enabled(static_cast<double>(slot_), static_cast<double>(stepIdx))) : 0;
+}
+
+int32_t MorseMiniUiInstance::getStepRatchet(int32_t stepIdx) const {
+  if (slot_ < 0) return 1;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? static_cast<int32_t>(ex->morse_ui_get_step_ratchet(static_cast<double>(slot_), static_cast<double>(stepIdx))) : 1;
+}
+
+double MorseMiniUiInstance::getStepLevel(int32_t stepIdx) const {
+  if (slot_ < 0) return 1.0;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? ex->morse_ui_get_step_level(static_cast<double>(slot_), static_cast<double>(stepIdx)) : 1.0;
+}
+
+double MorseMiniUiInstance::getStepGateOverride(int32_t stepIdx) const {
+  if (slot_ < 0) return -1.0;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? ex->morse_ui_get_step_gate_override(static_cast<double>(slot_), static_cast<double>(stepIdx)) : -1.0;
 }
 
 } // namespace morse_exp_ui

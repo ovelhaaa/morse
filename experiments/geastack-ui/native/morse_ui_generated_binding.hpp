@@ -2,7 +2,7 @@
 #ifndef MORSE_UI_GENERATED_BINDING_HPP
 #define MORSE_UI_GENERATED_BINDING_HPP
 
-using MorseUiExportsStruct = gea_record_type_391;
-inline auto& morseUiExportsGlobal() { return gea_global_decl_f9_2553; }
+using MorseUiExportsStruct = gea_record_type_403;
+inline auto& morseUiExportsGlobal() { return gea_global_decl_f10_2709; }
 
 #endif /* MORSE_UI_GENERATED_BINDING_HPP */

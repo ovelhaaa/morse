@@ -43,7 +43,7 @@ import {
   DIV_BOX_H, DIV_BOX_W, DIV_BOX_X, DIV_BOX_Y,
   EDITOR_BASE_HEIGHT, EDITOR_BASE_WIDTH,
   GRID_STEP_GAP, GRID_STEP_H, GRID_STEP_W, GRID_Y,
-  HIT_KNOB_BASE,
+  HIT_KNOB_BASE, HIT_TIE_BASE,
   KNOB_PANEL_H, KNOB_PANEL_W, KNOB_PANEL_X, KNOB_PANEL_Y,
   KNOB_RADIUS, KNOB_Y,
   LAYOUT_HEADER_H,
@@ -115,29 +115,35 @@ export class MorseMiniRenderer {
     drawTactileButton(cmd, PRESET_NEXT_X, PRESET_NEXT_Y, PRESET_NEXT_W, PRESET_NEXT_H, '>',
       COLOR_PILL_BG, COLOR_PANEL_BORDER, COLOR_TEXT_PRIMARY, 12, 4, 1);
 
-    // Bank A / Bank B selector (shows editing bank + playing bank indicator dot)
+    // Bank A / Bank B selector (shows editing bank + playing dot + quantized pending dot)
     const bankASelected = state.selectedBank === 0;
+    const bankAPending = state.pendingBank === 0 && state.playingBank !== 0;
     drawTactileButton(
       cmd, BANK_A_X, BANK_A_Y, BANK_A_W, BANK_A_H, 'BANK A',
       bankASelected ? COLOR_AMBER_DIM : COLOR_PILL_BG,
-      bankASelected ? COLOR_AMBER : COLOR_PANEL_BORDER,
+      bankASelected ? COLOR_AMBER : bankAPending ? COLOR_EMERALD : COLOR_PANEL_BORDER,
       bankASelected ? COLOR_AMBER : COLOR_TEXT_SECONDARY,
       10, 4, 1
     );
     if (state.playingBank === 0) {
-      cmd.fillCircle(BANK_A_X + 8, BANK_A_Y + 7, 2.5, COLOR_EMERALD);
+      cmd.fillCircle(BANK_A_X + 8, BANK_A_Y + 7, 2.8, COLOR_EMERALD);
+    } else if (bankAPending) {
+      cmd.strokeCircle(BANK_A_X + 8, BANK_A_Y + 7, 3.0, 1.5, COLOR_AMBER);
     }
 
     const bankBSelected = state.selectedBank === 1;
+    const bankBPending = state.pendingBank === 1 && state.playingBank !== 1;
     drawTactileButton(
       cmd, BANK_B_X, BANK_B_Y, BANK_B_W, BANK_B_H, 'BANK B',
       bankBSelected ? COLOR_CYAN_DIM : COLOR_PILL_BG,
-      bankBSelected ? COLOR_CYAN : COLOR_PANEL_BORDER,
+      bankBSelected ? COLOR_CYAN : bankBPending ? COLOR_EMERALD : COLOR_PANEL_BORDER,
       bankBSelected ? COLOR_CYAN : COLOR_TEXT_SECONDARY,
       10, 4, 1
     );
     if (state.playingBank === 1) {
-      cmd.fillCircle(BANK_B_X + 8, BANK_B_Y + 7, 2.5, COLOR_EMERALD);
+      cmd.fillCircle(BANK_B_X + 8, BANK_B_Y + 7, 2.8, COLOR_EMERALD);
+    } else if (bankBPending) {
+      cmd.strokeCircle(BANK_B_X + 8, BANK_B_Y + 7, 3.0, 1.5, COLOR_CYAN);
     }
 
     // Chain mode button
@@ -253,6 +259,28 @@ export class MorseMiniRenderer {
 
     const knobLabels = ['DEPTH', 'GATE', 'MIX', 'SWING'];
     const knobAccents = [COLOR_AMBER, COLOR_CYAN, COLOR_EMERALD, COLOR_VIOLET];
+
+    // Live drag readout badge when dragging any rotary knob
+    if (state.activeDragKnob >= 0 && state.activeDragKnob < 4) {
+      const dk = state.activeDragKnob;
+      const pct = state.getKnobDisplayPercent(dk);
+      const fineTag = state.dragFineActive !== 0 ? ' FINE' : '';
+      const badgeW = 156;
+      const badgeX = KNOB_PANEL_X + KNOB_PANEL_W * 0.5 - badgeW * 0.5;
+      const badgeY = KNOB_PANEL_Y + 7;
+      cmd.fillRoundedRect(badgeX, badgeY, badgeW, 18, 4, COLOR_PANEL_ALT);
+      cmd.strokeRoundedRect(badgeX, badgeY, badgeW, 18, 4, 1.0, knobAccents[dk]);
+      cmd.drawText(
+        `${knobLabels[dk]} ${pct}%${fineTag}`,
+        badgeX + badgeW * 0.5,
+        badgeY + 13,
+        9,
+        knobAccents[dk],
+        TEXT_ALIGN_CENTER,
+        1
+      );
+    }
+
     for (let k = 0; k < 4; k++) {
       const val = state.getKnobValue(k);
       const pct = state.getKnobDisplayPercent(k);
@@ -341,9 +369,10 @@ export class MorseMiniRenderer {
         continue;
       }
 
-      const mode = state.getStepMode(absIdx);     // 0=OFF, 1=ON, 2=ACCENT
-      const tie = state.getStepTie(absIdx);       // 0/1
-      const stac = state.getStepStaccato(absIdx); // 0/1
+      const mode = state.getStepMode(absIdx);       // 0=OFF, 1=ON, 2=ACCENT
+      const tie = state.getStepTie(absIdx);         // 0/1
+      const stac = state.getStepStaccato(absIdx);   // 0/1
+      const ratchet = state.getStepRatchet(absIdx); // 1..4
 
       const padBg = mode === 0 ? COLOR_STEP_OFF : COLOR_STEP_ON;
       const padBorder = isPlayhead
@@ -355,19 +384,38 @@ export class MorseMiniRenderer {
         : COLOR_STEP_OFF_BORDER;
 
       cmd.fillRoundedRect(sx, GRID_Y, GRID_STEP_W, GRID_STEP_H, 5, padBg);
-      cmd.strokeRoundedRect(sx, GRID_Y, GRID_STEP_W, GRID_STEP_H, 5, isPlayhead ? 2.0 : 1.0, padBorder);
+      cmd.strokeRoundedRect(sx, GRID_Y, GRID_STEP_W, GRID_STEP_H, 5, isPlayhead ? 2.5 : 1.0, padBorder);
+
+      // High-contrast top playhead beacon bar
+      if (isPlayhead) {
+        cmd.fillRoundedRect(sx + 3, GRID_Y + 2, GRID_STEP_W - 6, 4, 2, COLOR_PLAYHEAD_GLOW);
+      }
 
       // Step number (highlight quarter-note beat boundaries 1, 5, 9, 13...)
       const isBeat = (absIdx % 4) === 0;
       cmd.drawText(
         `${absIdx + 1}`,
-        sx + GRID_STEP_W * 0.5,
-        GRID_Y + 15,
+        ratchet > 1 ? sx + 12 : sx + GRID_STEP_W * 0.5,
+        GRID_Y + 16,
         9,
         isPlayhead ? COLOR_PLAYHEAD_GLOW : isBeat ? COLOR_TEXT_PRIMARY : COLOR_TEXT_MUTED,
         TEXT_ALIGN_CENTER,
-        isBeat ? 1 : 0
+        isBeat || isPlayhead ? 1 : 0
       );
+
+      // Ratchet x2/x3/x4 badge (top-right inside pad)
+      if (ratchet > 1 && mode > 0) {
+        cmd.fillRoundedRect(sx + GRID_STEP_W - 19, GRID_Y + 6, 16, 12, 2, 0x2e1f47ff);
+        cmd.drawText(
+          `x${ratchet}`,
+          sx + GRID_STEP_W - 11,
+          GRID_Y + 15,
+          8,
+          COLOR_VIOLET,
+          TEXT_ALIGN_CENTER,
+          1
+        );
+      }
 
       // Level / amplitude bar inside pad
       if (mode > 0) {
@@ -389,11 +437,16 @@ export class MorseMiniRenderer {
         8,
         stac !== 0 ? COLOR_ROSE : mode === 2 ? COLOR_AMBER : mode === 1 ? COLOR_TEXT_SECONDARY : COLOR_TEXT_MUTED,
         TEXT_ALIGN_CENTER,
-        stac !== 0 ? 1 : 0
+        stac !== 0 || mode === 2 ? 1 : 0
       );
 
-      // Tie bridge bar connecting to next step
-      if (tie !== 0 && vis < VISIBLE_STEPS - 1 && absIdx + 1 < activeLen) {
+      // Tie bridge bar connecting to next step (adjacent, cross-page 16->17, or circular wrap)
+      const isInternalGap = vis < VISIBLE_STEPS - 1 && absIdx + 1 < activeLen;
+      const isCrossPage16To17 = vis === VISIBLE_STEPS - 1 && offset === 0 && activeLen > VISIBLE_STEPS;
+      const isCircularWrap = absIdx === activeLen - 1;
+      const tieHovered = state.hoverTarget === HIT_TIE_BASE + vis;
+
+      if (tie !== 0 && isInternalGap) {
         cmd.fillRoundedRect(
           sx + GRID_STEP_W - 2,
           GRID_Y + 38,
@@ -401,6 +454,24 @@ export class MorseMiniRenderer {
           14,
           3,
           COLOR_EMERALD
+        );
+      } else if (tie !== 0 && (isCrossPage16To17 || isCircularWrap)) {
+        cmd.fillRoundedRect(
+          sx + GRID_STEP_W - 2,
+          GRID_Y + 38,
+          10,
+          14,
+          3,
+          COLOR_EMERALD
+        );
+      } else if (tieHovered && (isInternalGap || isCrossPage16To17 || isCircularWrap)) {
+        cmd.fillRoundedRect(
+          sx + GRID_STEP_W - 1,
+          GRID_Y + 40,
+          isInternalGap ? GRID_STEP_GAP + 2 : 8,
+          10,
+          2,
+          COLOR_PANEL_BORDER
         );
       }
     }

@@ -98,7 +98,7 @@ public:
 
   // User pointer / wheel gestures -> mutate local state & enqueue consumable UiEvents
   void pointerDown(double x, double y, int32_t modifiers = 0);
-  void pointerMove(double x, double y);
+  void pointerMove(double x, double y, int32_t modifiers = 0);
   void pointerUp();
   void cancelInteraction();
   void wheel(double x, double y, double deltaY);
@@ -147,6 +147,10 @@ public:
   int32_t getStepMode(int32_t stepIdx) const;
   int32_t getStepTie(int32_t stepIdx) const;
   int32_t getStepStaccato(int32_t stepIdx) const;
+  int32_t getStepEnabled(int32_t stepIdx) const;
+  int32_t getStepRatchet(int32_t stepIdx) const;
+  double getStepLevel(int32_t stepIdx) const;
+  double getStepGateOverride(int32_t stepIdx) const;
 
 private:
   int32_t slot_ = -1;

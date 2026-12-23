@@ -15,3 +15,5 @@ native/microbench/build/
 tools/parity/vectors/
 tools/parity/m1-baseline-vectors/
 tools/parity/reports/*.bin
+dist-demos/
+dist-vst3/

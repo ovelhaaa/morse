@@ -324,18 +324,45 @@ tresult PLUGIN_API MorseProcessor::notify(IMessage* message) {
           data && size == sizeof(MorseStepEditMsg)) {
         MorseStepEditMsg edit{};
         std::memcpy(&edit, data, sizeof(edit));
-        morse_plugin::MorseStepData step{};
-        step.enabled = edit.enabled;
-        step.tieToNext = edit.tieToNext;
-        step.ratchet = edit.ratchet;
-        step.level = edit.level;
-        step.gateOverride = edit.gateOverride;
-        if (edit.channelIndex == 2) {
-          engine_.setStepFromUi(edit.bankIndex, 0, edit.stepIndex, step);
-          engine_.setStepFromUi(edit.bankIndex, 1, edit.stepIndex, step);
-        } else {
-          engine_.setStepFromUi(edit.bankIndex, edit.channelIndex, edit.stepIndex, step);
+        morse_plugin::MorsePluginEngine::MorseStepBatchItem item{};
+        item.bankIndex = edit.bankIndex;
+        item.channelIndex = edit.channelIndex;
+        item.stepIndex = edit.stepIndex;
+        item.step.enabled = edit.enabled;
+        item.step.tieToNext = edit.tieToNext;
+        item.step.ratchet = edit.ratchet;
+        item.step.level = edit.level;
+        item.step.gateOverride = edit.gateOverride;
+        engine_.setStepsBatchFromUi(&item, 1);
+        return kResultOk;
+      }
+    }
+    return kResultFalse;
+  }
+
+  if (std::strcmp(id, kMsgIdStepBatchEdit) == 0) {
+    if (IAttributeList* attrs = message->getAttributes()) {
+      const void* data = nullptr;
+      uint32 size = 0;
+      if (attrs->getBinary(kAttrPayload, data, size) == kResultOk &&
+          data && size == sizeof(MorseStepBatchEditMsg)) {
+        MorseStepBatchEditMsg batch{};
+        std::memcpy(&batch, data, sizeof(batch));
+        const int32_t safeCount =
+            std::min<int32_t>(std::max<int32_t>(0, batch.count), kMaxBatchStepEdits);
+        morse_plugin::MorsePluginEngine::MorseStepBatchItem items[kMaxBatchStepEdits]{};
+        for (int32_t i = 0; i < safeCount; ++i) {
+          const auto& edit = batch.items[i];
+          items[i].bankIndex = edit.bankIndex;
+          items[i].channelIndex = edit.channelIndex;
+          items[i].stepIndex = edit.stepIndex;
+          items[i].step.enabled = edit.enabled;
+          items[i].step.tieToNext = edit.tieToNext;
+          items[i].step.ratchet = edit.ratchet;
+          items[i].step.level = edit.level;
+          items[i].step.gateOverride = edit.gateOverride;
         }
+        engine_.setStepsBatchFromUi(items, safeCount);
         return kResultOk;
       }
     }

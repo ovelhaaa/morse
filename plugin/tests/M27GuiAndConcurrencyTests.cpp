@@ -119,20 +119,32 @@ void applyEventsToEngine(
     } else if (ev.type == morse_exp_ui::kUiEventSelectBank) {
       eng.setParameterPlainFromUi(morse_plugin::kParamPattern, ev.idA != 0 ? 1.0 : 0.0);
     } else if (ev.type == morse_exp_ui::kUiEventStepEdit) {
-      morse_plugin::MorseStepData step{};
-      step.enabled = static_cast<uint8_t>((ev.idC >> 6) & 1);
-      step.tieToNext = static_cast<uint8_t>((ev.idC >> 7) & 1);
-      step.ratchet = static_cast<uint8_t>((ev.idC >> 8) & 7);
-      if (step.ratchet < 1) step.ratchet = 1;
-      step.level = static_cast<float>(ev.valA);
-      step.gateOverride = static_cast<float>(ev.valB);
-      const int32_t stepIdx = ev.idC & 63;
-      if (ev.idB == 2) {
-        eng.setStepFromUi(ev.idA, 0, stepIdx, step);
-        eng.setStepFromUi(ev.idA, 1, stepIdx, step);
-      } else {
-        eng.setStepFromUi(ev.idA, ev.idB, stepIdx, step);
+      constexpr int32_t kMaxBatch = 16;
+      morse_plugin::MorsePluginEngine::MorseStepBatchItem items[kMaxBatch]{};
+      int32_t batchCount = 0;
+      int32_t j = i;
+      while (j < n && evs[j].type == morse_exp_ui::kUiEventStepEdit &&
+             batchCount + 2 <= kMaxBatch) {
+        const auto& se = evs[j];
+        if (logOut && j > i) logOut->push_back(se);
+        morse_plugin::MorseStepData step{};
+        step.enabled = static_cast<uint8_t>((se.idC >> 6) & 1);
+        step.tieToNext = static_cast<uint8_t>((se.idC >> 7) & 1);
+        step.ratchet = static_cast<uint8_t>((se.idC >> 8) & 7);
+        if (step.ratchet < 1) step.ratchet = 1;
+        step.level = static_cast<float>(se.valA);
+        step.gateOverride = static_cast<float>(se.valB);
+        const int32_t stepIdx = se.idC & 63;
+        if (se.idB == 2) {
+          items[batchCount++] = {se.idA, 0, stepIdx, step};
+          items[batchCount++] = {se.idA, 1, stepIdx, step};
+        } else {
+          items[batchCount++] = {se.idA, se.idB, stepIdx, step};
+        }
+        ++j;
       }
+      eng.setStepsBatchFromUi(items, batchCount);
+      i = j - 1;
     }
   }
 }
@@ -671,11 +683,404 @@ void runBenchmarksAndWriteJson(const std::string& jsonPath) {
   }
 }
 
+// ============================================================================
+// M2.7.1 Same-Instance Real Concurrency Suite (C01-C12)
+// Routes REAL GeaStack UI events directly into the SAME MorsePluginEngine(s)
+// actively processing continuous audio on RT threads.
+// ============================================================================
+struct SameInstanceResult {
+  uint64_t rtAllocs = 0;
+  uint64_t nonFiniteSamples = 0;
+  uint64_t routedEvents = 0;
+  uint64_t stateOps = 0;
+  uint64_t stateErrors = 0;
+  uint64_t uiFrames = 0;
+  uint64_t openCloseCycles = 0;
+  double maxBlockUs = 0.0;
+};
+
+SameInstanceResult runSameInstanceStorm(
+    int numInstances,
+    const std::vector<double>& sampleRates,
+    const std::vector<int32_t>& blockSizes,
+    int blocksPerInstance,
+    bool withStateSaveRestore,
+    bool withHostSyncStorm,
+    bool withDenseAutomation,
+    bool withOpenCloseCycles,
+    bool withArticulationStorm) {
+  using Clock = std::chrono::steady_clock;
+  SameInstanceResult res{};
+
+  std::vector<std::unique_ptr<morse_plugin::MorsePluginEngine>> engines;
+  engines.reserve(static_cast<size_t>(numInstances));
+  for (int i = 0; i < numInstances; ++i) {
+    auto e = std::make_unique<morse_plugin::MorsePluginEngine>();
+    const double sr = sampleRates[static_cast<size_t>(i) % sampleRates.size()];
+    e->prepare(sr, 512);
+    e->setParameterPlainFromUi(morse_plugin::kParamSync, withHostSyncStorm ? 1.0 : 0.0);
+    e->setParameterPlainFromUi(morse_plugin::kParamFactoryPreset, static_cast<double>(i % 16));
+    engines.push_back(std::move(e));
+  }
+
+  std::atomic<bool> stop{false};
+  std::atomic<uint64_t> rtAllocs{0};
+  std::atomic<uint64_t> nonFinite{0};
+  std::atomic<uint64_t> maxBlockNsAtomic{0};
+
+  // Control/GUI thread: owns UI instances, mutates the SAME engines, and serializes state save/restore
+  std::thread controlThread([&]() {
+    std::vector<std::unique_ptr<morse_exp_ui::MorseMiniUiInstance>> uis;
+    uis.reserve(static_cast<size_t>(numInstances));
+    for (int i = 0; i < numInstances; ++i) {
+      auto u = std::make_unique<morse_exp_ui::MorseMiniUiInstance>();
+      syncEngineToUi(*engines[i], *u);
+      uis.push_back(std::move(u));
+    }
+    auto snap = std::make_unique<morse_exp_ui::CommandSnapshot>();
+    std::vector<morse_exp_ui::UiEvent> evLog;
+    evLog.reserve(128);
+
+    int iter = 0;
+    while (!stop.load(std::memory_order_acquire)) {
+      const int idx = iter % numInstances;
+      auto& eng = *engines[idx];
+      auto& ui = *uis[idx];
+
+      // 1. Poll telemetry from the SAME engine
+      morse_plugin::MorsePluginTelemetry tel{};
+      if (eng.readTelemetry(tel)) {
+        ui.updateTelemetry(tel.stepIndex, tel.stepPhase, tel.cycleProgress,
+                           tel.playingBank, tel.pendingBank, withHostSyncStorm, true,
+                           120.0 + (iter % 20), 0.5, 0.5);
+      }
+
+      // 2. Drive real GeaStack UI gestures and ROUTE events into the SAME engine
+      evLog.clear();
+      if (withArticulationStorm) {
+        // Toggle Tie(0), Staccato(0), Ratchet(1), Mute(1), and 16->17 / wrap Ties
+        const int mode = iter % 6;
+        if (mode == 0) {
+          // Tie bridge between step 0 and step 1 (approx x=67, y=300)
+          ui.pointerDown(67.0, 300.0, 0);
+          ui.pointerUp();
+        } else if (mode == 1) {
+          // Alt+Click Staccato on step 0 (approx x=44, y=290)
+          ui.pointerDown(44.0, 290.0, 2);
+          ui.pointerUp();
+        } else if (mode == 2) {
+          // Right/Ctrl+Click Ratchet cycle on step 1 (approx x=94, y=290)
+          ui.pointerDown(94.0, 290.0, 8);
+          ui.pointerUp();
+        } else if (mode == 3) {
+          // Normal click Mute/Unmute on step 1
+          ui.pointerDown(94.0, 290.0, 0);
+          ui.pointerUp();
+        } else if (mode == 4) {
+          // Shift+Click Accent on step 2 (approx x=144, y=290)
+          ui.pointerDown(144.0, 290.0, 1);
+          ui.pointerUp();
+        } else {
+          // Double-click reset on step 0
+          ui.pointerDown(44.0, 290.0, 4);
+          ui.pointerUp();
+        }
+      } else {
+        const int gesture = iter % 5;
+        if (gesture == 0) {
+          // Drag Depth knob
+          ui.pointerDown(357.0, 146.0, 0);
+          ui.pointerMove(357.0, 146.0 + ((iter % 40) - 20), 0);
+          ui.pointerUp();
+        } else if (gesture == 1) {
+          // Click a step in the grid
+          const double sx = 44.0 + static_cast<double>(iter % 16) * 51.0;
+          ui.pointerDown(sx, 290.0, (iter % 3 == 0) ? 2 : 0);
+          ui.pointerUp();
+        } else if (gesture == 2) {
+          // Switch Bank A / B button
+          const double bx = (iter % 2 == 0) ? 570.0 : 620.0;
+          ui.pointerDown(bx, 28.0, 0);
+          ui.pointerUp();
+        } else if (gesture == 3) {
+          // Drag Staccato / Gate / Swing knob
+          ui.pointerDown(507.0, 146.0, 1); // Shift fine-drag
+          ui.pointerMove(507.0, 146.0 + ((iter % 30) - 15), 1);
+          ui.pointerUp();
+        } else {
+          // Cycle division/steps/swing directly on engine (simulating DAW generic UI / host sync)
+          eng.setParameterNormalizedFromUi(morse_plugin::kParamDivision,
+                                           static_cast<double>((iter / 5) % 8) / 7.0);
+          eng.setParameterNormalizedFromUi(morse_plugin::kParamSwing,
+                                           static_cast<double>(iter % 100) / 100.0);
+          eng.setParameterNormalizedFromUi(morse_plugin::kParamSteps,
+                                           static_cast<double>((iter % 32)) / 31.0);
+          res.routedEvents += 3;
+        }
+      }
+
+      applyEventsToEngine(ui, eng, &evLog);
+      res.routedEvents += static_cast<uint64_t>(evLog.size());
+
+      ui.renderFrame(*snap);
+      ++res.uiFrames;
+
+      // 3. Optional same-instance state save/restore on control thread
+      if (withStateSaveRestore && (iter % 4 == 0)) {
+        const auto bin = eng.getStateBinary();
+        if (bin.empty() || eng.setStateBinary(bin.data(), bin.size()) != morse_plugin::StateLoadStatus::Ok) {
+          ++res.stateErrors;
+        } else {
+          syncEngineToUi(eng, ui);
+          ++res.stateOps;
+        }
+      }
+
+      // 4. Optional editor open/close cycling on the SAME engine
+      if (withOpenCloseCycles) {
+        auto fresh = std::make_unique<morse_exp_ui::MorseMiniUiInstance>();
+        syncEngineToUi(eng, *fresh);
+        fresh->pointerDown(357.0, 146.0, 0);
+        fresh->pointerMove(357.0, 156.0, 0);
+        fresh->pointerUp();
+        applyEventsToEngine(*fresh, eng, nullptr);
+        fresh->renderFrame(*snap);
+        ++res.openCloseCycles;
+      }
+
+      ++iter;
+      if (withOpenCloseCycles && res.openCloseCycles >= 120 && iter >= 160) {
+        std::this_thread::yield();
+      }
+    }
+  });
+
+  // RT Audio threads: 1 dedicated thread per instance
+  std::vector<std::thread> audioThreads;
+  audioThreads.reserve(static_cast<size_t>(numInstances));
+  for (int i = 0; i < numInstances; ++i) {
+    audioThreads.emplace_back([&, i]() {
+      auto& eng = *engines[i];
+      const double sr = sampleRates[static_cast<size_t>(i) % sampleRates.size()];
+      std::vector<float> inL(512), inR(512), outL(512), outR(512);
+      for (int s = 0; s < 512; ++s) {
+        inL[s] = static_cast<float>(0.55 * std::sin(2.0 * 3.141592653589793 * 220.0 * s / sr));
+        inR[s] = static_cast<float>(0.55 * std::cos(2.0 * 3.141592653589793 * 330.0 * s / sr));
+      }
+      morse_plugin::SampleAccurateAutomationQueue autoQ;
+      double ppq = 0.0;
+
+      t_allocCalls = 0;
+      t_traceAllocs = true;
+      for (int b = 0; b < blocksPerInstance; ++b) {
+        const int32_t bs = blockSizes[static_cast<size_t>(b + i) % blockSizes.size()];
+        morse_plugin::MorseHostContext ctx{};
+        if (withHostSyncStorm) {
+          ctx.valid = true;
+          ctx.isPlaying = (b % 37 != 0);
+          ctx.hasTempo = true;
+          ctx.tempoBpm = 90.0 + static_cast<double>((b * 3) % 90);
+          ctx.hasPpq = true;
+          if (b % 25 == 0) {
+            ppq = static_cast<double>((b % 4) * 4); // Seek / loop wrap
+          }
+          ctx.ppqPosition = ppq;
+          ppq += (static_cast<double>(bs) / sr) * (ctx.tempoBpm / 60.0);
+        }
+
+        morse_plugin::SampleAccurateAutomationQueue* qPtr = nullptr;
+        if (withDenseAutomation) {
+          autoQ.clear();
+          for (int k = 0; k < 64; ++k) {
+            const int32_t off = (k * bs) / 64;
+            const uint32_t pid = (k % 3 == 0) ? morse_plugin::kParamDepth
+                               : (k % 3 == 1) ? morse_plugin::kParamGate
+                                              : morse_plugin::kParamMix;
+            autoQ.pushNormalized(off, pid, static_cast<double>((b + k) % 100) / 99.0, bs);
+          }
+          qPtr = &autoQ;
+        }
+
+        const auto t0 = Clock::now();
+        eng.process(inL.data(), inR.data(), outL.data(), outR.data(), bs, ctx, qPtr);
+        const auto t1 = Clock::now();
+        const uint64_t ns = static_cast<uint64_t>(
+            std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count());
+        uint64_t curMax = maxBlockNsAtomic.load(std::memory_order_relaxed);
+        while (ns > curMax && !maxBlockNsAtomic.compare_exchange_weak(curMax, ns)) {}
+
+        for (int s = 0; s < bs; ++s) {
+          if (!std::isfinite(outL[s]) || !std::isfinite(outR[s]) ||
+              std::fabs(outL[s]) > 4.0f || std::fabs(outR[s]) > 4.0f) {
+            nonFinite.fetch_add(1, std::memory_order_relaxed);
+          }
+        }
+      }
+      t_traceAllocs = false;
+      rtAllocs.fetch_add(t_allocCalls, std::memory_order_relaxed);
+    });
+  }
+
+  for (auto& t : audioThreads) t.join();
+  stop.store(true, std::memory_order_release);
+  controlThread.join();
+
+  res.rtAllocs = rtAllocs.load();
+  res.nonFiniteSamples = nonFinite.load();
+  res.maxBlockUs = static_cast<double>(maxBlockNsAtomic.load()) / 1000.0;
+  return res;
+}
+
+void runM271SameInstanceConcurrencySuite(bool quickSanitizerMode) {
+  std::printf("\n[M2.7.1 Same-Instance Real Concurrency Suite C01-C12]\n");
+  const int baseBlocks = quickSanitizerMode ? 80 : 320;
+
+  // C01: 1 instance same-engine GUI->Audio
+  {
+    const auto r = runSameInstanceStorm(1, {48000.0}, {128}, baseBlocks, false, false, false, false, false);
+    check(r.rtAllocs == 0 && r.nonFiniteSamples == 0 && r.routedEvents > 0, "C01",
+          "1-inst same-engine GUI->Audio zero RT allocs & finite output");
+    std::printf("  [C01 1-inst] rtAllocs=%llu nonFinite=%llu routedEv=%llu uiFrames=%llu maxBlock=%.1f us\n",
+                (unsigned long long)r.rtAllocs, (unsigned long long)r.nonFiniteSamples,
+                (unsigned long long)r.routedEvents, (unsigned long long)r.uiFrames, r.maxBlockUs);
+  }
+  // C02: 2 instances same-engine GUI->Audio
+  {
+    const auto r = runSameInstanceStorm(2, {48000.0}, {128}, baseBlocks, false, false, false, false, false);
+    check(r.rtAllocs == 0 && r.nonFiniteSamples == 0 && r.routedEvents > 0, "C02",
+          "2-inst same-engine GUI->Audio zero RT allocs & finite output");
+    std::printf("  [C02 2-inst] rtAllocs=%llu nonFinite=%llu routedEv=%llu uiFrames=%llu maxBlock=%.1f us\n",
+                (unsigned long long)r.rtAllocs, (unsigned long long)r.nonFiniteSamples,
+                (unsigned long long)r.routedEvents, (unsigned long long)r.uiFrames, r.maxBlockUs);
+  }
+  // C03: 4 instances same-engine GUI->Audio
+  {
+    const auto r = runSameInstanceStorm(4, {48000.0}, {128}, baseBlocks, false, false, false, false, false);
+    check(r.rtAllocs == 0 && r.nonFiniteSamples == 0 && r.routedEvents > 0, "C03",
+          "4-inst same-engine GUI->Audio zero RT allocs & finite output");
+    std::printf("  [C03 4-inst] rtAllocs=%llu nonFinite=%llu routedEv=%llu uiFrames=%llu maxBlock=%.1f us\n",
+                (unsigned long long)r.rtAllocs, (unsigned long long)r.nonFiniteSamples,
+                (unsigned long long)r.routedEvents, (unsigned long long)r.uiFrames, r.maxBlockUs);
+  }
+  // C04: 8 instances same-engine GUI->Audio
+  {
+    const auto r = runSameInstanceStorm(8, {48000.0}, {128}, quickSanitizerMode ? 60 : 240,
+                                        false, false, false, false, false);
+    check(r.rtAllocs == 0 && r.nonFiniteSamples == 0 && r.routedEvents > 0, "C04",
+          "8-inst same-engine GUI->Audio zero RT allocs & finite output");
+    std::printf("  [C04 8-inst] rtAllocs=%llu nonFinite=%llu routedEv=%llu uiFrames=%llu maxBlock=%.1f us\n",
+                (unsigned long long)r.rtAllocs, (unsigned long long)r.nonFiniteSamples,
+                (unsigned long long)r.routedEvents, (unsigned long long)r.uiFrames, r.maxBlockUs);
+  }
+  // C05: Multi-sample-rate (44.1 / 48 / 96 kHz) simultaneous
+  {
+    const auto r = runSameInstanceStorm(3, {44100.0, 48000.0, 96000.0}, {128}, baseBlocks,
+                                        false, false, false, false, false);
+    check(r.rtAllocs == 0 && r.nonFiniteSamples == 0 && r.routedEvents > 0, "C05",
+          "44.1/48/96 kHz simultaneous same-engine zero RT allocs & finite output");
+    std::printf("  [C05 SR 44.1/48/96k] rtAllocs=%llu nonFinite=%llu routedEv=%llu maxBlock=%.1f us\n",
+                (unsigned long long)r.rtAllocs, (unsigned long long)r.nonFiniteSamples,
+                (unsigned long long)r.routedEvents, r.maxBlockUs);
+  }
+  // C06: Variable block sizes (32, 47, 64, 96, 128, 193, 256, 512)
+  {
+    const auto r = runSameInstanceStorm(2, {48000.0}, {32, 47, 64, 96, 128, 193, 256, 512},
+                                        baseBlocks, false, false, false, false, false);
+    check(r.rtAllocs == 0 && r.nonFiniteSamples == 0 && r.routedEvents > 0, "C06",
+          "Variable block sizes 32..512 same-engine zero RT allocs & finite output");
+    std::printf("  [C06 VarBlocks 32..512] rtAllocs=%llu nonFinite=%llu routedEv=%llu maxBlock=%.1f us\n",
+                (unsigned long long)r.rtAllocs, (unsigned long long)r.nonFiniteSamples,
+                (unsigned long long)r.routedEvents, r.maxBlockUs);
+  }
+  // C07: Same-instance State Save/Restore concurrent with audio + GUI
+  {
+    const auto r = runSameInstanceStorm(2, {48000.0}, {128}, baseBlocks,
+                                        true, false, false, false, false);
+    check(r.rtAllocs == 0 && r.nonFiniteSamples == 0 && r.stateOps > 0 && r.stateErrors == 0, "C07",
+          "Same-instance getStateBinary/setStateBinary concurrent with RT audio");
+    std::printf("  [C07 SameInst State] rtAllocs=%llu nonFinite=%llu stateOps=%llu errs=%llu\n",
+                (unsigned long long)r.rtAllocs, (unsigned long long)r.nonFiniteSamples,
+                (unsigned long long)r.stateOps, (unsigned long long)r.stateErrors);
+  }
+  // C08: Host Sync seek/loop/BPM ramp + Division/Swing/Steps storm
+  {
+    const auto r = runSameInstanceStorm(2, {48000.0}, {128}, baseBlocks,
+                                        false, true, false, false, false);
+    check(r.rtAllocs == 0 && r.nonFiniteSamples == 0 && r.routedEvents > 0, "C08",
+          "Host Sync seek/loop/BPM storm concurrent with GUI rhythm edits");
+    std::printf("  [C08 HostSync Storm] rtAllocs=%llu nonFinite=%llu routedEv=%llu maxBlock=%.1f us\n",
+                (unsigned long long)r.rtAllocs, (unsigned long long)r.nonFiniteSamples,
+                (unsigned long long)r.routedEvents, r.maxBlockUs);
+  }
+  // C09: Dense sample-accurate automation (64 events/block) + GUI edits
+  {
+    const auto r = runSameInstanceStorm(2, {48000.0}, {128}, baseBlocks,
+                                        false, false, true, false, false);
+    check(r.rtAllocs == 0 && r.nonFiniteSamples == 0 && r.routedEvents > 0, "C09",
+          "Dense sample-accurate automation (64/blk) concurrent with GUI edits");
+    std::printf("  [C09 DenseAuto+GUI] rtAllocs=%llu nonFinite=%llu routedEv=%llu maxBlock=%.1f us\n",
+                (unsigned long long)r.rtAllocs, (unsigned long long)r.nonFiniteSamples,
+                (unsigned long long)r.routedEvents, r.maxBlockUs);
+  }
+  // C10: 120+ rapid editor open/close cycles on the SAME running engine
+  {
+    const auto r = runSameInstanceStorm(1, {48000.0}, {128}, quickSanitizerMode ? 220 : 1200,
+                                        false, false, false, true, false);
+    check(r.rtAllocs == 0 && r.nonFiniteSamples == 0 && r.openCloseCycles >= 20, "C10",
+          "Rapid editor open/close cycles on SAME active audio engine");
+    std::printf("  [C10 OpenClose SameInst] rtAllocs=%llu nonFinite=%llu openClose=%llu\n",
+                (unsigned long long)r.rtAllocs, (unsigned long long)r.nonFiniteSamples,
+                (unsigned long long)r.openCloseCycles);
+  }
+  // C11: Atomic multi-step Tie/Staccato/Ratchet/Mute articulation storm on SAME engine
+  {
+    const auto r = runSameInstanceStorm(2, {48000.0}, {128}, baseBlocks,
+                                        false, false, false, false, true);
+    check(r.rtAllocs == 0 && r.nonFiniteSamples == 0 && r.routedEvents > 0, "C11",
+          "Atomic Tie/Staccato/Ratchet/Mute batching storm on SAME active engine");
+    std::printf("  [C11 Articulation Storm] rtAllocs=%llu nonFinite=%llu routedEv=%llu maxBlock=%.1f us\n",
+                (unsigned long long)r.rtAllocs, (unsigned long long)r.nonFiniteSamples,
+                (unsigned long long)r.routedEvents, r.maxBlockUs);
+  }
+  // C12: Clean re-prepare & deterministic reset after heavy concurrency
+  {
+    morse_plugin::MorsePluginEngine eng;
+    eng.prepare(48000.0, 128);
+    eng.setParameterPlainFromUi(morse_plugin::kParamSync, 0.0);
+    std::vector<float> inL(128, 0.5f), inR(128, 0.5f), outA(128), outB(128), dummyR(128);
+    morse_plugin::MorseHostContext ctx{};
+    eng.process(inL.data(), inR.data(), outA.data(), dummyR.data(), 128, ctx, nullptr);
+    eng.reset();
+    eng.prepare(96000.0, 256);
+    eng.prepare(48000.0, 128);
+    eng.reset();
+    t_allocCalls = 0;
+    t_traceAllocs = true;
+    eng.process(inL.data(), inR.data(), outB.data(), dummyR.data(), 128, ctx, nullptr);
+    t_traceAllocs = false;
+    double maxDiff = 0.0;
+    for (int i = 0; i < 128; ++i) {
+      maxDiff = std::max(maxDiff, std::fabs(static_cast<double>(outA[i] - outB[i])));
+    }
+    check(t_allocCalls == 0 && maxDiff == 0.0, "C12",
+          "Clean re-prepare & bit-exact reset after concurrency");
+    std::printf("  [C12 CleanRePrepare] rtAllocs=%llu bitExactDiff=%.12g\n",
+                (unsigned long long)t_allocCalls, maxDiff);
+  }
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
-  const std::string benchOut = (argc >= 2) ? argv[1] : "experiments/geastack-ui/artifacts/m27_gui_benchmarks.json";
-  const bool quickSanitizerMode = (argc >= 3 && std::strcmp(argv[2], "--sanitizer") == 0);
+  std::string benchOut = "experiments/geastack-ui/artifacts/m27_gui_benchmarks.json";
+  bool quickSanitizerMode = false;
+  for (int i = 1; i < argc; ++i) {
+    if (std::strcmp(argv[i], "--sanitizer") == 0) {
+      quickSanitizerMode = true;
+    } else if (argv[i][0] != '-') {
+      benchOut = argv[i];
+    }
+  }
 
   runG01toG20();
 
@@ -696,10 +1101,12 @@ int main(int argc, char** argv) {
                 static_cast<unsigned long long>(st.openCloseCycles));
   }
 
+  runM271SameInstanceConcurrencySuite(quickSanitizerMode);
+
   if (!quickSanitizerMode) {
     runBenchmarksAndWriteJson(benchOut);
   }
 
-  std::printf("[M2.7 Suite] %d passed, %d failed\n", g_passed, g_failed);
+  std::printf("[M2.7.1 Suite] %d passed, %d failed\n", g_passed, g_failed);
   return g_failed == 0 ? 0 : 1;
 }

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(morse_plugin VERSION 0.2.7 LANGUAGES CXX)
+project(morse_plugin VERSION 0.2.7.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -96,6 +96,7 @@ target_link_libraries(morse_plugin_core PUBLIC morse_c_api)
 
 foreach(tgt IN ITEMS morse_geastack morse_c_api morse_plugin_core)
   if(MSVC)
+    target_compile_definitions(${tgt} PUBLIC NOMINMAX WIN32_LEAN_AND_MEAN _CRT_SECURE_NO_WARNINGS _USE_MATH_DEFINES)
     target_compile_options(${tgt} PRIVATE
       /fp:precise /W3 -Wno-unused-parameter -Wno-unused-variable -Wno-sign-compare
       -Wno-missing-field-initializers -Wno-deprecated-declarations
@@ -136,9 +137,12 @@ if(MORSE_BUILD_TESTS)
       target_link_options(morse_plugin_host_tests PRIVATE
         -Wl,--wrap=malloc -Wl,--wrap=calloc -Wl,--wrap=realloc -Wl,--wrap=free
       )
+    else()
+      target_compile_definitions(morse_plugin_host_tests PRIVATE MORSE_ALLOC_NO_WRAP=1)
     endif()
     target_link_libraries(morse_plugin_host_tests PRIVATE pthread)
   else()
+    target_compile_definitions(morse_plugin_host_tests PRIVATE MORSE_ALLOC_NO_WRAP=1)
     target_compile_options(morse_plugin_host_tests PRIVATE /fp:precise /W3)
   endif()
 
@@ -182,7 +186,7 @@ if(MORSE_BUILD_TESTS)
       target_compile_options(morse_m27_gui_concurrency_tests PRIVATE
         -fno-fast-math -Wno-unused-parameter -Wno-unused-variable -Wno-sign-compare
       )
-      if(NOT MORSE_ENABLE_SANITIZERS AND NOT MORSE_ENABLE_TSAN)
+      if(UNIX AND NOT APPLE AND NOT MORSE_ENABLE_SANITIZERS AND NOT MORSE_ENABLE_TSAN)
         target_compile_definitions(morse_m27_gui_concurrency_tests PRIVATE MORSE_M27_WRAP_MALLOC=1)
         target_link_options(morse_m27_gui_concurrency_tests PRIVATE
           -Wl,--wrap=malloc -Wl,--wrap=calloc -Wl,--wrap=realloc -Wl,--wrap=free
@@ -191,6 +195,50 @@ if(MORSE_BUILD_TESTS)
       target_link_libraries(morse_m27_gui_concurrency_tests PRIVATE pthread)
     else()
       target_compile_options(morse_m27_gui_concurrency_tests PRIVATE /fp:precise /W3)
+    endif()
+  endif()
+
+  # M2.7.1 Native C++20 Articulation Suite (M01-M25)
+  if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/M271ArticulationTests.cpp" AND
+     EXISTS "${MORSE_EXP_GUI_ROOT}/native/generated/morse_ui_entry.cpp")
+    add_executable(morse_m271_articulation_tests
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/M271ArticulationTests.cpp"
+      "${MORSE_EXP_GUI_ROOT}/native/morse_ui_bridge.cpp"
+    )
+    target_include_directories(morse_m271_articulation_tests PRIVATE
+      "${CMAKE_CURRENT_SOURCE_DIR}/common"
+      "${CMAKE_CURRENT_SOURCE_DIR}/vst3"
+      "${MORSE_EXP_GUI_ROOT}/native"
+      "${MORSE_EXP_GUI_ROOT}/native/generated"
+    )
+    target_link_libraries(morse_m271_articulation_tests PRIVATE morse_plugin_core)
+    if(NOT MSVC)
+      target_compile_options(morse_m271_articulation_tests PRIVATE -fno-fast-math -Wno-unused-parameter -Wno-unused-variable -Wno-sign-compare)
+      target_link_libraries(morse_m271_articulation_tests PRIVATE pthread)
+    else()
+      target_compile_options(morse_m271_articulation_tests PRIVATE /fp:precise /W3)
+    endif()
+  endif()
+
+  # M2.7.1 Native C++20 End-to-End GUI-to-Audio Suite (E01-E15)
+  if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/M271EndToEndAudioTests.cpp" AND
+     EXISTS "${MORSE_EXP_GUI_ROOT}/native/generated/morse_ui_entry.cpp")
+    add_executable(morse_m271_e2e_audio_tests
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/M271EndToEndAudioTests.cpp"
+      "${MORSE_EXP_GUI_ROOT}/native/morse_ui_bridge.cpp"
+    )
+    target_include_directories(morse_m271_e2e_audio_tests PRIVATE
+      "${CMAKE_CURRENT_SOURCE_DIR}/common"
+      "${CMAKE_CURRENT_SOURCE_DIR}/vst3"
+      "${MORSE_EXP_GUI_ROOT}/native"
+      "${MORSE_EXP_GUI_ROOT}/native/generated"
+    )
+    target_link_libraries(morse_m271_e2e_audio_tests PRIVATE morse_plugin_core)
+    if(NOT MSVC)
+      target_compile_options(morse_m271_e2e_audio_tests PRIVATE -fno-fast-math -Wno-unused-parameter -Wno-unused-variable -Wno-sign-compare)
+      target_link_libraries(morse_m271_e2e_audio_tests PRIVATE pthread)
+    else()
+      target_compile_options(morse_m271_e2e_audio_tests PRIVATE /fp:precise /W3)
     endif()
   endif()
 endif()
@@ -207,6 +255,32 @@ if(MORSE_BUILD_BENCHMARKS)
     target_include_directories(morse_automation_queue_benchmark PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/common")
     if(NOT MSVC)
       target_compile_options(morse_automation_queue_benchmark PRIVATE -O3 -fno-fast-math)
+    endif()
+  endif()
+  if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/M271PerformanceBenchmarks.cpp" AND
+     EXISTS "${MORSE_EXP_GUI_ROOT}/native/generated/morse_ui_entry.cpp")
+    add_executable(morse_m271_benchmarks
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/M271PerformanceBenchmarks.cpp"
+      "${MORSE_EXP_GUI_ROOT}/native/morse_ui_bridge.cpp"
+    )
+    target_include_directories(morse_m271_benchmarks PRIVATE
+      "${CMAKE_CURRENT_SOURCE_DIR}/common"
+      "${CMAKE_CURRENT_SOURCE_DIR}/vst3"
+      "${MORSE_EXP_GUI_ROOT}/native"
+      "${MORSE_EXP_GUI_ROOT}/native/generated"
+    )
+    target_link_libraries(morse_m271_benchmarks PRIVATE morse_plugin_core)
+    if(NOT MSVC)
+      target_compile_options(morse_m271_benchmarks PRIVATE -O3 -fno-fast-math -Wno-unused-parameter -Wno-unused-variable -Wno-sign-compare)
+      if(UNIX AND NOT APPLE AND NOT MORSE_ENABLE_SANITIZERS AND NOT MORSE_ENABLE_TSAN)
+        target_compile_definitions(morse_m271_benchmarks PRIVATE MORSE_M27_WRAP_MALLOC=1)
+        target_link_options(morse_m271_benchmarks PRIVATE
+          -Wl,--wrap=malloc -Wl,--wrap=calloc -Wl,--wrap=realloc -Wl,--wrap=free
+        )
+      endif()
+      target_link_libraries(morse_m271_benchmarks PRIVATE pthread)
+    else()
+      target_compile_options(morse_m271_benchmarks PRIVATE /O2 /fp:precise /W3)
     endif()
   endif()
 endif()

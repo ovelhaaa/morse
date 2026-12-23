@@ -196,7 +196,10 @@ export class MorseMiniState {
   // Interaction state (strictly local to this view instance)
   public activeDragKnob: number = -1;   // 0..3 for knobs, 100 for BPM drag
   public dragStartY: number = 0;
+  public dragLastY: number = 0;
   public dragStartValue: number = 0;
+  public dragCurrentValue: number = 0;
+  public dragFineActive: number = 0;
   public hoverTarget: number = HIT_NONE;
   public pressedTarget: number = HIT_NONE;
 
@@ -224,10 +227,14 @@ export class MorseMiniState {
     }
   }
 
-  private slotOffset(bank: number, channel: number, stepIdx: number): number {
+  public channelBaseOffset(bank: number, channel: number): number {
     const b = bank !== 0 ? 1 : 0;
     const c = channel !== 0 ? 1 : 0;
-    return (b * 2 + c) * MAX_TOTAL_STEPS + stepIdx;
+    return (b * 2 + c) * MAX_TOTAL_STEPS;
+  }
+
+  private slotOffset(bank: number, channel: number, stepIdx: number): number {
+    return this.channelBaseOffset(bank, channel) + stepIdx;
   }
 
   public loadDefaultPatterns(): void {
@@ -339,10 +346,13 @@ export class MorseMiniState {
     if (stepIdx < 0 || stepIdx >= MAX_TOTAL_STEPS) return;
     const off = this.slotOffset(bank, channel, stepIdx);
     const en = enabled !== 0 ? 1 : 0;
-    const tie = en !== 0 && tieToNext !== 0 ? 1 : 0;
     const rat = ratchet < 1 ? 1 : ratchet > 4 ? 4 : (ratchet | 0);
+    const tie = en !== 0 && rat === 1 && tieToNext !== 0 ? 1 : 0;
     const lvl = clamp01(level);
-    const gate = gateOverride < 0 ? -1.0 : clampRange(gateOverride, 0.01, 1.0);
+    let gate = gateOverride < 0 ? -1.0 : clampRange(gateOverride, 0.01, 1.0);
+    if (tie !== 0 && gate >= 0.0 && gate <= STACCATO_THRESHOLD) {
+      gate = -1.0;
+    }
     if (
       this.stepEnabled[off] === en &&
       this.stepTie[off] === tie &&
@@ -385,6 +395,10 @@ export class MorseMiniState {
     return this.stepGateOverride[this.slotOffset(bank, channel, stepIdx)];
   }
 
+  public getStepEnabled(stepIdx: number): number {
+    return this.getStepEnabledRaw(this.selectedBank, this.getCurrentChannel(), stepIdx);
+  }
+
   public getStepMode(stepIdx: number): number {
     const bank = this.selectedBank;
     const ch = this.getCurrentChannel();
@@ -396,12 +410,32 @@ export class MorseMiniState {
     return this.getStepTieRaw(this.selectedBank, this.getCurrentChannel(), stepIdx);
   }
 
+  public getStepRatchet(stepIdx: number): number {
+    return this.getStepRatchetRaw(this.selectedBank, this.getCurrentChannel(), stepIdx);
+  }
+
+  public getStepLevel(stepIdx: number): number {
+    return this.getStepLevelRaw(this.selectedBank, this.getCurrentChannel(), stepIdx);
+  }
+
+  public getStepGateOverride(stepIdx: number): number {
+    return this.getStepGateOverrideRaw(this.selectedBank, this.getCurrentChannel(), stepIdx);
+  }
+
   public getStepStaccato(stepIdx: number): number {
     const bank = this.selectedBank;
     const ch = this.getCurrentChannel();
     if (this.getStepEnabledRaw(bank, ch, stepIdx) === 0) return 0;
     const gate = this.getStepGateOverrideRaw(bank, ch, stepIdx);
     return gate >= 0.0 && gate <= STACCATO_THRESHOLD ? 1 : 0;
+  }
+
+  public getKnobDefaultValue(knobIdx: number): number {
+    if (knobIdx === PARAM_DEPTH) return 1.0;
+    if (knobIdx === PARAM_GATE) return (0.72 - 0.01) / 0.99;
+    if (knobIdx === PARAM_MIX) return 1.0;
+    if (knobIdx === PARAM_SWING) return 0.0;
+    return 0.0;
   }
 
   public getKnobValue(knobIdx: number): number {

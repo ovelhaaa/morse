@@ -1,18 +1,29 @@
 /**
- * MORSE Native Plugin UI Controller (M2.7)
+ * MORSE Native Plugin UI Controller (M2.7.1)
  *
  * Processes pointer down/move/up/cancel/wheel gestures into canonical
  * MorseMiniState mutations AND pushes exact consumable events into
  * state.events (UiEventQueue):
  *  - Pure hover NEVER emits parameter edits.
  *  - Continuous drags emit strict Begin -> Change* -> End sequences.
+ *  - Shift-drag (modifiers & 1) provides 4x fine precision with zero jump.
+ *  - Double-click (modifiers & 4) resets knobs & BPM to canonical defaults.
+ *  - Right/Ctrl-click (modifiers & 8) on step pads cycles Ratchet (1..4).
  *  - Bank A/B click maps strictly to kParamPattern (preserving kParamChain!).
- *  - Step grid, tie, and staccato edits push UI_EVENT_STEP_EDIT for DSP sync.
+ *  - All step/Tie/Staccato/Mute/Ratchet gestures delegate to canonical
+ *    `MorseArticulation.ts` (matching `src/dsp/PatternEngine.ts` 1:1) and
+ *    emit `UI_EVENT_STEP_EDIT` for EVERY modified step in the gesture so
+ *    multi-step edits arrive atomically at the DSP processor.
  */
 
 import { clamp01, clampRange, pointInCircle, pointInRect } from '../geapanel/Geometry';
 import {
-  ACCENT_LEVEL_THRESHOLD,
+  applyStepPadCycle,
+  applyStepRatchet,
+  applyStepStaccato,
+  applyStepTie,
+} from '../core/MorseArticulation';
+import {
   MAX_TOTAL_STEPS,
   MorseMiniState,
   NUM_CHAIN_MODES,
@@ -24,7 +35,6 @@ import {
   PARAM_GATE,
   PARAM_MIX,
   PARAM_SWING,
-  STACCATO_GATE_OVERRIDE,
   STACCATO_THRESHOLD,
   VISIBLE_STEPS,
   VST3_PARAM_BPM,
@@ -73,6 +83,10 @@ import {
 } from '../layout/MorseLayout';
 
 const DRAG_BPM_ID = 100;
+const MOD_SHIFT = 1;
+const MOD_ALT = 2;
+const MOD_DOUBLE_CLICK = 4;
+const MOD_RIGHT_OR_CTRL = 8;
 
 function knobIndexToVst3Param(knobIdx: number): number {
   if (knobIdx === PARAM_DEPTH) return VST3_PARAM_DEPTH;
@@ -83,6 +97,9 @@ function knobIndexToVst3Param(knobIdx: number): number {
 }
 
 export class MorseMiniController {
+  // Pre-allocated scratch buffer for multi-step articulation mutations (zero alloc)
+  private modScratch: Int32Array = new Int32Array(4);
+
   public hitTest(x: number, y: number, state: MorseMiniState): number {
     // Top bar
     if (pointInRect(x, y, PRESET_PREV_X, PRESET_PREV_Y, PRESET_PREV_W, PRESET_PREV_H)) return HIT_PRESET_PREV;
@@ -117,19 +134,33 @@ export class MorseMiniController {
     if (pointInRect(x, y, STEREO_BTN_X, STEREO_BTN_Y, STEREO_BTN_W, STEREO_BTN_H)) return HIT_STEREO;
     if (pointInRect(x, y, SHAPE_BTN_X, SHAPE_BTN_Y, SHAPE_BTN_W, SHAPE_BTN_H)) return HIT_SHAPE;
 
-    // Sequencer grid: Tie connectors between steps, Staccato zone at bottom of step, and main step pad
+    // Sequencer grid:
+    // Pass 1: Tie connectors (adjacent gaps + cross-page 16->17 + circular wrap len-1->0)
+    // Checked before step pads so widened tie connector tabs are always easy to click,
+    // stopping strictly above the bottom 22px Staccato strip.
     const offset = state.getVisibleStepOffset();
     const activeLen = state.getActiveLength();
     for (let vis = 0; vis < VISIBLE_STEPS; vis++) {
       const absIdx = offset + vis;
       if (absIdx >= activeLen) continue;
       const sx = getStepX(vis);
-      // Tie connector gap after step `vis`
-      if (vis < VISIBLE_STEPS - 1 && absIdx + 1 < activeLen) {
-        if (pointInRect(x, y, sx + GRID_STEP_W, GRID_Y + 12, GRID_STEP_GAP, GRID_STEP_H - 24)) {
+      const isInternalGap = vis < VISIBLE_STEPS - 1 && absIdx + 1 < activeLen;
+      const isCrossPage16To17 = vis === VISIBLE_STEPS - 1 && offset === 0 && activeLen > VISIBLE_STEPS;
+      const isCircularWrap = absIdx === activeLen - 1;
+      if (isInternalGap || isCrossPage16To17 || isCircularWrap) {
+        const hitX = sx + GRID_STEP_W - 2;
+        const hitW = isInternalGap ? GRID_STEP_GAP + 4 : 12;
+        if (pointInRect(x, y, hitX, GRID_Y + 14, hitW, GRID_STEP_H - 38)) {
           return HIT_TIE_BASE + vis;
         }
       }
+    }
+
+    // Pass 2: Staccato sub-button and main step pad
+    for (let vis = 0; vis < VISIBLE_STEPS; vis++) {
+      const absIdx = offset + vis;
+      if (absIdx >= activeLen) continue;
+      const sx = getStepX(vis);
       // Staccato sub-button at bottom 22px of step pad
       if (pointInRect(x, y, sx + 2, GRID_Y + GRID_STEP_H - 22, GRID_STEP_W - 4, 20)) {
         return HIT_STAC_BASE + vis;
@@ -143,25 +174,104 @@ export class MorseMiniController {
     return HIT_NONE;
   }
 
-  private commitStepEdit(
-    state: MorseMiniState,
-    absStepIdx: number,
-    enabled: number,
-    tieToNext: number,
-    ratchet: number,
-    level: number,
-    gateOverride: number
-  ): void {
+  /**
+   * Mirrors modified steps from the active channel into R when not Independent stereo,
+   * marks sequencer dirty, and enqueues `UI_EVENT_STEP_EDIT` for EVERY modified step
+   * so multi-step edits arrive atomically at the DSP processor.
+   */
+  private finalizeModifiedSteps(state: MorseMiniState, modCount: number): void {
+    if (modCount <= 0) return;
     const bank = state.selectedBank;
     const isIndep = state.stereoMode === 3;
-    const targetCh = isIndep ? state.editingChannel : 2; // 2 = apply to both L and R when not Independent
-    if (isIndep) {
-      state.syncStepRaw(bank, state.editingChannel, absStepIdx, enabled, tieToNext, ratchet, level, gateOverride);
-    } else {
-      state.syncStepRaw(bank, 0, absStepIdx, enabled, tieToNext, ratchet, level, gateOverride);
-      state.syncStepRaw(bank, 1, absStepIdx, enabled, tieToNext, ratchet, level, gateOverride);
+    const srcCh = isIndep ? state.editingChannel : 0;
+    const targetCh = isIndep ? state.editingChannel : 2; // 2 = both L+R
+
+    for (let i = 0; i < modCount; i++) {
+      const stepIdx = this.modScratch[i];
+      const en = state.getStepEnabledRaw(bank, srcCh, stepIdx);
+      const tie = state.getStepTieRaw(bank, srcCh, stepIdx);
+      const rat = state.getStepRatchetRaw(bank, srcCh, stepIdx);
+      const lvl = state.getStepLevelRaw(bank, srcCh, stepIdx);
+      const gate = state.getStepGateOverrideRaw(bank, srcCh, stepIdx);
+
+      if (!isIndep) {
+        state.syncStepRaw(bank, 1, stepIdx, en, tie, rat, lvl, gate);
+      }
+      state.events.pushStepEdit(bank, targetCh, stepIdx, en, tie, rat, lvl, gate);
     }
-    state.events.pushStepEdit(bank, targetCh, absStepIdx, enabled, tieToNext, ratchet, level, gateOverride);
+
+    state.markSequencerDirty();
+  }
+
+  private toggleTieCanonical(state: MorseMiniState, absIdx: number): void {
+    if (absIdx < 0 || absIdx >= state.activeLength) return;
+    const bank = state.selectedBank;
+    const ch = state.getCurrentChannel();
+    const baseOff = state.channelBaseOffset(bank, ch);
+    const nextTie = state.getStepTieRaw(bank, ch, absIdx) !== 0 ? 0 : 1;
+    const count = applyStepTie(
+      state.stepEnabled,
+      state.stepTie,
+      state.stepRatchet,
+      state.stepLevel,
+      state.stepGateOverride,
+      baseOff,
+      state.activeLength,
+      absIdx,
+      nextTie,
+      this.modScratch
+    );
+    this.finalizeModifiedSteps(state, count);
+  }
+
+  private toggleStaccatoCanonical(state: MorseMiniState, absIdx: number): void {
+    if (absIdx < 0 || absIdx >= state.activeLength) return;
+    const bank = state.selectedBank;
+    const ch = state.getCurrentChannel();
+    const baseOff = state.channelBaseOffset(bank, ch);
+    const curEn = state.getStepEnabledRaw(bank, ch, absIdx);
+    const curGate = state.getStepGateOverrideRaw(bank, ch, absIdx);
+    const isStac = curEn !== 0 && curGate >= 0.0 && curGate <= STACCATO_THRESHOLD;
+    const nextStac = isStac ? 0 : 1;
+    const count = applyStepStaccato(
+      state.stepEnabled,
+      state.stepTie,
+      state.stepRatchet,
+      state.stepLevel,
+      state.stepGateOverride,
+      baseOff,
+      state.activeLength,
+      absIdx,
+      nextStac,
+      this.modScratch
+    );
+    this.finalizeModifiedSteps(state, count);
+  }
+
+  private cycleRatchetCanonical(state: MorseMiniState, absIdx: number): void {
+    if (absIdx < 0 || absIdx >= state.activeLength) return;
+    const bank = state.selectedBank;
+    const ch = state.getCurrentChannel();
+    const baseOff = state.channelBaseOffset(bank, ch);
+    const curRat = state.getStepRatchetRaw(bank, ch, absIdx);
+    const nextRat = (curRat % 4) + 1;
+    // Ensure step is enabled when cycling ratchet > 1 so effect is audible immediately
+    if (nextRat > 1 && state.stepEnabled[baseOff + absIdx] === 0) {
+      state.stepEnabled[baseOff + absIdx] = 1;
+    }
+    const count = applyStepRatchet(
+      state.stepEnabled,
+      state.stepTie,
+      state.stepRatchet,
+      state.stepLevel,
+      state.stepGateOverride,
+      baseOff,
+      state.activeLength,
+      absIdx,
+      nextRat,
+      this.modScratch
+    );
+    this.finalizeModifiedSteps(state, count);
   }
 
   public onPointerDown(state: MorseMiniState, x: number, y: number, modifiers: number = 0): void {
@@ -192,7 +302,7 @@ export class MorseMiniController {
       return;
     }
 
-    // 3. Chain mode selector (A / B / AB / AABB / AAAB / ABAB)
+    // 3. Chain mode selector (A / B / AB / AABB / AAAB / ABBA)
     if (target === HIT_CHAIN) {
       const nextChain = (state.chainMode + 1) % NUM_CHAIN_MODES;
       state.chainMode = nextChain;
@@ -229,11 +339,23 @@ export class MorseMiniController {
       return;
     }
 
-    // 7. BPM vertical drag (when not externally synced, or edits internal BPM)
+    // 7. BPM vertical drag (or double-click reset to 120.0 BPM)
     if (target === HIT_BPM) {
+      if ((modifiers & MOD_DOUBLE_CLICK) !== 0) {
+        const defBpm = 120.0;
+        state.internalBpm = defBpm;
+        if (state.hostSyncActive === 0) state.effectiveBpm = defBpm;
+        state.markTimingDirty();
+        state.events.pushInstantParam(VST3_PARAM_BPM, (defBpm - 30.0) / 270.0);
+        return;
+      }
+      const startNorm = clamp01((state.internalBpm - 30.0) / 270.0);
       state.activeDragKnob = DRAG_BPM_ID;
       state.dragStartY = y;
-      state.dragStartValue = clamp01((state.internalBpm - 30.0) / 270.0);
+      state.dragLastY = y;
+      state.dragStartValue = startNorm;
+      state.dragCurrentValue = startNorm;
+      state.dragFineActive = (modifiers & MOD_SHIFT) !== 0 ? 1 : 0;
       state.events.pushBeginParam(VST3_PARAM_BPM);
       state.markTimingDirty();
       return;
@@ -241,7 +363,7 @@ export class MorseMiniController {
 
     // 8. Division cycle (all 14 canonical divisions!)
     if (target === HIT_DIVISION) {
-      const step = (modifiers & 1) !== 0 ? -1 : 1;
+      const step = (modifiers & MOD_SHIFT) !== 0 ? -1 : 1;
       const nextDiv = (state.divisionIndex + step + NUM_DIVISIONS) % NUM_DIVISIONS;
       state.divisionIndex = nextDiv;
       state.markTimingDirty();
@@ -265,13 +387,24 @@ export class MorseMiniController {
       return;
     }
 
-    // 10. Continuous Rotary Knobs (Begin edit; Change emitted on drag; End on up/cancel)
+    // 10. Continuous Rotary Knobs (double-click resets to canonical default; drag emits Begin->Change*->End)
     if (target >= HIT_KNOB_BASE && target < HIT_KNOB_BASE + 4) {
       const kIdx = target - HIT_KNOB_BASE;
+      const paramId = knobIndexToVst3Param(kIdx);
+      if ((modifiers & MOD_DOUBLE_CLICK) !== 0) {
+        const defVal = state.getKnobDefaultValue(kIdx);
+        state.setKnobNormalizedFromHost(kIdx, defVal);
+        state.events.pushInstantParam(paramId, defVal);
+        return;
+      }
+      const startVal = state.getKnobValue(kIdx);
       state.activeDragKnob = kIdx;
       state.dragStartY = y;
-      state.dragStartValue = state.getKnobValue(kIdx);
-      state.events.pushBeginParam(knobIndexToVst3Param(kIdx));
+      state.dragLastY = y;
+      state.dragStartValue = startVal;
+      state.dragCurrentValue = startVal;
+      state.dragFineActive = (modifiers & MOD_SHIFT) !== 0 ? 1 : 0;
+      state.events.pushBeginParam(paramId);
       state.markKnobsDirty();
       return;
     }
@@ -327,84 +460,66 @@ export class MorseMiniController {
       return;
     }
 
-    // 15. Tie toggle connector
+    // 15. Tie toggle connector (including 16->17 cross-page and circular wrap len-1->0)
     if (target >= HIT_TIE_BASE && target < HIT_TIE_BASE + VISIBLE_STEPS) {
       const absIdx = state.getVisibleStepOffset() + (target - HIT_TIE_BASE);
-      if (absIdx < state.activeLength) {
-        const bank = state.selectedBank;
-        const ch = state.getCurrentChannel();
-        let en = state.getStepEnabledRaw(bank, ch, absIdx);
-        let tie = state.getStepTieRaw(bank, ch, absIdx);
-        const rat = state.getStepRatchetRaw(bank, ch, absIdx);
-        const lvl = state.getStepLevelRaw(bank, ch, absIdx);
-        const gate = state.getStepGateOverrideRaw(bank, ch, absIdx);
-        if (en === 0) en = 1;
-        tie = tie !== 0 ? 0 : 1;
-        this.commitStepEdit(state, absIdx, en, tie, rat, lvl, gate);
-      }
+      this.toggleTieCanonical(state, absIdx);
       return;
     }
 
     // 16. Staccato sub-button toggle
     if (target >= HIT_STAC_BASE && target < HIT_STAC_BASE + VISIBLE_STEPS) {
       const absIdx = state.getVisibleStepOffset() + (target - HIT_STAC_BASE);
-      if (absIdx < state.activeLength) {
-        const bank = state.selectedBank;
-        const ch = state.getCurrentChannel();
-        let en = state.getStepEnabledRaw(bank, ch, absIdx);
-        const tie = state.getStepTieRaw(bank, ch, absIdx);
-        const rat = state.getStepRatchetRaw(bank, ch, absIdx);
-        const lvl = state.getStepLevelRaw(bank, ch, absIdx);
-        const curGate = state.getStepGateOverrideRaw(bank, ch, absIdx);
-        if (en === 0) en = 1;
-        const isStac = curGate >= 0.0 && curGate <= STACCATO_THRESHOLD;
-        const nextGate = isStac ? -1.0 : STACCATO_GATE_OVERRIDE;
-        this.commitStepEdit(state, absIdx, en, tie, rat, lvl, nextGate);
-      }
+      this.toggleStaccatoCanonical(state, absIdx);
       return;
     }
 
-    // 17. Main step pad: Shift = Tie, Alt = Staccato, Normal = cycle OFF -> ON -> ACCENT -> OFF
+    // 17. Main step pad:
+    //     Right/Ctrl-click = cycle Ratchet (1..4)
+    //     Shift-click      = Tie
+    //     Alt-click        = Staccato
+    //     Normal click     = cycle OFF -> ON -> ACCENT -> OFF (cleaning incoming/outgoing ties on OFF)
     if (target >= HIT_STEP_BASE && target < HIT_STEP_BASE + VISIBLE_STEPS) {
       const absIdx = state.getVisibleStepOffset() + (target - HIT_STEP_BASE);
       if (absIdx < state.activeLength) {
-        const bank = state.selectedBank;
-        const ch = state.getCurrentChannel();
-        const curEn = state.getStepEnabledRaw(bank, ch, absIdx);
-        const curTie = state.getStepTieRaw(bank, ch, absIdx);
-        const curRat = state.getStepRatchetRaw(bank, ch, absIdx);
-        const curLvl = state.getStepLevelRaw(bank, ch, absIdx);
-        const curGate = state.getStepGateOverrideRaw(bank, ch, absIdx);
-
-        if ((modifiers & 1) !== 0) {
-          // Shift-click toggles tie
-          this.commitStepEdit(state, absIdx, 1, curTie !== 0 ? 0 : 1, curRat, curLvl, curGate);
-        } else if ((modifiers & 2) !== 0) {
-          // Alt-click toggles staccato
-          const isStac = curGate >= 0.0 && curGate <= STACCATO_THRESHOLD;
-          this.commitStepEdit(state, absIdx, 1, curTie, curRat, curLvl, isStac ? -1.0 : STACCATO_GATE_OVERRIDE);
+        if ((modifiers & MOD_RIGHT_OR_CTRL) !== 0) {
+          this.cycleRatchetCanonical(state, absIdx);
+        } else if ((modifiers & MOD_SHIFT) !== 0) {
+          this.toggleTieCanonical(state, absIdx);
+        } else if ((modifiers & MOD_ALT) !== 0) {
+          this.toggleStaccatoCanonical(state, absIdx);
         } else {
-          // Cycle mode: OFF (0) -> ON (1, level 0.85) -> ACCENT (2, level 1.0) -> OFF (0)
-          const curMode = curEn === 0 ? 0 : curLvl >= ACCENT_LEVEL_THRESHOLD ? 2 : 1;
-          const nextMode = (curMode + 1) % 3;
-          if (nextMode === 0) {
-            this.commitStepEdit(state, absIdx, 0, 0, curRat, 0.85, -1.0);
-          } else if (nextMode === 1) {
-            this.commitStepEdit(state, absIdx, 1, curTie, curRat, 0.85, curGate);
-          } else {
-            this.commitStepEdit(state, absIdx, 1, curTie, curRat, 1.0, curGate);
-          }
+          const bank = state.selectedBank;
+          const ch = state.getCurrentChannel();
+          const baseOff = state.channelBaseOffset(bank, ch);
+          const count = applyStepPadCycle(
+            state.stepEnabled,
+            state.stepTie,
+            state.stepRatchet,
+            state.stepLevel,
+            state.stepGateOverride,
+            baseOff,
+            state.activeLength,
+            absIdx,
+            this.modScratch
+          );
+          this.finalizeModifiedSteps(state, count);
         }
       }
     }
   }
 
-  public onPointerMove(state: MorseMiniState, x: number, y: number): void {
-    // Active continuous drag
+  public onPointerMove(state: MorseMiniState, x: number, y: number, modifiers: number = 0): void {
+    // Active continuous drag (incremental delta supports Shift fine-drag without jumps!)
     if (state.activeDragKnob >= 0) {
-      const dy = state.dragStartY - y;
-      const sensitivity = state.activeDragKnob === DRAG_BPM_ID ? 220.0 : 160.0;
-      const nextNorm = clamp01(state.dragStartValue + dy / sensitivity);
+      const isFine = (modifiers & MOD_SHIFT) !== 0;
+      state.dragFineActive = isFine ? 1 : 0;
+      const dyStep = state.dragLastY - y;
+      state.dragLastY = y;
+      const baseSensitivity = state.activeDragKnob === DRAG_BPM_ID ? 220.0 : 160.0;
+      const sensitivity = isFine ? baseSensitivity * 4.0 : baseSensitivity;
+      const nextNorm = clamp01(state.dragCurrentValue + dyStep / sensitivity);
+      state.dragCurrentValue = nextNorm;
 
       if (state.activeDragKnob === DRAG_BPM_ID) {
         const nextBpm = Math.round((30.0 + nextNorm * 270.0) * 10.0) / 10.0;
@@ -420,6 +535,8 @@ export class MorseMiniController {
         if (Math.abs(prevVal - nextNorm) > 1e-5) {
           state.setKnobNormalizedFromHost(kIdx, nextNorm);
           state.events.pushChangeParam(knobIndexToVst3Param(kIdx), nextNorm);
+        } else {
+          state.markKnobsDirty();
         }
       }
       return;
@@ -444,6 +561,7 @@ export class MorseMiniController {
     if (state.activeDragKnob >= 0) {
       const finished = state.activeDragKnob;
       state.activeDragKnob = -1;
+      state.dragFineActive = 0;
       if (finished === DRAG_BPM_ID) {
         state.events.pushEndParam(VST3_PARAM_BPM);
         state.markTimingDirty();

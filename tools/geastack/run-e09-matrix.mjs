@@ -152,7 +152,7 @@ for (const row of activeMatrix) {
 
   if (!row.reuseExisting && !alreadyBuilt && row.tu !== currentTu) {
     const t0 = performance.now();
-    execFileSync('node', ['tools/geastack/generate.mjs', '--tu', row.tu], {
+    execFileSync(process.execPath, ['tools/geastack/generate.mjs', '--tu', row.tu], {
       cwd: ROOT,
       stdio: 'inherit',
     });
@@ -169,7 +169,7 @@ for (const row of activeMatrix) {
   let buildSec = 0;
   if (!row.reuseExisting && !alreadyBuilt) {
     const t0 = performance.now();
-    execFileSync('node', ['tools/geastack/build.mjs', ...row.buildArgs], {
+    execFileSync(process.execPath, ['tools/geastack/build.mjs', ...row.buildArgs], {
       cwd: ROOT,
       stdio: 'inherit',
     });
@@ -337,7 +337,7 @@ for (const row of activeMatrix) {
 // Restore per-file generated C++ so native/generated/ stays consistent with default npm run native:generate
 if (batchNum !== 1 && currentTu !== 'per-file') {
   console.log('\n[E09] Restoring default per-file generation in native/generated/...');
-  execFileSync('node', ['tools/geastack/generate.mjs', '--tu', 'per-file'], {
+  execFileSync(process.execPath, ['tools/geastack/generate.mjs', '--tu', 'per-file'], {
     cwd: ROOT,
     stdio: 'inherit',
   });

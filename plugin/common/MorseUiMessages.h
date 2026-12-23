@@ -18,12 +18,14 @@ namespace morse_vst3 {
  * editor's 30 FPS timer (0 messages when editor is closed!).
  */
 static constexpr const char* kMsgIdStepEdit = "MorseStepEdit";
+static constexpr const char* kMsgIdStepBatchEdit = "MorseStepBatchEdit";
 static constexpr const char* kMsgIdRequestFullSync = "MorseRequestFullSync";
 static constexpr const char* kMsgIdFullPatternSync = "MorseFullPatternSync";
 static constexpr const char* kMsgIdRequestTelemetry = "MorseRequestTelemetry";
 static constexpr const char* kMsgIdTelemetrySnapshot = "MorseTelemetrySnapshot";
 
 static constexpr const char* kAttrPayload = "payload";
+static constexpr int32_t kMaxBatchStepEdits = 32;
 
 #pragma pack(push, 1)
 struct MorseStepEditMsg {
@@ -36,6 +38,11 @@ struct MorseStepEditMsg {
   uint8_t reserved = 0;
   float level = 1.0f;
   float gateOverride = -1.0f;
+};
+
+struct MorseStepBatchEditMsg {
+  int32_t count = 0; // 1..kMaxBatchStepEdits
+  MorseStepEditMsg items[kMaxBatchStepEdits]{};
 };
 
 struct MorseFullPatternSyncMsg {
