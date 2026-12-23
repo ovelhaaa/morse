@@ -724,6 +724,7 @@ SameInstanceResult runSameInstanceStorm(
   }
 
   std::atomic<bool> stop{false};
+  std::atomic<bool> cyclesDone{!withOpenCloseCycles};
   std::atomic<uint64_t> rtAllocs{0};
   std::atomic<uint64_t> nonFinite{0};
   std::atomic<uint64_t> maxBlockNsAtomic{0};
@@ -846,6 +847,7 @@ SameInstanceResult runSameInstanceStorm(
         applyEventsToEngine(*fresh, eng, nullptr);
         fresh->renderFrame(*snap);
         ++res.openCloseCycles;
+        if (res.openCloseCycles == 120) cyclesDone.store(true, std::memory_order_release);
       }
 
       ++iter;
@@ -872,7 +874,7 @@ SameInstanceResult runSameInstanceStorm(
 
       t_allocCalls = 0;
       t_traceAllocs = true;
-      for (int b = 0; b < blocksPerInstance; ++b) {
+      for (int b = 0; b < blocksPerInstance || !cyclesDone.load(std::memory_order_acquire); ++b) {
         const int32_t bs = blockSizes[static_cast<size_t>(b + i) % blockSizes.size()];
         morse_plugin::MorseHostContext ctx{};
         if (withHostSyncStorm) {

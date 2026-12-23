@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
-project(morse_plugin VERSION 0.2.7.1 LANGUAGES CXX)
+project(morse_plugin VERSION 0.2.7.2 LANGUAGES CXX)
+include("${CMAKE_CURRENT_SOURCE_DIR}/../tools/windows/clang-cl.cmake")
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -430,5 +431,19 @@ if(MORSE_BUILD_VST3)
       ${X11_INCLUDE_DIR}
     )
     target_link_libraries(morse_vstgui_host_window_test PRIVATE sdk_hosting sdk morse_plugin_core ${X11_LIBRARIES} dl pthread)
+  endif()
+endif()
+
+if(MORSE_BUILD_TESTS)
+  add_executable(morse_native_parity EXCLUDE_FROM_ALL ../native/runner/morse_native_parity.cpp)
+  target_link_libraries(morse_native_parity PRIVATE morse_c_api)
+  if(WIN32 AND MORSE_BUILD_VST3)
+    foreach(t IN ITEMS MORSE validator morse_native_parity morse_plugin_host_tests
+        morse_vst3_layer_e_test morse_m271_articulation_tests morse_m271_e2e_audio_tests
+        morse_m27_gui_concurrency_tests morse_m271_benchmarks)
+      if(TARGET ${t})
+        file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/paths/$<CONFIG>/${t}.txt" CONTENT "$<TARGET_FILE:${t}>")
+      endif()
+    endforeach()
   endif()
 endif()

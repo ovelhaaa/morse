@@ -1,6 +1,6 @@
-# MORSE v0.2.7.1 (Experimental) — Guia Rápido para REAPER (PT-BR)
+# MORSE v0.2.7.2 (Experimental) — Guia Rápido para REAPER (PT-BR)
 
-Bem-vindo ao primeiro build experimental do **MORSE — Rhythmic Tremolo (`v0.2.7.1`)** pronto para teste prático no **REAPER** (Windows x64 e Linux x64).
+Se o pacote estiver disponível, instale apenas uma variante. No Windows, se faltarem VCRUNTIME140 ou MSVCP140, instale o Microsoft Visual C++ Redistributable x64 atualizado (https://aka.ms/vs/17/release/vc_redist.x64.exe).
 
 ---
 
@@ -10,8 +10,8 @@ Cada release gera **duas variantes mutuamente exclusivas**:
 
 | Arquivo ZIP | O que inclui | Quando usar |
 |---|---|---|
-| `MORSE-v0.2.7.1-Windows-x64-GUI.zip` | **Editor visual nativo** (sequenciador 32 passos, Tie, Staccato, Ratchet, Bancos A/B, playhead ao vivo) | **Recomendado** para uso musical no REAPER |
-| `MORSE-v0.2.7.1-Windows-x64-Generic.zip` | Apenas sliders genéricos do REAPER (sem interface gráfica própria) | Fallback de diagnóstico ou comparação A/B |
+| `MORSE-v0.2.7.2-Windows-x64-GUI.zip` | **Editor visual nativo** (sequenciador 32 passos, Tie, Staccato, Ratchet, Bancos A/B, playhead ao vivo) | **Recomendado** para uso musical no REAPER |
+| `MORSE-v0.2.7.2-Windows-x64-Generic.zip` | Apenas sliders genéricos do REAPER (sem interface gráfica própria) | Fallback de diagnóstico ou comparação A/B |
 
 > **IMPORTANTE**: **NUNCA instale a versão `GUI` e a versão `Generic` ao mesmo tempo** na pasta VST3. Ambas compartilham o mesmo identificador interno (FUID) para que seus projetos `.rpp` funcionem de forma 100% compatível caso você troque de variante. Antes de trocar, apague a pasta `MORSE.vst3` anterior.
 
@@ -19,7 +19,7 @@ Cada release gera **duas variantes mutuamente exclusivas**:
 
 ## 2. Instalação em 3 passos (Windows x64)
 
-1. Baixe `MORSE-v0.2.7.1-Windows-x64-GUI.zip` (e opcionalmente `MORSE-v0.2.7.1-Audio-Demos.zip` para ter o pad estéreo de teste `01_Dry.wav` e referências sonoras prontas).
+1. Baixe `MORSE-v0.2.7.2-Windows-x64-GUI.zip` (e opcionalmente `MORSE-v0.2.7.2-Audio-Demos.zip` para ter o pad estéreo de teste `01_Dry.wav` e referências sonoras prontas).
 2. Extraia o ZIP e copie a pasta **`MORSE.vst3`** inteira para:
    ```text
    C:\Program Files\Common Files\VST3\MORSE.vst3
@@ -85,5 +85,5 @@ Cada release gera **duas variantes mutuamente exclusivas**:
 
 Se encontrar qualquer comportamento inesperado no REAPER, informe:
 - Versão do Windows / REAPER, taxa de amostragem (`44.1 / 48 / 96 kHz`), tamanho do buffer (ex.: `128` samples) e escala DPI do monitor.
-- Variante instalada (`GUI` ou `Generic`) e versão (`v0.2.7.1`).
+- Variante instalada (`GUI` ou `Generic`) e versão (`v0.2.7.2`).
 - Passo exato do checklist acima que divergiu do esperado.
