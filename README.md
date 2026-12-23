@@ -1,6 +1,8 @@
 # MORSE — Rhythmic Tremolo
 
-**MORSE** is a real-time programmable rhythmic amplitude sequencer and studio tremolo processor running directly in the browser via a sample-accurate **Web Audio API `AudioWorkletProcessor`**. Designed as a functional DSP laboratory toward a future **VST3** audio plugin and embedded hardware implementation, MORSE turns continuous audio signals (synthesizers, guitars, pads, loops) into expressive rhythmic phrases using rests, ties, accents, ratchets, swing, and stereo modulation.
+**Experimental VST3 0.2.7.2** · [Windows and Linux packages, SHA-256 and validation](docs/M2_7_2_RESULTS.md) · [REAPER guide in Portuguese](docs/REAPER_QUICKSTART_PT_BR.md)
+
+**MORSE** is a real-time programmable rhythmic amplitude sequencer and studio tremolo processor running directly in the browser via a sample-accurate **Web Audio API `AudioWorkletProcessor`**. MORSE also runs as an experimental VST3 plugin on Windows and Linux. It turns continuous audio signals (synthesizers, guitars, pads, loops) into expressive rhythmic phrases using rests, ties, accents, ratchets, swing, and stereo modulation.
 
 ## Key Features
 

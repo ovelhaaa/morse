@@ -1,4 +1,4 @@
-name: VST3 Experimental Plugin Build, Validation & Packaging (v0.2.7.1)
+name: VST3 Experimental Plugin Build, Validation & Packaging (v0.2.7.2)
 
 on:
   workflow_dispatch:
@@ -11,12 +11,16 @@ on:
       - 'plugin/**'
       - 'experiments/geastack-ui/**'
       - 'tools/geastack/**'
+      - 'tools/windows/**'
+      - 'tools/package-plugin.py'
+      - 'docs/REAPER_QUICKSTART*'
+      - 'package*.json'
       - 'tools/demos/**'
       - 'THIRD_PARTY_NOTICES.md'
       - '.gitattributes'
       - '.github/workflows/plugin.yml'
   push:
-    branches: [main]
+    branches: [main, 'recovery/**']
     paths:
       - 'src/dsp/**'
       - 'src/presets/**'
@@ -25,18 +29,26 @@ on:
       - 'plugin/**'
       - 'experiments/geastack-ui/**'
       - 'tools/geastack/**'
+      - 'tools/windows/**'
+      - 'tools/package-plugin.py'
+      - 'docs/REAPER_QUICKSTART*'
+      - 'package*.json'
       - 'tools/demos/**'
       - 'THIRD_PARTY_NOTICES.md'
       - '.gitattributes'
       - '.github/workflows/plugin.yml'
 
 env:
-  MORSE_PLUGIN_VERSION: '0.2.7.1'
+  MORSE_PLUGIN_VERSION: '0.2.7.2'
   MORSE_VST3_SDK_TAG: 'v3.8.1_build_84'
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
   parity-and-demos:
-    name: PARITY + OFFLINE WAV DEMOS (v0.2.7.1)
+    name: PARITY + OFFLINE WAV DEMOS (v0.2.7.2)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -65,17 +77,18 @@ jobs:
           (cd dist-vst3 && zip -r "${NAME}.zip" "${NAME}")
           (cd dist-vst3 && sha256sum "${NAME}.zip" > "${NAME}.zip.sha256")
           cat "dist-vst3/${NAME}.zip.sha256"
-      - name: Upload Audio Demos artifact
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
-          name: MORSE-v0.2.7.1-Audio-Demos
-          path: |
-            dist-vst3/MORSE-v0.2.7.1-Audio-Demos.zip
-            dist-vst3/MORSE-v0.2.7.1-Audio-Demos.zip.sha256
+          archive: false
+          path: dist-vst3/MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Audio-Demos.zip
           if-no-files-found: error
-
+      - uses: actions/upload-artifact@v7
+        with:
+          archive: false
+          path: dist-vst3/MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Audio-Demos.zip.sha256
+          if-no-files-found: error
   linux-x64-generic:
-    name: LINUX X64 GENERIC (MORSE.vst3 v0.2.7.1 + Validator + Layer E)
+    name: LINUX X64 GENERIC (MORSE.vst3 v0.2.7.2 + Validator + Layer E)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -123,60 +136,36 @@ jobs:
           ./build-vst3-linux-generic/morse_plugin_host_tests | tee ci-logs/host_tests.log
           ./build-vst3-linux-generic/bin/Release/validator ./build-vst3-linux-generic/VST3/Release/MORSE.vst3 | tee ci-logs/validator.log
           ./build-vst3-linux-generic/morse_vst3_layer_e_test ./build-vst3-linux-generic/VST3/Release/MORSE.vst3/Contents/x86_64-linux/MORSE.so | tee ci-logs/layer_e.log
-      - name: Package clean MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Linux-x64-Generic.zip + SHA-256
-        run: |
-          VER="${{ env.MORSE_PLUGIN_VERSION }}"
-          NAME="MORSE-v${VER}-Linux-x64-Generic"
-          STAGE="dist-vst3/${NAME}"
-          rm -rf dist-vst3
-          mkdir -p "$STAGE/notices"
-          cp -a build-vst3-linux-generic/VST3/Release/MORSE.vst3 "$STAGE/MORSE.vst3"
-          cp THIRD_PARTY_NOTICES.md "$STAGE/THIRD_PARTY_NOTICES.md"
-          cp vst3sdk/LICENSE.txt "$STAGE/notices/VST3_SDK_LICENSE.txt"
-          cat > "$STAGE/VERSION.txt" <<EOF
-          MORSE — Rhythmic Tremolo (Experimental VST3)
-          Version: ${VER}
-          Variant: Generic (DAW host generic parameter UI, zero X11/Cairo/VSTGUI deps)
-          Platform: Linux x86_64 (x64)
-          Commit: ${{ github.sha }}
-          VST3 SDK: ${{ env.MORSE_VST3_SDK_TAG }} (MIT License)
-          DSP Engine: Canonical TypeScript compiled to C++20 via GeaStack (compact runtime)
-          EOF
-          cat > "$STAGE/INSTALL.txt" <<EOF
-          MORSE — Rhythmic Tremolo v${VER} (Linux x64 — Generic DAW UI Variant)
-
-          Installation (Linux):
-            Copy MORSE.vst3 into ~/.vst3/ (per-user) or /usr/local/lib/vst3/ (system-wide).
-            Rescan VST3 plugins in your DAW (e.g. REAPER -> Preferences -> Plug-ins -> VST -> Re-scan).
-
-          IMPORTANT:
-            Do NOT install both Generic and GUI variants simultaneously in the same VST3 search path.
-            Both share the exact same VST3 FUID so DAW projects remain 100% compatible when switching.
-          EOF
-          (cd "$STAGE" && find . -type f ! -name SHA256SUMS.txt | sort | xargs sha256sum > SHA256SUMS.txt)
-          ! find "$STAGE" -type f \( -name '*.pdb' -o -name '*.obj' -o -name '*test*' -o -name 'validator*' \) | grep -q .
-          (cd dist-vst3 && zip -r "${NAME}.zip" "${NAME}")
-          test -s "dist-vst3/${NAME}.zip"
-          (cd dist-vst3 && sha256sum "${NAME}.zip" > "${NAME}.zip.sha256")
-          cat "dist-vst3/${NAME}.zip.sha256"
-      - name: Upload Linux x64 Generic VST3 artifact
-        uses: actions/upload-artifact@v4
+      - name: Package and reload extracted bundle
+        run: python3 tools/package-plugin.py Generic build-vst3-linux-generic/VST3/Release/MORSE.vst3 ./build-vst3-linux-generic/morse_vst3_layer_e_test
+      - uses: actions/upload-artifact@v7
         with:
-          name: MORSE-v0.2.7.1-Linux-x64-Generic
-          path: |
-            dist-vst3/MORSE-v0.2.7.1-Linux-x64-Generic.zip
-            dist-vst3/MORSE-v0.2.7.1-Linux-x64-Generic.zip.sha256
+          archive: false
+          path: dist-vst3/MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Linux-x64-Generic.zip
           if-no-files-found: error
-      - name: Upload diagnostic logs on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
-          name: logs-linux-x64-generic
-          path: ci-logs/
-          if-no-files-found: ignore
+          archive: false
+          path: dist-vst3/MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Linux-x64-Generic.zip.sha256
+          if-no-files-found: error
+      - name: Job summary
+        if: always()
+        shell: bash
+        run: |
+          echo "### ${{ github.job }} · ${{ job.status }} · ${{ github.sha }}" >> "$GITHUB_STEP_SUMMARY"
+          if ls dist-vst3/*.sha256 >/dev/null 2>&1; then cat dist-vst3/*.sha256 >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logs-${{ github.job }}
+          path: |
+            ci-logs/
+            tools/parity/reports/
+            build-vst3-*/CMakeFiles/CMakeConfigureLog.yaml
+            build-vst3-*/x11_captures/
 
   linux-x64-gui:
-    name: LINUX X64 VSTGUI (MORSE.vst3 v0.2.7.1 + Articulation + E2E + Concurrency + Xvfb)
+    name: LINUX X64 VSTGUI (MORSE.vst3 v0.2.7.2 + Articulation + E2E + Concurrency + Xvfb)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -255,61 +244,40 @@ jobs:
             ./build-vst3-linux-gui/VST3/Release/MORSE.vst3/Contents/x86_64-linux/MORSE.so \
             build-vst3-linux-gui/x11_captures | tee ci-logs/xvfb_x11.log
           ls -lh build-vst3-linux-gui/x11_captures/vstgui_x11_*.png
-      - name: Package clean MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Linux-x64-GUI.zip + SHA-256
-        run: |
-          VER="${{ env.MORSE_PLUGIN_VERSION }}"
-          NAME="MORSE-v${VER}-Linux-x64-GUI"
-          STAGE="dist-vst3/${NAME}"
-          rm -rf dist-vst3
-          mkdir -p "$STAGE/notices"
-          cp -a build-vst3-linux-gui/VST3/Release/MORSE.vst3 "$STAGE/MORSE.vst3"
-          cp THIRD_PARTY_NOTICES.md "$STAGE/THIRD_PARTY_NOTICES.md"
-          cp vst3sdk/LICENSE.txt "$STAGE/notices/VST3_SDK_LICENSE.txt"
-          cat > "$STAGE/VERSION.txt" <<EOF
-          MORSE — Rhythmic Tremolo (Experimental VST3)
-          Version: ${VER}
-          Variant: Native VSTGUI Vector Editor (GeaStack TS UI -> RenderCommandBuffer -> VSTGUI CDrawContext)
-          Platform: Linux x86_64 (x64, X11 + Cairo/Pango)
-          Commit: ${{ github.sha }}
-          VST3 SDK: ${{ env.MORSE_VST3_SDK_TAG }} (MIT License) + VSTGUI4 (BSD-3-Clause)
-          DSP Engine: Canonical TypeScript compiled to C++20 via GeaStack (compact runtime)
-          EOF
-          cat > "$STAGE/INSTALL.txt" <<EOF
-          MORSE — Rhythmic Tremolo v${VER} (Linux x64 — Native VSTGUI Editor Variant)
-
-          Installation (Linux):
-            Copy MORSE.vst3 into ~/.vst3/ (per-user) or /usr/local/lib/vst3/ (system-wide).
-            Rescan VST3 plugins in your DAW (e.g. REAPER -> Preferences -> Plug-ins -> VST -> Re-scan).
-
-          IMPORTANT:
-            Do NOT install both Generic and GUI variants simultaneously in the same VST3 search path.
-            Both share the exact same VST3 FUID so DAW projects remain 100% compatible when switching.
-          EOF
-          (cd "$STAGE" && find . -type f ! -name SHA256SUMS.txt | sort | xargs sha256sum > SHA256SUMS.txt)
-          ! find "$STAGE" -type f \( -name '*.pdb' -o -name '*.obj' -o -name '*test*' -o -name 'validator*' \) | grep -q .
-          (cd dist-vst3 && zip -r "${NAME}.zip" "${NAME}")
-          test -s "dist-vst3/${NAME}.zip"
-          (cd dist-vst3 && sha256sum "${NAME}.zip" > "${NAME}.zip.sha256")
-          cat "dist-vst3/${NAME}.zip.sha256"
-      - name: Upload Linux x64 GUI VST3 artifact
-        uses: actions/upload-artifact@v4
+      - name: Package and reload extracted bundle
+        run: python3 tools/package-plugin.py GUI build-vst3-linux-gui/VST3/Release/MORSE.vst3 ./build-vst3-linux-gui/morse_vst3_layer_e_test
+      - uses: actions/upload-artifact@v7
         with:
-          name: MORSE-v0.2.7.1-Linux-x64-GUI
-          path: |
-            dist-vst3/MORSE-v0.2.7.1-Linux-x64-GUI.zip
-            dist-vst3/MORSE-v0.2.7.1-Linux-x64-GUI.zip.sha256
+          archive: false
+          path: dist-vst3/MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Linux-x64-GUI.zip
           if-no-files-found: error
-      - name: Upload diagnostic logs on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
-          name: logs-linux-x64-gui
-          path: ci-logs/
-          if-no-files-found: ignore
+          archive: false
+          path: dist-vst3/MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Linux-x64-GUI.zip.sha256
+          if-no-files-found: error
+      - name: Job summary
+        if: always()
+        shell: bash
+        run: |
+          echo "### ${{ github.job }} · ${{ job.status }} · ${{ github.sha }}" >> "$GITHUB_STEP_SUMMARY"
+          if ls dist-vst3/*.sha256 >/dev/null 2>&1; then cat dist-vst3/*.sha256 >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logs-${{ github.job }}
+          path: |
+            ci-logs/
+            tools/parity/reports/
+            build-vst3-*/CMakeFiles/CMakeConfigureLog.yaml
+            build-vst3-*/x11_captures/
 
   windows-x64-generic:
-    name: WINDOWS X64 GENERIC (clang-cl MORSE.vst3 v0.2.7.1 + Validator + Layer E)
+    name: WINDOWS X64 GENERIC (clang-cl MORSE.vst3 v0.2.7.2 + Validator + Layer E)
     runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -324,108 +292,42 @@ jobs:
         shell: pwsh
         run: |
           git clone --depth 1 --branch "${{ env.MORSE_VST3_SDK_TAG }}" https://github.com/steinbergmedia/vst3sdk.git vst3sdk
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           git -C vst3sdk submodule update --init --depth 1 base pluginterfaces public.sdk cmake
-      - name: Configure CMake with clang-cl (MORSE_GUI_BACKEND=NONE)
-        shell: pwsh
-        run: |
-          $sdkDir = (Join-Path (Get-Location).Path "vst3sdk")
-          cmake -S plugin -B build-vst3-win64-generic `
-            -G "Visual Studio 17 2022" -A x64 -T ClangCL `
-            -DMORSE_BUILD_VST3=ON `
-            -DMORSE_GUI_BACKEND=NONE `
-            -DMORSE_BUILD_TESTS=ON `
-            -DMORSE_RUNTIME_COMPACT=ON `
-            -DMORSE_RUN_VST_VALIDATOR=OFF `
-            "-DMORSE_VST3_SDK_DIR=$sdkDir"
-      - name: Build Generic MORSE.vst3, validator, host tests, and Layer E
-        shell: pwsh
-        run: |
-          cmake --build build-vst3-win64-generic --config Release --parallel 2 `
-            --target MORSE validator morse_plugin_host_tests morse_vst3_layer_e_test
-      - name: Verify bundle & run tests (85 host tests, 47 validator tests, Layer E)
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force -Path ci-logs | Out-Null
-          $bundle = "build-vst3-win64-generic\VST3\Release\MORSE.vst3"
-          $bin = "$bundle\Contents\x86_64-win\MORSE.vst3"
-          $modinfo = "$bundle\Contents\Resources\moduleinfo.json"
-          if (-not (Test-Path $bin)) { Write-Error "Missing $bin"; exit 1 }
-          if (-not (Test-Path $modinfo)) { Write-Error "Missing $modinfo"; exit 1 }
-          Get-Item $bin | Format-List FullName, Length
-          .\build-vst3-win64-generic\Release\morse_plugin_host_tests.exe | Tee-Object -FilePath ci-logs\host_tests.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          .\build-vst3-win64-generic\bin\Release\validator.exe $bundle | Tee-Object -FilePath ci-logs\validator.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          .\build-vst3-win64-generic\Release\morse_vst3_layer_e_test.exe $bin | Tee-Object -FilePath ci-logs\layer_e.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Package clean MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Windows-x64-Generic.zip + SHA-256
-        shell: pwsh
-        run: |
-          $ver = "${{ env.MORSE_PLUGIN_VERSION }}"
-          $name = "MORSE-v$ver-Windows-x64-Generic"
-          $stage = "dist-vst3\$name"
-          Remove-Item -Recurse -Force dist-vst3 -ErrorAction SilentlyContinue
-          New-Item -ItemType Directory -Force -Path "$stage\notices" | Out-Null
-          Copy-Item -Recurse -Force "build-vst3-win64-generic\VST3\Release\MORSE.vst3" "$stage\MORSE.vst3"
-          Get-ChildItem -Path "$stage" -Recurse -Include *.pdb,*.ilk,*.exp,*.lib | Remove-Item -Force
-          Copy-Item -Force "THIRD_PARTY_NOTICES.md" "$stage\THIRD_PARTY_NOTICES.md"
-          Copy-Item -Force "vst3sdk\LICENSE.txt" "$stage\notices\VST3_SDK_LICENSE.txt"
-          @"
-          MORSE — Rhythmic Tremolo (Experimental VST3)
-          Version: $ver
-          Variant: Generic (DAW host generic parameter UI)
-          Platform: Windows x64 (built with clang-cl / MSVC ABI)
-          Commit: ${{ github.sha }}
-          VST3 SDK: ${{ env.MORSE_VST3_SDK_TAG }} (MIT License)
-          DSP Engine: Canonical TypeScript compiled to C++20 via GeaStack (compact runtime)
-          "@ | Set-Content -Encoding UTF8 "$stage\VERSION.txt"
-          @"
-          MORSE — Rhythmic Tremolo v$ver (Windows x64 — Generic DAW UI Variant)
-
-          Installation (Windows):
-            1. Extract this ZIP archive.
-            2. Copy the entire MORSE.vst3 folder to:
-                 C:\Program Files\Common Files\VST3\MORSE.vst3
-            3. Rescan VST3 plugins in your DAW (REAPER -> Preferences -> Plug-ins -> VST -> Re-scan).
-
-          IMPORTANT:
-            Do NOT install both Generic and GUI variants simultaneously in the same VST3 folder.
-            Both share the exact same VST3 FUID so REAPER projects remain 100% compatible when switching.
-          "@ | Set-Content -Encoding UTF8 "$stage\INSTALL.txt"
-          $stageFull = (Resolve-Path $stage).Path
-          $sums = Get-ChildItem -Path $stage -Recurse -File | Where-Object { $_.Name -ne "SHA256SUMS.txt" } | Sort-Object FullName | ForEach-Object {
-            $rel = $_.FullName.Substring($stageFull.Length + 1).Replace('\', '/')
-            $h = (Get-FileHash -Algorithm SHA256 $_.FullName).Hash.ToLower()
-            "$h  $rel"
-          }
-          $sums | Set-Content -Encoding ASCII "$stage\SHA256SUMS.txt"
-          $forbidden = Get-ChildItem -Path $stage -Recurse -File | Where-Object { $_.Extension -in ".pdb",".exe",".obj" }
-          if ($forbidden.Count -gt 0) { Write-Error "Forbidden dev artifacts found in package!"; exit 1 }
-          $zipPath = "dist-vst3\$name.zip"
-          Compress-Archive -Path $stage -DestinationPath $zipPath -Force
-          if ((Get-Item $zipPath).Length -lt 100000) { Write-Error "Packaged ZIP unexpectedly small!"; exit 1 }
-          $hash = (Get-FileHash -Algorithm SHA256 $zipPath).Hash.ToLower()
-          "$hash  $name.zip" | Set-Content -Encoding ASCII "$zipPath.sha256"
-          Get-Content "$zipPath.sha256"
-      - name: Upload Windows x64 Generic VST3 artifact
-        uses: actions/upload-artifact@v4
+      - name: Discover x64 toolchain, smoke, build, validate and package
+        run: ./tools/windows/build.ps1 -Variant Generic
+      - uses: actions/upload-artifact@v7
         with:
-          name: MORSE-v0.2.7.1-Windows-x64-Generic
-          path: |
-            dist-vst3/MORSE-v0.2.7.1-Windows-x64-Generic.zip
-            dist-vst3/MORSE-v0.2.7.1-Windows-x64-Generic.zip.sha256
+          archive: false
+          path: dist-vst3/MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Windows-x64-Generic.zip
           if-no-files-found: error
-      - name: Upload diagnostic logs on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
-          name: logs-windows-x64-generic
-          path: ci-logs/
-          if-no-files-found: ignore
+          archive: false
+          path: dist-vst3/MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Windows-x64-Generic.zip.sha256
+          if-no-files-found: error
+      - name: Job summary
+        if: always()
+        shell: bash
+        run: |
+          echo "### ${{ github.job }} · ${{ job.status }} · ${{ github.sha }}" >> "$GITHUB_STEP_SUMMARY"
+          if ls dist-vst3/*.sha256 >/dev/null 2>&1; then cat dist-vst3/*.sha256 >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logs-${{ github.job }}
+          path: |
+            ci-logs/
+            tools/parity/reports/
+            build-vst3-*/CMakeFiles/CMakeConfigureLog.yaml
+            build-vst3-*/x11_captures/
 
   windows-x64-gui:
-    name: WINDOWS X64 VSTGUI (clang-cl MORSE.vst3 v0.2.7.1 + Articulation + E2E + Concurrency)
+    name: WINDOWS X64 VSTGUI (clang-cl MORSE.vst3 v0.2.7.2 + Articulation + E2E + Concurrency)
     runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -448,115 +350,35 @@ jobs:
         shell: pwsh
         run: |
           git clone --depth 1 --branch "${{ env.MORSE_VST3_SDK_TAG }}" https://github.com/steinbergmedia/vst3sdk.git vst3sdk
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           git -C vst3sdk submodule update --init --depth 1 base pluginterfaces public.sdk cmake vstgui4
-      - name: Configure CMake with clang-cl (MORSE_GUI_BACKEND=VSTGUI)
-        shell: pwsh
-        run: |
-          $sdkDir = (Join-Path (Get-Location).Path "vst3sdk")
-          cmake -S plugin -B build-vst3-win64-gui `
-            -G "Visual Studio 17 2022" -A x64 -T ClangCL `
-            -DMORSE_BUILD_VST3=ON `
-            -DMORSE_GUI_BACKEND=VSTGUI `
-            -DMORSE_BUILD_TESTS=ON `
-            -DMORSE_BUILD_BENCHMARKS=ON `
-            -DMORSE_RUNTIME_COMPACT=ON `
-            -DMORSE_RUN_VST_VALIDATOR=OFF `
-            "-DMORSE_VST3_SDK_DIR=$sdkDir"
-      - name: Build VSTGUI MORSE.vst3, validator, and all M2.7.1 test suites
-        shell: pwsh
-        run: |
-          cmake --build build-vst3-win64-gui --config Release --parallel 2 `
-            --target MORSE validator morse_plugin_host_tests morse_vst3_layer_e_test `
-            morse_m271_articulation_tests morse_m271_e2e_audio_tests `
-            morse_m27_gui_concurrency_tests morse_m271_benchmarks
-      - name: Verify bundle & run all Windows test suites + Steinberg validator
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force -Path ci-logs | Out-Null
-          $bundle = "build-vst3-win64-gui\VST3\Release\MORSE.vst3"
-          $bin = "$bundle\Contents\x86_64-win\MORSE.vst3"
-          $modinfo = "$bundle\Contents\Resources\moduleinfo.json"
-          if (-not (Test-Path $bin)) { Write-Error "Missing $bin"; exit 1 }
-          if (-not (Test-Path $modinfo)) { Write-Error "Missing $modinfo"; exit 1 }
-          Get-Item $bin | Format-List FullName, Length
-          .\build-vst3-win64-gui\Release\morse_plugin_host_tests.exe | Tee-Object -FilePath ci-logs\host_tests.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          .\build-vst3-win64-gui\Release\morse_m271_articulation_tests.exe | Tee-Object -FilePath ci-logs\articulation.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          .\build-vst3-win64-gui\Release\morse_m271_e2e_audio_tests.exe | Tee-Object -FilePath ci-logs\e2e_audio.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          .\build-vst3-win64-gui\Release\morse_m27_gui_concurrency_tests.exe ci-logs\m27_gui_benchmarks.json | Tee-Object -FilePath ci-logs\concurrency.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          .\build-vst3-win64-gui\Release\morse_m271_benchmarks.exe ci-logs\m271_benchmarks.json | Tee-Object -FilePath ci-logs\benchmarks.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          .\build-vst3-win64-gui\bin\Release\validator.exe $bundle | Tee-Object -FilePath ci-logs\validator.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          .\build-vst3-win64-gui\Release\morse_vst3_layer_e_test.exe $bin | Tee-Object -FilePath ci-logs\layer_e.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Package clean MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Windows-x64-GUI.zip + SHA-256
-        shell: pwsh
-        run: |
-          $ver = "${{ env.MORSE_PLUGIN_VERSION }}"
-          $name = "MORSE-v$ver-Windows-x64-GUI"
-          $stage = "dist-vst3\$name"
-          Remove-Item -Recurse -Force dist-vst3 -ErrorAction SilentlyContinue
-          New-Item -ItemType Directory -Force -Path "$stage\notices" | Out-Null
-          Copy-Item -Recurse -Force "build-vst3-win64-gui\VST3\Release\MORSE.vst3" "$stage\MORSE.vst3"
-          Get-ChildItem -Path "$stage" -Recurse -Include *.pdb,*.ilk,*.exp,*.lib | Remove-Item -Force
-          Copy-Item -Force "THIRD_PARTY_NOTICES.md" "$stage\THIRD_PARTY_NOTICES.md"
-          Copy-Item -Force "vst3sdk\LICENSE.txt" "$stage\notices\VST3_SDK_LICENSE.txt"
-          @"
-          MORSE — Rhythmic Tremolo (Experimental VST3)
-          Version: $ver
-          Variant: Native VSTGUI Vector Editor (GeaStack TS UI -> RenderCommandBuffer -> VSTGUI CDrawContext)
-          Platform: Windows x64 (Win32 HWND / Direct2D, built with clang-cl / MSVC ABI)
-          Commit: ${{ github.sha }}
-          VST3 SDK: ${{ env.MORSE_VST3_SDK_TAG }} (MIT License) + VSTGUI4 (BSD-3-Clause)
-          DSP Engine: Canonical TypeScript compiled to C++20 via GeaStack (compact runtime)
-          "@ | Set-Content -Encoding UTF8 "$stage\VERSION.txt"
-          @"
-          MORSE — Rhythmic Tremolo v$ver (Windows x64 — Native VSTGUI Editor Variant)
-
-          Installation (Windows):
-            1. Extract this ZIP archive.
-            2. Copy the entire MORSE.vst3 folder to:
-                 C:\Program Files\Common Files\VST3\MORSE.vst3
-            3. Rescan VST3 plugins in your DAW (REAPER -> Preferences -> Plug-ins -> VST -> Re-scan).
-
-          IMPORTANT:
-            Do NOT install both Generic and GUI variants simultaneously in the same VST3 folder.
-            Both share the exact same VST3 FUID so REAPER projects remain 100% compatible when switching.
-          "@ | Set-Content -Encoding UTF8 "$stage\INSTALL.txt"
-          $stageFull = (Resolve-Path $stage).Path
-          $sums = Get-ChildItem -Path $stage -Recurse -File | Where-Object { $_.Name -ne "SHA256SUMS.txt" } | Sort-Object FullName | ForEach-Object {
-            $rel = $_.FullName.Substring($stageFull.Length + 1).Replace('\', '/')
-            $h = (Get-FileHash -Algorithm SHA256 $_.FullName).Hash.ToLower()
-            "$h  $rel"
-          }
-          $sums | Set-Content -Encoding ASCII "$stage\SHA256SUMS.txt"
-          $forbidden = Get-ChildItem -Path $stage -Recurse -File | Where-Object { $_.Extension -in ".pdb",".exe",".obj" }
-          if ($forbidden.Count -gt 0) { Write-Error "Forbidden dev artifacts found in package!"; exit 1 }
-          $zipPath = "dist-vst3\$name.zip"
-          Compress-Archive -Path $stage -DestinationPath $zipPath -Force
-          if ((Get-Item $zipPath).Length -lt 100000) { Write-Error "Packaged ZIP unexpectedly small!"; exit 1 }
-          $hash = (Get-FileHash -Algorithm SHA256 $zipPath).Hash.ToLower()
-          "$hash  $name.zip" | Set-Content -Encoding ASCII "$zipPath.sha256"
-          Get-Content "$zipPath.sha256"
-      - name: Upload Windows x64 GUI VST3 artifact
-        uses: actions/upload-artifact@v4
+      - name: Discover x64 toolchain, smoke, build, validate and package
+        run: ./tools/windows/build.ps1 -Variant GUI
+      - uses: actions/upload-artifact@v7
         with:
-          name: MORSE-v0.2.7.1-Windows-x64-GUI
-          path: |
-            dist-vst3/MORSE-v0.2.7.1-Windows-x64-GUI.zip
-            dist-vst3/MORSE-v0.2.7.1-Windows-x64-GUI.zip.sha256
+          archive: false
+          path: dist-vst3/MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Windows-x64-GUI.zip
           if-no-files-found: error
-      - name: Upload diagnostic logs on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
-          name: logs-windows-x64-gui
-          path: ci-logs/
-          if-no-files-found: ignore
+          archive: false
+          path: dist-vst3/MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Windows-x64-GUI.zip.sha256
+          if-no-files-found: error
+      - name: Job summary
+        if: always()
+        shell: bash
+        run: |
+          echo "### ${{ github.job }} · ${{ job.status }} · ${{ github.sha }}" >> "$GITHUB_STEP_SUMMARY"
+          if ls dist-vst3/*.sha256 >/dev/null 2>&1; then cat dist-vst3/*.sha256 >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logs-${{ github.job }}
+          path: |
+            ci-logs/
+            tools/parity/reports/
+            build-vst3-*/CMakeFiles/CMakeConfigureLog.yaml
+            build-vst3-*/x11_captures/
 
   linux-sanitizers:
     name: LINUX X64 SANITIZERS (ASan+UBSan & TSan — Plugin Common + M2.7.1 Suites)

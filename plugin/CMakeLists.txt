@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
-project(morse_plugin VERSION 0.2.7.1 LANGUAGES CXX)
+project(morse_plugin VERSION 0.2.7.2 LANGUAGES CXX)
+include("${CMAKE_CURRENT_SOURCE_DIR}/../tools/windows/clang-cl.cmake")
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -351,6 +352,16 @@ if(MORSE_BUILD_VST3)
   endif()
 
   smtg_add_vst3plugin(MORSE ${MORSE_VST3_SOURCES})
+  if(WIN32 AND NOT CMAKE_CONFIGURATION_TYPES)
+    # SDK 3.8.1 iterates configuration types in the caller's directory.
+    # Single-config Ninja has none here, even if the SDK subdirectory sets them.
+    get_target_property(package MORSE SMTG_PLUGIN_PACKAGE_PATH)
+    get_target_property(arch MORSE SMTG_WIN_ARCHITECTURE_NAME)
+    if(NOT arch STREQUAL "x86_64-win")
+      message(FATAL_ERROR "Unexpected VST3 architecture: ${arch}")
+    endif()
+    set_target_properties(MORSE PROPERTIES LIBRARY_OUTPUT_DIRECTORY "${package}/Contents/${arch}")
+  endif()
   target_compile_definitions(MORSE PRIVATE MORSE_HAS_VST3_SDK=1)
   if(MORSE_GUI_BACKEND_UPPER STREQUAL "VSTGUI")
     target_compile_definitions(MORSE PRIVATE
@@ -410,6 +421,12 @@ if(MORSE_BUILD_VST3)
     endif()
   endif()
 
+  if(MORSE_BUILD_TESTS AND WIN32 AND MORSE_GUI_BACKEND_UPPER STREQUAL "VSTGUI")
+    add_executable(morse_vstgui_host_window_test tests/VstguiHostWindowTest.cpp)
+    target_include_directories(morse_vstgui_host_window_test PRIVATE "${SMTG_VST3_SDK_ROOT}" common vst3)
+    target_link_libraries(morse_vstgui_host_window_test PRIVATE sdk_hosting sdk user32 ole32)
+  endif()
+
   # Real Linux X11/Xvfb VSTGUI host window embedding & XGetImage capture test
   if(MORSE_BUILD_TESTS AND UNIX AND NOT APPLE AND MORSE_GUI_BACKEND_UPPER STREQUAL "VSTGUI" AND
      EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/VstguiHostWindowTest.cpp")
@@ -430,5 +447,19 @@ if(MORSE_BUILD_VST3)
       ${X11_INCLUDE_DIR}
     )
     target_link_libraries(morse_vstgui_host_window_test PRIVATE sdk_hosting sdk morse_plugin_core ${X11_LIBRARIES} dl pthread)
+  endif()
+endif()
+
+if(MORSE_BUILD_TESTS)
+  add_executable(morse_native_parity EXCLUDE_FROM_ALL ../native/runner/morse_native_parity.cpp)
+  target_link_libraries(morse_native_parity PRIVATE morse_c_api)
+  if(WIN32 AND MORSE_BUILD_VST3)
+    foreach(t IN ITEMS MORSE validator morse_vstgui_host_window_test morse_native_parity morse_plugin_host_tests
+        morse_vst3_layer_e_test morse_m271_articulation_tests morse_m271_e2e_audio_tests
+        morse_m27_gui_concurrency_tests morse_m271_benchmarks)
+      if(TARGET ${t})
+        file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/paths/$<CONFIG>/${t}.txt" CONTENT "$<TARGET_FILE:${t}>")
+      endif()
+    endforeach()
   endif()
 endif()

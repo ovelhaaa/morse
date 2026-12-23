@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 project(morse_native_dsp LANGUAGES CXX)
+include("${CMAKE_CURRENT_SOURCE_DIR}/../tools/windows/clang-cl.cmake")
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

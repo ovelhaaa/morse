@@ -16,6 +16,7 @@
 
 #include <cmath>
 #include <cstdint>
+#include "pluginterfaces/vst/ivstmessage.h"
 #include <cstdio>
 #include <cstring>
 #include <string>
@@ -266,7 +267,7 @@ int main(int argc, char** argv) {
   auto initFn = reinterpret_cast<InitFn>(GetProcAddress(handle, "InitDll"));
   auto exitFn = reinterpret_cast<ExitFn>(GetProcAddress(handle, "ExitDll"));
   auto getFactory = reinterpret_cast<GetFactoryFn>(GetProcAddress(handle, "GetPluginFactory"));
-  if (initFn) CHECK(initFn(), "InitDll failed");
+  CHECK(initFn && exitFn && initFn(), "InitDll failed");
 #else
   void* handle = dlopen(modulePath, RTLD_NOW | RTLD_LOCAL);
   if (!handle) {
@@ -359,6 +360,10 @@ int main(int argc, char** argv) {
   CHECK(factory->createInstance(ctrlFuid.toTUID(), IEditController::iid, reinterpret_cast<void**>(&ctrl)) == kResultOk,
         "createInstance(IEditController) failed");
   CHECK(ctrl->initialize(nullptr) == kResultOk, "IEditController::initialize failed");
+  IConnectionPoint *procConnection = nullptr, *cc = nullptr;
+  CHECK(comp->queryInterface(IConnectionPoint::iid, reinterpret_cast<void**>(&procConnection)) == kResultOk, "Processor connection");
+  CHECK(ctrl->queryInterface(IConnectionPoint::iid, reinterpret_cast<void**>(&cc)) == kResultOk, "Controller connection");
+  CHECK(procConnection->connect(cc) == kResultOk && cc->connect(procConnection) == kResultOk, "Bidirectional connection");
   CHECK(ctrl->getParameterCount() == morse_plugin::kNumPluginParameters, "Parameter count must be 19");
 
   // Verify IUnitInfo ProgramList exposes all 16 factory presets
@@ -630,6 +635,9 @@ int main(int argc, char** argv) {
 
   CHECK(proc->setProcessing(false) == kResultOk, "setProcessing(false) failed");
   CHECK(comp->setActive(false) == kResultOk, "setActive(false) failed");
+  CHECK(procConnection->disconnect(cc) == kResultOk && cc->disconnect(procConnection) == kResultOk, "Disconnect");
+  procConnection->release();
+  cc->release();
   CHECK(ctrl->terminate() == kResultOk, "ctrl->terminate failed");
   CHECK(comp->terminate() == kResultOk, "comp->terminate failed");
   ctrl->release();
@@ -638,8 +646,8 @@ int main(int argc, char** argv) {
   factory->release();
 
 #if defined(_WIN32)
-  if (exitFn) exitFn();
-  FreeLibrary(handle);
+  CHECK(exitFn(), "ExitDll failed");
+  CHECK(FreeLibrary(handle), "FreeLibrary failed");
 #else
   CHECK(moduleExit(), "ModuleExit returned false");
   dlclose(handle);

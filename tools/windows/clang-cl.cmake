@@ -1,0 +1,13 @@
+if(NOT WIN32)
+  return()
+endif()
+message(STATUS "Windows compiler: ${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_FRONTEND_VARIANT}, MSVC=${MSVC}, pointer=${CMAKE_SIZEOF_VOID_P}")
+if(NOT MSVC OR NOT CMAKE_CXX_COMPILER_ID STREQUAL "Clang" OR
+   NOT CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC" OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
+  message(FATAL_ERROR "MORSE requires Windows x64 clang-cl. Run tools/windows/build.ps1")
+endif()
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
+set(SMTG_USE_STATIC_CRT OFF CACHE BOOL "" FORCE)
+set(SMTG_CREATE_BUNDLE_FOR_WINDOWS ON CACHE BOOL "" FORCE)
+add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:/EHsc;/bigobj;/fp:precise;/clang:-ffp-contract=off;/utf-8>")
+add_compile_definitions(NOMINMAX WIN32_LEAN_AND_MEAN)
