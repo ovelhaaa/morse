@@ -19,7 +19,10 @@ try {
     if ($LASTEXITCODE -or !$root) { throw 'Missing Visual Studio or Build Tools with VC.Tools.x86.x64' }
     $dev = Join-Path $root 'Common7/Tools/VsDevCmd.bat'
     if (!(Test-Path $dev)) { throw "Missing $dev" }
-    $vars = & $env:ComSpec /d /s /c "`"`"$dev`" -no_logo -arch=x64 -host_arch=x64 && set`""
+    Push-Location (Split-Path -Parent $dev)
+    try {
+        $vars = & $env:ComSpec /d /c "call VsDevCmd.bat -no_logo -arch=x64 -host_arch=x64 && set"
+    } finally { Pop-Location }
     if ($LASTEXITCODE) { throw "VsDevCmd failed ($LASTEXITCODE)" }
     foreach ($line in $vars) {
         if ($line -match '^([^=]+)=(.*)$') { [Environment]::SetEnvironmentVariable($Matches[1],$Matches[2],'Process') }

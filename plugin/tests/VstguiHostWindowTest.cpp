@@ -34,6 +34,8 @@
 #include "pluginterfaces/vst/ivsteditcontroller.h"
 #include "pluginterfaces/vst/ivstmessage.h"
 #include "public.sdk/source/vst/hosting/hostclasses.h"
+#include "public.sdk/source/vst/hosting/parameterchanges.h"
+#include "pluginterfaces/vst/ivstprocesscontext.h"
 
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
@@ -324,6 +326,58 @@ bool captureWindowToPng(Display* dpy, Window win, int w, int h, const std::strin
   return morse_exp_ui::writeRgbaPng(path.c_str(), fb);
 }
 
+// The host only talks to the module through SDK interfaces. A stopped transport
+// between takes resets the playhead, so all probes refer to the same PPQ.
+std::vector<float> renderTake(IComponent* component, TestComponentHandler& handler, bool sine = false, bool start = false) {
+  FUnknownPtr<IAudioProcessor> audio(component);
+  if (!audio) { check(false, "IAudioProcessor"); return std::vector<float>(12000); }
+  if (start) {
+  ProcessSetup setup{kRealtime, kSample32, 120, 48000.0};
+  check(audio->setupProcessing(setup) == kResultOk, "setupProcessing");
+  check(component->setActive(true) == kResultOk, "activate");
+  }
+  check(audio->setProcessing(true) == kResultOk, "start");
+  ParameterChanges changes(20);
+  for (const auto& edit : handler.log) {
+    if (edit.kind != 1) continue;
+    int32 index = 0;
+    auto* queue = changes.addParameterData(edit.id, index);
+    check(queue && queue->addPoint(0, edit.val, index) == kResultOk, "forward performEdit");
+  }
+  handler.log.clear();
+  ProcessContext context{};
+  context.state = ProcessContext::kPlaying | ProcessContext::kTempoValid | ProcessContext::kProjectTimeMusicValid;
+  context.sampleRate = 48000;
+  context.tempo = 120;
+  std::vector<float> out(12000), right(12000);
+  float leftIn[120], rightIn[120];
+  float* inputs[] = {leftIn, rightIn};
+  AudioBusBuffers in{}, output{};
+  in.numChannels = output.numChannels = 2;
+  in.channelBuffers32 = inputs;
+  ProcessData data{};
+  data.processMode = kRealtime;
+  data.symbolicSampleSize = kSample32;
+  data.processContext = &context;
+  data.numInputs = data.numOutputs = 1;
+  data.inputs = &in;
+  data.outputs = &output;
+  data.numSamples = 120;
+  for (int offset = 0; offset < 12000; offset += 120) {
+    context.projectTimeSamples = offset;
+    context.projectTimeMusic = offset / 24000.0;
+    for (int i = 0; i < 120; ++i)
+      leftIn[i] = rightIn[i] = sine ? float(std::sin((offset + i) * 0.05)) : 1.f;
+    float* outputs[] = {out.data() + offset, right.data() + offset};
+    output.channelBuffers32 = outputs;
+    output.silenceFlags = 0;
+    data.inputParameterChanges = offset == 0 ? &changes : nullptr;
+    check(audio->process(data) == kResultOk, "process");
+  }
+  check(audio->setProcessing(false) == kResultOk, "stop");
+  check(out == right, "linked stereo");
+  return out;
+}
 } // namespace
 
 int main(int argc, char** argv) {
@@ -589,6 +643,108 @@ int main(int argc, char** argv) {
   check(multiWinOk, "4 concurrent X11 VSTGUI editor windows rendered and closed cleanly");
 
   // Cleanup
+  // Independent fixture through VST3 state, with accented A and silent B.
+  {
+    using namespace morse_plugin;
+    MorsePluginStateData fixture{};
+    initDefaultPluginState(fixture);
+    auto set = [&](uint32_t id, double value) { fixture.plainParams[paramIdToIndex(id)] = value; };
+    set(kParamSync, 1); set(kParamBpm, 120); set(kParamDivision, 4);
+    set(kParamSteps, 16); set(kParamGate, .72); set(kParamSwing, .5);
+    set(kParamDepth, 1); set(kParamMix, 1); set(kParamOutput, 0);
+    set(kParamPattern, 0); set(kParamChain, 0); set(kParamQuantize, 0);
+    set(kParamStereoMode, 0); set(kParamAttack, 2); set(kParamRelease, 4.5);
+    for (int i = 0; i < kMorseMaxSteps; ++i) {
+      fixture.bankAL[i] = fixture.bankAR[i] = {1,0,1,1.f,-1.f};
+      fixture.bankBL[i] = fixture.bankBR[i] = {0,0,1,1.f,-1.f};
+    }
+    auto* state = new MemoryBStream();
+    state->data = serializePluginStateBinary(fixture);
+    check(comp->setState(state) == kResultOk, "fixture processor");
+    state->pos = 0;
+    check(ctrl->setComponentState(state) == kResultOk, "fixture controller");
+    state->release();
+    auto open = [&]() {
+      auto* editor = ctrl->createView(ViewType::kEditor);
+      if (!editor) return editor;
+      editor->setFrame(plugFrame);
+      check(editor->attached(reinterpret_cast<void*>(hostWin), kPlatformTypeX11EmbedWindowID) == kResultOk, "attach audio test");
+      plugFrame->pump(120);
+      return editor;
+    };
+    auto close = [](IPlugView* editor) {
+      editor->removed();
+      editor->setFrame(nullptr);
+      editor->release();
+    };
+    auto* editor = open();
+    if (!editor) return 1;
+    Window target = findChildWindow(dpy, hostWin);
+    auto click = [&](int x, int y) {
+      sendMouseButton(dpy, target, true, x, y);
+      sendMouseButton(dpy, target, false, x, y, Button1Mask);
+      plugFrame->pump(100);
+    };
+    handler->log.clear();
+    auto baseline = renderTake(comp, *handler, false, true);
+    sendMouseButton(dpy, target, true, 357, 146);
+    plugFrame->pump(40);
+    sendMouseMove(dpy, target, 357, 346, Button1Mask);
+    plugFrame->pump(40);
+    sendMouseButton(dpy, target, false, 357, 346, Button1Mask);
+    plugFrame->pump(80);
+    auto dry = renderTake(comp, *handler);
+    check(baseline[600] > .8 && baseline[5500] < .001 && dry[5500] > .95, "R01 depth");
+    // A DAW parameter reset must be delivered to both sides.
+    ctrl->setParamNormalized(kParamDepth, 1);
+    handler->performEdit(kParamDepth, 1);
+    renderTake(comp, *handler);
+    click(56, 290);
+    auto muted = renderTake(comp, *handler);
+    check(std::abs(muted[600]) < .001 && muted[6600] > .8, "R02 mute");
+    click(82, 298);
+    auto tied = renderTake(comp, *handler);
+    check(tied[5999] > .8 && tied[6000] > .8, "R03 tie");
+    click(56, 342);
+    auto shortNote = renderTake(comp, *handler);
+    check(shortNote[600] > .8 && std::abs(shortNote[1600]) < .001, "R04 staccato");
+    click(577, 27);
+    auto bankB = renderTake(comp, *handler);
+    check(std::abs(bankB[6600]) < .001, "R05 bank B");
+    click(519, 27);
+    renderTake(comp, *handler);
+    click(205, 126);
+    auto faster = renderTake(comp, *handler);
+    check(shortNote[3600] < .001 && faster[3600] > .8, "R06 division");
+    click(828, 27);
+    auto bypass = renderTake(comp, *handler, true);
+    bool unchanged = true;
+    for (int i = 2400; i < 12000; ++i)
+      unchanged &= bypass[i] == float(std::sin(i * .05));
+    check(unchanged, "R07 sine bypass");
+    click(828, 27);
+    renderTake(comp, *handler);
+    auto reference = renderTake(comp, *handler, true);
+    close(editor);
+    check(reference != bypass && renderTake(comp, *handler, true) == reference, "R08 closed editor");
+    editor = open();
+    if (!editor) return 1;
+    check(renderTake(comp, *handler, true) == reference, "R09 reopened editor");
+    close(editor);
+    auto* saved = new MemoryBStream();
+    check(comp->getState(saved) == kResultOk, "save");
+    comp->setActive(false);
+    IComponent* fresh = nullptr;
+    if (factory->createInstance(procUid.toTUID(), IComponent::iid, reinterpret_cast<void**>(&fresh)) != kResultOk) return 1;
+    check(fresh->initialize(&hostApp) == kResultOk, "initialize fresh processor");
+    saved->pos = 0;
+    check(fresh->setState(saved) == kResultOk, "restore");
+    check(renderTake(fresh, *handler, true, true) == reference, "R10 fresh processor restored audio");
+    fresh->setActive(false);
+    fresh->terminate();
+    fresh->release();
+    saved->release();
+  }
   plugFrame->release();
   XDestroyWindow(dpy, hostWin);
   if (procCP && ctrlCP) {
