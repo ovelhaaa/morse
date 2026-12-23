@@ -71,6 +71,7 @@ void check(bool cond, const char* msg) {
 class MemoryBStream : public IBStream {
 public:
   DECLARE_FUNKNOWN_METHODS
+  MemoryBStream() { FUNKNOWN_CTOR }
   std::vector<uint8_t> data;
   int64 pos = 0;
 
@@ -124,6 +125,7 @@ struct EditRecord {
 class TestComponentHandler : public IComponentHandler {
 public:
   DECLARE_FUNKNOWN_METHODS
+  TestComponentHandler() { FUNKNOWN_CTOR }
   std::vector<EditRecord> log;
 
   tresult PLUGIN_API beginEdit(ParamID id) override {
@@ -332,9 +334,9 @@ std::vector<float> renderTake(IComponent* component, TestComponentHandler& handl
   FUnknownPtr<IAudioProcessor> audio(component);
   if (!audio) { check(false, "IAudioProcessor"); return std::vector<float>(12000); }
   if (start) {
-  ProcessSetup setup{kRealtime, kSample32, 120, 48000.0};
-  check(audio->setupProcessing(setup) == kResultOk, "setupProcessing");
-  check(component->setActive(true) == kResultOk, "activate");
+    ProcessSetup setup{kRealtime, kSample32, 120, 48000.0};
+    check(audio->setupProcessing(setup) == kResultOk, "setupProcessing");
+    check(component->setActive(true) == kResultOk, "activate");
   }
   check(audio->setProcessing(true) == kResultOk, "start");
   ParameterChanges changes(20);
@@ -381,6 +383,7 @@ std::vector<float> renderTake(IComponent* component, TestComponentHandler& handl
 } // namespace
 
 int main(int argc, char** argv) {
+  std::setvbuf(stdout, nullptr, _IONBF, 0);
   if (argc < 3) {
     std::printf("Usage: %s <path/to/MORSE.so> <output_png_dir>\n", argv[0]);
     return 2;
