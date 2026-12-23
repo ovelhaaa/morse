@@ -421,6 +421,12 @@ if(MORSE_BUILD_VST3)
     endif()
   endif()
 
+  if(MORSE_BUILD_TESTS AND WIN32 AND MORSE_GUI_BACKEND_UPPER STREQUAL "VSTGUI")
+    add_executable(morse_vstgui_host_window_test tests/VstguiHostWindowTest.cpp)
+    target_include_directories(morse_vstgui_host_window_test PRIVATE "${SMTG_VST3_SDK_ROOT}" common vst3)
+    target_link_libraries(morse_vstgui_host_window_test PRIVATE sdk_hosting sdk user32 ole32)
+  endif()
+
   # Real Linux X11/Xvfb VSTGUI host window embedding & XGetImage capture test
   if(MORSE_BUILD_TESTS AND UNIX AND NOT APPLE AND MORSE_GUI_BACKEND_UPPER STREQUAL "VSTGUI" AND
      EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/VstguiHostWindowTest.cpp")
@@ -448,7 +454,7 @@ if(MORSE_BUILD_TESTS)
   add_executable(morse_native_parity EXCLUDE_FROM_ALL ../native/runner/morse_native_parity.cpp)
   target_link_libraries(morse_native_parity PRIVATE morse_c_api)
   if(WIN32 AND MORSE_BUILD_VST3)
-    foreach(t IN ITEMS MORSE validator morse_native_parity morse_plugin_host_tests
+    foreach(t IN ITEMS MORSE validator morse_vstgui_host_window_test morse_native_parity morse_plugin_host_tests
         morse_vst3_layer_e_test morse_m271_articulation_tests morse_m271_e2e_audio_tests
         morse_m27_gui_concurrency_tests morse_m271_benchmarks)
       if(TARGET ${t})

@@ -1,5 +1,5 @@
 /**
- * MORSE M2.7 Real Linux X11/Xvfb VSTGUI Host Window Embedding & Verification Test
+ * MORSE M2.7.2 Windows HWND and Linux X11/Xvfb VSTGUI Host Window Embedding & Verification Test
  *
  * Loads the REAL compiled `MORSE.vst3` (`MORSE.so` built with MORSE_GUI_BACKEND=VSTGUI),
  * instantiates Processor + Controller + IConnectionPoint, embeds the plugin's
@@ -22,7 +22,9 @@
 #include "MorseParameterIds.h"
 #include "MorsePluginState.h"
 #include "MorseVersion.h"
+#ifndef _WIN32
 #include "morse_rasterizer.h"
+#endif
 
 #include "pluginterfaces/base/funknown.h"
 #include "pluginterfaces/base/ibstream.h"
@@ -37,10 +39,15 @@
 #include "public.sdk/source/vst/hosting/parameterchanges.h"
 #include "pluginterfaces/vst/ivstprocesscontext.h"
 
+#ifdef _WIN32
+#include <windows.h>
+#include <objbase.h>
+#else
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
 #include <dlfcn.h>
 #include <poll.h>
+#endif
 
 #include <algorithm>
 #include <chrono>
@@ -61,10 +68,11 @@ int g_fail = 0;
 
 void check(bool cond, const char* msg) {
   if (cond) {
+    if (msg[0] == 'R' && msg[1] >= '0' && msg[1] <= '9') std::printf("[PASS] %s\n", msg);
     ++g_pass;
   } else {
     ++g_fail;
-    std::printf("[X11 HOST FAIL] %s\n", msg);
+    std::printf("[VSTGUI HOST FAIL] %s\n", msg);
   }
 }
 
@@ -144,6 +152,28 @@ public:
 };
 IMPLEMENT_FUNKNOWN_METHODS(TestComponentHandler, IComponentHandler, IComponentHandler::iid)
 
+#ifdef _WIN32
+class TestPlugFrame : public IPlugFrame {
+public:
+  DECLARE_FUNKNOWN_METHODS
+  TestPlugFrame() { FUNKNOWN_CTOR }
+  tresult PLUGIN_API resizeView(IPlugView* view, ViewRect* size) override {
+    return view && size ? view->onSize(size) : kInvalidArgument;
+  }
+  void pump(int durationMs) {
+    const auto end = GetTickCount64() + durationMs;
+    do {
+      MSG msg{};
+      while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
+        TranslateMessage(&msg);
+        DispatchMessageW(&msg);
+      }
+      Sleep(1);
+    } while (GetTickCount64() < end);
+  }
+};
+IMPLEMENT_FUNKNOWN_METHODS(TestPlugFrame, IPlugFrame, IPlugFrame::iid)
+#else
 class TestPlugFrame : public IPlugFrame, public Linux::IRunLoop {
 public:
   struct FdEntry { Linux::FileDescriptor fd; Linux::IEventHandler* handler; };
@@ -328,6 +358,8 @@ bool captureWindowToPng(Display* dpy, Window win, int w, int h, const std::strin
   return morse_exp_ui::writeRgbaPng(path.c_str(), fb);
 }
 
+#endif
+
 // The host only talks to the module through SDK interfaces. A stopped transport
 // between takes resets the playhead, so all probes refer to the same PPQ.
 std::vector<float> renderTake(IComponent* component, TestComponentHandler& handler, bool sine = false, bool start = false) {
@@ -378,12 +410,24 @@ std::vector<float> renderTake(IComponent* component, TestComponentHandler& handl
   }
   check(audio->setProcessing(false) == kResultOk, "stop");
   check(out == right, "linked stereo");
+  std::printf("[take] 600=%g 1600=%g 3600=%g 5500=%g 5999=%g 6000=%g 6600=%g\n",
+              out[600], out[1600], out[3600], out[5500], out[5999], out[6000], out[6600]);
   return out;
 }
 } // namespace
 
 int main(int argc, char** argv) {
   std::setvbuf(stdout, nullptr, _IONBF, 0);
+#ifdef _WIN32
+  if (argc < 2) return 2;
+  if (FAILED(CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED))) return 1;
+  auto handle = LoadLibraryA(argv[1]);
+  if (!handle) return 1;
+  auto init = reinterpret_cast<bool (*)()>(GetProcAddress(handle, "InitDll"));
+  auto modExit = reinterpret_cast<bool (*)()>(GetProcAddress(handle, "ExitDll"));
+  auto getFactory = reinterpret_cast<IPluginFactory* (PLUGIN_API*)()>(GetProcAddress(handle, "GetPluginFactory"));
+  if (!init || !modExit || !getFactory || !init()) return 1;
+#else
   if (argc < 3) {
     std::printf("Usage: %s <path/to/MORSE.so> <output_png_dir>\n", argv[0]);
     return 2;
@@ -393,7 +437,7 @@ int main(int argc, char** argv) {
 
   Display* dpy = XOpenDisplay(nullptr);
   if (!dpy) {
-    std::printf("[X11 HOST FAIL] Cannot open X11 display (run under Xvfb!)\n");
+    std::printf("[VSTGUI HOST FAIL] Cannot open X11 display (run under Xvfb!)\n");
     return 1;
   }
 
@@ -410,6 +454,7 @@ int main(int argc, char** argv) {
   check(modEntry && modExit && getFactory, "VST3 Linux module exports found");
   check(modEntry(handle), "ModuleEntry(handle) returned true");
 
+#endif
   IPluginFactory* factory = getFactory();
   check(factory != nullptr, "GetPluginFactory() non-null");
 
@@ -450,6 +495,20 @@ int main(int argc, char** argv) {
   ctrl->setComponentState(initStream);
   initStream->release();
 
+#ifdef _WIN32
+  const auto platform = kPlatformTypeHWND;
+  HWND hostWin = CreateWindowExW(0, L"STATIC", L"MORSE test", WS_POPUP | WS_VISIBLE,
+                                 0, 0, 900, 420, nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
+  if (!hostWin) return 1;
+  auto* plugFrame = new TestPlugFrame();
+  auto mouse = [&](int x, int y, bool down, bool move = false) {
+    HWND child = GetWindow(hostWin, GW_CHILD);
+    check(child != nullptr, "VSTGUI child HWND");
+    if (child) SendMessageW(child, move ? WM_MOUSEMOVE : (down ? WM_LBUTTONDOWN : WM_LBUTTONUP),
+                            down ? MK_LBUTTON : 0, MAKELPARAM(x, y));
+  };
+#else
+  const auto platform = kPlatformTypeX11EmbedWindowID;
   // Create real VSTGUI IPlugView
   IPlugView* view = ctrl->createView(ViewType::kEditor);
   check(view != nullptr, "Controller::createView(kEditor) returned non-null VSTGUI view");
@@ -645,7 +704,12 @@ int main(int argc, char** argv) {
   if (!plugFrame->timers.empty() || !plugFrame->fds.empty()) multiWinOk = false;
   check(multiWinOk, "4 concurrent X11 VSTGUI editor windows rendered and closed cleanly");
 
-  // Cleanup
+  auto mouse = [&](int x, int y, bool down, bool move = false) {
+    auto target = findChildWindow(dpy, hostWin);
+    if (move) sendMouseMove(dpy, target, x, y, Button1Mask);
+    else sendMouseButton(dpy, target, down, x, y, down ? 0 : Button1Mask);
+  };
+#endif
   // Independent fixture through VST3 state, with accented A and silent B.
   {
     using namespace morse_plugin;
@@ -671,7 +735,8 @@ int main(int argc, char** argv) {
       auto* editor = ctrl->createView(ViewType::kEditor);
       if (!editor) return editor;
       editor->setFrame(plugFrame);
-      check(editor->attached(reinterpret_cast<void*>(hostWin), kPlatformTypeX11EmbedWindowID) == kResultOk, "attach audio test");
+      check(editor->isPlatformTypeSupported(platform) == kResultTrue, "native view platform");
+      check(editor->attached(reinterpret_cast<void*>(hostWin), platform) == kResultOk, "attach audio test");
       plugFrame->pump(120);
       return editor;
     };
@@ -682,20 +747,22 @@ int main(int argc, char** argv) {
     };
     auto* editor = open();
     if (!editor) return 1;
-    Window target = findChildWindow(dpy, hostWin);
     auto click = [&](int x, int y) {
-      sendMouseButton(dpy, target, true, x, y);
-      sendMouseButton(dpy, target, false, x, y, Button1Mask);
+      mouse(x, y, true);
+      mouse(x, y, false);
       plugFrame->pump(100);
     };
     handler->log.clear();
     auto baseline = renderTake(comp, *handler, false, true);
-    sendMouseButton(dpy, target, true, 357, 146);
+    mouse(357, 146, true);
     plugFrame->pump(40);
-    sendMouseMove(dpy, target, 357, 346, Button1Mask);
+    mouse(357, 346, true, true);
     plugFrame->pump(40);
-    sendMouseButton(dpy, target, false, 357, 346, Button1Mask);
+    mouse(357, 346, false);
     plugFrame->pump(80);
+    check(std::any_of(handler->log.begin(), handler->log.end(), [](const auto& event) {
+      return event.kind == 1 && event.id == kParamDepth && event.val < .01;
+    }), "Depth gesture captured by component handler");
     auto dry = renderTake(comp, *handler);
     check(baseline[600] > .8 && baseline[5500] < .001 && dry[5500] > .95, "R01 depth");
     // A DAW parameter reset must be delivered to both sides.
@@ -749,7 +816,11 @@ int main(int argc, char** argv) {
     saved->release();
   }
   plugFrame->release();
+#ifdef _WIN32
+  DestroyWindow(hostWin);
+#else
   XDestroyWindow(dpy, hostWin);
+#endif
   if (procCP && ctrlCP) {
     procCP->disconnect(ctrlCP);
     ctrlCP->disconnect(procCP);
@@ -763,11 +834,17 @@ int main(int argc, char** argv) {
   ctrl->release();
   comp->release();
   factory->release();
-  modExit();
+  check(modExit(), "module exit");
+#ifdef _WIN32
+  check(FreeLibrary(handle) != 0, "FreeLibrary");
+  CoUninitialize();
+  std::printf("[HWND VSTGUI Host Test] %d passed, %d failed\n", g_pass, g_fail);
+#else
   dlclose(handle);
   XCloseDisplay(dpy);
 
   std::printf("[X11 VSTGUI Host Test] %d passed, %d failed (nonBg: def=%.2f bankB=%.2f 150%%=%.2f 200%%=%.2f)\n",
               g_pass, g_fail, nonBgDefault, nonBgBankB, nonBg150, nonBg200);
+#endif
   return g_fail == 0 ? 0 : 1;
 }

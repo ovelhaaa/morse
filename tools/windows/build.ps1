@@ -40,6 +40,8 @@ Invoke-Checked (Binary validator) @($bundle)
 $log = "$logs/layer-e.log"
 Invoke-Checked (Binary morse_vst3_layer_e_test) @($bin)
 if ($gui) {
+    Stage hwnd @('morse_vstgui_host_window_test')
+    Invoke-Checked (Binary morse_vstgui_host_window_test) @($bin)
     $suites = 'morse_m271_articulation_tests','morse_m271_e2e_audio_tests','morse_m27_gui_concurrency_tests','morse_m271_benchmarks'
     Stage suites $suites
     foreach ($t in $suites) {
