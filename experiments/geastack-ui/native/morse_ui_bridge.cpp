@@ -23,7 +23,19 @@
 // Isolate generated top-level entrypoints from DSP translation units
 #define __gea_top_level morse_ui_gea_top_level
 #define drainMicrotasks morse_ui_gea_drainMicrotasks
+#if defined(_WIN32)
+// LLVM COFF emits duplicate definitions for these weak GeaStack 1.0.101
+// entrypoints when DSP and UI share one module. Keep both implementations.
+#define gea_cpp_clear_microtasks morse_ui_gea_cpp_clear_microtasks
+#define gea_cycle_collection_defer_begin morse_ui_gea_cycle_collection_defer_begin
+#define gea_cycle_collection_defer_end morse_ui_gea_cycle_collection_defer_end
+#endif
 #include "generated/morse_ui_entry.cpp"
+#if defined(_WIN32)
+#undef gea_cycle_collection_defer_end
+#undef gea_cycle_collection_defer_begin
+#undef gea_cpp_clear_microtasks
+#endif
 #undef drainMicrotasks
 #undef __gea_top_level
 
