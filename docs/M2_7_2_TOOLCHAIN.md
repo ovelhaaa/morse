@@ -23,3 +23,7 @@ Cada variante exige diretório de build novo. O script importa o ambiente x64 no
 O GeaStack 1.0.101 usa atributos Clang, __builtin_expect, __builtin_clz e, quando disponível, unsigned __int128. O header gerado condiciona sys/mman.h e pthread ao Linux, usa _aligned_malloc no Windows e separa a captura da pilha de execinfo. Mantemos GEA_RUNTIME_COMPACT_ALLOCATION=1, CRT dinâmico, ponto flutuante preciso e contração desativada no código MORSE. O SDK tem opções próprias no subdiretório. Consulte ci-logs/windows-toolchain.txt, configure.log e compile_commands.json para caminhos, versões e comandos efetivos.
 
 No runner windows-2025-vs2026, VS 18.13.0, MSVC 14.52.37025 e Windows SDK 10.0.26100.0 foram detectados. O LLVM 20.1.8 do PATH falhou no smoke com STL1000. O script busca Clang 22+ x64 no VS e no PATH. Na ausência de candidato, o Actions extrai o LLVM oficial 22.1.8 após verificar o digest do release. Não ignora o controle de versão da STL.
+
+Na revisão 0bab0eb, o CI selecionou clang-cl 22.1.3 do Visual Studio, target x86_64-pc-windows-msvc, ponteiro de 8 bytes, Ninja 1.13.2 e CMake 4.5.0. O restante da execução usou Node 22.24.0, Python 3.12.10 e Git 2.56.1.windows.2. Não foi necessário baixar o LLVM alternativo.
+
+Os avisos de compilação incluem mudanças de empacotamento nos headers do SDK (-Wpragma-pack) e a substituição explícita da política de contração de /fp:precise por -ffp-contract=off. A validação de ABI pelo host e a paridade numérica estão em [Resultados](M2_7_2_RESULTS.md).
