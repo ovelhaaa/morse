@@ -33,10 +33,10 @@ MORSE v0.2.7.2 ships two mutually exclusive builds per platform from GitHub Acti
 
 ## 3. Native Editor Shortcuts (v0.2.7.2)
 
-- **Click step pad**: Toggle step Mute / Active (preserves previous Accent/Staccato/Ratchet when re-enabled).
+- **Click step pad** to cycle off, normal, accent, off.
 - **Click bridge between two steps**: Toggle **Tie** (automatically activates both steps, clears Staccato on the left step, and preserves Staccato on the final step of the phrase; works across `16 -> 17` and circular wrap `last -> 1`).
 - **Alt + Click step**: Toggle **Staccato** (`25%` gate override; automatically clears outgoing Tie).
-- **Shift + Click step**: Toggle **Accent** (`100%` vs `85%` level).
+- **Shift + Click step** toggles Tie to the next step.
 - **Right-Click (or Ctrl + Click) step**: Cycle **Ratchet** (`1x -> 2x -> 3x -> 4x`).
 - **Shift + Drag knob**: `4×` fine-precision control with live value readout.
 - **Double-Click knob or step**: Reset to default value.
@@ -45,7 +45,7 @@ MORSE v0.2.7.2 ships two mutually exclusive builds per platform from GitHub Acti
 
 1. **Load & Initial Paint**: Insert `MORSE` on a stereo audio track playing a sustained pad/chord (`01_Dry.wav` from `MORSE-v0.2.7.2-Audio-Demos.zip` works great). Confirm crisp 900×420 rendering.
 2. **Tie vs Staccato Audition**: Clear a few steps, tie steps 1–4 by clicking the bridges between them (continuous legato sustain with zero clicks/gaps), then Alt+Click steps 9–12 for Staccato (crisp percussive pulses).
-3. **Ratchet & Accent**: Right-click step 5 to cycle `x2/x3/x4` and Shift+Click step 1 for Accent; verify immediate audible subdivision and level boost.
+3. **Ratchet & Accent**: Right-click step 5 to cycle `x2/x3/x4` and click a normal step for Accent; verify immediate audible subdivision and level boost.
 4. **Transport Sync & Telemetry**: Play REAPER at `137 BPM` with `SYNC ON`; confirm playhead locks to grid and displays `137.0 BPM`, then toggle `SYNC OFF` to verify internal BPM (`122.0`).
 5. **Bank A/B vs Chain Independence**: Set `CHAIN AABB`, switch to `BANK B`, and confirm `CHAIN AABB` stays intact while Bank B steps appear and play.
 6. **Save/Recall & Zero-Dirty Hygiene**: Save `.rpp`, close and reopen REAPER; verify exact audio/visual recall and that reopening without touching controls does not mark the project dirty.

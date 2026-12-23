@@ -31,14 +31,22 @@ Cada release gera **duas variantes mutuamente exclusivas**:
 
 ---
 
+### Guitarra e primeiro teste
+
+Conecte a guitarra à entrada de instrumento da interface. No REAPER, escolha o driver ASIO da interface, crie uma pista e selecione a entrada mono correspondente. Arme a pista, ligue a monitoração e comece com volume baixo. Desative a monitoração direta para ouvir somente o sinal processado.
+
+Em **FX**, procure **VST3: MORSE**. Selecione **Host Sync**, 120 BPM no projeto e divisão 1/16 no efeito. Pressione Play e sustente uma nota. Alterne o bypass do efeito para comparar. Teste os bancos A e B e salve com Ctrl+S.
+
+Para remover, feche a DAW e exclua apenas a pasta MORSE.vst3. Para substituir, copie a nova pasta inteira e repita o Re-scan. Guarde uma cópia do projeto antes de trocar de versão experimental.
+
 ## 3. Controles Rápidos do Editor Nativo
 
 | Gesto no Editor | Ação Musical |
 |---|---|
-| **Clique simples no passo** | Ativa ou silencia (Mute) o passo — ao reativar, recupera Accent/Staccato/Ratchet anteriores |
+| **Clique simples no passo** | Alterna entre desligado, ligado (85%), Accent (100%) e desligado |
 | **Clique na ponte entre dois passos** | Liga/desliga **Tie (Ligadura)** — une passos continuamente sem corte de envelope (funciona inclusive entre passo `16 -> 17` e no loop `último -> 1`) |
 | **Alt + Clique no passo** | Liga/desliga **Staccato** (corte curto de `25%` de Gate; limpa automaticamente Tie de saída) |
-| **Shift + Clique no passo** | Liga/desliga **Accent** (`100%` vs `85%`) |
+| **Shift + Clique no passo** | Alterna a ligação Tie com o próximo passo |
 | **Botão Direito (ou Ctrl + Clique) no passo** | Alterna **Ratchet** (`1x -> 2x -> 3x -> 4x`) |
 | **Shift + Arrastar knob** | Ajuste fino (`4×` mais preciso) com leitura ao vivo do valor |
 | **Duplo clique no knob ou passo** | Restaura valor padrão |
@@ -48,7 +56,7 @@ Cada release gera **duas variantes mutuamente exclusivas**:
 ## 4. Roteiro de Teste Musical em 5 Minutos no REAPER
 
 1. **Minuto 1 — Som e Carregamento**:
-   Crie uma pista estéreo, arraste `01_Dry.wav` (ou insira um sintetizador/pad sustentado em loop) e adicione **VST3: MORSE** no FX da pista. Pressione **Play** — você deve ouvir imediatamente o padrão padrão `03. MORSE CODE` pulsando no tempo do projeto.
+   Crie uma pista estéreo, arraste `01_Dry.wav` (ou insira um sintetizador/pad sustentado em loop) e adicione **VST3: MORSE** no FX da pista. Pressione **Play** — você deve ouvir imediatamente o padrão `03. MORSE CODE` pulsando no tempo do projeto.
 2. **Minuto 2 — Tie vs Staccato**:
    Clique nas pontes entre os passos `1–2–3–4` para criar uma frase ligada (**Tie**) e escute a nota sustentada contínua sem cortes ou estalos. Em seguida, faça **Alt + Clique** nos passos `9–12` (**Staccato**) e compare o contraste percussivo seco.
 3. **Minuto 3 — Ratchet, Accent e Bancos A/B**:

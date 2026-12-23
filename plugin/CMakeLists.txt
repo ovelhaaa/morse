@@ -352,6 +352,16 @@ if(MORSE_BUILD_VST3)
   endif()
 
   smtg_add_vst3plugin(MORSE ${MORSE_VST3_SOURCES})
+  if(WIN32 AND NOT CMAKE_CONFIGURATION_TYPES)
+    # SDK 3.8.1 iterates configuration types in the caller's directory.
+    # Single-config Ninja has none here, even if the SDK subdirectory sets them.
+    get_target_property(package MORSE SMTG_PLUGIN_PACKAGE_PATH)
+    get_target_property(arch MORSE SMTG_WIN_ARCHITECTURE_NAME)
+    if(NOT arch STREQUAL "x86_64-win")
+      message(FATAL_ERROR "Unexpected VST3 architecture: ${arch}")
+    endif()
+    set_target_properties(MORSE PROPERTIES LIBRARY_OUTPUT_DIRECTORY "${package}/Contents/${arch}")
+  endif()
   target_compile_definitions(MORSE PRIVATE MORSE_HAS_VST3_SDK=1)
   if(MORSE_GUI_BACKEND_UPPER STREQUAL "VSTGUI")
     target_compile_definitions(MORSE PRIVATE

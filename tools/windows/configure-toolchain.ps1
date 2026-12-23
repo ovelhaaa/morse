@@ -33,9 +33,32 @@ try {
         "$key=$value" | Tee-Object -Append -FilePath $log
     }
     if ($env:VSCMD_ARG_TGT_ARCH -ne 'x64') { throw 'Expected x64 developer environment' }
-    if (!(Get-Command clang-cl.exe -ErrorAction SilentlyContinue)) {
-        $env:PATH = "$root\VC\Tools\Llvm\x64\bin;$env:PATH"
+    # VS 18.13's STL rejects Clang <22. The standalone LLVM on PATH may
+    # predate the compiler shipped with the selected Visual Studio instance.
+    $llvm = $null
+    $candidates = @("$root\VC\Tools\Llvm\x64\bin\clang-cl.exe")
+    $candidates += @(Get-Command clang-cl.exe -All -ErrorAction SilentlyContinue | ForEach-Object Source)
+    foreach ($candidate in ($candidates | Select-Object -Unique)) {
+        if (!(Test-Path $candidate)) { continue }
+        $info = (& $candidate --version) -join ' '
+        "$candidate $info" | Tee-Object -Append -FilePath $log
+        if (!$LASTEXITCODE -and $info -match 'Target: x86_64-.*windows-msvc' -and
+            $info -match 'clang version (\d+)' -and [int]$Matches[1] -ge 22) {
+            $llvm = Split-Path -Parent $candidate
+            break
+        }
     }
+    if (!$llvm -and $env:GITHUB_ACTIONS) {
+        $archive = "$build/LLVM-22.1.8-win64.exe"
+        Invoke-WebRequest 'https://github.com/llvm/llvm-project/releases/download/llvmorg-22.1.8/LLVM-22.1.8-win64.exe' -OutFile $archive
+        if ((Get-FileHash $archive).Hash -ne '16e5709785fef73c854646241c4a92c5cd574318d1b33c63330dd7721903e55c') {
+            throw 'LLVM 22.1.8 SHA-256 mismatch'
+        }
+        Invoke-Checked 7z @('x', $archive, "-o$build/llvm", '-y')
+        $llvm = "$build/llvm/bin"
+    }
+    if (!$llvm -or !(Test-Path "$llvm/clang-cl.exe")) { throw 'Install LLVM x64 22 or later for the VS 2026 STL' }
+    $env:PATH = "$llvm;$env:PATH"
     foreach ($name in 'clang-cl','clang','clang++','lld-link','cl','link','dumpbin','rc','mt','cmake','ninja','node','npm.cmd','python','git') {
         $tool = Get-Command $name -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
         if (!$tool) {
