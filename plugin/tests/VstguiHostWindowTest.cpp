@@ -52,6 +52,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <limits>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -788,10 +789,23 @@ int main(int argc, char** argv) {
     check(shortNote[3600] < .001 && faster[3600] > .8, "R06 division");
     click(828, 27);
     auto bypass = renderTake(comp, *handler, true);
-    bool unchanged = true;
-    for (int i = 2400; i < 12000; ++i)
-      unchanged &= bypass[i] == float(std::sin(i * .05));
-    check(unchanged, "R07 sine bypass");
+    // MorseProcessor.ts uses an 8 ms one-pole crossfade, snapped to dry
+    // when the remaining wet weight is below 1e-7 before the next sample.
+    // The preceding DC take measures the wet envelope at this division.
+    // Account for float rounding of that envelope and of the sine output
+    // only during the ramp. Require bit-exact dry after the snap.
+    constexpr double tau = 48000 * .008;
+    int firstMismatch = -1;
+    for (int i = 0; i < 12000; ++i) {
+      const float input = float(std::sin(i * .05));
+      const double wet = std::exp(-(i + 1) / tau);
+      const double expected = input * (1.0 - wet + wet * faster[i]);
+      const bool valid = std::exp(-i / tau) < 1e-7 ? bypass[i] == input :
+          std::abs(double(bypass[i]) - expected) <= std::numeric_limits<float>::epsilon();
+      if (!valid) { firstMismatch = i; break; }
+    }
+    if (firstMismatch >= 0) std::printf("R07 first mismatch at frame %d\n", firstMismatch);
+    check(firstMismatch == -1, "R07 sine bypass");
     click(828, 27);
     renderTake(comp, *handler);
     auto reference = renderTake(comp, *handler, true);

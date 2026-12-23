@@ -7,3 +7,5 @@ O teste C10 agora mantém a thread de processamento em atividade pelo menos dura
 O build usa [Ninja com clang-cl](M2_7_2_TOOLCHAIN.md). A primeira tentativa em CI detectou VS 18.13 mas o cmd interpretou mal as aspas do caminho. O script passou a executar VsDevCmd no diretório de instalação descoberto. No SDK 3.8.1, smtg_target_make_plugin_package configura saídas Windows por CMAKE_CONFIGURATION_TYPES. Essa variável pode ficar vazia no escopo do plugin com Ninja. Nesse caso usamos as propriedades do pacote e da arquitetura do SDK para definir LIBRARY_OUTPUT_DIRECTORY.
 
 O contrato musical permanece em TypeScript. Os testes diferenciais usam dois bancos, comprimentos 2, 7, 16, 31 e 32, com edições circulares. A unificação das regras de articulação fica para trabalho futuro.
+
+Após a configuração, lld-link rejeitou três definições weak repetidas no formato COFF (job 158197500995). O adaptador morse_ui_bridge.cpp agora dá nomes próprios à cópia da UI de gea_cpp_clear_microtasks e gea_cycle_collection_defer_begin/end no Windows. As implementações geradas continuam intactas. O job 158200113593 compilou e recarregou o bundle gráfico após a alteração.
