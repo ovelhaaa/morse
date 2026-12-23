@@ -19,11 +19,14 @@ import { createEmptySteps } from '../state/pattern';
 import { MorseMiniState, VST3_PARAM_STEPS } from '../../experiments/geastack-ui/src/core/MorseMiniState';
 import { MorseMiniController } from '../../experiments/geastack-ui/src/interaction/MorseMiniController';
 import {
-  GRID_STEP_GAP,
   GRID_STEP_H,
   GRID_STEP_W,
   GRID_Y,
+  STEP_POPOVER_W,
+  getStepPopoverX,
+  getStepPopoverY,
   getStepX,
+  getTieGapWidth,
 } from '../../experiments/geastack-ui/src/layout/MorseLayout';
 
 /**
@@ -110,8 +113,8 @@ function makeNativeUi(steps: readonly Step[], length: number): {
 }
 
 function clickStepTie(ctrl: MorseMiniController, ui: MorseMiniState, visIdx: number): void {
-  const x = getStepX(visIdx) + GRID_STEP_W + GRID_STEP_GAP * 0.5;
-  const y = GRID_Y + 42;
+  const x = getStepX(visIdx) + GRID_STEP_W + getTieGapWidth(visIdx) * 0.5;
+  const y = GRID_Y + 60;
   ctrl.onPointerDown(ui, x, y, 0);
   ctrl.onPointerUp(ui);
 }
@@ -125,8 +128,19 @@ function clickStepStaccato(ctrl: MorseMiniController, ui: MorseMiniState, visIdx
 
 function clickStepPad(ctrl: MorseMiniController, ui: MorseMiniState, visIdx: number, mods = 0): void {
   const x = getStepX(visIdx) + GRID_STEP_W * 0.5;
-  const y = GRID_Y + 40;
+  const y = GRID_Y + 56;
   ctrl.onPointerDown(ui, x, y, mods);
+  ctrl.onPointerUp(ui);
+}
+
+function setRatchetViaPopover(ctrl: MorseMiniController, ui: MorseMiniState, visIdx: number, ratchet: number): void {
+  clickStepPad(ctrl, ui, visIdx, 8); // Right-click opens Step Editor popover
+  const px = getStepPopoverX(visIdx);
+  const py = getStepPopoverY();
+  const rIdx = Math.max(0, Math.min(3, ratchet - 1));
+  ctrl.onPointerDown(ui, px + 74 + rIdx * 42 + 21, py + 152 + 12, 0);
+  ctrl.onPointerUp(ui);
+  ctrl.onPointerDown(ui, px + STEP_POPOVER_W - 16, py + 16, 0); // Close popover
   ctrl.onPointerUp(ui);
 }
 
@@ -431,7 +445,7 @@ describe('M2.7.1 Canonical Musical Articulation Matrix (M01-M25)', () => {
     steps = setStepTie(steps, 1, true, 16);
 
     const { ui, ctrl } = makeNativeUi(steps, 16);
-    clickStepPad(ctrl, ui, 1, 8); // Right/Ctrl-click cycles Ratchet 1 -> 2!
+    setRatchetViaPopover(ctrl, ui, 1, 2); // M3.0 Right-click popover -> Ratchet 2x
     expect(ui.events.count).toBe(2); // step 1 + step 0!
 
     steps = setStepRatchet(steps, 1, 2, 16);
@@ -570,7 +584,7 @@ describe('M2.7.1 Canonical Musical Articulation Matrix (M01-M25)', () => {
 
     for (let iter = 0; iter < 80; iter++) {
       const idx = nextRand() % len;
-      const op = nextRand() % 4;
+      const op = nextRand() % 5;
 
       if (op === 0) {
         // Toggle Tie
@@ -583,23 +597,22 @@ describe('M2.7.1 Canonical Musical Articulation Matrix (M01-M25)', () => {
         webSteps = setStepStaccato(webSteps, idx, nextStac, len);
         clickStepStaccato(ctrl, ui, idx);
       } else if (op === 2) {
-        // Pad cycle: OFF -> ON -> ACCENT -> OFF
-        const curMode = !webSteps[idx].enabled ? 0 : webSteps[idx].level >= 0.94 ? 2 : 1;
-        const nextMode = (curMode + 1) % 3;
-        if (nextMode === 0) {
-          webSteps = setStepEnabled(webSteps, idx, false, len);
-        } else {
-          webSteps = setStepAccent(webSteps, idx, nextMode === 2, len);
-        }
+        // Click pad: toggles OFF <-> ON
+        webSteps = setStepEnabled(webSteps, idx, !webSteps[idx].enabled, len);
         clickStepPad(ctrl, ui, idx, 0);
+      } else if (op === 3) {
+        // Shift+Click: toggles Accent (0.85 <-> 1.00)
+        const nextAcc = !(webSteps[idx].enabled && webSteps[idx].level >= 0.94);
+        webSteps = setStepAccent(webSteps, idx, nextAcc, len);
+        clickStepPad(ctrl, ui, idx, 1);
       } else {
-        // Cycle Ratchet 1..4
+        // Step Editor Popover: set Ratchet 1..4
         const nextRat = (webSteps[idx].ratchet % 4) + 1;
         if (nextRat > 1 && !webSteps[idx].enabled) {
           webSteps = setStepEnabled(webSteps, idx, true, len);
         }
         webSteps = setStepRatchet(webSteps, idx, nextRat, len);
-        clickStepPad(ctrl, ui, idx, 8);
+        setRatchetViaPopover(ctrl, ui, idx, nextRat);
       }
 
       expect(validatePattern(webSteps, len).valid).toBe(true);

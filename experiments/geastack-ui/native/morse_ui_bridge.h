@@ -5,11 +5,12 @@
 
 namespace morse_exp_ui {
 
-static constexpr int32_t kBaseWidth = 900;
-static constexpr int32_t kBaseHeight = 420;
-static constexpr int32_t kMaxCommands = 1024;
-static constexpr int32_t kMaxTextArena = 8192;
-static constexpr int32_t kMaxUiEvents = 128;
+static constexpr int32_t kBaseWidth = 1080;
+static constexpr int32_t kBaseHeight = 620;
+static constexpr int32_t kMaxCommands = 2048;
+static constexpr int32_t kMaxTextArena = 16384;
+static constexpr int32_t kMaxPolyPoints = 4096;
+static constexpr int32_t kMaxUiEvents = 256;
 
 // RenderCommand opcodes (match RenderCommandBuffer.ts)
 enum RenderOpcode : int32_t {
@@ -24,6 +25,8 @@ enum RenderOpcode : int32_t {
   kCmdDrawLine = 9,
   kCmdDrawText = 10,
   kCmdDrawProgressBar = 11,
+  kCmdStrokePolyline = 12,
+  kCmdFillPolygon = 13,
 };
 
 // Consumable UI Event types (match UiEvents.ts)
@@ -55,8 +58,12 @@ struct RenderCommand {
 struct CommandSnapshot {
   int32_t count = 0;
   int32_t textArenaUsed = 0;
+  int32_t polyUsed = 0;
+  int32_t overflowCount = 0;
   RenderCommand commands[kMaxCommands]{};
   char textArena[kMaxTextArena]{};
+  double polyX[kMaxPolyPoints]{};
+  double polyY[kMaxPolyPoints]{};
 };
 
 struct UiEvent {
@@ -95,6 +102,9 @@ public:
   MorseMiniUiInstance& operator=(const MorseMiniUiInstance&) = delete;
 
   bool isValid() const noexcept { return slot_ >= 0; }
+
+  // Deterministic UI wall-clock time in milliseconds (used by Tap Tempo)
+  void setTimeMs(double timeMs);
 
   // User pointer / wheel gestures -> mutate local state & enqueue consumable UiEvents
   void pointerDown(double x, double y, int32_t modifiers = 0);
@@ -144,6 +154,12 @@ public:
   int32_t getLength() const;
   int32_t getBypass() const;
   int32_t getPreset() const;
+  int32_t getPresetModified() const;
+  int32_t getOverlay() const;
+  int32_t getUndoDepth() const;
+  int32_t getRedoDepth() const;
+  int32_t getEnvComputeCount() const;
+  double getEnvCurveL(int32_t idx) const;
   int32_t getStepMode(int32_t stepIdx) const;
   int32_t getStepTie(int32_t stepIdx) const;
   int32_t getStepStaccato(int32_t stepIdx) const;
@@ -151,6 +167,12 @@ public:
   int32_t getStepRatchet(int32_t stepIdx) const;
   double getStepLevel(int32_t stepIdx) const;
   double getStepGateOverride(int32_t stepIdx) const;
+
+  // Canonical M3 layout coordinate helpers (zero magic numbers in C++ tests)
+  double layoutKnobCx(int32_t knobIdx) const;
+  double layoutKnobCy(int32_t knobIdx) const;
+  double layoutStepX(int32_t visIdx) const;
+  double layoutTieGapW(int32_t visIdx) const;
 
 private:
   int32_t slot_ = -1;

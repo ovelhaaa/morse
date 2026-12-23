@@ -23,10 +23,10 @@ using namespace Steinberg::Vst;
 using namespace VSTGUI;
 
 namespace {
-static constexpr int32_t kMinEditorW = 675;
-static constexpr int32_t kMinEditorH = 315;
-static constexpr int32_t kMaxEditorW = 1800;
-static constexpr int32_t kMaxEditorH = 840;
+static constexpr int32_t kMinEditorW = 864;
+static constexpr int32_t kMinEditorH = 496;
+static constexpr int32_t kMaxEditorW = 2160;
+static constexpr int32_t kMaxEditorH = 1240;
 static constexpr double kAspectRatio =
     static_cast<double>(morse_exp_ui::kBaseWidth) / static_cast<double>(morse_exp_ui::kBaseHeight);
 static constexpr uint32_t kRefreshIntervalMs = 33; // ~30 FPS open-only timer
@@ -210,7 +210,7 @@ tresult PLUGIN_API MorseVstguiEditor::onSize(ViewRect* newSize) {
 
 tresult PLUGIN_API MorseVstguiEditor::setContentScaleFactor(
     Steinberg::IPlugViewContentScaleSupport::ScaleFactor factor) {
-  const double safe = std::clamp(static_cast<double>(factor), 1.0, 2.0);
+  const double safe = std::clamp(static_cast<double>(factor), 0.8, 2.0);
   contentScale_ = safe;
   const int32 newW = std::clamp<int32>(
       static_cast<int32>(std::lround(static_cast<double>(morse_exp_ui::kBaseWidth) * contentScale_)),

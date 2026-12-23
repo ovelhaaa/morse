@@ -1,11 +1,18 @@
 /**
- * MORSE Studio Native UI Renderer (M2.7)
+ * MORSE M3.0 — Industrial Musical Instrument Native UI Renderer (GeaStack-strict)
  *
- * Emits a clean, zero-allocation sequence of vector primitives into
- * RenderCommandBuffer. Shared identically across VSTGUI CDrawContext,
- * Web Canvas 2D, and C++ offscreen test rasterizer.
+ * Renders the complete 1080x620 MORSE hardware faceplate via GeaPanel vector
+ * primitives into `RenderCommandBuffer` (shared identically across VSTGUI,
+ * Web Canvas 2D, and C++ offscreen rasterizer).
  *
- * Zero PoC/debug placeholder text ("M2.6", "POC", "GEASTACK").
+ * Design discipline:
+ *  - Warm anodized aluminum chassis (#E8E5DC / #F2F0E9) + deep graphite bays
+ *    (#25282A / #1A1D1F) + tactile orange (#F36A21) & amber (#F2AD42).
+ *  - Zero technology tags ("GeaStack", "VSTGUI", "SDK", "PoC") on faceplate.
+ *  - Dominant Step Sequencer with 4-step beat grouping, proportional level
+ *    bars, continuous Tie bridges, Staccato notches, Ratchet subdivisions,
+ *    and live playhead.
+ *  - Real cached canonical DSP Rhythm Envelope curve (zero recompute on playhead).
  */
 
 import {
@@ -15,346 +22,790 @@ import {
   TEXT_ALIGN_RIGHT,
 } from '../geapanel/RenderCommandBuffer';
 import {
+  drawEnvelopePlot,
+  drawHardwareButton,
+  drawHardwareKnob,
+  drawMutedButton,
+  drawNumericDisplay,
   drawPanelCard,
-  drawRotaryKnob,
-  drawTactileButton,
+  drawSegmentedItem,
+  drawSegmentedMeter,
+  drawSegmentedTrack,
 } from '../geapanel/Widgets';
 import {
+  KNOB_PRIMARY_RADIUS,
+  KNOB_SECONDARY_RADIUS,
+  RADIUS_CARD,
+  RADIUS_CONTROL,
+  RADIUS_PAD,
+  RADIUS_POPOVER,
+  TOKEN_AMBER,
+  TOKEN_BORDER_LIGHT,
+  TOKEN_BORDER_STRONG,
+  TOKEN_CHASSIS_BG,
+  TOKEN_DARK_BORDER,
+  TOKEN_DARK_PANEL,
+  TOKEN_GRAPHITE_HOVER,
+  TOKEN_GRAPHITE_PANEL,
+  TOKEN_GREEN,
+  TOKEN_ORANGE,
+  TOKEN_ORANGE_DARK_BG,
+  TOKEN_ORANGE_LIT,
+  TOKEN_ORANGE_PRESSED,
+  TOKEN_PAD_INACTIVE,
+  TOKEN_PAD_INACTIVE_BORDER,
+  TOKEN_POPOVER_SHADOW,
+  TOKEN_RED,
+  TOKEN_RED_DARK_BG,
+  TOKEN_SCRIM,
+  TOKEN_SURFACE_HOVER,
+  TOKEN_SURFACE_LIGHT,
+  TOKEN_SURFACE_SECONDARY,
+  TOKEN_TEXT_DARK,
+  TOKEN_TEXT_DARK_MUTED,
+  TOKEN_TEXT_DARK_SUBTLE,
+  TOKEN_TEXT_LIGHT,
+  TOKEN_TEXT_SECONDARY,
+} from '../geapanel/ThemeTokens';
+import {
+  ENVELOPE_CURVE_POINTS,
+  computeCanonicalStepDurationSec,
+} from '../core/MorseEnvelopePreview';
+import {
+  NUM_PATTERN_TOOLS,
+  getPatternToolLabel,
+} from '../core/MorsePatternTools';
+import {
+  ACCENT_LEVEL_THRESHOLD,
   MorseMiniState,
+  NUM_CHAIN_MODES,
+  NUM_FACTORY_PRESETS,
+  NUM_SHAPES,
+  NUM_STEREO_MODES,
+  OVERLAY_ABOUT,
+  OVERLAY_NONE,
+  OVERLAY_PATTERN_TOOLS,
+  OVERLAY_PRESETS,
+  OVERLAY_STEP_EDITOR,
+  PARAM_ATTACK,
   PARAM_DEPTH,
   PARAM_GATE,
   PARAM_MIX,
+  PARAM_OUTPUT,
+  PARAM_RELEASE,
   PARAM_SWING,
+  STEP_DRAG_LEVEL,
+  STEP_DRAG_PAINT,
   VISIBLE_STEPS,
+  formatOneDecimal,
   getChainModeLabel,
   getDivisionLabel,
   getFactoryPresetName,
   getShapeLabel,
+  getShapeShortLabel,
   getStereoModeLabel,
+  getStereoShortLabel,
 } from '../core/MorseMiniState';
 import {
+  ABOUT_BTN_H, ABOUT_BTN_W, ABOUT_BTN_X, ABOUT_BTN_Y,
+  ABOUT_MODAL_H, ABOUT_MODAL_W, ABOUT_MODAL_X, ABOUT_MODAL_Y,
+  AMP_PANEL_H, AMP_PANEL_W, AMP_PANEL_X, AMP_PANEL_Y,
   BANK_A_H, BANK_A_W, BANK_A_X, BANK_A_Y,
   BANK_B_H, BANK_B_W, BANK_B_X, BANK_B_Y,
+  BANK_TRACK_H, BANK_TRACK_W, BANK_TRACK_X, BANK_TRACK_Y,
   BPM_BOX_H, BPM_BOX_W, BPM_BOX_X, BPM_BOX_Y,
   BYPASS_BTN_H, BYPASS_BTN_W, BYPASS_BTN_X, BYPASS_BTN_Y,
-  CHAIN_BTN_H, CHAIN_BTN_W, CHAIN_BTN_X, CHAIN_BTN_Y,
+  CHAIN_SEG_H, CHAIN_SEG_ITEM_W, CHAIN_SEG_W, CHAIN_SEG_X, CHAIN_SEG_Y,
   CH_L_H, CH_L_W, CH_L_X, CH_L_Y,
   CH_R_H, CH_R_W, CH_R_X, CH_R_Y,
+  CH_SEG_H, CH_SEG_W, CH_SEG_X, CH_SEG_Y,
+  CLOCK_PANEL_H, CLOCK_PANEL_W, CLOCK_PANEL_X, CLOCK_PANEL_Y,
   DIV_BOX_H, DIV_BOX_W, DIV_BOX_X, DIV_BOX_Y,
+  DIV_NEXT_H, DIV_NEXT_W, DIV_NEXT_X, DIV_NEXT_Y,
+  DIV_PREV_H, DIV_PREV_W, DIV_PREV_X, DIV_PREV_Y,
   EDITOR_BASE_HEIGHT, EDITOR_BASE_WIDTH,
-  GRID_STEP_GAP, GRID_STEP_H, GRID_STEP_W, GRID_Y,
-  HIT_KNOB_BASE, HIT_TIE_BASE,
-  KNOB_PANEL_H, KNOB_PANEL_W, KNOB_PANEL_X, KNOB_PANEL_Y,
-  KNOB_RADIUS, KNOB_Y,
+  ENV_CTRL_PANEL_H, ENV_CTRL_PANEL_W, ENV_CTRL_PANEL_X, ENV_CTRL_PANEL_Y,
+  ENV_PLOT_H, ENV_PLOT_W, ENV_PLOT_X, ENV_PLOT_Y,
+  FOOTER_H, FOOTER_W, FOOTER_X, FOOTER_Y,
+  GRID_STEP_H, GRID_STEP_W, GRID_Y,
+  GROOVE_PANEL_H, GROOVE_PANEL_W, GROOVE_PANEL_X, GROOVE_PANEL_Y,
+  HIT_ABOUT, HIT_BANK_A, HIT_BANK_B, HIT_BPM, HIT_BYPASS,
+  HIT_CHAIN_BASE, HIT_CH_L, HIT_CH_R, HIT_DIVISION, HIT_DIV_NEXT, HIT_DIV_PREV,
+  HIT_KNOB_BASE, HIT_LEN_DEC, HIT_LEN_INC, HIT_OFFSET_DEC, HIT_OFFSET_INC,
+  HIT_PAGE_1, HIT_PAGE_2, HIT_PRESET_ITEM_BASE, HIT_PRESET_MENU,
+  HIT_PRESET_NEXT, HIT_PRESET_PREV, HIT_PRESET_REVERT, HIT_QUANTIZE, HIT_REDO,
+  HIT_SHAPE_BASE, HIT_STAC_BASE, HIT_STEP_BASE, HIT_STEREO_BASE, HIT_SYNC,
+  HIT_TAP, HIT_TIE_BASE, HIT_TOOLS_BTN, HIT_TOOL_ITEM_BASE, HIT_UNDO,
   LAYOUT_HEADER_H,
   LEN_DEC_H, LEN_DEC_W, LEN_DEC_X, LEN_DEC_Y,
   LEN_INC_H, LEN_INC_W, LEN_INC_X, LEN_INC_Y,
   LEN_VAL_H, LEN_VAL_W, LEN_VAL_X, LEN_VAL_Y,
-  METER_H, METER_W, METER_X, METER_Y,
+  METER_X, METER_Y,
+  NUM_KNOBS,
+  OFFSET_DEC_H, OFFSET_DEC_W, OFFSET_DEC_X, OFFSET_DEC_Y,
+  OFFSET_INC_H, OFFSET_INC_W, OFFSET_INC_X, OFFSET_INC_Y,
+  OFFSET_VAL_H, OFFSET_VAL_W, OFFSET_VAL_X, OFFSET_VAL_Y,
   PAGE_1_H, PAGE_1_W, PAGE_1_X, PAGE_1_Y,
   PAGE_2_H, PAGE_2_W, PAGE_2_X, PAGE_2_Y,
+  PAGE_SEG_H, PAGE_SEG_W, PAGE_SEG_X, PAGE_SEG_Y,
   PRESET_BOX_H, PRESET_BOX_W, PRESET_BOX_X, PRESET_BOX_Y,
+  PRESET_MENU_H, PRESET_MENU_ITEM_H, PRESET_MENU_ITEM_W, PRESET_MENU_ROWS,
+  PRESET_MENU_W, PRESET_MENU_X, PRESET_MENU_Y,
   PRESET_NEXT_H, PRESET_NEXT_W, PRESET_NEXT_X, PRESET_NEXT_Y,
   PRESET_PREV_H, PRESET_PREV_W, PRESET_PREV_X, PRESET_PREV_Y,
-  PROGRESS_BAR_H, PROGRESS_BAR_W, PROGRESS_BAR_X, PROGRESS_BAR_Y,
+  PRESET_REVERT_H, PRESET_REVERT_W, PRESET_REVERT_X, PRESET_REVERT_Y,
   QUANTIZE_BTN_H, QUANTIZE_BTN_W, QUANTIZE_BTN_X, QUANTIZE_BTN_Y,
+  REDO_BTN_H, REDO_BTN_W, REDO_BTN_X, REDO_BTN_Y,
   SEQ_PANEL_H, SEQ_PANEL_W, SEQ_PANEL_X, SEQ_PANEL_Y,
-  SHAPE_BTN_H, SHAPE_BTN_W, SHAPE_BTN_X, SHAPE_BTN_Y,
-  STEREO_BTN_H, STEREO_BTN_W, STEREO_BTN_X, STEREO_BTN_Y,
-  SYNC_PILL_H, SYNC_PILL_W, SYNC_PILL_X, SYNC_PILL_Y,
-  TIMING_PANEL_H, TIMING_PANEL_W, TIMING_PANEL_X, TIMING_PANEL_Y,
-  getKnobCx, getStepX,
+  SHAPE_SEG_H, SHAPE_SEG_ITEM_W, SHAPE_SEG_W, SHAPE_SEG_X, SHAPE_SEG_Y,
+  STEP_BAR_BOTTOM_OFFSET, STEP_BAR_TOP_OFFSET,
+  STEP_POPOVER_H, STEP_POPOVER_W,
+  STEP_STAC_STRIP_H, STEP_STAC_STRIP_Y_OFFSET,
+  STEREO_SEG_H, STEREO_SEG_ITEM_W, STEREO_SEG_W, STEREO_SEG_X, STEREO_SEG_Y,
+  SYNC_BTN_H, SYNC_BTN_W, SYNC_BTN_X, SYNC_BTN_Y,
+  TAP_BTN_H, TAP_BTN_W, TAP_BTN_X, TAP_BTN_Y,
+  TOOLS_BTN_H, TOOLS_BTN_W, TOOLS_BTN_X, TOOLS_BTN_Y,
+  TOOLS_MENU_H, TOOLS_MENU_W, TOOLS_MENU_X, TOOLS_MENU_Y,
+  UNDO_BTN_H, UNDO_BTN_W, UNDO_BTN_X, UNDO_BTN_Y,
+  getKnobCx, getKnobCy, getStepPopoverX, getStepPopoverY, getStepX, getTieGapWidth,
 } from '../layout/MorseLayout';
-import {
-  COLOR_AMBER, COLOR_AMBER_DIM, COLOR_BG, COLOR_CYAN, COLOR_CYAN_DIM,
-  COLOR_DIVIDER, COLOR_EMERALD, COLOR_HEADER_BG, COLOR_KNOB_BODY,
-  COLOR_KNOB_RIM, COLOR_KNOB_TRACK, COLOR_PANEL, COLOR_PANEL_ALT,
-  COLOR_PANEL_BORDER, COLOR_PILL_BG, COLOR_PLAYHEAD_GLOW, COLOR_ROSE,
-  COLOR_STEP_ACCENT_FILL, COLOR_STEP_INACTIVE, COLOR_STEP_INACTIVE_BORDER,
-  COLOR_STEP_OFF, COLOR_STEP_OFF_BORDER, COLOR_STEP_ON, COLOR_STEP_ON_FILL,
-  COLOR_TEXT_MUTED, COLOR_TEXT_PRIMARY, COLOR_TEXT_SECONDARY, COLOR_VIOLET,
-} from '../theme/MorseTheme';
-
-function formatBpmText(bpm: number): string {
-  const rounded = Math.round(bpm * 10);
-  const whole = Math.floor(rounded / 10);
-  const frac = rounded - whole * 10;
-  return `${whole}.${frac}`;
-}
+import { clampRange } from '../geapanel/Geometry';
 
 export class MorseMiniRenderer {
+  private buildContextualHint(state: MorseMiniState): string {
+    if (state.activeDragKnob === 100) {
+      const fine = state.dragFineActive !== 0 ? ' [FINE]' : '';
+      return `TEMPO ${formatOneDecimal(state.internalBpm)} BPM${fine}  |  DBL-CLICK: 120.0 BPM`;
+    }
+    if (state.activeDragKnob >= 0 && state.activeDragKnob < NUM_KNOBS) {
+      const k = state.activeDragKnob;
+      const fine = state.dragFineActive !== 0 ? ' [FINE]' : '';
+      return `${state.getKnobLabel(k)} ${state.getKnobDisplayText(k)}${fine}  |  SHIFT: FINE  |  DBL-CLICK: DEFAULT`;
+    }
+    if (state.stepDragMode === STEP_DRAG_PAINT) {
+      return state.stepDragPaintTarget !== 0
+        ? 'PAINTING ACTIVE STEPS  |  RELEASE TO COMMIT'
+        : 'ERASING STEPS  |  RELEASE TO COMMIT';
+    }
+    if (state.stepDragMode === STEP_DRAG_LEVEL && state.stepDragStartStep >= 0) {
+      const pct = Math.round(state.getStepLevel(state.stepDragStartStep) * 100);
+      return `STEP ${state.stepDragStartStep + 1} LEVEL ${pct}%  |  SHIFT: FINE`;
+    }
+
+    const h = state.hoverTarget;
+    if (h >= HIT_KNOB_BASE && h < HIT_KNOB_BASE + NUM_KNOBS) {
+      const k = h - HIT_KNOB_BASE;
+      return `${state.getKnobLabel(k)} ${state.getKnobDisplayText(k)}  |  DRAG: EDIT  |  SHIFT: FINE  |  DBL-CLICK: RESET`;
+    }
+    if (h >= HIT_STEP_BASE && h < HIT_STEP_BASE + VISIBLE_STEPS) {
+      const absIdx = state.getVisibleStepOffset() + (h - HIT_STEP_BASE);
+      const lvl = Math.round(state.getStepLevel(absIdx) * 100);
+      const rat = state.getStepRatchet(absIdx);
+      const en = state.getStepEnabled(absIdx) !== 0 ? `LVL ${lvl}%` : 'MUTED';
+      const ratTag = rat > 1 ? ` x${rat}` : '';
+      return `STEP ${absIdx + 1}: ${en}${ratTag} | DRAG: PAINT/LVL | R-CLICK: EDIT`;
+    }
+    if (h >= HIT_TIE_BASE && h < HIT_TIE_BASE + VISIBLE_STEPS) {
+      const absIdx = state.getVisibleStepOffset() + (h - HIT_TIE_BASE);
+      const next = (absIdx + 1) % state.activeLength;
+      return `TIE BRIDGE ${absIdx + 1} -> ${next + 1} | CLICK TO LINK / UNLINK`;
+    }
+    if (h >= HIT_STAC_BASE && h < HIT_STAC_BASE + VISIBLE_STEPS) {
+      const absIdx = state.getVisibleStepOffset() + (h - HIT_STAC_BASE);
+      return `STEP ${absIdx + 1} STACCATO | CLICK OR ALT+CLICK SHORT GATE`;
+    }
+    if (h === HIT_BPM) {
+      return state.hostSyncActive !== 0
+        ? `HOST LOCKED (${formatOneDecimal(state.effectiveBpm)} BPM) | DISABLE SYNC TO EDIT`
+        : `INTERNAL ${formatOneDecimal(state.internalBpm)} BPM | DRAG/WHEEL | DBL-CLK: 120`;
+    }
+    if (h === HIT_TAP) {
+      return state.syncEnabled !== 0
+        ? 'TAP TEMPO: DISABLE SYNC FOR INTERNAL CLOCK'
+        : 'CLICK REPEATEDLY TO TAP INTERNAL TEMPO';
+    }
+    if (h === HIT_PRESET_MENU) return 'CLICK TO BROWSE ALL 16 FACTORY PRESETS';
+    if (h === HIT_PRESET_REVERT) return 'REVERT EDITS BACK TO SELECTED FACTORY PRESET';
+    if (h === HIT_BANK_A || h === HIT_BANK_B) return 'SELECT EDITING BANK (PRESERVES CHAIN SEQUENCE)';
+    if (h === HIT_TOOLS_BTN) return 'PATTERN TOOLS: CLEAR, FILL, SHIFT, COPY, EUCLID';
+
+    const bankTag = state.selectedBank === 0 ? 'BANK A' : 'BANK B';
+    const syncTag = state.hostSyncActive !== 0 ? 'HOST SYNC' : 'INT CLOCK';
+    return `${bankTag}  |  ${state.activeLength} STEPS  |  ${getDivisionLabel(state.divisionIndex)} @ ${formatOneDecimal(state.bpm)} BPM  |  ${syncTag}`;
+  }
+
+  private drawMorseBrandEmblem(cmd: RenderCommandBuffer, x: number, y: number): void {
+    // Architectural hardware square housing original vector Morse code dots/dashes (-- . -)
+    cmd.fillRoundedRect(x, y, 32, 32, 5, TOKEN_GRAPHITE_PANEL);
+    cmd.strokeRoundedRect(x, y, 32, 32, 5, 1.0, TOKEN_DARK_BORDER);
+    // Row 1: M (-- two crisp dashes)
+    cmd.fillRoundedRect(x + 5, y + 7, 10, 4, 2, TOKEN_ORANGE);
+    cmd.fillRoundedRect(x + 17, y + 7, 10, 4, 2, TOKEN_ORANGE);
+    // Row 2: R (. - .)
+    cmd.fillCircle(x + 7, y + 16, 2.2, TOKEN_TEXT_LIGHT);
+    cmd.fillRoundedRect(x + 12, y + 14, 10, 4, 2, TOKEN_ORANGE_LIT);
+    cmd.fillCircle(x + 25, y + 16, 2.2, TOKEN_TEXT_LIGHT);
+    // Row 3: S (. . .)
+    cmd.fillCircle(x + 8, y + 24, 2.1, TOKEN_TEXT_SECONDARY);
+    cmd.fillCircle(x + 16, y + 24, 2.1, TOKEN_TEXT_SECONDARY);
+    cmd.fillCircle(x + 24, y + 24, 2.1, TOKEN_ORANGE);
+  }
+
+  private renderOverlays(state: MorseMiniState, cmd: RenderCommandBuffer): void {
+    if (state.openOverlay === OVERLAY_NONE) return;
+
+    // 1. Preset Browser Dropdown Menu (16 factory presets in 2x8 grid)
+    if (state.openOverlay === OVERLAY_PRESETS) {
+      cmd.fillRoundedRect(PRESET_MENU_X + 3, PRESET_MENU_Y + 4, PRESET_MENU_W, PRESET_MENU_H, RADIUS_POPOVER, TOKEN_POPOVER_SHADOW);
+      cmd.fillRoundedRect(PRESET_MENU_X, PRESET_MENU_Y, PRESET_MENU_W, PRESET_MENU_H, RADIUS_POPOVER, TOKEN_GRAPHITE_PANEL);
+      cmd.strokeRoundedRect(PRESET_MENU_X, PRESET_MENU_Y, PRESET_MENU_W, PRESET_MENU_H, RADIUS_POPOVER, 1.2, TOKEN_DARK_BORDER);
+
+      for (let i = 0; i < NUM_FACTORY_PRESETS; i++) {
+        const col = i < PRESET_MENU_ROWS ? 0 : 1;
+        const row = i % PRESET_MENU_ROWS;
+        const ix = PRESET_MENU_X + 8 + col * (PRESET_MENU_ITEM_W + 4);
+        const iy = PRESET_MENU_Y + 8 + row * (PRESET_MENU_ITEM_H + 2);
+        const isSel = state.presetIndex === i;
+        const isHov = state.hoverTarget === HIT_PRESET_ITEM_BASE + i;
+        const bg = isSel ? TOKEN_ORANGE : isHov ? TOKEN_GRAPHITE_HOVER : TOKEN_DARK_PANEL;
+        cmd.fillRoundedRect(ix, iy, PRESET_MENU_ITEM_W, PRESET_MENU_ITEM_H, 4, bg);
+        if (isHov && !isSel) {
+          cmd.strokeRoundedRect(ix, iy, PRESET_MENU_ITEM_W, PRESET_MENU_ITEM_H, 4, 1.0, TOKEN_ORANGE);
+        }
+        cmd.drawText(
+          getFactoryPresetName(i),
+          ix + 8,
+          iy + 17,
+          9.5,
+          isSel ? TOKEN_TEXT_LIGHT : isHov ? TOKEN_TEXT_LIGHT : TOKEN_TEXT_SECONDARY,
+          TEXT_ALIGN_LEFT,
+          isSel ? 1 : 0
+        );
+      }
+      return;
+    }
+
+    // 2. Pattern Tools Popover
+    if (state.openOverlay === OVERLAY_PATTERN_TOOLS) {
+      cmd.fillRoundedRect(TOOLS_MENU_X + 3, TOOLS_MENU_Y + 4, TOOLS_MENU_W, TOOLS_MENU_H, RADIUS_POPOVER, TOKEN_POPOVER_SHADOW);
+      cmd.fillRoundedRect(TOOLS_MENU_X, TOOLS_MENU_Y, TOOLS_MENU_W, TOOLS_MENU_H, RADIUS_POPOVER, TOKEN_GRAPHITE_PANEL);
+      cmd.strokeRoundedRect(TOOLS_MENU_X, TOOLS_MENU_Y, TOOLS_MENU_W, TOOLS_MENU_H, RADIUS_POPOVER, 1.2, TOKEN_DARK_BORDER);
+
+      const bankLabel = state.selectedBank === 0 ? 'BANK A' : 'BANK B';
+      cmd.drawText(`PATTERN TOOLS  (${bankLabel})`, TOOLS_MENU_X + 12, TOOLS_MENU_Y + 17, 9, TOKEN_TEXT_SECONDARY, TEXT_ALIGN_LEFT, 1);
+
+      const cols = 3;
+      const btnW = 100;
+      const btnH = 26;
+      for (let i = 0; i < NUM_PATTERN_TOOLS; i++) {
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+        const bx = TOOLS_MENU_X + 10 + col * (btnW + 6);
+        const by = TOOLS_MENU_Y + 26 + row * (btnH + 5);
+        const hov = state.hoverTarget === HIT_TOOL_ITEM_BASE + i;
+        drawHardwareButton(
+          cmd, bx, by, btnW, btnH, getPatternToolLabel(i),
+          false, hov, false, TOKEN_ORANGE, 9, 4, true, 0
+        );
+      }
+      return;
+    }
+
+    // 3. Contextual Step Editor Popover (Right-Click on Step)
+    if (state.openOverlay === OVERLAY_STEP_EDITOR && state.popoverStepIndex >= 0) {
+      const absIdx = state.popoverStepIndex;
+      const vis = clampRange(absIdx - state.getVisibleStepOffset(), 0, VISIBLE_STEPS - 1);
+      const px = getStepPopoverX(vis);
+      const py = getStepPopoverY();
+
+      cmd.fillRoundedRect(px + 3, py + 4, STEP_POPOVER_W, STEP_POPOVER_H, RADIUS_POPOVER, TOKEN_POPOVER_SHADOW);
+      cmd.fillRoundedRect(px, py, STEP_POPOVER_W, STEP_POPOVER_H, RADIUS_POPOVER, TOKEN_GRAPHITE_PANEL);
+      cmd.strokeRoundedRect(px, py, STEP_POPOVER_W, STEP_POPOVER_H, RADIUS_POPOVER, 1.4, TOKEN_ORANGE);
+
+      const en = state.getStepEnabled(absIdx) !== 0;
+      const stac = state.getStepStaccato(absIdx) !== 0;
+      const tie = state.getStepTie(absIdx) !== 0;
+      const lvl = state.getStepLevel(absIdx);
+      const gateOvr = state.getStepGateOverride(absIdx);
+      const rat = state.getStepRatchet(absIdx);
+
+      // Header + Close X
+      cmd.drawText(`STEP ${absIdx + 1} INSPECTOR`, px + 12, py + 20, 10, TOKEN_TEXT_LIGHT, TEXT_ALIGN_LEFT, 1);
+      drawHardwareButton(cmd, px + STEP_POPOVER_W - 26, py + 6, 20, 20, 'X', false, false, false, TOKEN_RED, 9, 3, true, 0);
+
+      // Row 1 toggles: ENABLED | STACCATO | TIE
+      drawHardwareButton(cmd, px + 10, py + 34, 72, 24, en ? 'ACTIVE' : 'MUTED', en, false, false, TOKEN_ORANGE, 9, 4, true, 0);
+      drawHardwareButton(cmd, px + 88, py + 34, 76, 24, 'STACCATO', stac, false, false, TOKEN_RED, 9, 4, true, 0);
+      drawHardwareButton(cmd, px + 170, py + 34, 72, 24, 'TIE NEXT', tie, false, false, TOKEN_AMBER, 9, 4, true, 0);
+
+      // Row 2: LEVEL horizontal slider
+      cmd.drawText('LEVEL', px + 12, py + 89, 9, TOKEN_TEXT_SECONDARY, TEXT_ALIGN_LEFT, 1);
+      const lvlTrackX = px + 68;
+      const lvlTrackW = STEP_POPOVER_W - 114;
+      const lvlNorm = clampRange((lvl - 0.10) / 0.90, 0.0, 1.0);
+      cmd.drawProgressBar(lvlTrackX, py + 80, lvlTrackW, 10, lvlNorm, 4, TOKEN_DARK_PANEL, TOKEN_ORANGE);
+      cmd.fillCircle(lvlTrackX + lvlNorm * lvlTrackW, py + 85, 6, TOKEN_TEXT_LIGHT);
+      cmd.drawText(`${Math.round(lvl * 100)}%`, px + STEP_POPOVER_W - 10, py + 89, 9, TOKEN_TEXT_LIGHT, TEXT_ALIGN_RIGHT, 1);
+
+      // Row 3: GATE OVERRIDE horizontal slider + AUTO reset
+      cmd.drawText('GATE', px + 12, py + 126, 9, TOKEN_TEXT_SECONDARY, TEXT_ALIGN_LEFT, 1);
+      const gateTrackX = px + 68;
+      const gateTrackW = STEP_POPOVER_W - 134;
+      const gateDisp = gateOvr < 0.0 ? state.getGatePlain() : gateOvr;
+      const gateNorm = clampRange((gateDisp - 0.05) / 0.95, 0.0, 1.0);
+      cmd.drawProgressBar(
+        gateTrackX, py + 118, gateTrackW, 10, gateNorm, 4, TOKEN_DARK_PANEL,
+        gateOvr < 0.0 ? TOKEN_TEXT_SECONDARY : TOKEN_AMBER
+      );
+      cmd.fillCircle(gateTrackX + gateNorm * gateTrackW, py + 123, 5.5, gateOvr < 0.0 ? TOKEN_TEXT_SECONDARY : TOKEN_AMBER);
+      drawHardwareButton(
+        cmd, px + STEP_POPOVER_W - 56, py + 112, 46, 22,
+        gateOvr < 0.0 ? 'GLOB' : `${Math.round(gateOvr * 100)}%`,
+        gateOvr >= 0.0, false, false, TOKEN_AMBER, 8.5, 4, true, 0
+      );
+
+      // Row 4: RATCHET 1x..4x
+      cmd.drawText('RATCHET', px + 12, py + 168, 9, TOKEN_TEXT_SECONDARY, TEXT_ALIGN_LEFT, 1);
+      const rTrackX = px + 74;
+      const rItemW = 42;
+      drawSegmentedTrack(cmd, rTrackX, py + 152, rItemW * 4, 24, true, 4);
+      for (let r = 0; r < 4; r++) {
+        drawSegmentedItem(
+          cmd, rTrackX + r * rItemW, py + 152, rItemW, 24,
+          `${r + 1}x`, rat === r + 1, false, false, TOKEN_ORANGE, 9.5, true
+        );
+      }
+      return;
+    }
+
+    // 4. Settings / About Modal
+    if (state.openOverlay === OVERLAY_ABOUT) {
+      cmd.fillRect(0, 0, EDITOR_BASE_WIDTH, EDITOR_BASE_HEIGHT, TOKEN_SCRIM);
+      cmd.fillRoundedRect(ABOUT_MODAL_X, ABOUT_MODAL_Y, ABOUT_MODAL_W, ABOUT_MODAL_H, RADIUS_POPOVER, TOKEN_SURFACE_LIGHT);
+      cmd.strokeRoundedRect(ABOUT_MODAL_X, ABOUT_MODAL_Y, ABOUT_MODAL_W, ABOUT_MODAL_H, RADIUS_POPOVER, 1.4, TOKEN_BORDER_STRONG);
+
+      this.drawMorseBrandEmblem(cmd, ABOUT_MODAL_X + 20, ABOUT_MODAL_Y + 18);
+      cmd.drawText('MORSE', ABOUT_MODAL_X + 62, ABOUT_MODAL_Y + 34, 16, TOKEN_TEXT_DARK, TEXT_ALIGN_LEFT, 1);
+      cmd.drawText('RHYTHMIC AMPLITUDE SEQUENCER  |  v0.3.0', ABOUT_MODAL_X + 62, ABOUT_MODAL_Y + 48, 9, TOKEN_TEXT_DARK_MUTED, TEXT_ALIGN_LEFT, 1);
+      drawHardwareButton(cmd, ABOUT_MODAL_X + ABOUT_MODAL_W - 30, ABOUT_MODAL_Y + 10, 22, 22, 'X', false, false, false, TOKEN_ORANGE, 9, 4, false, 0);
+
+      cmd.drawLine(ABOUT_MODAL_X + 20, ABOUT_MODAL_Y + 62, ABOUT_MODAL_X + ABOUT_MODAL_W - 20, ABOUT_MODAL_Y + 62, 1.0, TOKEN_BORDER_LIGHT);
+      cmd.drawText('PERFORMANCE & SEQUENCER SHORTCUTS', ABOUT_MODAL_X + 20, ABOUT_MODAL_Y + 82, 9.5, TOKEN_ORANGE, TEXT_ALIGN_LEFT, 1);
+      cmd.drawText('CLICK PAD             TOGGLE STEP ON / OFF', ABOUT_MODAL_X + 20, ABOUT_MODAL_Y + 102, 9, TOKEN_TEXT_DARK, TEXT_ALIGN_LEFT, 0);
+      cmd.drawText('HORIZONTAL DRAG       PAINT / ERASE MULTIPLE STEPS', ABOUT_MODAL_X + 20, ABOUT_MODAL_Y + 118, 9, TOKEN_TEXT_DARK, TEXT_ALIGN_LEFT, 0);
+      cmd.drawText('VERTICAL DRAG         ADJUST STEP AMPLITUDE LEVEL', ABOUT_MODAL_X + 20, ABOUT_MODAL_Y + 134, 9, TOKEN_TEXT_DARK, TEXT_ALIGN_LEFT, 0);
+      cmd.drawText('SHIFT + CLICK         TOGGLE STEP ACCENT (100%)', ABOUT_MODAL_X + 20, ABOUT_MODAL_Y + 150, 9, TOKEN_TEXT_DARK, TEXT_ALIGN_LEFT, 0);
+      cmd.drawText('ALT + CLICK           TOGGLE STEP STACCATO GATE', ABOUT_MODAL_X + 20, ABOUT_MODAL_Y + 166, 9, TOKEN_TEXT_DARK, TEXT_ALIGN_LEFT, 0);
+      cmd.drawText('RIGHT-CLICK PAD       OPEN STEP INSPECTOR POPOVER', ABOUT_MODAL_X + 20, ABOUT_MODAL_Y + 182, 9, TOKEN_TEXT_DARK, TEXT_ALIGN_LEFT, 0);
+      cmd.drawText('CLICK GAP BRIDGE      TIE / UNTIE ADJACENT OR WRAP STEPS', ABOUT_MODAL_X + 20, ABOUT_MODAL_Y + 198, 9, TOKEN_TEXT_DARK, TEXT_ALIGN_LEFT, 0);
+      cmd.drawText('SHIFT+DRAG / DBL-CLK  4x FINE PRECISION / RESET KNOB', ABOUT_MODAL_X + 20, ABOUT_MODAL_Y + 214, 9, TOKEN_TEXT_DARK, TEXT_ALIGN_LEFT, 0);
+
+      drawHardwareButton(
+        cmd, ABOUT_MODAL_X + ABOUT_MODAL_W - 86, ABOUT_MODAL_Y + ABOUT_MODAL_H - 38, 72, 26,
+        'CLOSE', true, false, false, TOKEN_ORANGE, 9.5, 4, false, 0
+      );
+    }
+  }
+
   public render(state: MorseMiniState, cmd: RenderCommandBuffer): void {
+    // Ensure cached DSP envelope curve is synced (0 work if only playhead moved!)
+    state.ensureEnvelopePreviewUpToDate();
+
     cmd.reset();
-    cmd.clear(COLOR_BG, EDITOR_BASE_WIDTH, EDITOR_BASE_HEIGHT);
+    cmd.clear(TOKEN_CHASSIS_BG, EDITOR_BASE_WIDTH, EDITOR_BASE_HEIGHT);
 
     // =========================================================================
-    // 1. HEADER BAR
+    // REGION A — HEADER (y = 0..64)
     // =========================================================================
-    cmd.fillRect(0, 0, EDITOR_BASE_WIDTH, LAYOUT_HEADER_H, COLOR_HEADER_BG);
-    cmd.drawLine(0, LAYOUT_HEADER_H, EDITOR_BASE_WIDTH, LAYOUT_HEADER_H, 1.0, COLOR_DIVIDER);
+    cmd.fillRect(0, 0, EDITOR_BASE_WIDTH, LAYOUT_HEADER_H, TOKEN_SURFACE_LIGHT);
+    cmd.drawLine(0, LAYOUT_HEADER_H, EDITOR_BASE_WIDTH, LAYOUT_HEADER_H, 1.0, TOKEN_BORDER_LIGHT);
 
-    // Brand mark
-    cmd.fillRoundedRect(20, 14, 6, 26, 3, COLOR_AMBER);
-    cmd.drawText('MORSE', 34, 30, 17, COLOR_TEXT_PRIMARY, TEXT_ALIGN_LEFT, 1);
-    cmd.drawText('RHYTHMIC TREMOLO', 34, 44, 9, COLOR_TEXT_MUTED, TEXT_ALIGN_LEFT, 0);
+    // Brand Emblem + Wordmark (clean hardware typography, zero tech badges)
+    this.drawMorseBrandEmblem(cmd, 16, 16);
+    cmd.drawText('MORSE', 58, 32, 18, TOKEN_TEXT_DARK, TEXT_ALIGN_LEFT, 1);
+    cmd.drawText('RHYTHMIC AMPLITUDE SEQUENCER', 58, 46, 8.5, TOKEN_TEXT_DARK_MUTED, TEXT_ALIGN_LEFT, 1);
 
-    // Preset Selector (< [NAME] >)
-    drawTactileButton(cmd, PRESET_PREV_X, PRESET_PREV_Y, PRESET_PREV_W, PRESET_PREV_H, '<',
-      COLOR_PILL_BG, COLOR_PANEL_BORDER, COLOR_TEXT_PRIMARY, 12, 4, 1);
-    cmd.fillRoundedRect(PRESET_BOX_X, PRESET_BOX_Y, PRESET_BOX_W, PRESET_BOX_H, 4, COLOR_PANEL_ALT);
-    cmd.strokeRoundedRect(PRESET_BOX_X, PRESET_BOX_Y, PRESET_BOX_W, PRESET_BOX_H, 4, 1.0, COLOR_PANEL_BORDER);
+    // Preset Selector (< [PRESET NAME * v] > [REV])
+    drawHardwareButton(
+      cmd, PRESET_PREV_X, PRESET_PREV_Y, PRESET_PREV_W, PRESET_PREV_H, '<',
+      false, state.hoverTarget === HIT_PRESET_PREV, state.pressedTarget === HIT_PRESET_PREV,
+      TOKEN_ORANGE, 12, RADIUS_CONTROL, false, 0
+    );
+
+    const presetMenuOpen = state.openOverlay === OVERLAY_PRESETS;
+    const presetHov = state.hoverTarget === HIT_PRESET_MENU || presetMenuOpen;
+    cmd.fillRoundedRect(PRESET_BOX_X, PRESET_BOX_Y, PRESET_BOX_W, PRESET_BOX_H, RADIUS_CONTROL, TOKEN_DARK_PANEL);
+    cmd.strokeRoundedRect(
+      PRESET_BOX_X, PRESET_BOX_Y, PRESET_BOX_W, PRESET_BOX_H, RADIUS_CONTROL,
+      presetHov ? 1.3 : 1.0, presetHov ? TOKEN_ORANGE : TOKEN_DARK_BORDER
+    );
+    const presetTitle = state.presetModified !== 0
+      ? `${getFactoryPresetName(state.presetIndex)} *`
+      : getFactoryPresetName(state.presetIndex);
     cmd.drawText(
-      getFactoryPresetName(state.presetIndex),
-      PRESET_BOX_X + PRESET_BOX_W * 0.5,
-      PRESET_BOX_Y + 19,
+      presetTitle,
+      PRESET_BOX_X + 12,
+      PRESET_BOX_Y + 20,
       10,
-      COLOR_TEXT_PRIMARY,
-      TEXT_ALIGN_CENTER,
+      state.presetModified !== 0 ? TOKEN_AMBER : TOKEN_TEXT_LIGHT,
+      TEXT_ALIGN_LEFT,
       1
     );
-    drawTactileButton(cmd, PRESET_NEXT_X, PRESET_NEXT_Y, PRESET_NEXT_W, PRESET_NEXT_H, '>',
-      COLOR_PILL_BG, COLOR_PANEL_BORDER, COLOR_TEXT_PRIMARY, 12, 4, 1);
+    cmd.drawText('v', PRESET_BOX_X + PRESET_BOX_W - 12, PRESET_BOX_Y + 20, 9, TOKEN_TEXT_SECONDARY, TEXT_ALIGN_CENTER, 1);
 
-    // Bank A / Bank B selector (shows editing bank + playing dot + quantized pending dot)
-    const bankASelected = state.selectedBank === 0;
+    drawHardwareButton(
+      cmd, PRESET_NEXT_X, PRESET_NEXT_Y, PRESET_NEXT_W, PRESET_NEXT_H, '>',
+      false, state.hoverTarget === HIT_PRESET_NEXT, state.pressedTarget === HIT_PRESET_NEXT,
+      TOKEN_ORANGE, 12, RADIUS_CONTROL, false, 0
+    );
+
+    // Revert button (enabled/highlighted when preset has unsaved edits)
+    if (state.presetModified !== 0) {
+      drawHardwareButton(
+        cmd, PRESET_REVERT_X, PRESET_REVERT_Y, PRESET_REVERT_W, PRESET_REVERT_H, 'REV',
+        false, state.hoverTarget === HIT_PRESET_REVERT, false,
+        TOKEN_AMBER, 9, RADIUS_CONTROL, false, 0
+      );
+    } else {
+      drawMutedButton(
+        cmd, PRESET_REVERT_X, PRESET_REVERT_Y, PRESET_REVERT_W, PRESET_REVERT_H, 'REV',
+        false, 9, RADIUS_CONTROL
+      );
+    }
+
+    // Bank A / B Segmented Control (distinguishes Editing vs Playing vs Pending Quantized)
+    drawSegmentedTrack(cmd, BANK_TRACK_X, BANK_TRACK_Y, BANK_TRACK_W, BANK_TRACK_H, false, RADIUS_CONTROL);
+    const bankASel = state.selectedBank === 0;
+    const bankBSel = state.selectedBank === 1;
     const bankAPending = state.pendingBank === 0 && state.playingBank !== 0;
-    drawTactileButton(
+    const bankBPending = state.pendingBank === 1 && state.playingBank !== 1;
+
+    drawSegmentedItem(
       cmd, BANK_A_X, BANK_A_Y, BANK_A_W, BANK_A_H, 'BANK A',
-      bankASelected ? COLOR_AMBER_DIM : COLOR_PILL_BG,
-      bankASelected ? COLOR_AMBER : bankAPending ? COLOR_EMERALD : COLOR_PANEL_BORDER,
-      bankASelected ? COLOR_AMBER : COLOR_TEXT_SECONDARY,
-      10, 4, 1
+      bankASel, state.hoverTarget === HIT_BANK_A, false, TOKEN_ORANGE, 9.5, false
     );
     if (state.playingBank === 0) {
-      cmd.fillCircle(BANK_A_X + 8, BANK_A_Y + 7, 2.8, COLOR_EMERALD);
+      cmd.fillCircle(BANK_A_X + 10, BANK_A_Y + 9, 2.8, TOKEN_GREEN);
     } else if (bankAPending) {
-      cmd.strokeCircle(BANK_A_X + 8, BANK_A_Y + 7, 3.0, 1.5, COLOR_AMBER);
+      cmd.strokeCircle(BANK_A_X + 10, BANK_A_Y + 9, 2.8, 1.4, TOKEN_AMBER);
     }
 
-    const bankBSelected = state.selectedBank === 1;
-    const bankBPending = state.pendingBank === 1 && state.playingBank !== 1;
-    drawTactileButton(
+    drawSegmentedItem(
       cmd, BANK_B_X, BANK_B_Y, BANK_B_W, BANK_B_H, 'BANK B',
-      bankBSelected ? COLOR_CYAN_DIM : COLOR_PILL_BG,
-      bankBSelected ? COLOR_CYAN : bankBPending ? COLOR_EMERALD : COLOR_PANEL_BORDER,
-      bankBSelected ? COLOR_CYAN : COLOR_TEXT_SECONDARY,
-      10, 4, 1
+      bankBSel, state.hoverTarget === HIT_BANK_B, false, TOKEN_AMBER, 9.5, false
     );
     if (state.playingBank === 1) {
-      cmd.fillCircle(BANK_B_X + 8, BANK_B_Y + 7, 2.8, COLOR_EMERALD);
+      cmd.fillCircle(BANK_B_X + 10, BANK_B_Y + 9, 2.8, TOKEN_GREEN);
     } else if (bankBPending) {
-      cmd.strokeCircle(BANK_B_X + 8, BANK_B_Y + 7, 3.0, 1.5, COLOR_CYAN);
+      cmd.strokeCircle(BANK_B_X + 10, BANK_B_Y + 9, 2.8, 1.4, TOKEN_ORANGE);
     }
 
-    // Chain mode button
-    const chainMulti = state.chainMode >= 2;
-    drawTactileButton(
-      cmd, CHAIN_BTN_X, CHAIN_BTN_Y, CHAIN_BTN_W, CHAIN_BTN_H,
-      `CHAIN ${getChainModeLabel(state.chainMode)}`,
-      COLOR_PILL_BG,
-      chainMulti ? COLOR_VIOLET : COLOR_PANEL_BORDER,
-      chainMulti ? COLOR_VIOLET : COLOR_TEXT_SECONDARY,
-      10, 4, 1
-    );
+    // Undo / Redo buttons
+    if (state.canUndo()) {
+      drawHardwareButton(
+        cmd, UNDO_BTN_X, UNDO_BTN_Y, UNDO_BTN_W, UNDO_BTN_H, 'UNDO',
+        false, state.hoverTarget === HIT_UNDO, false, TOKEN_ORANGE, 8.5, RADIUS_CONTROL, false, 0
+      );
+    } else {
+      drawMutedButton(cmd, UNDO_BTN_X, UNDO_BTN_Y, UNDO_BTN_W, UNDO_BTN_H, 'UNDO', false, 8.5, RADIUS_CONTROL);
+    }
+    if (state.canRedo()) {
+      drawHardwareButton(
+        cmd, REDO_BTN_X, REDO_BTN_Y, REDO_BTN_W, REDO_BTN_H, 'REDO',
+        false, state.hoverTarget === HIT_REDO, false, TOKEN_ORANGE, 8.5, RADIUS_CONTROL, false, 0
+      );
+    } else {
+      drawMutedButton(cmd, REDO_BTN_X, REDO_BTN_Y, REDO_BTN_W, REDO_BTN_H, 'REDO', false, 8.5, RADIUS_CONTROL);
+    }
 
-    // Quantize button
-    const qOn = state.quantize !== 0;
-    drawTactileButton(
-      cmd, QUANTIZE_BTN_X, QUANTIZE_BTN_Y, QUANTIZE_BTN_W, QUANTIZE_BTN_H,
-      qOn ? 'Q ON' : 'Q OFF',
-      COLOR_PILL_BG,
-      qOn ? COLOR_EMERALD : COLOR_PANEL_BORDER,
-      qOn ? COLOR_EMERALD : COLOR_TEXT_MUTED,
-      10, 4, 1
-    );
-
-    // Bypass toggle
+    // Bypass hardware button
     const bypassed = state.bypass !== 0;
-    drawTactileButton(
+    drawHardwareButton(
       cmd, BYPASS_BTN_X, BYPASS_BTN_Y, BYPASS_BTN_W, BYPASS_BTN_H,
-      bypassed ? 'BYPASSED' : 'ACTIVE',
-      bypassed ? 0x3b151eff : 0x132b24ff,
-      bypassed ? COLOR_ROSE : COLOR_EMERALD,
-      bypassed ? COLOR_ROSE : COLOR_EMERALD,
-      10, 4, 1
+      bypassed ? 'BYPASS' : 'ACTIVE',
+      bypassed,
+      state.hoverTarget === HIT_BYPASS,
+      state.pressedTarget === HIT_BYPASS,
+      bypassed ? TOKEN_RED : TOKEN_GREEN,
+      9.5,
+      RADIUS_CONTROL,
+      false,
+      bypassed ? TOKEN_TEXT_LIGHT : TOKEN_GREEN
+    );
+
+    // About / Info toggle
+    drawHardwareButton(
+      cmd, ABOUT_BTN_X, ABOUT_BTN_Y, ABOUT_BTN_W, ABOUT_BTN_H, 'INFO',
+      state.openOverlay === OVERLAY_ABOUT, state.hoverTarget === HIT_ABOUT, false,
+      TOKEN_GRAPHITE_PANEL, 9, RADIUS_CONTROL, false, 0
     );
 
     // =========================================================================
-    // 2. CLOCK & TIMING PANEL (Left Upper Card)
+    // REGION B — PRIMARY CONTROLS (4 Hardware Sub-Panel Cards, y = 74..258)
     // =========================================================================
-    drawPanelCard(cmd, TIMING_PANEL_X, TIMING_PANEL_Y, TIMING_PANEL_W, TIMING_PANEL_H, 8, COLOR_PANEL, COLOR_PANEL_BORDER);
-    cmd.drawText('CLOCK & TIMING', TIMING_PANEL_X + 14, TIMING_PANEL_Y + 21, 10, COLOR_TEXT_SECONDARY, TEXT_ALIGN_LEFT, 1);
+    // --- Group 1: CLOCK & SYNC ---
+    drawPanelCard(cmd, CLOCK_PANEL_X, CLOCK_PANEL_Y, CLOCK_PANEL_W, CLOCK_PANEL_H, RADIUS_CARD, TOKEN_SURFACE_LIGHT, TOKEN_BORDER_LIGHT);
+    cmd.drawText('CLOCK & SYNC', CLOCK_PANEL_X + 12, CLOCK_PANEL_Y + 18, 9.5, TOKEN_TEXT_DARK_MUTED, TEXT_ALIGN_LEFT, 1);
 
-    const syncOn = state.syncEnabled !== 0;
-    const syncLocked = state.hostSyncActive !== 0;
-    drawTactileButton(
-      cmd, SYNC_PILL_X, SYNC_PILL_Y, SYNC_PILL_W, SYNC_PILL_H,
-      syncLocked ? 'DAW LOCK' : syncOn ? 'SYNC ON' : 'INT CLK',
-      syncLocked ? COLOR_CYAN_DIM : syncOn ? COLOR_AMBER_DIM : COLOR_PILL_BG,
-      syncLocked ? COLOR_CYAN : syncOn ? COLOR_AMBER : COLOR_PANEL_BORDER,
-      syncLocked ? COLOR_CYAN : syncOn ? COLOR_AMBER : COLOR_TEXT_SECONDARY,
-      9, 4, 1
-    );
-
-    // BPM digital readout
-    cmd.fillRoundedRect(BPM_BOX_X, BPM_BOX_Y, BPM_BOX_W, BPM_BOX_H, 5, COLOR_PANEL_ALT);
-    cmd.strokeRoundedRect(BPM_BOX_X, BPM_BOX_Y, BPM_BOX_W, BPM_BOX_H, 5, 1.0, syncLocked ? COLOR_CYAN : COLOR_PANEL_BORDER);
+    // Transport LED indicator
+    const playing = state.isPlaying !== 0;
+    cmd.fillCircle(CLOCK_PANEL_X + CLOCK_PANEL_W - 44, CLOCK_PANEL_Y + 14.5, 3.0, playing ? TOKEN_GREEN : TOKEN_BORDER_STRONG);
     cmd.drawText(
-      formatBpmText(state.bpm),
-      BPM_BOX_X + BPM_BOX_W * 0.5,
-      BPM_BOX_Y + 24,
-      16,
-      syncLocked ? COLOR_CYAN : COLOR_AMBER,
-      TEXT_ALIGN_CENTER,
-      1
-    );
-    cmd.drawText(
-      syncLocked ? 'HOST BPM' : 'INT BPM',
-      BPM_BOX_X + BPM_BOX_W * 0.5,
-      BPM_BOX_Y + 35,
-      8,
-      COLOR_TEXT_MUTED,
-      TEXT_ALIGN_CENTER,
-      0
-    );
-
-    // Division selector
-    cmd.fillRoundedRect(DIV_BOX_X, DIV_BOX_Y, DIV_BOX_W, DIV_BOX_H, 5, COLOR_PANEL_ALT);
-    cmd.strokeRoundedRect(DIV_BOX_X, DIV_BOX_Y, DIV_BOX_W, DIV_BOX_H, 5, 1.0, COLOR_PANEL_BORDER);
-    cmd.drawText(
-      getDivisionLabel(state.divisionIndex),
-      DIV_BOX_X + DIV_BOX_W * 0.5,
-      DIV_BOX_Y + 24,
-      15,
-      COLOR_TEXT_PRIMARY,
-      TEXT_ALIGN_CENTER,
-      1
-    );
-    cmd.drawText('DIVISION', DIV_BOX_X + DIV_BOX_W * 0.5, DIV_BOX_Y + 35, 8, COLOR_TEXT_MUTED, TEXT_ALIGN_CENTER, 0);
-
-    // Step Length (1..32)
-    cmd.drawText('PATTERN LENGTH', TIMING_PANEL_X + 14, LEN_VAL_Y + 18, 9, COLOR_TEXT_SECONDARY, TEXT_ALIGN_LEFT, 1);
-    drawTactileButton(cmd, LEN_DEC_X, LEN_DEC_Y, LEN_DEC_W, LEN_DEC_H, '-',
-      COLOR_PILL_BG, COLOR_PANEL_BORDER, COLOR_TEXT_PRIMARY, 13, 4, 1);
-    cmd.fillRoundedRect(LEN_VAL_X, LEN_VAL_Y, LEN_VAL_W, LEN_VAL_H, 4, COLOR_PANEL_ALT);
-    cmd.strokeRoundedRect(LEN_VAL_X, LEN_VAL_Y, LEN_VAL_W, LEN_VAL_H, 4, 1.0, COLOR_PANEL_BORDER);
-    cmd.drawText(`${state.activeLength}`, LEN_VAL_X + LEN_VAL_W * 0.5, LEN_VAL_Y + 18, 12, COLOR_TEXT_PRIMARY, TEXT_ALIGN_CENTER, 1);
-    drawTactileButton(cmd, LEN_INC_X, LEN_INC_Y, LEN_INC_W, LEN_INC_H, '+',
-      COLOR_PILL_BG, COLOR_PANEL_BORDER, COLOR_TEXT_PRIMARY, 13, 4, 1);
-
-    // =========================================================================
-    // 3. MODULATION & DYNAMICS PANEL (4 Rotary Knobs)
-    // =========================================================================
-    drawPanelCard(cmd, KNOB_PANEL_X, KNOB_PANEL_Y, KNOB_PANEL_W, KNOB_PANEL_H, 8, COLOR_PANEL, COLOR_PANEL_BORDER);
-    cmd.drawText('MODULATION & ENVELOPE', KNOB_PANEL_X + 16, KNOB_PANEL_Y + 21, 10, COLOR_TEXT_SECONDARY, TEXT_ALIGN_LEFT, 1);
-    cmd.drawText(
-      state.isPlaying !== 0 ? 'TRANSPORT RUN' : 'STANDBY',
-      KNOB_PANEL_X + KNOB_PANEL_W - 16,
-      KNOB_PANEL_Y + 21,
-      9,
-      state.isPlaying !== 0 ? COLOR_EMERALD : COLOR_TEXT_MUTED,
+      playing ? 'RUN' : 'IDLE',
+      CLOCK_PANEL_X + CLOCK_PANEL_W - 12,
+      CLOCK_PANEL_Y + 18,
+      8.5,
+      playing ? TOKEN_GREEN : TOKEN_TEXT_DARK_SUBTLE,
       TEXT_ALIGN_RIGHT,
       1
     );
 
-    const knobLabels = ['DEPTH', 'GATE', 'MIX', 'SWING'];
-    const knobAccents = [COLOR_AMBER, COLOR_CYAN, COLOR_EMERALD, COLOR_VIOLET];
+    const syncOn = state.syncEnabled !== 0;
+    const syncLocked = state.hostSyncActive !== 0;
+    drawNumericDisplay(
+      cmd, BPM_BOX_X, BPM_BOX_Y, BPM_BOX_W, BPM_BOX_H,
+      formatOneDecimal(state.bpm),
+      syncLocked ? 'HOST LOCKED' : 'INTERNAL BPM',
+      syncLocked ? TOKEN_GREEN : TOKEN_ORANGE_LIT,
+      state.hoverTarget === HIT_BPM || state.activeDragKnob === 100,
+      syncLocked,
+      18
+    );
 
-    // Live drag readout badge when dragging any rotary knob
-    if (state.activeDragKnob >= 0 && state.activeDragKnob < 4) {
-      const dk = state.activeDragKnob;
-      const pct = state.getKnobDisplayPercent(dk);
-      const fineTag = state.dragFineActive !== 0 ? ' FINE' : '';
-      const badgeW = 156;
-      const badgeX = KNOB_PANEL_X + KNOB_PANEL_W * 0.5 - badgeW * 0.5;
-      const badgeY = KNOB_PANEL_Y + 7;
-      cmd.fillRoundedRect(badgeX, badgeY, badgeW, 18, 4, COLOR_PANEL_ALT);
-      cmd.strokeRoundedRect(badgeX, badgeY, badgeW, 18, 4, 1.0, knobAccents[dk]);
-      cmd.drawText(
-        `${knobLabels[dk]} ${pct}%${fineTag}`,
-        badgeX + badgeW * 0.5,
-        badgeY + 13,
-        9,
-        knobAccents[dk],
-        TEXT_ALIGN_CENTER,
-        1
+    drawHardwareButton(
+      cmd, SYNC_BTN_X, SYNC_BTN_Y, SYNC_BTN_W, SYNC_BTN_H,
+      syncLocked ? 'DAW LOCK' : syncOn ? 'SYNC ON' : 'INT CLK',
+      syncOn,
+      state.hoverTarget === HIT_SYNC,
+      false,
+      syncLocked ? TOKEN_GREEN : TOKEN_ORANGE,
+      8.5,
+      RADIUS_CONTROL,
+      false,
+      syncLocked ? TOKEN_TEXT_LIGHT : 0
+    );
+
+    if (syncOn) {
+      drawMutedButton(cmd, TAP_BTN_X, TAP_BTN_Y, TAP_BTN_W, TAP_BTN_H, 'TAP TEMPO', false, 8.5, RADIUS_CONTROL);
+    } else {
+      drawHardwareButton(
+        cmd, TAP_BTN_X, TAP_BTN_Y, TAP_BTN_W, TAP_BTN_H, 'TAP TEMPO',
+        state.pressedTarget === HIT_TAP,
+        state.hoverTarget === HIT_TAP,
+        state.pressedTarget === HIT_TAP,
+        TOKEN_ORANGE, 8.5, RADIUS_CONTROL, false, 0
       );
     }
 
-    for (let k = 0; k < 4; k++) {
-      const val = state.getKnobValue(k);
-      const pct = state.getKnobDisplayPercent(k);
-      const isHi = state.activeDragKnob === k || state.hoverTarget === HIT_KNOB_BASE + k;
-      drawRotaryKnob(
-        cmd,
-        getKnobCx(k),
-        KNOB_Y,
-        KNOB_RADIUS,
-        val,
-        knobLabels[k],
-        `${pct}%`,
-        knobAccents[k],
-        COLOR_KNOB_TRACK,
-        COLOR_KNOB_BODY,
-        COLOR_KNOB_RIM,
-        COLOR_TEXT_SECONDARY,
-        COLOR_TEXT_PRIMARY,
-        isHi
-      );
-    }
+    // Bidirectional Division Selector (< [1/16] >)
+    drawHardwareButton(
+      cmd, DIV_PREV_X, DIV_PREV_Y, DIV_PREV_W, DIV_PREV_H, '<',
+      false, state.hoverTarget === HIT_DIV_PREV, false, TOKEN_ORANGE, 12, RADIUS_CONTROL, false, 0
+    );
+    drawNumericDisplay(
+      cmd, DIV_BOX_X, DIV_BOX_Y, DIV_BOX_W, DIV_BOX_H,
+      getDivisionLabel(state.divisionIndex),
+      'DIVISION',
+      TOKEN_TEXT_LIGHT,
+      state.hoverTarget === HIT_DIVISION,
+      false,
+      16
+    );
+    drawHardwareButton(
+      cmd, DIV_NEXT_X, DIV_NEXT_Y, DIV_NEXT_W, DIV_NEXT_H, '>',
+      false, state.hoverTarget === HIT_DIV_NEXT, false, TOKEN_ORANGE, 12, RADIUS_CONTROL, false, 0
+    );
 
-    // =========================================================================
-    // 4. RHYTHMIC STEP SEQUENCER PANEL (1..32 steps via Page 1-16 / 17-32)
-    // =========================================================================
-    drawPanelCard(cmd, SEQ_PANEL_X, SEQ_PANEL_Y, SEQ_PANEL_W, SEQ_PANEL_H, 8, COLOR_PANEL, COLOR_PANEL_BORDER);
-    const bankLabel = state.selectedBank === 0 ? 'BANK A' : 'BANK B';
-    const chTag = state.stereoMode === 3 ? (state.editingChannel === 0 ? ' [L]' : ' [R]') : '';
+    // Live musical step duration caption
+    const stepMs = computeCanonicalStepDurationSec(0, state.activeLength, state.bpm, state.divisionIndex, 0.5) * 1000.0;
     cmd.drawText(
-      `STEP SEQUENCER - ${bankLabel}${chTag}`,
+      `STEP ${Math.round(stepMs)} ms  |  CYCLE ${formatOneDecimal((stepMs * state.activeLength) * 0.001)} s`,
+      CLOCK_PANEL_X + CLOCK_PANEL_W * 0.5,
+      CLOCK_PANEL_Y + 158,
+      8.5,
+      TOKEN_TEXT_DARK_MUTED,
+      TEXT_ALIGN_CENTER,
+      1
+    );
+
+    // --- Group 2: AMPLITUDE (Depth, Mix, Output) ---
+    drawPanelCard(cmd, AMP_PANEL_X, AMP_PANEL_Y, AMP_PANEL_W, AMP_PANEL_H, RADIUS_CARD, TOKEN_SURFACE_LIGHT, TOKEN_BORDER_LIGHT);
+    cmd.drawText('AMPLITUDE', AMP_PANEL_X + 12, AMP_PANEL_Y + 18, 9.5, TOKEN_TEXT_DARK_MUTED, TEXT_ALIGN_LEFT, 1);
+
+    drawHardwareKnob(
+      cmd, getKnobCx(PARAM_DEPTH), getKnobCy(PARAM_DEPTH), KNOB_PRIMARY_RADIUS,
+      state.depth, 'DEPTH', state.getKnobDisplayText(PARAM_DEPTH),
+      true, state.hoverTarget === HIT_KNOB_BASE + PARAM_DEPTH, state.activeDragKnob === PARAM_DEPTH, false, false
+    );
+    drawHardwareKnob(
+      cmd, getKnobCx(PARAM_MIX), getKnobCy(PARAM_MIX), KNOB_PRIMARY_RADIUS,
+      state.mix, 'MIX', state.getKnobDisplayText(PARAM_MIX),
+      true, state.hoverTarget === HIT_KNOB_BASE + PARAM_MIX, state.activeDragKnob === PARAM_MIX, false, false
+    );
+    drawHardwareKnob(
+      cmd, getKnobCx(PARAM_OUTPUT), getKnobCy(PARAM_OUTPUT), KNOB_SECONDARY_RADIUS,
+      state.outputNorm, 'OUTPUT', state.getKnobDisplayText(PARAM_OUTPUT),
+      false, state.hoverTarget === HIT_KNOB_BASE + PARAM_OUTPUT, state.activeDragKnob === PARAM_OUTPUT, false, true
+    );
+
+    // --- Group 3: ENVELOPE (Gate, Attack, Release + Shape Segmented Bar) ---
+    drawPanelCard(cmd, ENV_CTRL_PANEL_X, ENV_CTRL_PANEL_Y, ENV_CTRL_PANEL_W, ENV_CTRL_PANEL_H, RADIUS_CARD, TOKEN_SURFACE_LIGHT, TOKEN_BORDER_LIGHT);
+    cmd.drawText('ENVELOPE', ENV_CTRL_PANEL_X + 12, ENV_CTRL_PANEL_Y + 18, 9.5, TOKEN_TEXT_DARK_MUTED, TEXT_ALIGN_LEFT, 1);
+
+    drawHardwareKnob(
+      cmd, getKnobCx(PARAM_GATE), getKnobCy(PARAM_GATE), KNOB_PRIMARY_RADIUS,
+      state.gate, 'GATE', state.getKnobDisplayText(PARAM_GATE),
+      true, state.hoverTarget === HIT_KNOB_BASE + PARAM_GATE, state.activeDragKnob === PARAM_GATE, false, false
+    );
+    drawHardwareKnob(
+      cmd, getKnobCx(PARAM_ATTACK), getKnobCy(PARAM_ATTACK), KNOB_SECONDARY_RADIUS,
+      state.attackNorm, 'ATTACK', state.getKnobDisplayText(PARAM_ATTACK),
+      false, state.hoverTarget === HIT_KNOB_BASE + PARAM_ATTACK, state.activeDragKnob === PARAM_ATTACK, false, false
+    );
+    drawHardwareKnob(
+      cmd, getKnobCx(PARAM_RELEASE), getKnobCy(PARAM_RELEASE), KNOB_SECONDARY_RADIUS,
+      state.releaseNorm, 'RELEASE', state.getKnobDisplayText(PARAM_RELEASE),
+      false, state.hoverTarget === HIT_KNOB_BASE + PARAM_RELEASE, state.activeDragKnob === PARAM_RELEASE, false, false
+    );
+
+    drawSegmentedTrack(cmd, SHAPE_SEG_X, SHAPE_SEG_Y, SHAPE_SEG_W, SHAPE_SEG_H, false, RADIUS_CONTROL);
+    for (let s = 0; s < NUM_SHAPES; s++) {
+      drawSegmentedItem(
+        cmd, SHAPE_SEG_X + s * SHAPE_SEG_ITEM_W, SHAPE_SEG_Y, SHAPE_SEG_ITEM_W, SHAPE_SEG_H,
+        getShapeShortLabel(s), state.shapeId === s, state.hoverTarget === HIT_SHAPE_BASE + s,
+        false, TOKEN_ORANGE, 9, false
+      );
+    }
+
+    // --- Group 4: GROOVE & STEREO (Swing, Steps, Stereo Offset, Stereo Mode) ---
+    drawPanelCard(cmd, GROOVE_PANEL_X, GROOVE_PANEL_Y, GROOVE_PANEL_W, GROOVE_PANEL_H, RADIUS_CARD, TOKEN_SURFACE_LIGHT, TOKEN_BORDER_LIGHT);
+    cmd.drawText('GROOVE & STEREO', GROOVE_PANEL_X + 12, GROOVE_PANEL_Y + 18, 9.5, TOKEN_TEXT_DARK_MUTED, TEXT_ALIGN_LEFT, 1);
+
+    drawHardwareKnob(
+      cmd, getKnobCx(PARAM_SWING), getKnobCy(PARAM_SWING), KNOB_PRIMARY_RADIUS,
+      state.swing, 'SWING', state.getKnobDisplayText(PARAM_SWING),
+      true, state.hoverTarget === HIT_KNOB_BASE + PARAM_SWING, state.activeDragKnob === PARAM_SWING, false, false
+    );
+
+    // Steps Length Stepper (1..32)
+    cmd.drawText('STEPS', LEN_VAL_X + LEN_VAL_W * 0.5, LEN_VAL_Y - 6, 8.5, TOKEN_TEXT_DARK_MUTED, TEXT_ALIGN_CENTER, 1);
+    drawHardwareButton(cmd, LEN_DEC_X, LEN_DEC_Y, LEN_DEC_W, LEN_DEC_H, '-', false, state.hoverTarget === HIT_LEN_DEC, false, TOKEN_ORANGE, 12, RADIUS_CONTROL, false, 0);
+    drawNumericDisplay(cmd, LEN_VAL_X, LEN_VAL_Y, LEN_VAL_W, LEN_VAL_H, `${state.activeLength}`, '', TOKEN_TEXT_LIGHT, false, false, 13);
+    drawHardwareButton(cmd, LEN_INC_X, LEN_INC_Y, LEN_INC_W, LEN_INC_H, '+', false, state.hoverTarget === HIT_LEN_INC, false, TOKEN_ORANGE, 12, RADIUS_CONTROL, false, 0);
+
+    // Stereo Offset Stepper (0..31, highlighted when stereoMode === 1)
+    const offsetActive = state.stereoMode === 1;
+    cmd.drawText(
+      'OFFSET',
+      OFFSET_VAL_X + OFFSET_VAL_W * 0.5,
+      OFFSET_VAL_Y - 6,
+      8.5,
+      offsetActive ? TOKEN_TEXT_DARK_MUTED : TOKEN_TEXT_DARK_SUBTLE,
+      TEXT_ALIGN_CENTER,
+      1
+    );
+    if (offsetActive) {
+      drawHardwareButton(cmd, OFFSET_DEC_X, OFFSET_DEC_Y, OFFSET_DEC_W, OFFSET_DEC_H, '-', false, state.hoverTarget === HIT_OFFSET_DEC, false, TOKEN_AMBER, 12, RADIUS_CONTROL, false, 0);
+      drawNumericDisplay(cmd, OFFSET_VAL_X, OFFSET_VAL_Y, OFFSET_VAL_W, OFFSET_VAL_H, `+${state.stereoOffset}`, '', TOKEN_AMBER, true, false, 12);
+      drawHardwareButton(cmd, OFFSET_INC_X, OFFSET_INC_Y, OFFSET_INC_W, OFFSET_INC_H, '+', false, state.hoverTarget === HIT_OFFSET_INC, false, TOKEN_AMBER, 12, RADIUS_CONTROL, false, 0);
+    } else {
+      drawMutedButton(cmd, OFFSET_DEC_X, OFFSET_DEC_Y, OFFSET_DEC_W, OFFSET_DEC_H, '-', false, 12, RADIUS_CONTROL);
+      drawNumericDisplay(cmd, OFFSET_VAL_X, OFFSET_VAL_Y, OFFSET_VAL_W, OFFSET_VAL_H, '---', '', TOKEN_TEXT_SECONDARY, false, false, 11);
+      drawMutedButton(cmd, OFFSET_INC_X, OFFSET_INC_Y, OFFSET_INC_W, OFFSET_INC_H, '+', false, 12, RADIUS_CONTROL);
+    }
+
+    // Stereo Mode Segmented Bar
+    drawSegmentedTrack(cmd, STEREO_SEG_X, STEREO_SEG_Y, STEREO_SEG_W, STEREO_SEG_H, false, RADIUS_CONTROL);
+    for (let m = 0; m < NUM_STEREO_MODES; m++) {
+      drawSegmentedItem(
+        cmd, STEREO_SEG_X + m * STEREO_SEG_ITEM_W, STEREO_SEG_Y, STEREO_SEG_ITEM_W, STEREO_SEG_H,
+        getStereoShortLabel(m), state.stereoMode === m, state.hoverTarget === HIT_STEREO_BASE + m,
+        false, TOKEN_ORANGE, 8.5, false
+      );
+    }
+
+    // =========================================================================
+    // REGION C — RHYTHM ENVELOPE VISUALIZATION (y = 268..364, h = 96)
+    // =========================================================================
+    const showStereoR = state.stereoMode !== 0;
+    const envBankLabel = state.selectedBank === 0 ? 'BANK A' : 'BANK B';
+    const stereoSuffix = showStereoR ? `  |  ${getStereoModeLabel(state.stereoMode)} (L/R)` : '';
+    const envBadge = `${envBankLabel}  |  ${getShapeLabel(state.shapeId)}  |  DEPTH ${Math.round(state.depth * 100)}%${stereoSuffix}`;
+    drawEnvelopePlot(
+      cmd,
+      ENV_PLOT_X,
+      ENV_PLOT_Y,
+      ENV_PLOT_W,
+      ENV_PLOT_H,
+      state.envelopeCache.curveL,
+      state.envelopeCache.curveR,
+      ENVELOPE_CURVE_POINTS,
+      showStereoR,
+      state.envelopeCache.stepGridFractions,
+      state.activeLength,
+      state.cycleProgress,
+      playing,
+      'RHYTHM ENVELOPE',
+      envBadge,
+      bypassed
+    );
+
+    // =========================================================================
+    // REGION D — STEP SEQUENCER (y = 374..574, h = 200, focal anchor)
+    // =========================================================================
+    drawPanelCard(cmd, SEQ_PANEL_X, SEQ_PANEL_Y, SEQ_PANEL_W, SEQ_PANEL_H, RADIUS_CARD, TOKEN_SURFACE_LIGHT, TOKEN_BORDER_LIGHT);
+
+    const chTag = state.stereoMode === 3 ? (state.editingChannel === 0 ? '  [CH L]' : '  [CH R]') : '';
+    cmd.drawText(
+      `STEP SEQUENCER  -  ${envBankLabel}${chTag}`,
       SEQ_PANEL_X + 14,
-      SEQ_PANEL_Y + 20,
+      SEQ_PANEL_Y + 23,
       10,
-      state.selectedBank === 0 ? COLOR_AMBER : COLOR_CYAN,
+      state.selectedBank === 0 ? TOKEN_ORANGE : TOKEN_ORANGE_PRESSED,
       TEXT_ALIGN_LEFT,
       1
     );
 
-    // Page 1-16 / 17-32 tabs
-    const p1Active = state.gridPage === 0;
+    // Page 1-16 / 17-32 Segmented Control
     const p2Enabled = state.activeLength > VISIBLE_STEPS;
-    const p2Active = state.gridPage === 1 && p2Enabled;
-    drawTactileButton(cmd, PAGE_1_X, PAGE_1_Y, PAGE_1_W, PAGE_1_H, '1-16',
-      p1Active ? COLOR_AMBER_DIM : COLOR_PILL_BG,
-      p1Active ? COLOR_AMBER : COLOR_PANEL_BORDER,
-      p1Active ? COLOR_AMBER : COLOR_TEXT_SECONDARY, 9, 4, 1);
-    drawTactileButton(cmd, PAGE_2_X, PAGE_2_Y, PAGE_2_W, PAGE_2_H, '17-32',
-      p2Active ? COLOR_CYAN_DIM : COLOR_PILL_BG,
-      p2Active ? COLOR_CYAN : p2Enabled ? COLOR_PANEL_BORDER : COLOR_STEP_INACTIVE_BORDER,
-      p2Active ? COLOR_CYAN : p2Enabled ? COLOR_TEXT_SECONDARY : COLOR_TEXT_MUTED, 9, 4, 1);
+    drawSegmentedTrack(cmd, PAGE_SEG_X, PAGE_SEG_Y, PAGE_SEG_W, PAGE_SEG_H, false, RADIUS_CONTROL);
+    drawSegmentedItem(
+      cmd, PAGE_1_X, PAGE_1_Y, PAGE_1_W, PAGE_1_H, '1-16',
+      state.gridPage === 0, state.hoverTarget === HIT_PAGE_1, false, TOKEN_GRAPHITE_PANEL, 9, false
+    );
+    drawSegmentedItem(
+      cmd, PAGE_2_X, PAGE_2_Y, PAGE_2_W, PAGE_2_H, '17-32',
+      state.gridPage === 1 && p2Enabled, state.hoverTarget === HIT_PAGE_2, !p2Enabled, TOKEN_GRAPHITE_PANEL, 9, false
+    );
 
-    // Independent L / R channel buttons (only visible in Independent stereo mode)
+    // Independent L / R Selector (visible in Independent Stereo mode)
     if (state.stereoMode === 3) {
-      const lAct = state.editingChannel === 0;
-      drawTactileButton(cmd, CH_L_X, CH_L_Y, CH_L_W, CH_L_H, 'L',
-        lAct ? COLOR_AMBER_DIM : COLOR_PILL_BG, lAct ? COLOR_AMBER : COLOR_PANEL_BORDER,
-        lAct ? COLOR_AMBER : COLOR_TEXT_SECONDARY, 9, 4, 1);
-      drawTactileButton(cmd, CH_R_X, CH_R_Y, CH_R_W, CH_R_H, 'R',
-        !lAct ? COLOR_CYAN_DIM : COLOR_PILL_BG, !lAct ? COLOR_CYAN : COLOR_PANEL_BORDER,
-        !lAct ? COLOR_CYAN : COLOR_TEXT_SECONDARY, 9, 4, 1);
+      drawSegmentedTrack(cmd, CH_SEG_X, CH_SEG_Y, CH_SEG_W, CH_SEG_H, false, RADIUS_CONTROL);
+      drawSegmentedItem(cmd, CH_L_X, CH_L_Y, CH_L_W, CH_L_H, 'L', state.editingChannel === 0, state.hoverTarget === HIT_CH_L, false, TOKEN_ORANGE, 9, false);
+      drawSegmentedItem(cmd, CH_R_X, CH_R_Y, CH_R_W, CH_R_H, 'R', state.editingChannel === 1, state.hoverTarget === HIT_CH_R, false, TOKEN_AMBER, 9, false);
     }
 
-    // Stereo Mode & Envelope Shape buttons
-    drawTactileButton(cmd, STEREO_BTN_X, STEREO_BTN_Y, STEREO_BTN_W, STEREO_BTN_H,
-      `STEREO: ${getStereoModeLabel(state.stereoMode)}`,
-      COLOR_PILL_BG, COLOR_PANEL_BORDER, COLOR_TEXT_SECONDARY, 9, 4, 1);
-    drawTactileButton(cmd, SHAPE_BTN_X, SHAPE_BTN_Y, SHAPE_BTN_W, SHAPE_BTN_H,
-      getShapeLabel(state.shapeId),
-      COLOR_PILL_BG, COLOR_PANEL_BORDER, COLOR_TEXT_SECONDARY, 9, 4, 1);
+    // Pattern Tools trigger button
+    drawHardwareButton(
+      cmd, TOOLS_BTN_X, TOOLS_BTN_Y, TOOLS_BTN_W, TOOLS_BTN_H, 'PATTERN TOOLS',
+      state.openOverlay === OVERLAY_PATTERN_TOOLS,
+      state.hoverTarget === HIT_TOOLS_BTN,
+      false,
+      TOKEN_GRAPHITE_PANEL, 8.5, RADIUS_CONTROL, false, 0
+    );
+
+    // Subtle beat-group underlines (groups 1-4, 5-8, 9-12, 13-16)
+    for (let g = 0; g < 4; g++) {
+      const gx0 = getStepX(g * 4);
+      const gx1 = getStepX(g * 4 + 3) + GRID_STEP_W;
+      cmd.fillRoundedRect(gx0, GRID_Y + GRID_STEP_H + 5, gx1 - gx0, 3, 1.5, g % 2 === 0 ? TOKEN_BORDER_STRONG : TOKEN_BORDER_LIGHT);
+    }
 
     // 16 Visible Step Pads
     const offset = state.getVisibleStepOffset();
     const activeLen = state.activeLength;
     const isPlayingBankViewed = state.playingBank === state.selectedBank;
+    const maxBarH = STEP_BAR_BOTTOM_OFFSET - STEP_BAR_TOP_OFFSET; // 92px
 
     for (let vis = 0; vis < VISIBLE_STEPS; vis++) {
       const absIdx = offset + vis;
@@ -363,134 +814,167 @@ export class MorseMiniRenderer {
       const isPlayhead = isInRange && isPlayingBankViewed && state.playheadStep === absIdx;
 
       if (!isInRange) {
-        cmd.fillRoundedRect(sx, GRID_Y, GRID_STEP_W, GRID_STEP_H, 5, COLOR_STEP_INACTIVE);
-        cmd.strokeRoundedRect(sx, GRID_Y, GRID_STEP_W, GRID_STEP_H, 5, 1.0, COLOR_STEP_INACTIVE_BORDER);
-        cmd.drawText(`${absIdx + 1}`, sx + GRID_STEP_W * 0.5, GRID_Y + 15, 9, COLOR_TEXT_MUTED, TEXT_ALIGN_CENTER, 0);
+        cmd.fillRoundedRect(sx, GRID_Y, GRID_STEP_W, GRID_STEP_H, RADIUS_PAD, TOKEN_PAD_INACTIVE);
+        cmd.strokeRoundedRect(sx, GRID_Y, GRID_STEP_W, GRID_STEP_H, RADIUS_PAD, 1.0, TOKEN_PAD_INACTIVE_BORDER);
+        cmd.drawText(`${absIdx + 1}`, sx + GRID_STEP_W * 0.5, GRID_Y + 17, 9, TOKEN_TEXT_DARK_SUBTLE, TEXT_ALIGN_CENTER, 0);
         continue;
       }
 
-      const mode = state.getStepMode(absIdx);       // 0=OFF, 1=ON, 2=ACCENT
-      const tie = state.getStepTie(absIdx);         // 0/1
-      const stac = state.getStepStaccato(absIdx);   // 0/1
-      const ratchet = state.getStepRatchet(absIdx); // 1..4
+      const en = state.getStepEnabled(absIdx) !== 0;
+      const lvl = state.getStepLevel(absIdx);
+      const isAccent = en && lvl >= ACCENT_LEVEL_THRESHOLD;
+      const tie = state.getStepTie(absIdx) !== 0;
+      const stac = state.getStepStaccato(absIdx) !== 0;
+      const ratchet = state.getStepRatchet(absIdx);
+      const isPadHover = state.hoverTarget === HIT_STEP_BASE + vis;
+      const isStacHover = state.hoverTarget === HIT_STAC_BASE + vis;
 
-      const padBg = mode === 0 ? COLOR_STEP_OFF : COLOR_STEP_ON;
+      const padBg = en ? (isPadHover ? 0x332721ff : TOKEN_ORANGE_DARK_BG) : (isPadHover ? TOKEN_GRAPHITE_HOVER : TOKEN_GRAPHITE_PANEL);
       const padBorder = isPlayhead
-        ? COLOR_PLAYHEAD_GLOW
-        : mode === 2
-        ? COLOR_AMBER
-        : mode === 1
-        ? COLOR_STEP_ON_FILL
-        : COLOR_STEP_OFF_BORDER;
+        ? TOKEN_ORANGE_LIT
+        : isPadHover
+        ? TOKEN_ORANGE
+        : en
+        ? TOKEN_ORANGE_PRESSED
+        : TOKEN_DARK_BORDER;
 
-      cmd.fillRoundedRect(sx, GRID_Y, GRID_STEP_W, GRID_STEP_H, 5, padBg);
-      cmd.strokeRoundedRect(sx, GRID_Y, GRID_STEP_W, GRID_STEP_H, 5, isPlayhead ? 2.5 : 1.0, padBorder);
+      cmd.fillRoundedRect(sx, GRID_Y, GRID_STEP_W, GRID_STEP_H, RADIUS_PAD, padBg);
+      cmd.strokeRoundedRect(sx, GRID_Y, GRID_STEP_W, GRID_STEP_H, RADIUS_PAD, isPlayhead ? 2.4 : 1.0, padBorder);
 
-      // High-contrast top playhead beacon bar
+      // Top playhead beacon bar
       if (isPlayhead) {
-        cmd.fillRoundedRect(sx + 3, GRID_Y + 2, GRID_STEP_W - 6, 4, 2, COLOR_PLAYHEAD_GLOW);
+        cmd.fillRoundedRect(sx + 4, GRID_Y + 3, GRID_STEP_W - 8, 4, 2, TOKEN_ORANGE_LIT);
       }
 
-      // Step number (highlight quarter-note beat boundaries 1, 5, 9, 13...)
+      // Step number (beat downbeats emphasized)
       const isBeat = (absIdx % 4) === 0;
       cmd.drawText(
         `${absIdx + 1}`,
-        ratchet > 1 ? sx + 12 : sx + GRID_STEP_W * 0.5,
-        GRID_Y + 16,
-        9,
-        isPlayhead ? COLOR_PLAYHEAD_GLOW : isBeat ? COLOR_TEXT_PRIMARY : COLOR_TEXT_MUTED,
+        ratchet > 1 ? sx + 14 : sx + GRID_STEP_W * 0.5,
+        GRID_Y + 18,
+        9.5,
+        isPlayhead ? TOKEN_TEXT_LIGHT : isBeat ? TOKEN_TEXT_LIGHT : TOKEN_TEXT_SECONDARY,
         TEXT_ALIGN_CENTER,
         isBeat || isPlayhead ? 1 : 0
       );
 
-      // Ratchet x2/x3/x4 badge (top-right inside pad)
-      if (ratchet > 1 && mode > 0) {
-        cmd.fillRoundedRect(sx + GRID_STEP_W - 19, GRID_Y + 6, 16, 12, 2, 0x2e1f47ff);
-        cmd.drawText(
-          `x${ratchet}`,
-          sx + GRID_STEP_W - 11,
-          GRID_Y + 15,
-          8,
-          COLOR_VIOLET,
-          TEXT_ALIGN_CENTER,
-          1
-        );
+      // Ratchet badge top-right inside pad
+      if (ratchet > 1 && en) {
+        cmd.fillRoundedRect(sx + GRID_STEP_W - 21, GRID_Y + 8, 17, 13, 3, TOKEN_AMBER);
+        cmd.drawText(`x${ratchet}`, sx + GRID_STEP_W - 12.5, GRID_Y + 17.5, 8, TOKEN_TEXT_DARK, TEXT_ALIGN_CENTER, 1);
       }
 
-      // Level / amplitude bar inside pad
-      if (mode > 0) {
-        const barH = mode === 2 ? 44 : 29;
-        const barY = GRID_Y + 69 - barH;
-        const barColor = mode === 2 ? COLOR_STEP_ACCENT_FILL : COLOR_STEP_ON_FILL;
-        cmd.fillRoundedRect(sx + 6, barY, GRID_STEP_W - 12, barH, 3, barColor);
+      // Proportional Amplitude / Level Bar
+      if (en) {
+        const barH = Math.max(10.0, clampRange(lvl, 0.05, 1.0) * maxBarH);
+        const barY = GRID_Y + STEP_BAR_BOTTOM_OFFSET - barH;
+        const barFullW = GRID_STEP_W - 12;
+        // Staccato visually narrows the gate bar to express short articulation
+        const barW = stac ? barFullW * 0.52 : barFullW;
+        const barColor = isAccent ? TOKEN_ORANGE_LIT : TOKEN_ORANGE;
+        cmd.fillRoundedRect(sx + 6, barY, barW, barH, 3, barColor);
+
+        // Crisp accent crown line on top of bar
+        if (isAccent) {
+          cmd.fillRoundedRect(sx + 6, barY, barW, 3.5, 1.5, TOKEN_TEXT_LIGHT);
+        }
+
+        // Ratchet internal vertical pulse cuts
+        if (ratchet > 1) {
+          for (let r = 1; r < ratchet; r++) {
+            const cutX = sx + 6 + (barW * r) / ratchet;
+            cmd.drawLine(cutX, barY, cutX, GRID_Y + STEP_BAR_BOTTOM_OFFSET, 2.0, TOKEN_DARK_PANEL);
+          }
+        }
+
+        // Staccato notch ghost outline on right side
+        if (stac) {
+          cmd.strokeRoundedRect(sx + 6 + barW + 2, barY, barFullW - barW - 2, barH, 2, 0.8, TOKEN_DARK_BORDER);
+        }
       } else {
-        cmd.fillRoundedRect(sx + 10, GRID_Y + 46, GRID_STEP_W - 20, 4, 2, COLOR_STEP_OFF_BORDER);
+        // Subtle recessed mute dash
+        cmd.fillRoundedRect(sx + 14, GRID_Y + 68, GRID_STEP_W - 28, 3, 1.5, TOKEN_DARK_BORDER);
       }
 
-      // Staccato pill indicator at bottom of pad
-      cmd.fillRoundedRect(sx + 4, GRID_Y + GRID_STEP_H - 20, GRID_STEP_W - 8, 15, 3,
-        stac !== 0 ? 0x3b151eff : COLOR_PANEL_ALT);
-      cmd.drawText(
-        stac !== 0 ? 'STAC' : mode === 2 ? 'ACC' : mode === 1 ? 'ON' : '---',
-        sx + GRID_STEP_W * 0.5,
-        GRID_Y + GRID_STEP_H - 9,
-        8,
-        stac !== 0 ? COLOR_ROSE : mode === 2 ? COLOR_AMBER : mode === 1 ? COLOR_TEXT_SECONDARY : COLOR_TEXT_MUTED,
-        TEXT_ALIGN_CENTER,
-        stac !== 0 || mode === 2 ? 1 : 0
-      );
+      // Bottom Articulation Strip (clickable Staccato toggle)
+      const stripY = GRID_Y + STEP_STAC_STRIP_Y_OFFSET;
+      const stripBg = stac ? TOKEN_RED_DARK_BG : isStacHover ? TOKEN_GRAPHITE_HOVER : TOKEN_DARK_PANEL;
+      cmd.fillRoundedRect(sx + 4, stripY, GRID_STEP_W - 8, STEP_STAC_STRIP_H, 3, stripBg);
+      if (stac || isStacHover) {
+        cmd.strokeRoundedRect(sx + 4, stripY, GRID_STEP_W - 8, STEP_STAC_STRIP_H, 3, 0.9, stac ? TOKEN_RED : TOKEN_ORANGE);
+      }
+      const stripLabel = stac ? 'STAC' : isAccent ? 'ACC' : en ? `${Math.round(lvl * 100)}` : '---';
+      const stripTextCol = stac ? TOKEN_RED : isAccent ? TOKEN_ORANGE_LIT : en ? TOKEN_TEXT_SECONDARY : TOKEN_DARK_BORDER;
+      cmd.drawText(stripLabel, sx + GRID_STEP_W * 0.5, stripY + 13, 8, stripTextCol, TEXT_ALIGN_CENTER, stac || isAccent ? 1 : 0);
 
-      // Tie bridge bar connecting to next step (adjacent, cross-page 16->17, or circular wrap)
+      // Tie Bridge Connectors (adjacent, beat-group gap, cross-page 16->17, circular wrap)
       const isInternalGap = vis < VISIBLE_STEPS - 1 && absIdx + 1 < activeLen;
       const isCrossPage16To17 = vis === VISIBLE_STEPS - 1 && offset === 0 && activeLen > VISIBLE_STEPS;
       const isCircularWrap = absIdx === activeLen - 1;
       const tieHovered = state.hoverTarget === HIT_TIE_BASE + vis;
 
-      if (tie !== 0 && isInternalGap) {
-        cmd.fillRoundedRect(
-          sx + GRID_STEP_W - 2,
-          GRID_Y + 38,
-          GRID_STEP_GAP + 4,
-          14,
-          3,
-          COLOR_EMERALD
-        );
-      } else if (tie !== 0 && (isCrossPage16To17 || isCircularWrap)) {
-        cmd.fillRoundedRect(
-          sx + GRID_STEP_W - 2,
-          GRID_Y + 38,
-          10,
-          14,
-          3,
-          COLOR_EMERALD
-        );
-      } else if (tieHovered && (isInternalGap || isCrossPage16To17 || isCircularWrap)) {
-        cmd.fillRoundedRect(
-          sx + GRID_STEP_W - 1,
-          GRID_Y + 40,
-          isInternalGap ? GRID_STEP_GAP + 2 : 8,
-          10,
-          2,
-          COLOR_PANEL_BORDER
-        );
+      if (isInternalGap || isCrossPage16To17 || isCircularWrap) {
+        const gapW = isInternalGap ? getTieGapWidth(vis) : 10;
+        const bridgeX = sx + GRID_STEP_W - 2;
+        const bridgeW = gapW + 4;
+        if (tie) {
+          cmd.fillRoundedRect(bridgeX, GRID_Y + 58, bridgeW, 18, 3, TOKEN_AMBER);
+          cmd.drawLine(bridgeX + 2, GRID_Y + 67, bridgeX + bridgeW - 2, GRID_Y + 67, 2.0, TOKEN_TEXT_LIGHT);
+        } else if (tieHovered) {
+          cmd.fillRoundedRect(bridgeX + 1, GRID_Y + 60, bridgeW - 2, 14, 3, TOKEN_ORANGE);
+        } else if (isInternalGap) {
+          // Subtle tactile slot dot showing Tie connector affordance
+          cmd.fillCircle(sx + GRID_STEP_W + gapW * 0.5, GRID_Y + 67, 1.8, TOKEN_BORDER_STRONG);
+        }
       }
     }
 
-    // Sequencer footer: Cycle Progress + Live Envelope L/R Meter
-    cmd.drawProgressBar(
-      PROGRESS_BAR_X,
-      PROGRESS_BAR_Y,
-      PROGRESS_BAR_W,
-      PROGRESS_BAR_H,
-      state.cycleProgress,
-      4,
-      COLOR_PANEL_ALT,
-      state.selectedBank === 0 ? COLOR_AMBER : COLOR_CYAN
+    // =========================================================================
+    // REGION E — FOOTER (y = 582..614, h = 32)
+    // =========================================================================
+    drawPanelCard(cmd, FOOTER_X, FOOTER_Y, FOOTER_W, FOOTER_H, 5, TOKEN_SURFACE_LIGHT, TOKEN_BORDER_LIGHT);
+
+    // Left contextual hint & live value readout
+    cmd.drawText(
+      this.buildContextualHint(state),
+      FOOTER_X + 12,
+      FOOTER_Y + 19.5,
+      9,
+      TOKEN_TEXT_DARK_MUTED,
+      TEXT_ALIGN_LEFT,
+      1
     );
 
-    cmd.drawText('ENV L/R', METER_X - 4, METER_Y + 11, 8, COLOR_TEXT_MUTED, TEXT_ALIGN_RIGHT, 1);
-    cmd.drawProgressBar(METER_X, METER_Y, METER_W, 5, state.envL, 2, COLOR_PANEL_ALT, COLOR_EMERALD);
-    cmd.drawProgressBar(METER_X, METER_Y + 8, METER_W, 5, state.envR, 2, COLOR_PANEL_ALT, COLOR_CYAN);
+    // Center Chain Mode 6-segment selector + Quantize toggle
+    cmd.drawText('CHAIN', CHAIN_SEG_X - 8, FOOTER_Y + 19.5, 8.5, TOKEN_TEXT_DARK_MUTED, TEXT_ALIGN_RIGHT, 1);
+    drawSegmentedTrack(cmd, CHAIN_SEG_X, CHAIN_SEG_Y, CHAIN_SEG_W, CHAIN_SEG_H, false, RADIUS_CONTROL);
+    for (let c = 0; c < NUM_CHAIN_MODES; c++) {
+      drawSegmentedItem(
+        cmd, CHAIN_SEG_X + c * CHAIN_SEG_ITEM_W, CHAIN_SEG_Y, CHAIN_SEG_ITEM_W, CHAIN_SEG_H,
+        getChainModeLabel(c), state.chainMode === c, state.hoverTarget === HIT_CHAIN_BASE + c,
+        false, TOKEN_ORANGE, 8.5, false
+      );
+    }
+
+    const qOn = state.quantize !== 0;
+    drawHardwareButton(
+      cmd, QUANTIZE_BTN_X, QUANTIZE_BTN_Y, QUANTIZE_BTN_W, QUANTIZE_BTN_H,
+      qOn ? 'Q: BAR' : 'Q: IMM',
+      qOn, state.hoverTarget === HIT_QUANTIZE, false,
+      TOKEN_GREEN, 8.5, RADIUS_CONTROL, false, qOn ? TOKEN_TEXT_LIGHT : 0
+    );
+
+    // Right live stereo activity meters (L / R)
+    cmd.drawText('L', METER_X - 6, METER_Y + 5, 8, TOKEN_TEXT_DARK_MUTED, TEXT_ALIGN_RIGHT, 1);
+    drawSegmentedMeter(cmd, METER_X, METER_Y - 2, 108, 7, state.envL, 14);
+    cmd.drawText('R', METER_X + 122, METER_Y + 5, 8, TOKEN_TEXT_DARK_MUTED, TEXT_ALIGN_RIGHT, 1);
+    drawSegmentedMeter(cmd, METER_X + 128, METER_Y - 2, 108, 7, state.envR, 14);
+
+    // Subtle horizontal cycle progress hairline beneath meters
+    cmd.drawProgressBar(METER_X, METER_Y + 10, 236, 3, state.cycleProgress, 1.5, TOKEN_SURFACE_SECONDARY, TOKEN_ORANGE);
+
+    // Draw any open Popover / Overlay on top
+    this.renderOverlays(state, cmd);
 
     // Clear dirty flags after producing complete frame commands
     state.dirty = 0;

@@ -18,7 +18,7 @@ export const UI_EVENT_STEP_EDIT = 5;
 export const UI_EVENT_SELECT_BANK = 6;
 export const UI_EVENT_SELECT_PRESET = 7;
 
-export const MAX_UI_EVENTS = 128;
+export const MAX_UI_EVENTS = 256;
 
 export class UiEventQueue {
   public count: number = 0;

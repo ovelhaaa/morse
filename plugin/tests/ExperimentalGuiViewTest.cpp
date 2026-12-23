@@ -149,8 +149,8 @@ int main(int argc, char** argv) {
     CHECK(view->isPlatformTypeSupported("INVALID_TYPE") == kResultFalse, "invalid platform type accepted");
 
     ViewRect sz{};
-    CHECK(view->getSize(&sz) == kResultOk && sz.getWidth() == 900 && sz.getHeight() == 420,
-          "initial getSize must be 900x420");
+    CHECK(view->getSize(&sz) == kResultOk && sz.getWidth() == 1080 && sz.getHeight() == 620,
+          "initial getSize must be 1080x620");
     CHECK(view->canResize() == kResultTrue, "canResize must be true");
 
     CHECK(view->attached(nullptr, nativeType) == kResultOk, "attached() failed");

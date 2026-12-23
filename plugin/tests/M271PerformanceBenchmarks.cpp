@@ -267,11 +267,11 @@ LatencyStats benchScenarioBorC(int blocks, bool activeEdits, LatencyStats& uiRen
       }
       if (activeEdits) {
         if (iter % 2 == 0) {
-          ui.pointerDown(357.0, 146.0, 0);
-          ui.pointerMove(357.0, 146.0 + ((iter % 40) - 20), 0);
+          ui.pointerDown(338.0, 160.0, 0);
+          ui.pointerMove(338.0, 160.0 + ((iter % 40) - 20), 0);
           ui.pointerUp();
         } else {
-          ui.pointerDown(67.0, 300.0, 0); // Tie bridge
+          ui.pointerDown(90.0, 474.0, 0); // Tie bridge 0->1
           ui.pointerUp();
         }
         routeUiToEngine(ui, eng);
@@ -415,8 +415,8 @@ LatencyStats benchMultiInstance(const char* id, const char* label, int numInstan
         ui.updateTelemetry(tel.stepIndex, tel.stepPhase, tel.cycleProgress,
                            tel.playingBank, tel.pendingBank, false, true, 120.0, 0.5, 0.5);
       }
-      ui.pointerDown(357.0, 146.0, 0);
-      ui.pointerMove(357.0, 146.0 + ((iter % 24) - 12), 0);
+      ui.pointerDown(338.0, 160.0, 0);
+      ui.pointerMove(338.0, 160.0 + ((iter % 24) - 12), 0);
       ui.pointerUp();
       routeUiToEngine(ui, eng);
       ui.renderFrame(*snap);

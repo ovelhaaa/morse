@@ -79,8 +79,8 @@ private:
   bool attached_ = false;
   bool dispatchingEvents_ = false;
 
-  int logicalWidth_ = 900;
-  int logicalHeight_ = 420;
+  int logicalWidth_ = 1080;
+  int logicalHeight_ = 620;
   double dpiScale_ = 1.0;
 
   std::unique_ptr<morse_exp_ui::MorseMiniUiInstance> ui_;

@@ -1,19 +1,19 @@
 {
-  "openCloseAvgUs": 93.17,
+  "openCloseAvgUs": 247.30,
   "uiSlotAllocBytes": 0,
-  "commandSnapshotBytes": 81928,
+  "commandSnapshotBytes": 229392,
   "closedEditorCpuUs": 0.0,
-  "audioBlock128ClosedUs": 7.19,
-  "audioBlock128OpenUs": 7.21,
+  "audioBlock128ClosedUs": 6.90,
+  "audioBlock128OpenUs": 8.14,
   "partialDirtyAreaPct": {
-    "playheadOnly": 27.95,
-    "knobOnly": 22.15,
-    "stepOnly": 42.32
+    "playheadOnly": 54.99,
+    "knobOnly": 47.42,
+    "stepOnly": 99.35
   },
   "scaleBenchmarks": [
-    {"scale": 1.00, "width": 900, "height": 420, "commands": 209, "cmdGenUs": 94.59, "rasterUs": 5844.31, "totalUs": 5938.90, "allocsPerFrame": 0},
-    {"scale": 1.25, "width": 1125, "height": 525, "commands": 209, "cmdGenUs": 101.14, "rasterUs": 8950.74, "totalUs": 9051.88, "allocsPerFrame": 0},
-    {"scale": 1.50, "width": 1350, "height": 630, "commands": 209, "cmdGenUs": 97.72, "rasterUs": 10785.41, "totalUs": 10883.13, "allocsPerFrame": 0},
-    {"scale": 2.00, "width": 1800, "height": 840, "commands": 209, "cmdGenUs": 107.24, "rasterUs": 17496.19, "totalUs": 17603.43, "allocsPerFrame": 0}
+    {"scale": 1.00, "width": 1080, "height": 620, "commands": 448, "cmdGenUs": 250.39, "rasterUs": 9155.90, "totalUs": 9406.29, "allocsPerFrame": 0},
+    {"scale": 1.25, "width": 1350, "height": 775, "commands": 448, "cmdGenUs": 248.34, "rasterUs": 14078.93, "totalUs": 14327.27, "allocsPerFrame": 0},
+    {"scale": 1.50, "width": 1620, "height": 930, "commands": 448, "cmdGenUs": 243.40, "rasterUs": 18284.15, "totalUs": 18527.55, "allocsPerFrame": 0},
+    {"scale": 2.00, "width": 2160, "height": 1240, "commands": 448, "cmdGenUs": 238.92, "rasterUs": 28528.13, "totalUs": 28767.05, "allocsPerFrame": 0}
   ]
 }

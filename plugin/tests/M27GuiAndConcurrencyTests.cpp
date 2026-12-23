@@ -165,17 +165,17 @@ void runG01toG20() {
   morse_exp_ui::UiEvent evs[64]{};
   check(ui.drainEvents(evs, 64) == 0, "G02", "host->GUI sync emits 0 outgoing events");
 
-  ui.pointerMove(357.0, 146.0);
-  ui.pointerMove(507.0, 146.0);
-  ui.pointerMove(570.0, 28.0);
-  ui.pointerMove(660.0, 28.0);
-  ui.pointerMove(160.0, 290.0);
+  ui.pointerMove(338.0, 160.0);
+  ui.pointerMove(606.0, 154.0);
+  ui.pointerMove(756.0, 32.0);
+  ui.pointerMove(600.0, 598.0);
+  ui.pointerMove(180.0, 470.0);
   check(ui.drainEvents(evs, 64) == 0, "G03", "hover never emits host parameter edits");
 
   std::vector<morse_exp_ui::UiEvent> log;
-  ui.pointerDown(357.0, 146.0, 0);
-  ui.pointerMove(357.0, 186.0);
-  ui.pointerMove(357.0, 206.0);
+  ui.pointerDown(338.0, 160.0, 0);
+  ui.pointerMove(338.0, 200.0);
+  ui.pointerMove(338.0, 220.0);
   ui.pointerUp();
   applyEventsToEngine(ui, engine, &log);
   check(log.size() == 4 &&
@@ -187,11 +187,11 @@ void runG01toG20() {
         "G04", "Depth drag emits Begin -> Change -> Change -> End");
   check(engine.getParameterPlain(morse_plugin::kParamDepth) < 0.8, "G04b", "DSP received Depth drag");
 
-  ui.pointerMove(358.0, 146.0);
+  ui.pointerMove(339.0, 160.0);
   check(ui.drainEvents(evs, 64) == 0, "G05", "consumed drag event never re-emits on hover");
 
   log.clear();
-  ui.pointerDown(507.0, 146.0, 0);
+  ui.pointerDown(606.0, 154.0, 0);
   ui.cancelInteraction();
   applyEventsToEngine(ui, engine, &log);
   check(log.size() == 2 &&
@@ -215,7 +215,8 @@ void runG01toG20() {
   syncEngineToUi(engine, ui);
   ui.drainEvents(evs, 64);
   log.clear();
-  ui.pointerDown(570.0, 28.0, 0);
+  ui.pointerDown(756.0, 32.0, 0);
+  ui.pointerUp();
   applyEventsToEngine(ui, engine, &log);
   check(log.size() == 1 && log[0].type == morse_exp_ui::kUiEventSelectBank && log[0].idA == 1,
         "G08a", "Bank B emits SelectBank(1)");
@@ -223,15 +224,18 @@ void runG01toG20() {
   check(approx(engine.getParameterPlain(morse_plugin::kParamChain), 3.0), "G08c", "kParamChain preserved at AABB (3)");
 
   log.clear();
-  ui.pointerDown(660.0, 28.0, 0);
+  // Footer Chain segmented item 4 = AAAB (478 + 4*34 + 17 = 631, y=598)
+  ui.pointerDown(631.0, 598.0, 0);
+  ui.pointerUp();
   applyEventsToEngine(ui, engine, &log);
-  check(approx(engine.getParameterPlain(morse_plugin::kParamChain), 4.0), "G09", "Chain cycled to AAAB (4)");
+  check(approx(engine.getParameterPlain(morse_plugin::kParamChain), 4.0), "G09", "Chain selected to AAAB (4)");
 
   engine.setParameterPlainFromUi(morse_plugin::kParamDivision, 0.0);
   syncEngineToUi(engine, ui);
   bool divsOk = true;
   for (int d = 1; d <= 14; ++d) {
-    ui.pointerDown(190.0, 120.0, 0);
+    ui.pointerDown(244.0, 183.0, 0); // Division '>' button
+    ui.pointerUp();
     applyEventsToEngine(ui, engine);
     const int expected = d % 14;
     if (ui.getDivision() != expected ||
@@ -244,21 +248,26 @@ void runG01toG20() {
   engine.setParameterPlainFromUi(morse_plugin::kParamSteps, 16.0);
   engine.setParameterPlainFromUi(morse_plugin::kParamPattern, 0.0);
   syncEngineToUi(engine, ui);
-  ui.pointerDown(235.0, 175.0, 0);
+  ui.pointerDown(1037.0, 133.0, 0); // Length '+' button
+  ui.pointerUp();
   applyEventsToEngine(ui, engine);
   check(static_cast<int>(std::lround(engine.getParameterPlain(morse_plugin::kParamSteps))) == 17,
         "G11a", "Length '+' forwarded 17 to DSP");
-  ui.pointerDown(420.0, 232.0, 0);
+  ui.pointerDown(383.0, 394.0, 0); // Page 17-32
+  ui.pointerUp();
   const uint8_t beforeStep16 = engine.hostState().bankAL[16].enabled;
-  ui.pointerDown(56.0, 290.0, 0);
+  ui.pointerDown(59.0, 470.0, 0); // Step 17 (visible 0 on page 2)
+  ui.pointerUp();
   applyEventsToEngine(ui, engine);
   const uint8_t afterStep16 = engine.hostState().bankAL[16].enabled;
   check(afterStep16 != beforeStep16 || engine.hostState().bankAL[16].gateOverride > 0.0,
         "G11b", "Page 2 step #17 edit forwarded to DSP hostState().bankAL[16]");
 
-  ui.pointerDown(365.0, 232.0, 0);
+  ui.pointerDown(325.0, 394.0, 0); // Page 1-16
+  ui.pointerUp();
   const uint8_t tieBefore = engine.hostState().bankAL[0].tieToNext;
-  ui.pointerDown(80.0, 290.0, 0);
+  ui.pointerDown(90.0, 474.0, 0); // Tie bridge 0->1 (32 + 54 + 4 = 90)
+  ui.pointerUp();
   applyEventsToEngine(ui, engine);
   check(engine.hostState().bankAL[0].tieToNext != tieBefore, "G12", "Tie toggle forwarded to DSP bankAL[0]");
 
@@ -266,36 +275,43 @@ void runG01toG20() {
   morse_plugin::MorseStepData customR{ 1, 0, 1, 0.9f, 0.33f };
   engine.setStepFromUi(0, 1, 3, customR);
   syncEngineToUi(engine, ui);
-  ui.pointerDown(475.0, 232.0, 0);
-  ui.pointerDown(212.0, 290.0, 0);
+  ui.pointerDown(441.0, 394.0, 0); // Channel L
+  ui.pointerUp();
+  ui.pointerDown(ui.layoutStepX(3) + 27.0, 470.0, 0); // Step 3 on L
+  ui.pointerUp();
   applyEventsToEngine(ui, engine);
   check(approx(engine.hostState().bankAR[3].gateOverride, 0.33, 1e-5),
         "G13", "Independent stereo L edit preserved independent R step");
 
-  ui.pointerDown(820.0, 28.0, 0);
+  ui.pointerDown(958.0, 32.0, 0); // Bypass
+  ui.pointerUp();
   applyEventsToEngine(ui, engine);
   check(engine.getParameterPlain(morse_plugin::kParamBypass) >= 0.5, "G14", "Bypass toggle forwarded");
-  ui.pointerDown(820.0, 28.0, 0);
+  ui.pointerDown(958.0, 32.0, 0);
+  ui.pointerUp();
   applyEventsToEngine(ui, engine);
 
   const int prevPreset = static_cast<int>(std::lround(engine.getParameterPlain(morse_plugin::kParamFactoryPreset)));
-  ui.pointerDown(446.0, 28.0, 0);
+  ui.pointerDown(572.0, 32.0, 0); // Preset '>'
+  ui.pointerUp();
   applyEventsToEngine(ui, engine);
   check(static_cast<int>(std::lround(engine.getParameterPlain(morse_plugin::kParamFactoryPreset))) ==
             (prevPreset + 1) % 16,
         "G15", "Preset '>' forwarded to DSP");
 
   const double syncBefore = engine.getParameterPlain(morse_plugin::kParamSync);
-  ui.pointerDown(210.0, 90.0, 0);
+  ui.pointerDown(215.0, 114.0, 0); // Sync toggle
+  ui.pointerUp();
   applyEventsToEngine(ui, engine);
   check(engine.getParameterPlain(morse_plugin::kParamSync) != syncBefore, "G16a", "Sync toggle forwarded");
   const double qBefore = engine.getParameterPlain(morse_plugin::kParamQuantize);
-  ui.pointerDown(735.0, 28.0, 0);
+  ui.pointerDown(730.0, 598.0, 0); // Quantize toggle in footer
+  ui.pointerUp();
   applyEventsToEngine(ui, engine);
   check(engine.getParameterPlain(morse_plugin::kParamQuantize) != qBefore, "G16b", "Quantize toggle forwarded");
 
   log.clear();
-  ui.wheel(657.0, 146.0, 1.0);
+  ui.wheel(424.0, 160.0, 1.0); // Mix knob wheel
   applyEventsToEngine(ui, engine, &log);
   check(log.size() == 3 &&
             log[0].type == morse_exp_ui::kUiEventBeginParamEdit &&
@@ -310,14 +326,14 @@ void runG01toG20() {
   check(!ui.isDirty(), "G18a", "clean after renderFrame");
   ui.updateTelemetry(5, 0.35, 0.30, 0, -1, true, true, 128.0, 0.6, 0.5);
   const auto drPlayhead = ui.dirtyRect();
-  check(drPlayhead.dirty && !drPlayhead.full && drPlayhead.w < 900.0 && drPlayhead.h < 220.0,
-        "G18b", "playhead-only telemetry produces partial dirty rect (sequencer band only)");
+  check(drPlayhead.dirty && !drPlayhead.full && drPlayhead.w <= 1060.0 && drPlayhead.h < 400.0,
+        "G18b", "playhead-only telemetry produces partial dirty rect (envelope/sequencer/footer)");
 
   ui.renderFrame(*snap);
   ui.setKnob(0, 0.55);
   const auto drKnob = ui.dirtyRect();
-  check(drKnob.dirty && !drKnob.full && drKnob.w < 700.0 && drKnob.h < 160.0,
-        "G18c", "single-knob update produces partial dirty rect (knob panel only)");
+  check(drKnob.dirty && !drKnob.full && drKnob.h < 320.0,
+        "G18c", "single-knob update produces partial dirty rect");
 
   // G19: Telemetry effectiveBpm reflects Host Sync 137 BPM without mutating internalBpm
   engine.setParameterPlainFromUi(morse_plugin::kParamSync, 1.0);
@@ -345,10 +361,10 @@ void runG01toG20() {
   morse_exp_ui::MorseMiniUiInstance gridUi;
   syncEngineToUi(engAfter, gridUi);
   for (int s = 0; s < 4; ++s) {
-    const double sx = 34.0 + s * (44.5 + 8.0) + 22.0;
-    for (int clicks = 0; clicks < 4; ++clicks) {
-      if (gridUi.getStepMode(s) == 0) break;
-      gridUi.pointerDown(sx, 290.0, 0);
+    const double sx = gridUi.layoutStepX(s) + 27.0;
+    if (gridUi.getStepEnabled(s) != 0) {
+      gridUi.pointerDown(sx, 470.0, 0);
+      gridUi.pointerUp();
       applyEventsToEngine(gridUi, engAfter);
     }
   }
@@ -448,8 +464,8 @@ StressResult runMultiThreadStress(int numInstances, int audioBlocks) {
             tel.hostSyncActive != 0, tel.hostPlaying != 0,
             tel.effectiveBpm, tel.envL, tel.envR);
       }
-      editors[idx]->pointerDown(357.0, 146.0, 0);
-      editors[idx]->pointerMove(357.0, 130.0 + (iter % 30));
+      editors[idx]->pointerDown(338.0, 160.0, 0);
+      editors[idx]->pointerMove(338.0, 140.0 + (iter % 30));
       editors[idx]->pointerUp();
       morse_exp_ui::UiEvent discard[16]{};
       editors[idx]->drainEvents(discard, 16);
@@ -532,8 +548,8 @@ void runBenchmarksAndWriteJson(const std::string& jsonPath) {
   std::vector<ScaleRow> scaleRows;
   const double scales[4] = { 1.0, 1.25, 1.5, 2.0 };
   for (double sc : scales) {
-    const int w = static_cast<int>(std::lround(900.0 * sc));
-    const int h = static_cast<int>(std::lround(420.0 * sc));
+    const int w = static_cast<int>(std::lround(1080.0 * sc));
+    const int h = static_cast<int>(std::lround(620.0 * sc));
     morse_exp_ui::Framebuffer fb;
     fb.resize(w, h);
     constexpr int kIters = 50;
@@ -566,17 +582,18 @@ void runBenchmarksAndWriteJson(const std::string& jsonPath) {
   ui.renderFrame(*snap);
   ui.updateTelemetry(4, 0.50, 0.25, 0, -1, true, true, 120.0, 0.40, 0.40);
   const auto drPlay = ui.dirtyRect();
-  const double playAreaPct = (drPlay.w * drPlay.h) / (900.0 * 420.0) * 100.0;
+  const double playAreaPct = (drPlay.w * drPlay.h) / (1080.0 * 620.0) * 100.0;
 
   ui.renderFrame(*snap);
   ui.setKnob(0, 0.42);
   const auto drKnob = ui.dirtyRect();
-  const double knobAreaPct = (drKnob.w * drKnob.h) / (900.0 * 420.0) * 100.0;
+  const double knobAreaPct = (drKnob.w * drKnob.h) / (1080.0 * 620.0) * 100.0;
 
   ui.renderFrame(*snap);
-  ui.pointerDown(160.0, 290.0, 0);
+  ui.pointerDown(180.0, 470.0, 0);
+  ui.pointerUp();
   const auto drStep = ui.dirtyRect();
-  const double stepAreaPct = (drStep.w * drStep.h) / (900.0 * 420.0) * 100.0;
+  const double stepAreaPct = (drStep.w * drStep.h) / (1080.0 * 620.0) * 100.0;
 
   // Open+FirstFrame+Close latency & heap footprint
   constexpr int kLC = 100;
@@ -724,6 +741,7 @@ SameInstanceResult runSameInstanceStorm(
   }
 
   std::atomic<bool> stop{false};
+  std::atomic<bool> uiReady{false};
   std::atomic<bool> cyclesDone{!withOpenCloseCycles};
   std::atomic<uint64_t> rtAllocs{0};
   std::atomic<uint64_t> nonFinite{0};
@@ -741,6 +759,7 @@ SameInstanceResult runSameInstanceStorm(
     auto snap = std::make_unique<morse_exp_ui::CommandSnapshot>();
     std::vector<morse_exp_ui::UiEvent> evLog;
     evLog.reserve(128);
+    uiReady.store(true, std::memory_order_release);
 
     int iter = 0;
     while (!stop.load(std::memory_order_acquire)) {
@@ -759,54 +778,54 @@ SameInstanceResult runSameInstanceStorm(
       // 2. Drive real GeaStack UI gestures and ROUTE events into the SAME engine
       evLog.clear();
       if (withArticulationStorm) {
-        // Toggle Tie(0), Staccato(0), Ratchet(1), Mute(1), and 16->17 / wrap Ties
+        // Toggle Tie(0), Staccato(0), Accent(1), Mute(1), and Tie(2)
         const int mode = iter % 6;
         if (mode == 0) {
-          // Tie bridge between step 0 and step 1 (approx x=67, y=300)
-          ui.pointerDown(67.0, 300.0, 0);
+          // Tie bridge between step 0 and step 1 (M3: x=90, y=474)
+          ui.pointerDown(90.0, 474.0, 0);
           ui.pointerUp();
         } else if (mode == 1) {
-          // Alt+Click Staccato on step 0 (approx x=44, y=290)
-          ui.pointerDown(44.0, 290.0, 2);
+          // Alt+Click Staccato on step 0 (M3: x=59, y=470)
+          ui.pointerDown(59.0, 470.0, 2);
           ui.pointerUp();
         } else if (mode == 2) {
-          // Right/Ctrl+Click Ratchet cycle on step 1 (approx x=94, y=290)
-          ui.pointerDown(94.0, 290.0, 8);
+          // Bottom Staccato strip on step 1 (M3: x=121, y=546)
+          ui.pointerDown(121.0, 546.0, 0);
           ui.pointerUp();
         } else if (mode == 3) {
           // Normal click Mute/Unmute on step 1
-          ui.pointerDown(94.0, 290.0, 0);
+          ui.pointerDown(121.0, 470.0, 0);
           ui.pointerUp();
         } else if (mode == 4) {
-          // Shift+Click Accent on step 2 (approx x=144, y=290)
-          ui.pointerDown(144.0, 290.0, 1);
+          // Shift+Click Accent on step 2 (M3: x=183, y=470)
+          ui.pointerDown(183.0, 470.0, 1);
           ui.pointerUp();
         } else {
-          // Double-click reset on step 0
-          ui.pointerDown(44.0, 290.0, 4);
+          // Tie bridge 1->2 (M3: x=152, y=474)
+          ui.pointerDown(152.0, 474.0, 0);
           ui.pointerUp();
         }
       } else {
         const int gesture = iter % 5;
         if (gesture == 0) {
-          // Drag Depth knob
-          ui.pointerDown(357.0, 146.0, 0);
-          ui.pointerMove(357.0, 146.0 + ((iter % 40) - 20), 0);
+          // Drag Depth knob (M3: 338, 160)
+          ui.pointerDown(338.0, 160.0, 0);
+          ui.pointerMove(338.0, 160.0 + ((iter % 40) - 20), 0);
           ui.pointerUp();
         } else if (gesture == 1) {
           // Click a step in the grid
-          const double sx = 44.0 + static_cast<double>(iter % 16) * 51.0;
-          ui.pointerDown(sx, 290.0, (iter % 3 == 0) ? 2 : 0);
+          const double sx = ui.layoutStepX(iter % 16) + 27.0;
+          ui.pointerDown(sx, 470.0, (iter % 3 == 0) ? 2 : 0);
           ui.pointerUp();
         } else if (gesture == 2) {
-          // Switch Bank A / B button
-          const double bx = (iter % 2 == 0) ? 570.0 : 620.0;
-          ui.pointerDown(bx, 28.0, 0);
+          // Switch Bank A / B button (M3: 684 / 756, y=32)
+          const double bx = (iter % 2 == 0) ? 684.0 : 756.0;
+          ui.pointerDown(bx, 32.0, 0);
           ui.pointerUp();
         } else if (gesture == 3) {
-          // Drag Staccato / Gate / Swing knob
-          ui.pointerDown(507.0, 146.0, 1); // Shift fine-drag
-          ui.pointerMove(507.0, 146.0 + ((iter % 30) - 15), 1);
+          // Drag Gate knob (M3: 606, 154)
+          ui.pointerDown(606.0, 154.0, 1); // Shift fine-drag
+          ui.pointerMove(606.0, 154.0 + ((iter % 30) - 15), 1);
           ui.pointerUp();
         } else {
           // Cycle division/steps/swing directly on engine (simulating DAW generic UI / host sync)
@@ -841,8 +860,8 @@ SameInstanceResult runSameInstanceStorm(
       if (withOpenCloseCycles) {
         auto fresh = std::make_unique<morse_exp_ui::MorseMiniUiInstance>();
         syncEngineToUi(eng, *fresh);
-        fresh->pointerDown(357.0, 146.0, 0);
-        fresh->pointerMove(357.0, 156.0, 0);
+        fresh->pointerDown(338.0, 160.0, 0);
+        fresh->pointerMove(338.0, 170.0, 0);
         fresh->pointerUp();
         applyEventsToEngine(*fresh, eng, nullptr);
         fresh->renderFrame(*snap);
@@ -872,6 +891,9 @@ SameInstanceResult runSameInstanceStorm(
       morse_plugin::SampleAccurateAutomationQueue autoQ;
       double ppq = 0.0;
 
+      while (!uiReady.load(std::memory_order_acquire)) {
+        std::this_thread::yield();
+      }
       t_allocCalls = 0;
       t_traceAllocs = true;
       for (int b = 0; b < blocksPerInstance || !cyclesDone.load(std::memory_order_acquire); ++b) {

@@ -53,18 +53,33 @@ static int g_failed = 0;
     ++g_passed;                                \
   } while (0)
 
-// Exact geometry constants matching MorseLayout.ts
-constexpr double kGridX = 34.0;
-constexpr double kGridY = 256.0;
-constexpr double kStepW = 44.5;
+// Exact M3.0 geometry constants matching MorseLayout.ts (1080x620)
+constexpr double kGridX = 32.0;
+constexpr double kGridY = 414.0;
+constexpr double kStepW = 54.0;
 constexpr double kStepGap = 8.0;
-constexpr double kStepStride = 52.5;
-constexpr double kStepH = 98.0;
+constexpr double kGroupExtraGap = 8.0;
+constexpr double kStepH = 144.0;
+constexpr double kPopoverW = 252.0;
+constexpr double kPopoverY = 216.0;
 
 constexpr double kSr = 48000.0;
 constexpr int32_t kStepFrames = 6000; // 120 BPM, 1/16, 48 kHz
 
-double stepX(int32_t visIdx) { return kGridX + static_cast<double>(visIdx) * kStepStride; }
+double stepX(int32_t visIdx) {
+  const int32_t group = visIdx / 4;
+  return kGridX + static_cast<double>(visIdx) * (kStepW + kStepGap) +
+         static_cast<double>(group) * kGroupExtraGap;
+}
+double tieGapW(int32_t visIdx) {
+  return ((visIdx % 4) == 3 && visIdx < 15) ? (kStepGap + kGroupExtraGap) : kStepGap;
+}
+double popoverX(int32_t visIdx) {
+  double px = stepX(visIdx) + kStepW * 0.5 - kPopoverW * 0.5;
+  if (px < 20.0) px = 20.0;
+  if (px + kPopoverW > 1060.0) px = 1060.0 - kPopoverW;
+  return px;
+}
 
 void syncEngineToUi(const MorsePluginEngine& eng, MorseMiniUiInstance& ui) {
   const auto& st = eng.hostState();
@@ -137,8 +152,8 @@ int32_t dispatchUiToEngine(MorseMiniUiInstance& ui, MorsePluginEngine& eng, int3
 }
 
 void clickTie(MorseMiniUiInstance& ui, int32_t visIdx) {
-  const double x = stepX(visIdx) + kStepW + kStepGap * 0.5;
-  const double y = kGridY + 42.0;
+  const double x = stepX(visIdx) + kStepW + tieGapW(visIdx) * 0.5;
+  const double y = kGridY + 60.0;
   ui.pointerDown(x, y, 0);
   ui.pointerUp();
 }
@@ -152,8 +167,20 @@ void clickStaccato(MorseMiniUiInstance& ui, int32_t visIdx) {
 
 void clickPad(MorseMiniUiInstance& ui, int32_t visIdx, int32_t mods = 0) {
   const double x = stepX(visIdx) + kStepW * 0.5;
-  const double y = kGridY + 40.0;
+  const double y = kGridY + 56.0;
   ui.pointerDown(x, y, mods);
+  ui.pointerUp();
+}
+
+void setRatchetViaPopover(MorseMiniUiInstance& ui, int32_t visIdx, int32_t ratchet1to4) {
+  // Right-click opens M3 Contextual Step Editor popover; click Ratchet button, then close
+  clickPad(ui, visIdx, 8);
+  const double px = popoverX(visIdx);
+  const double rx = px + 74.0 + static_cast<double>(ratchet1to4 - 1) * 42.0 + 21.0;
+  const double ry = kPopoverY + 152.0 + 12.0;
+  ui.pointerDown(rx, ry, 0);
+  ui.pointerUp();
+  ui.pointerDown(px + kPopoverW - 16.0, kPopoverY + 16.0, 0);
   ui.pointerUp();
 }
 
@@ -222,6 +249,8 @@ void testM01_M06_CoreArticulations() {
   MorseMiniUiInstance ui;
   setupCleanEngine(eng, 16);
   syncEngineToUi(eng, ui);
+  ui.syncStep(0, 0, 0, 0, 0, 1, 0.85, -1.0);
+  ui.syncStep(0, 0, 1, 0, 0, 1, 0.85, -1.0);
 
   // M01: Normal step (1 click -> ON, level 0.85, Gate 72% -> 4320 frames)
   clickPad(ui, 0);
@@ -239,8 +268,8 @@ void testM01_M06_CoreArticulations() {
   CHECK_NEAR(cap.L[1520], 0.0, 1e-4, "M02 staccato closed at 25%");
   CHECK_NEAR(cap.L[4500], 0.0, 1e-4, "M02 staccato silent at 75%");
 
-  // M03 & M04: Accent + Staccato coexistence (click pad once: ON -> ACCENT 1.0)
-  clickPad(ui, 0);
+  // M03 & M04: Accent + Staccato coexistence (Shift+Click toggles ACCENT 1.0)
+  clickPad(ui, 0, 1);
   dispatchUiToEngine(ui, eng);
   CHECK_TRUE(ui.getStepStaccato(0) == 1, "M04 accent preserves staccato");
   cap = captureStepsDc(eng, 1);
@@ -249,8 +278,8 @@ void testM01_M06_CoreArticulations() {
 
   // M05 & M06: Two active steps untied vs tied
   clickStaccato(ui, 0); // turn off staccato
-  clickPad(ui, 1);      // step 1 -> ON (0.85)
-  clickPad(ui, 1);      // step 1 -> ACCENT (1.0)
+  clickPad(ui, 1, 0);   // step 1 -> ON (0.85)
+  clickPad(ui, 1, 1);   // step 1 -> ACCENT (1.0)
   dispatchUiToEngine(ui, eng);
   cap = captureStepsDc(eng, 2);
   CHECK_NEAR(cap.L[5000], 0.0, 1e-4, "M05 untied gap before boundary");
@@ -353,7 +382,7 @@ void testM11_M18_MultiStepAtomicWrapAndRatchet() {
   clickTie(ui, 7);
   dispatchUiToEngine(ui, eng);
   batchItems = 0;
-  clickPad(ui, 7, 8); // Right/Ctrl-click -> Ratchet x2
+  setRatchetViaPopover(ui, 7, 2); // Popover Ratchet -> x2
   dispatchUiToEngine(ui, eng, &batchItems);
   CHECK_TRUE(batchItems == 2, "M17 ratchet clears incoming tie atomically");
   CHECK_TRUE(ui.getStepRatchet(7) == 2 && ui.getStepTie(6) == 0 && ui.getStepTie(7) == 0, "M17 ratchet x2 & ties cleared");
@@ -382,7 +411,7 @@ void testM19_M25_RatchetStaccatoIndependentAndStress() {
   // M19: Ratchet x2 + Staccato coexist (750-frame crisp double pulse)
   setupCleanEngine(eng, 16);
   syncEngineToUi(eng, ui);
-  clickPad(ui, 0, 8); // Ratchet x2
+  setRatchetViaPopover(ui, 0, 2); // Ratchet x2 via M3 Step Editor popover
   clickStaccato(ui, 0);
   dispatchUiToEngine(ui, eng);
   CHECK_TRUE(ui.getStepRatchet(0) == 2 && ui.getStepStaccato(0) == 1, "M19 ratchet+staccato state");
@@ -394,8 +423,8 @@ void testM19_M25_RatchetStaccatoIndependentAndStress() {
   setupCleanEngine(eng, 16, 3 /* Independent */);
   syncEngineToUi(eng, ui);
   clickTie(ui, 0); // L tied 0->1
-  // Switch editor to Channel R button (x=511, y=234)
-  ui.pointerDown(511.0, 234.0, 0);
+  // Switch editor to Channel R button (M3: x=475, y=394)
+  ui.pointerDown(475.0, 394.0, 0);
   ui.pointerUp();
   clickStaccato(ui, 0); // R staccato on 0
   dispatchUiToEngine(ui, eng);
@@ -413,7 +442,7 @@ void testM19_M25_RatchetStaccatoIndependentAndStress() {
     if (op == 0) clickTie(ui, step);
     else if (op == 1) clickStaccato(ui, step);
     else if (op == 2) clickPad(ui, step, 0);
-    else clickPad(ui, step, 8);
+    else setRatchetViaPopover(ui, step, static_cast<int32_t>((seed >> 16) % 4u) + 1);
     dispatchUiToEngine(ui, eng);
 
     // Check EVERY step invariant on BOTH UI and Engine hostState

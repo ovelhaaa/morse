@@ -3,6 +3,7 @@
 #include "../../vst3/MorseController.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 
 namespace morse_vst3 {
@@ -83,6 +84,9 @@ void MorseVstguiView::onMouseDownEvent(MouseDownEvent& event) {
   if (isRight || event.modifiers.has(ModifierKey::Control) || event.modifiers.has(ModifierKey::Super)) {
     mods |= 8;
   }
+  const auto nowMs = std::chrono::duration<double, std::milli>(
+      std::chrono::steady_clock::now().time_since_epoch()).count();
+  ui_->setTimeMs(nowMs);
   ui_->pointerDown(lx, ly, mods);
   processPostGesture();
   event.consumed = true;

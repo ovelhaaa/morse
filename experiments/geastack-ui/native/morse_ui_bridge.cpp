@@ -1,5 +1,5 @@
 /**
- * Native C++20 Bridge to GeaStack-compiled Canonical MORSE UI (M2.7)
+ * Native C++20 Bridge to GeaStack-compiled Canonical MORSE UI (M3.0)
  *
  * Isolates GeaStack UI top-level symbols (`morse_ui_gea_top_level`,
  * `morse_ui_gea_drainMicrotasks`) so BOTH GeaStack DSP (`libmorse_geastack.a`)
@@ -79,6 +79,13 @@ MorseMiniUiInstance::~MorseMiniUiInstance() {
     }
     slot_ = -1;
   }
+}
+
+void MorseMiniUiInstance::setTimeMs(double timeMs) {
+  if (slot_ < 0) return;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  if (ex) ex->morse_ui_set_time_ms(static_cast<double>(slot_), timeMs);
 }
 
 void MorseMiniUiInstance::pointerDown(double x, double y, int32_t modifiers) {
@@ -219,6 +226,8 @@ DirtyRect MorseMiniUiInstance::dirtyRect() const {
 int32_t MorseMiniUiInstance::renderFrame(CommandSnapshot& outSnapshot) {
   outSnapshot.count = 0;
   outSnapshot.textArenaUsed = 0;
+  outSnapshot.polyUsed = 0;
+  outSnapshot.overflowCount = 0;
   if (slot_ < 0) return 0;
 
   std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
@@ -230,6 +239,7 @@ int32_t MorseMiniUiInstance::renderFrame(CommandSnapshot& outSnapshot) {
       static_cast<int32_t>(ex->morse_ui_render(s)),
       kMaxCommands);
   outSnapshot.count = count;
+  outSnapshot.overflowCount = static_cast<int32_t>(ex->morse_ui_cmd_overflow(s));
 
   for (int32_t i = 0; i < count; ++i) {
     const double di = static_cast<double>(i);
@@ -256,6 +266,17 @@ int32_t MorseMiniUiInstance::renderFrame(CommandSnapshot& outSnapshot) {
         static_cast<char>(static_cast<uint8_t>(ex->morse_ui_text_arena_char(s, static_cast<double>(i))));
   }
   outSnapshot.textArena[used] = '\0';
+
+  const int32_t polyUsed = std::min(
+      static_cast<int32_t>(ex->morse_ui_poly_used(s)),
+      kMaxPolyPoints);
+  outSnapshot.polyUsed = polyUsed;
+  for (int32_t i = 0; i < polyUsed; ++i) {
+    const double di = static_cast<double>(i);
+    outSnapshot.polyX[i] = ex->morse_ui_poly_x(s, di);
+    outSnapshot.polyY[i] = ex->morse_ui_poly_y(s, di);
+  }
+
   return count;
 }
 
@@ -330,6 +351,48 @@ int32_t MorseMiniUiInstance::getPreset() const {
   return ex ? static_cast<int32_t>(ex->morse_ui_get_preset(static_cast<double>(slot_))) : 2;
 }
 
+int32_t MorseMiniUiInstance::getPresetModified() const {
+  if (slot_ < 0) return 0;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? static_cast<int32_t>(ex->morse_ui_get_preset_modified(static_cast<double>(slot_))) : 0;
+}
+
+int32_t MorseMiniUiInstance::getOverlay() const {
+  if (slot_ < 0) return 0;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? static_cast<int32_t>(ex->morse_ui_get_overlay(static_cast<double>(slot_))) : 0;
+}
+
+int32_t MorseMiniUiInstance::getUndoDepth() const {
+  if (slot_ < 0) return 0;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? static_cast<int32_t>(ex->morse_ui_get_undo_depth(static_cast<double>(slot_))) : 0;
+}
+
+int32_t MorseMiniUiInstance::getRedoDepth() const {
+  if (slot_ < 0) return 0;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? static_cast<int32_t>(ex->morse_ui_get_redo_depth(static_cast<double>(slot_))) : 0;
+}
+
+int32_t MorseMiniUiInstance::getEnvComputeCount() const {
+  if (slot_ < 0) return 0;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? static_cast<int32_t>(ex->morse_ui_get_env_compute_count(static_cast<double>(slot_))) : 0;
+}
+
+double MorseMiniUiInstance::getEnvCurveL(int32_t idx) const {
+  if (slot_ < 0) return 0.0;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? ex->morse_ui_get_env_curve_l(static_cast<double>(slot_), static_cast<double>(idx)) : 0.0;
+}
+
 int32_t MorseMiniUiInstance::getStepMode(int32_t stepIdx) const {
   if (slot_ < 0) return 0;
   std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
@@ -377,6 +440,30 @@ double MorseMiniUiInstance::getStepGateOverride(int32_t stepIdx) const {
   std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
   auto* ex = exportsLocked();
   return ex ? ex->morse_ui_get_step_gate_override(static_cast<double>(slot_), static_cast<double>(stepIdx)) : -1.0;
+}
+
+double MorseMiniUiInstance::layoutKnobCx(int32_t knobIdx) const {
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? ex->morse_ui_layout_knob_cx(static_cast<double>(knobIdx)) : 0.0;
+}
+
+double MorseMiniUiInstance::layoutKnobCy(int32_t knobIdx) const {
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? ex->morse_ui_layout_knob_cy(static_cast<double>(knobIdx)) : 0.0;
+}
+
+double MorseMiniUiInstance::layoutStepX(int32_t visIdx) const {
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? ex->morse_ui_layout_step_x(static_cast<double>(visIdx)) : 0.0;
+}
+
+double MorseMiniUiInstance::layoutTieGapW(int32_t visIdx) const {
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? ex->morse_ui_layout_tie_gap_w(static_cast<double>(visIdx)) : 0.0;
 }
 
 } // namespace morse_exp_ui

@@ -1,203 +1,449 @@
 /**
- * MORSE Native Plugin Editor Layout (900x420 logical coordinates, scalable 75%..200%)
+ * MORSE M3.0 — Canonical Hardware Faceplate Layout (1080x620 logical coordinates)
  *
- * Clean, deterministic geometry shared across hit-testing, partial dirty-region
- * invalidation, VSTGUI vector rendering, Canvas 2D, and automated tests.
+ * Scales cleanly from 80% (864x496) to 200% (2160x1240).
+ * All coordinates are deterministic constants shared across hit-testing,
+ * dirty-region invalidation, VSTGUI rendering, Web Canvas 2D, and C++ tests.
+ *
+ * Regions:
+ *   A. Header             (y =   0 ..  64, h =  64)
+ *   B. Primary Controls   (y =  74 .. 258, h = 184)
+ *   C. Rhythm Envelope    (y = 268 .. 364, h =  96)
+ *   D. Step Sequencer     (y = 374 .. 574, h = 200)
+ *   E. Footer             (y = 582 .. 614, h =  32)
  */
 
 export type { Rect } from '../geapanel/Geometry';
 
-export const EDITOR_BASE_WIDTH = 900;
-export const EDITOR_BASE_HEIGHT = 420;
-export const EDITOR_MIN_WIDTH = 675;
-export const EDITOR_MIN_HEIGHT = 315;
-export const EDITOR_MAX_WIDTH = 1800;
-export const EDITOR_MAX_HEIGHT = 840;
+export const EDITOR_BASE_WIDTH = 1080;
+export const EDITOR_BASE_HEIGHT = 620;
+export const EDITOR_MIN_WIDTH = 864;   // 80%
+export const EDITOR_MIN_HEIGHT = 496;  // 80%
+export const EDITOR_MAX_WIDTH = 2160;  // 200%
+export const EDITOR_MAX_HEIGHT = 1240; // 200%
 
-export const LAYOUT_HEADER_H = 54;
+export const MARGIN_X = 16;
+export const CONTENT_W = 1048; // 1080 - 32
 
-// Top bar controls (y=12, h=30)
-export const PRESET_PREV_X = 216;
-export const PRESET_PREV_Y = 12;
-export const PRESET_PREV_W = 26;
-export const PRESET_PREV_H = 30;
+// =============================================================================
+// REGION A — HEADER (y = 0..64)
+// =============================================================================
+export const LAYOUT_HEADER_H = 64;
 
-export const PRESET_BOX_X = 246;
-export const PRESET_BOX_Y = 12;
-export const PRESET_BOX_W = 184;
-export const PRESET_BOX_H = 30;
+export const PRESET_PREV_X = 286;
+export const PRESET_PREV_Y = 16;
+export const PRESET_PREV_W = 28;
+export const PRESET_PREV_H = 32;
 
-export const PRESET_NEXT_X = 434;
-export const PRESET_NEXT_Y = 12;
-export const PRESET_NEXT_W = 26;
-export const PRESET_NEXT_H = 30;
+export const PRESET_BOX_X = 318;
+export const PRESET_BOX_Y = 16;
+export const PRESET_BOX_W = 236;
+export const PRESET_BOX_H = 32;
 
-export const BANK_A_X = 492;
-export const BANK_A_Y = 12;
-export const BANK_A_W = 54;
-export const BANK_A_H = 30;
+export const PRESET_NEXT_X = 558;
+export const PRESET_NEXT_Y = 16;
+export const PRESET_NEXT_W = 28;
+export const PRESET_NEXT_H = 32;
 
-export const BANK_B_X = 550;
-export const BANK_B_Y = 12;
-export const BANK_B_W = 54;
-export const BANK_B_H = 30;
+export const PRESET_REVERT_X = 590;
+export const PRESET_REVERT_Y = 16;
+export const PRESET_REVERT_W = 42;
+export const PRESET_REVERT_H = 32;
 
-export const CHAIN_BTN_X = 616;
-export const CHAIN_BTN_Y = 12;
-export const CHAIN_BTN_W = 86;
-export const CHAIN_BTN_H = 30;
+export const BANK_TRACK_X = 648;
+export const BANK_TRACK_Y = 16;
+export const BANK_TRACK_W = 144;
+export const BANK_TRACK_H = 32;
 
-export const QUANTIZE_BTN_X = 710;
-export const QUANTIZE_BTN_Y = 12;
-export const QUANTIZE_BTN_W = 54;
-export const QUANTIZE_BTN_H = 30;
+export const BANK_A_X = 648;
+export const BANK_A_Y = 16;
+export const BANK_A_W = 72;
+export const BANK_A_H = 32;
 
-export const BYPASS_BTN_X = 776;
-export const BYPASS_BTN_Y = 12;
-export const BYPASS_BTN_W = 104;
-export const BYPASS_BTN_H = 30;
+export const BANK_B_X = 720;
+export const BANK_B_Y = 16;
+export const BANK_B_W = 72;
+export const BANK_B_H = 32;
 
-// Upper Row Panels (y=66..206, h=140)
-export const TIMING_PANEL_X = 20;
-export const TIMING_PANEL_Y = 66;
-export const TIMING_PANEL_W = 248;
-export const TIMING_PANEL_H = 140;
+export const UNDO_BTN_X = 808;
+export const UNDO_BTN_Y = 16;
+export const UNDO_BTN_W = 44;
+export const UNDO_BTN_H = 32;
 
-export const SYNC_PILL_X = 176;
-export const SYNC_PILL_Y = 76;
-export const SYNC_PILL_W = 80;
-export const SYNC_PILL_H = 24;
+export const REDO_BTN_X = 856;
+export const REDO_BTN_Y = 16;
+export const REDO_BTN_W = 44;
+export const REDO_BTN_H = 32;
 
-export const BPM_BOX_X = 34;
-export const BPM_BOX_Y = 106;
-export const BPM_BOX_W = 112;
-export const BPM_BOX_H = 40;
+export const BYPASS_BTN_X = 910;
+export const BYPASS_BTN_Y = 16;
+export const BYPASS_BTN_W = 96;
+export const BYPASS_BTN_H = 32;
 
-export const DIV_BOX_X = 154;
-export const DIV_BOX_Y = 106;
-export const DIV_BOX_W = 102;
-export const DIV_BOX_H = 40;
+export const ABOUT_BTN_X = 1014;
+export const ABOUT_BTN_Y = 16;
+export const ABOUT_BTN_W = 50;
+export const ABOUT_BTN_H = 32;
 
-export const LEN_DEC_X = 154;
-export const LEN_DEC_Y = 160;
-export const LEN_DEC_W = 28;
-export const LEN_DEC_H = 28;
+// =============================================================================
+// REGION B — PRIMARY CONTROLS (y = 74..258, h = 184)
+// =============================================================================
+export const CONTROLS_Y = 74;
+export const CONTROLS_H = 184;
 
-export const LEN_VAL_X = 186;
-export const LEN_VAL_Y = 160;
-export const LEN_VAL_W = 36;
-export const LEN_VAL_H = 28;
+// Group 1: Clock & Sync
+export const CLOCK_PANEL_X = 16;
+export const CLOCK_PANEL_Y = CONTROLS_Y;
+export const CLOCK_PANEL_W = 254;
+export const CLOCK_PANEL_H = CONTROLS_H;
 
-export const LEN_INC_X = 226;
-export const LEN_INC_Y = 160;
-export const LEN_INC_W = 28;
-export const LEN_INC_H = 28;
+export const BPM_BOX_X = 28;
+export const BPM_BOX_Y = 104;
+export const BPM_BOX_W = 136;
+export const BPM_BOX_H = 44;
 
-// Knobs Panel (x=282..880, y=66..206)
-export const KNOB_PANEL_X = 282;
-export const KNOB_PANEL_Y = 66;
-export const KNOB_PANEL_W = 598;
-export const KNOB_PANEL_H = 140;
+export const SYNC_BTN_X = 172;
+export const SYNC_BTN_Y = 104;
+export const SYNC_BTN_W = 86;
+export const SYNC_BTN_H = 20;
 
-export const KNOB_Y = 146;
-export const KNOB_RADIUS = 28;
-export const KNOB_HIT_RADIUS = 38;
-export const KNOB_CX_0 = 357; // DEPTH
-export const KNOB_CX_1 = 507; // GATE
-export const KNOB_CX_2 = 657; // MIX
-export const KNOB_CX_3 = 807; // SWING
+export const TAP_BTN_X = 172;
+export const TAP_BTN_Y = 128;
+export const TAP_BTN_W = 86;
+export const TAP_BTN_H = 20;
 
-// Lower Sequencer Panel (x=20..880, y=218..404, h=186)
-export const SEQ_PANEL_X = 20;
-export const SEQ_PANEL_Y = 218;
-export const SEQ_PANEL_W = 860;
-export const SEQ_PANEL_H = 186;
+export const DIV_PREV_X = 28;
+export const DIV_PREV_Y = 162;
+export const DIV_PREV_W = 28;
+export const DIV_PREV_H = 42;
 
-// Sequencer Toolbar (y=224..246)
-export const PAGE_1_X = 336;
-export const PAGE_1_Y = 224;
-export const PAGE_1_W = 56;
-export const PAGE_1_H = 20;
+export const DIV_BOX_X = 60;
+export const DIV_BOX_Y = 162;
+export const DIV_BOX_W = 166;
+export const DIV_BOX_H = 42;
 
-export const PAGE_2_X = 396;
-export const PAGE_2_Y = 224;
-export const PAGE_2_W = 56;
-export const PAGE_2_H = 20;
+export const DIV_NEXT_X = 230;
+export const DIV_NEXT_Y = 162;
+export const DIV_NEXT_W = 28;
+export const DIV_NEXT_H = 42;
 
-export const CH_L_X = 462;
-export const CH_L_Y = 224;
-export const CH_L_W = 30;
-export const CH_L_H = 20;
+// Group 2: Amplitude
+export const AMP_PANEL_X = 280;
+export const AMP_PANEL_Y = CONTROLS_Y;
+export const AMP_PANEL_W = 258;
+export const AMP_PANEL_H = CONTROLS_H;
 
-export const CH_R_X = 496;
-export const CH_R_Y = 224;
-export const CH_R_W = 30;
-export const CH_R_H = 20;
+// Group 3: Envelope
+export const ENV_CTRL_PANEL_X = 548;
+export const ENV_CTRL_PANEL_Y = CONTROLS_Y;
+export const ENV_CTRL_PANEL_W = 264;
+export const ENV_CTRL_PANEL_H = CONTROLS_H;
 
-export const STEREO_BTN_X = 540;
-export const STEREO_BTN_Y = 224;
-export const STEREO_BTN_W = 128;
-export const STEREO_BTN_H = 20;
+export const SHAPE_SEG_X = 560;
+export const SHAPE_SEG_Y = 222;
+export const SHAPE_SEG_W = 240;
+export const SHAPE_SEG_H = 24;
+export const SHAPE_SEG_ITEM_W = 60; // 4 items x 60 = 240
 
-export const SHAPE_BTN_X = 678;
-export const SHAPE_BTN_Y = 224;
-export const SHAPE_BTN_W = 104;
-export const SHAPE_BTN_H = 20;
+// Group 4: Groove & Stereo
+export const GROOVE_PANEL_X = 822;
+export const GROOVE_PANEL_Y = CONTROLS_Y;
+export const GROOVE_PANEL_W = 242;
+export const GROOVE_PANEL_H = CONTROLS_H;
 
-// 16 visible step pads per page (Page 1: steps 1..16, Page 2: steps 17..32)
-export const GRID_X = 34;
-export const GRID_Y = 256;
-export const GRID_STEP_W = 44.5;
-export const GRID_STEP_GAP = 8.0;
-export const GRID_STEP_STRIDE = 52.5; // GRID_STEP_W + GRID_STEP_GAP
-export const GRID_STEP_H = 98;
-export const GRID_W = 16 * GRID_STEP_STRIDE - GRID_STEP_GAP; // 832
+export const LEN_DEC_X = 934;
+export const LEN_DEC_Y = 120;
+export const LEN_DEC_W = 30;
+export const LEN_DEC_H = 26;
+
+export const LEN_VAL_X = 968;
+export const LEN_VAL_Y = 120;
+export const LEN_VAL_W = 50;
+export const LEN_VAL_H = 26;
+
+export const LEN_INC_X = 1022;
+export const LEN_INC_Y = 120;
+export const LEN_INC_W = 30;
+export const LEN_INC_H = 26;
+
+export const OFFSET_DEC_X = 934;
+export const OFFSET_DEC_Y = 174;
+export const OFFSET_DEC_W = 30;
+export const OFFSET_DEC_H = 26;
+
+export const OFFSET_VAL_X = 968;
+export const OFFSET_VAL_Y = 174;
+export const OFFSET_VAL_W = 50;
+export const OFFSET_VAL_H = 26;
+
+export const OFFSET_INC_X = 1022;
+export const OFFSET_INC_Y = 174;
+export const OFFSET_INC_W = 30;
+export const OFFSET_INC_H = 26;
+
+export const STEREO_SEG_X = 834;
+export const STEREO_SEG_Y = 222;
+export const STEREO_SEG_W = 218;
+export const STEREO_SEG_H = 24;
+export const STEREO_SEG_ITEM_W = 54.5; // 4 items x 54.5 = 218
+
+// All 7 Rotary Knobs (4 Primary + 3 Secondary)
+// Index order preserves M2.7 compatibility for 0..3:
+//   0 = DEPTH (Primary)
+//   1 = GATE (Primary)
+//   2 = MIX (Primary)
+//   3 = SWING (Primary)
+//   4 = ATTACK (Secondary)
+//   5 = RELEASE (Secondary)
+//   6 = OUTPUT (Secondary)
+export const NUM_KNOBS = 7;
+
+export const KNOB_PRIMARY_HIT_R = 36;
+export const KNOB_SECONDARY_HIT_R = 26;
+
+export const KNOB_DEPTH_CX = 338;
+export const KNOB_DEPTH_CY = 160;
+
+export const KNOB_MIX_CX = 424;
+export const KNOB_MIX_CY = 160;
+
+export const KNOB_OUTPUT_CX = 500;
+export const KNOB_OUTPUT_CY = 164;
+
+export const KNOB_GATE_CX = 606;
+export const KNOB_GATE_CY = 154;
+
+export const KNOB_ATTACK_CX = 692;
+export const KNOB_ATTACK_CY = 158;
+
+export const KNOB_RELEASE_CX = 768;
+export const KNOB_RELEASE_CY = 158;
+
+export const KNOB_SWING_CX = 878;
+export const KNOB_SWING_CY = 154;
+
+// =============================================================================
+// REGION C — RHYTHM ENVELOPE VISUALIZATION (y = 268..364, h = 96)
+// =============================================================================
+export const ENV_PLOT_X = 16;
+export const ENV_PLOT_Y = 268;
+export const ENV_PLOT_W = 1048;
+export const ENV_PLOT_H = 96;
+
+// =============================================================================
+// REGION D — STEP SEQUENCER (y = 374..574, h = 200)
+// =============================================================================
+export const SEQ_PANEL_X = 16;
+export const SEQ_PANEL_Y = 374;
+export const SEQ_PANEL_W = 1048;
+export const SEQ_PANEL_H = 200;
+
+// Sequencer toolbar
+export const PAGE_SEG_X = 296;
+export const PAGE_SEG_Y = 382;
+export const PAGE_SEG_W = 116;
+export const PAGE_SEG_H = 24;
+
+export const PAGE_1_X = 296;
+export const PAGE_1_Y = 382;
+export const PAGE_1_W = 58;
+export const PAGE_1_H = 24;
+
+export const PAGE_2_X = 354;
+export const PAGE_2_Y = 382;
+export const PAGE_2_W = 58;
+export const PAGE_2_H = 24;
+
+export const CH_SEG_X = 424;
+export const CH_SEG_Y = 382;
+export const CH_SEG_W = 68;
+export const CH_SEG_H = 24;
+
+export const CH_L_X = 424;
+export const CH_L_Y = 382;
+export const CH_L_W = 34;
+export const CH_L_H = 24;
+
+export const CH_R_X = 458;
+export const CH_R_Y = 382;
+export const CH_R_W = 34;
+export const CH_R_H = 24;
+
+export const TOOLS_BTN_X = 954;
+export const TOOLS_BTN_Y = 382;
+export const TOOLS_BTN_W = 98;
+export const TOOLS_BTN_H = 24;
+
+// 16 visible step pads grouped in 4 groups of 4
+export const GRID_X = 32;
+export const GRID_Y = 414;
+export const GRID_STEP_W = 54;
+export const GRID_STEP_H = 144;
+export const GRID_STEP_GAP = 8;
+export const GRID_GROUP_EXTRA_GAP = 8; // Total 16px between beat groups 1-4, 5-8, 9-12, 13-16
+export const GRID_W = 1008;
 export const GRID_H = GRID_STEP_H;
 
-// Playhead progress strip & output meter bar inside sequencer footer
-export const PROGRESS_BAR_X = 34;
-export const PROGRESS_BAR_Y = 374;
-export const PROGRESS_BAR_W = 560;
-export const PROGRESS_BAR_H = 10;
+// Internal zones of each step pad
+export const STEP_BAR_TOP_OFFSET = 24;
+export const STEP_BAR_BOTTOM_OFFSET = 116; // bar height max 92px
+export const STEP_STAC_STRIP_Y_OFFSET = 120;
+export const STEP_STAC_STRIP_H = 20;
 
-export const METER_X = 620;
-export const METER_Y = 372;
-export const METER_W = 246;
-export const METER_H = 14;
+// =============================================================================
+// REGION E — FOOTER (y = 582..614, h = 32)
+// =============================================================================
+export const FOOTER_X = 16;
+export const FOOTER_Y = 582;
+export const FOOTER_W = 1048;
+export const FOOTER_H = 32;
 
-// Hit target IDs
+export const CHAIN_SEG_X = 478;
+export const CHAIN_SEG_Y = 587;
+export const CHAIN_SEG_W = 204;
+export const CHAIN_SEG_H = 22;
+export const CHAIN_SEG_ITEM_W = 34; // 6 items x 34 = 204
+
+export const QUANTIZE_BTN_X = 692;
+export const QUANTIZE_BTN_Y = 587;
+export const QUANTIZE_BTN_W = 76;
+export const QUANTIZE_BTN_H = 22;
+
+export const METER_X = 816;
+export const METER_Y = 589;
+export const METER_W = 236;
+export const METER_H = 18;
+
+// =============================================================================
+// OVERLAYS / POPOVERS
+// =============================================================================
+export const PRESET_MENU_X = 286;
+export const PRESET_MENU_Y = 54;
+export const PRESET_MENU_W = 336;
+export const PRESET_MENU_H = 256;
+export const PRESET_MENU_COLS = 2;
+export const PRESET_MENU_ROWS = 8;
+export const PRESET_MENU_ITEM_W = 160;
+export const PRESET_MENU_ITEM_H = 28;
+
+export const TOOLS_MENU_X = 720;
+export const TOOLS_MENU_Y = 412;
+export const TOOLS_MENU_W = 332;
+export const TOOLS_MENU_H = 152;
+
+export const STEP_POPOVER_W = 252;
+export const STEP_POPOVER_H = 188;
+
+export const ABOUT_MODAL_X = 320;
+export const ABOUT_MODAL_Y = 166;
+export const ABOUT_MODAL_W = 440;
+export const ABOUT_MODAL_H = 276;
+
+// =============================================================================
+// HIT TARGET IDS
+// =============================================================================
 export const HIT_NONE = 0;
 export const HIT_PRESET_PREV = 1;
 export const HIT_PRESET_NEXT = 2;
-export const HIT_BANK_A = 3;
-export const HIT_BANK_B = 4;
-export const HIT_CHAIN = 5;
-export const HIT_QUANTIZE = 6;
-export const HIT_BYPASS = 7;
-export const HIT_SYNC = 8;
-export const HIT_BPM = 9;
-export const HIT_DIVISION = 10;
-export const HIT_LEN_DEC = 11;
-export const HIT_LEN_INC = 12;
-export const HIT_PAGE_1 = 13;
-export const HIT_PAGE_2 = 14;
-export const HIT_CH_L = 15;
-export const HIT_CH_R = 16;
-export const HIT_STEREO = 17;
-export const HIT_SHAPE = 18;
+export const HIT_PRESET_MENU = 3;
+export const HIT_PRESET_REVERT = 4;
+export const HIT_BANK_A = 5;
+export const HIT_BANK_B = 6;
+export const HIT_UNDO = 7;
+export const HIT_REDO = 8;
+export const HIT_BYPASS = 9;
+export const HIT_ABOUT = 10;
 
-export const HIT_KNOB_BASE = 100;  // 100..103
-export const HIT_STEP_BASE = 200;  // 200..215 (visible steps 0..15)
-export const HIT_TIE_BASE = 300;   // 300..315 (tie connectors after visible steps 0..15)
-export const HIT_STAC_BASE = 400;  // 400..415 (staccato badge area at bottom of visible steps)
+export const HIT_SYNC = 11;
+export const HIT_BPM = 12;
+export const HIT_TAP = 13;
+export const HIT_DIV_PREV = 14;
+export const HIT_DIVISION = 15;
+export const HIT_DIV_NEXT = 16;
 
+export const HIT_LEN_DEC = 17;
+export const HIT_LEN_INC = 18;
+export const HIT_OFFSET_DEC = 19;
+export const HIT_OFFSET_INC = 20;
+
+export const HIT_PAGE_1 = 21;
+export const HIT_PAGE_2 = 22;
+export const HIT_CH_L = 23;
+export const HIT_CH_R = 24;
+export const HIT_TOOLS_BTN = 25;
+export const HIT_QUANTIZE = 26;
+
+export const HIT_SHAPE_BASE = 40;   // 40..43 (LIN, SMTH, EXP, OPT)
+export const HIT_STEREO_BASE = 50;  // 50..53 (LINK, OFFS, INV, L/R)
+export const HIT_CHAIN_BASE = 60;   // 60..65 (A, B, AB, AABB, AAAB, ABBA)
+
+export const HIT_KNOB_BASE = 100;   // 100..106 (Depth, Gate, Mix, Swing, Attack, Release, Output)
+export const HIT_STEP_BASE = 200;   // 200..215 (visible steps 0..15)
+export const HIT_TIE_BASE = 300;    // 300..315 (tie bridges after visible steps 0..15)
+export const HIT_STAC_BASE = 400;   // 400..415 (staccato bottom strip of visible steps 0..15)
+
+export const HIT_PRESET_ITEM_BASE = 500; // 500..515
+export const HIT_TOOL_ITEM_BASE = 530;   // 530..541
+export const HIT_POPOVER_CLOSE = 560;
+export const HIT_POPOVER_ENABLED = 561;
+export const HIT_POPOVER_STAC = 562;
+export const HIT_POPOVER_TIE = 563;
+export const HIT_POPOVER_LEVEL = 564;
+export const HIT_POPOVER_GATE = 565;
+export const HIT_POPOVER_GATE_AUTO = 566;
+export const HIT_POPOVER_RATCHET_BASE = 570; // 570..573 (1x..4x)
+export const HIT_POPOVER_BODY = 580;
+export const HIT_ABOUT_CLOSE = 590;
+
+// =============================================================================
+// GEOMETRY ACCESSORS (shared between Controller, Renderer, and C++ tests)
+// =============================================================================
 export function getKnobCx(idx: number): number {
-  if (idx === 0) return KNOB_CX_0;
-  if (idx === 1) return KNOB_CX_1;
-  if (idx === 2) return KNOB_CX_2;
-  return KNOB_CX_3;
+  if (idx === 0) return KNOB_DEPTH_CX;
+  if (idx === 1) return KNOB_GATE_CX;
+  if (idx === 2) return KNOB_MIX_CX;
+  if (idx === 3) return KNOB_SWING_CX;
+  if (idx === 4) return KNOB_ATTACK_CX;
+  if (idx === 5) return KNOB_RELEASE_CX;
+  return KNOB_OUTPUT_CX;
+}
+
+export function getKnobCy(idx: number): number {
+  if (idx === 0) return KNOB_DEPTH_CY;
+  if (idx === 1) return KNOB_GATE_CY;
+  if (idx === 2) return KNOB_MIX_CY;
+  if (idx === 3) return KNOB_SWING_CY;
+  if (idx === 4) return KNOB_ATTACK_CY;
+  if (idx === 5) return KNOB_RELEASE_CY;
+  return KNOB_OUTPUT_CY;
+}
+
+export function getKnobHitRadius(idx: number): number {
+  return idx < 4 ? KNOB_PRIMARY_HIT_R : KNOB_SECONDARY_HIT_R;
 }
 
 export function getStepX(visibleIdx: number): number {
-  return GRID_X + visibleIdx * GRID_STEP_STRIDE;
+  const group = Math.floor(visibleIdx / 4);
+  return GRID_X + visibleIdx * (GRID_STEP_W + GRID_STEP_GAP) + group * GRID_GROUP_EXTRA_GAP;
+}
+
+export function getTieGapWidth(visibleIdx: number): number {
+  if ((visibleIdx % 4) === 3 && visibleIdx < 15) {
+    return GRID_STEP_GAP + GRID_GROUP_EXTRA_GAP; // 16px across beat group gap
+  }
+  return GRID_STEP_GAP; // 8px intra-group gap
+}
+
+export function getStepPopoverX(visibleIdx: number): number {
+  const sx = getStepX(visibleIdx) + GRID_STEP_W * 0.5;
+  let px = sx - STEP_POPOVER_W * 0.5;
+  if (px < MARGIN_X + 4) px = MARGIN_X + 4;
+  if (px + STEP_POPOVER_W > EDITOR_BASE_WIDTH - MARGIN_X - 4) {
+    px = EDITOR_BASE_WIDTH - MARGIN_X - 4 - STEP_POPOVER_W;
+  }
+  return px;
+}
+
+export function getStepPopoverY(): number {
+  return GRID_Y - STEP_POPOVER_H - 10; // floats cleanly above the step row (over envelope/controls)
 }

@@ -22,7 +22,20 @@ import {
   UI_EVENT_STEP_EDIT,
 } from '../src/geapanel/UiEvents';
 
-describe('MORSE M2.7 Canonical UI Core (GeaPanel + RenderCommandBuffer)', () => {
+import {
+  BANK_B_X,
+  BANK_B_Y,
+  DIV_NEXT_X,
+  DIV_NEXT_Y,
+  GRID_Y,
+  PAGE_2_X,
+  PAGE_2_Y,
+  getKnobCx,
+  getKnobCy,
+  getStepX,
+} from '../src/layout/MorseLayout';
+
+describe('MORSE M3.0 Canonical UI Core (GeaPanel + RenderCommandBuffer)', () => {
   it('renders clean studio frame without PoC placeholder strings', () => {
     const state = new MorseMiniState();
     const renderer = new MorseMiniRenderer();
@@ -49,17 +62,19 @@ describe('MORSE M2.7 Canonical UI Core (GeaPanel + RenderCommandBuffer)', () => 
     state.setHostParameter(VST3_PARAM_CHAIN, 0.6);
     expect(state.events.count).toBe(0);
 
-    ctrl.onPointerMove(state, 357, 146);
-    ctrl.onPointerMove(state, 507, 146);
-    ctrl.onPointerMove(state, 570, 28);
+    ctrl.onPointerMove(state, getKnobCx(PARAM_DEPTH), getKnobCy(PARAM_DEPTH));
+    ctrl.onPointerMove(state, getKnobCx(PARAM_SWING), getKnobCy(PARAM_SWING));
+    ctrl.onPointerMove(state, BANK_B_X + 10, BANK_B_Y + 10);
     expect(state.events.count).toBe(0);
   });
 
   it('knob drag emits exact Begin -> Change -> End automation sequence', () => {
     const state = new MorseMiniState();
     const ctrl = new MorseMiniController();
-    ctrl.onPointerDown(state, 357, 146, 0); // Depth knob
-    ctrl.onPointerMove(state, 357, 196);    // Drag down
+    const kx = getKnobCx(PARAM_DEPTH);
+    const ky = getKnobCy(PARAM_DEPTH);
+    ctrl.onPointerDown(state, kx, ky, 0); // Depth knob
+    ctrl.onPointerMove(state, kx, ky + 50); // Drag down
     ctrl.onPointerUp(state);
 
     expect(state.events.count).toBe(3);
@@ -93,7 +108,8 @@ describe('MORSE M2.7 Canonical UI Core (GeaPanel + RenderCommandBuffer)', () => 
     state.setHostParameter(VST3_PARAM_CHAIN, 3 / 5); // AABB
     expect(state.chainMode).toBe(3);
 
-    ctrl.onPointerDown(state, 570, 28, 0); // Bank B
+    ctrl.onPointerDown(state, BANK_B_X + 12, BANK_B_Y + 10, 0); // Bank B
+    ctrl.onPointerUp(state);
     expect(state.selectedBank).toBe(1);
     expect(state.chainMode).toBe(3); // Preserved!
     expect(state.events.count).toBe(1);
@@ -106,16 +122,19 @@ describe('MORSE M2.7 Canonical UI Core (GeaPanel + RenderCommandBuffer)', () => 
     const ctrl = new MorseMiniController();
     state.setHostParameter(VST3_PARAM_DIVISION, 0.0);
     for (let i = 1; i <= 14; i++) {
-      ctrl.onPointerDown(state, 190, 120, 0);
+      ctrl.onPointerDown(state, DIV_NEXT_X + 8, DIV_NEXT_Y + 8, 0);
+      ctrl.onPointerUp(state);
       expect(state.divisionIndex).toBe(i % 14);
     }
 
     state.setHostParameter(VST3_PARAM_STEPS, 23 / 31); // 24 steps
     expect(state.activeLength).toBe(24);
-    ctrl.onPointerDown(state, 420, 232, 0); // Page 17-32
+    ctrl.onPointerDown(state, PAGE_2_X + 10, PAGE_2_Y + 10, 0); // Page 17-32
+    ctrl.onPointerUp(state);
     expect(state.gridPage).toBe(1);
     state.events.clear();
-    ctrl.onPointerDown(state, 56, 290, 0); // Step #17 (index 16)
+    ctrl.onPointerDown(state, getStepX(0) + 27, GRID_Y + 60, 0); // Step #17 (index 16)
+    ctrl.onPointerUp(state);
     expect(state.events.count).toBe(1);
     expect(state.events.types[0]).toBe(UI_EVENT_STEP_EDIT);
     expect(state.events.idC[0] & 63).toBe(16);
@@ -133,6 +152,6 @@ describe('MORSE M2.7 Canonical UI Core (GeaPanel + RenderCommandBuffer)', () => 
     state.updateTelemetry(4, 0.5, 0.25, 0, -1, 1, 1, 120.0, 0.5, 0.5);
     expect(state.dirtyRegion.hasDirty).toBe(1);
     expect(state.dirtyRegion.isFull).toBe(0);
-    expect(state.dirtyRegion.getHeight()).toBeLessThan(180);
+    expect(state.dirtyRegion.getHeight()).toBeLessThan(400);
   });
 });

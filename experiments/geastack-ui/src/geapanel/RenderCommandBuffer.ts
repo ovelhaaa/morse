@@ -1,9 +1,17 @@
 /**
- * GeaPanel — Flat Structure-of-Arrays (SoA) RenderCommandBuffer
+ * GeaPanel — Flat Structure-of-Arrays (SoA) RenderCommandBuffer (M3.0)
  *
  * Pre-allocated, zero-allocation-per-frame vector drawing command buffer shared
  * identically across Web Canvas 2D, C++ offscreen rasterizer, and native VSTGUI
  * CDrawContext vector backend.
+ *
+ * M3.0 additions:
+ *  - Capacity increased to 2048 commands & 16384 ASCII chars.
+ *  - Dedicated flat polyline/polygon vertex arena (`polyX`/`polyY`, 4096 points)
+ *    with `CMD_STROKE_POLYLINE` (12) and `CMD_FILL_POLYGON` (13) so smooth
+ *    256-point DSP envelope curves render in 2 commands total.
+ *  - Explicit overflow counters (`overflowCount`, `textOverflowCount`,
+ *    `polyOverflowCount`) verified to be 0 in automated UI tests.
  */
 
 export const CMD_CLEAR = 1;
@@ -17,17 +25,23 @@ export const CMD_DRAW_ARC = 8;
 export const CMD_DRAW_LINE = 9;
 export const CMD_DRAW_TEXT = 10;
 export const CMD_DRAW_PROGRESS_BAR = 11;
+export const CMD_STROKE_POLYLINE = 12;
+export const CMD_FILL_POLYGON = 13;
 
 export const TEXT_ALIGN_LEFT = 0;
 export const TEXT_ALIGN_CENTER = 1;
 export const TEXT_ALIGN_RIGHT = 2;
 
-export const MAX_RENDER_COMMANDS = 1024;
-export const MAX_TEXT_ARENA_CHARS = 8192;
+export const MAX_RENDER_COMMANDS = 2048;
+export const MAX_TEXT_ARENA_CHARS = 16384;
+export const MAX_POLY_POINTS = 4096;
 
 export class RenderCommandBuffer {
   public capacity: number = MAX_RENDER_COMMANDS;
   public count: number = 0;
+  public overflowCount: number = 0;
+  public textOverflowCount: number = 0;
+  public polyOverflowCount: number = 0;
 
   // Flat SoA command arrays (allocated ONCE at construction)
   public opcodes: Int32Array = new Int32Array(MAX_RENDER_COMMANDS);
@@ -47,9 +61,18 @@ export class RenderCommandBuffer {
   public textArena: Uint8Array = new Uint8Array(MAX_TEXT_ARENA_CHARS);
   public textArenaUsed: number = 0;
 
+  // Flat 2D vertex arena for smooth curves and filled polygons
+  public polyX: Float64Array = new Float64Array(MAX_POLY_POINTS);
+  public polyY: Float64Array = new Float64Array(MAX_POLY_POINTS);
+  public polyUsed: number = 0;
+
   public reset(): void {
     this.count = 0;
     this.textArenaUsed = 0;
+    this.polyUsed = 0;
+    this.overflowCount = 0;
+    this.textOverflowCount = 0;
+    this.polyOverflowCount = 0;
   }
 
   private push(
@@ -67,7 +90,10 @@ export class RenderCommandBuffer {
     tLen: number
   ): void {
     const idx = this.count;
-    if (idx >= this.capacity) return;
+    if (idx >= this.capacity) {
+      this.overflowCount += 1;
+      return;
+    }
     this.opcodes[idx] = opcode;
     this.x[idx] = x;
     this.y[idx] = y;
@@ -176,6 +202,36 @@ export class RenderCommandBuffer {
     this.push(CMD_DRAW_PROGRESS_BAR, x, y, w, h, clamped, radius, 0, bgColor, fgColor, 0, 0);
   }
 
+  public beginPoly(): number {
+    return this.polyUsed;
+  }
+
+  public pushPolyPoint(px: number, py: number): void {
+    const idx = this.polyUsed;
+    if (idx >= MAX_POLY_POINTS) {
+      this.polyOverflowCount += 1;
+      return;
+    }
+    this.polyX[idx] = px;
+    this.polyY[idx] = py;
+    this.polyUsed = idx + 1;
+  }
+
+  public strokePolylineRange(
+    startIdx: number,
+    pointCount: number,
+    strokeWidth: number,
+    color: number
+  ): void {
+    if (pointCount < 2) return;
+    this.push(CMD_STROKE_POLYLINE, startIdx, pointCount, strokeWidth, 0, 0, 0, 0, color, 0, 0, 0);
+  }
+
+  public fillPolygonRange(startIdx: number, pointCount: number, color: number): void {
+    if (pointCount < 3) return;
+    this.push(CMD_FILL_POLYGON, startIdx, pointCount, 0, 0, 0, 0, 0, color, 0, 0, 0);
+  }
+
   public drawText(
     text: string,
     x: number,
@@ -189,7 +245,10 @@ export class RenderCommandBuffer {
     let written = 0;
     const n = text.length;
     for (let i = 0; i < n; i++) {
-      if (this.textArenaUsed >= MAX_TEXT_ARENA_CHARS) break;
+      if (this.textArenaUsed >= MAX_TEXT_ARENA_CHARS) {
+        this.textOverflowCount += 1;
+        break;
+      }
       let code = text.charCodeAt(i);
       if (code < 32 || code > 126) code = 63; // '?'
       this.textArena[this.textArenaUsed] = code;

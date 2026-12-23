@@ -15,12 +15,12 @@ namespace morse_vst3 {
 
 namespace {
 
-constexpr int kBaseWidth = 900;
-constexpr int kBaseHeight = 420;
-constexpr int kMinWidth = 675;
-constexpr int kMinHeight = 315;
-constexpr int kMaxWidth = 1800;
-constexpr int kMaxHeight = 840;
+constexpr int kBaseWidth = 1080;
+constexpr int kBaseHeight = 620;
+constexpr int kMinWidth = 864;
+constexpr int kMinHeight = 496;
+constexpr int kMaxWidth = 2160;
+constexpr int kMaxHeight = 1240;
 
 } // namespace
 

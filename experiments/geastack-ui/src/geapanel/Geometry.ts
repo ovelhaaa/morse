@@ -57,8 +57,8 @@ export class DirtyRegionTracker {
   public isFull: number = 1;
   public x0: number = 0;
   public y0: number = 0;
-  public x1: number = 900;
-  public y1: number = 420;
+  public x1: number = 1080;
+  public y1: number = 620;
 
   public markFull(width: number, height: number): void {
     this.hasDirty = 1;

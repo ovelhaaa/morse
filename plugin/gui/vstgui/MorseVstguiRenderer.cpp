@@ -279,6 +279,69 @@ void MorseVstguiRenderer::render(
         break;
       }
 
+      case morse_exp_ui::kCmdStrokePolyline: {
+        const int32_t start = static_cast<int32_t>(std::lround(c.x));
+        const int32_t count = static_cast<int32_t>(std::lround(c.y));
+        if (count < 2 || start < 0 || start + count > snap.polyUsed) break;
+        const CCoord sw = std::max<CCoord>(1.0, static_cast<CCoord>(c.w * scale));
+        CCoord minX = mapX(snap.polyX[start]);
+        CCoord maxX = minX;
+        CCoord minY = mapY(snap.polyY[start]);
+        CCoord maxY = minY;
+        for (int32_t k = 1; k < count; ++k) {
+          const CCoord px = mapX(snap.polyX[start + k]);
+          const CCoord py = mapY(snap.polyY[start + k]);
+          if (px < minX) minX = px;
+          if (px > maxX) maxX = px;
+          if (py < minY) minY = py;
+          if (py > maxY) maxY = py;
+        }
+        CRect bounds(minX - sw - 2.0, minY - sw - 2.0, maxX + sw + 2.0, maxY + sw + 2.0);
+        if (!rectsOverlap(bounds, updateRect)) { ++culled; break; }
+        if (auto path = owned(ctx->createGraphicsPath())) {
+          path->beginSubpath(CPoint(mapX(snap.polyX[start]), mapY(snap.polyY[start])));
+          for (int32_t k = 1; k < count; ++k) {
+            path->addLine(CPoint(mapX(snap.polyX[start + k]), mapY(snap.polyY[start + k])));
+          }
+          ctx->setFrameColor(unpackColor(c.color));
+          ctx->setLineWidth(sw);
+          ctx->drawGraphicsPath(path, CDrawContext::kPathStroked);
+        }
+        ++drawn;
+        break;
+      }
+
+      case morse_exp_ui::kCmdFillPolygon: {
+        const int32_t start = static_cast<int32_t>(std::lround(c.x));
+        const int32_t count = static_cast<int32_t>(std::lround(c.y));
+        if (count < 3 || start < 0 || start + count > snap.polyUsed) break;
+        CCoord minX = mapX(snap.polyX[start]);
+        CCoord maxX = minX;
+        CCoord minY = mapY(snap.polyY[start]);
+        CCoord maxY = minY;
+        for (int32_t k = 1; k < count; ++k) {
+          const CCoord px = mapX(snap.polyX[start + k]);
+          const CCoord py = mapY(snap.polyY[start + k]);
+          if (px < minX) minX = px;
+          if (px > maxX) maxX = px;
+          if (py < minY) minY = py;
+          if (py > maxY) maxY = py;
+        }
+        CRect bounds(minX - 2.0, minY - 2.0, maxX + 2.0, maxY + 2.0);
+        if (!rectsOverlap(bounds, updateRect)) { ++culled; break; }
+        if (auto path = owned(ctx->createGraphicsPath())) {
+          path->beginSubpath(CPoint(mapX(snap.polyX[start]), mapY(snap.polyY[start])));
+          for (int32_t k = 1; k < count; ++k) {
+            path->addLine(CPoint(mapX(snap.polyX[start + k]), mapY(snap.polyY[start + k])));
+          }
+          path->closeSubpath();
+          ctx->setFillColor(unpackColor(c.color));
+          ctx->drawGraphicsPath(path, CDrawContext::kPathFilled);
+        }
+        ++drawn;
+        break;
+      }
+
       default:
         break;
     }

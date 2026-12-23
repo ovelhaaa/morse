@@ -1,10 +1,10 @@
 {
   "compilerVersion": "1.0.101",
   "dynamicFallback": false,
-  "elapsedSec": 31.36,
+  "elapsedSec": 60.72,
   "generatedFile": "experiments/geastack-ui/native/generated/morse_ui_entry.cpp",
-  "lines": 10293,
-  "exportsStruct": "gea_record_type_403",
-  "exportsGlobal": "gea_global_decl_f10_2709",
+  "lines": 18794,
+  "exportsStruct": "gea_record_type_553",
+  "exportsGlobal": "gea_global_decl_f20_3207",
   "certified": true
 }

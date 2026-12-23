@@ -499,7 +499,7 @@ int main(int argc, char** argv) {
 #ifdef _WIN32
   const auto platform = kPlatformTypeHWND;
   HWND hostWin = CreateWindowExW(0, L"STATIC", L"MORSE test", WS_POPUP | WS_VISIBLE,
-                                 0, 0, 900, 420, nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
+                                 0, 0, 1080, 620, nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
   if (!hostWin) return 1;
   auto* plugFrame = new TestPlugFrame();
   auto mouse = [&](int x, int y, bool down, bool move = false) {
@@ -517,13 +517,13 @@ int main(int argc, char** argv) {
         "IPlugView supports X11EmbedWindowID");
 
   ViewRect vr{};
-  check(view->getSize(&vr) == kResultOk && vr.getWidth() == 900 && vr.getHeight() == 420,
-        "Default editor size is 900x420");
+  check(view->getSize(&vr) == kResultOk && vr.getWidth() == 1080 && vr.getHeight() == 620,
+        "Default editor size is 1080x620");
 
   // Create real X11 host window
   const int screen = DefaultScreen(dpy);
   Window hostWin = XCreateSimpleWindow(
-      dpy, RootWindow(dpy, screen), 0, 0, 900, 420, 0,
+      dpy, RootWindow(dpy, screen), 0, 0, 1080, 620, 0,
       BlackPixel(dpy, screen), BlackPixel(dpy, screen));
   XMapWindow(dpy, hostWin);
   XSync(dpy, False);
@@ -547,27 +547,27 @@ int main(int argc, char** argv) {
     ev.xexpose.window = childWinInit;
     ev.xexpose.x = 0;
     ev.xexpose.y = 0;
-    ev.xexpose.width = 900;
-    ev.xexpose.height = 420;
+    ev.xexpose.width = 1080;
+    ev.xexpose.height = 620;
     ev.xexpose.count = 0;
     XSendEvent(dpy, childWinInit, False, ExposureMask, &ev);
     XSync(dpy, False);
     plugFrame->pump(150);
   }
 
-  // 1. Capture default 100% (900x420) real X11 framebuffer via XGetImage
+  // 1. Capture default 100% (1080x620) real X11 framebuffer via XGetImage
   double nonBgDefault = 0.0;
-  check(captureWindowToPng(dpy, hostWin, 900, 420, outDir + "/vstgui_x11_default.png", nonBgDefault) &&
+  check(captureWindowToPng(dpy, hostWin, 1080, 620, outDir + "/vstgui_x11_default.png", nonBgDefault) &&
             nonBgDefault > 0.10,
-        "XGetImage default 900x420 PNG captured & non-blank");
+        "XGetImage default 1080x620 PNG captured & non-blank");
 
   Window childWin = findChildWindow(dpy, hostWin);
 
   // 2. Pure hover across controls emits ZERO host edits!
   handler->log.clear();
-  sendMouseMove(dpy, childWin, 357, 146);
-  sendMouseMove(dpy, childWin, 507, 146);
-  sendMouseMove(dpy, childWin, 570, 28);
+  sendMouseMove(dpy, childWin, 338, 160);
+  sendMouseMove(dpy, childWin, 606, 154);
+  sendMouseMove(dpy, childWin, 756, 32);
   plugFrame->pump(80);
   check(handler->log.empty(), "Real X11 hover emitted 0 host parameter edits");
 
@@ -575,8 +575,8 @@ int main(int argc, char** argv) {
   ctrl->setParamNormalized(morse_plugin::kParamChain, 3.0 / 5.0);
   plugFrame->pump(60);
   handler->log.clear();
-  sendMouseButton(dpy, childWin, true, 570, 28);
-  sendMouseButton(dpy, childWin, false, 570, 28, Button1Mask);
+  sendMouseButton(dpy, childWin, true, 756, 32);
+  sendMouseButton(dpy, childWin, false, 756, 32, Button1Mask);
   plugFrame->pump(120);
   check(std::fabs(ctrl->getParamNormalized(morse_plugin::kParamPattern) - 1.0) < 1e-4,
         "Real X11 Bank B click set kParamPattern=1");
@@ -585,11 +585,11 @@ int main(int argc, char** argv) {
 
   // 4. Drag Depth knob via X11 ButtonPress -> Motion -> ButtonRelease
   handler->log.clear();
-  sendMouseButton(dpy, childWin, true, 357, 146);
+  sendMouseButton(dpy, childWin, true, 338, 160);
   plugFrame->pump(40);
-  sendMouseMove(dpy, childWin, 357, 200, Button1Mask);
+  sendMouseMove(dpy, childWin, 338, 220, Button1Mask);
   plugFrame->pump(40);
-  sendMouseButton(dpy, childWin, false, 357, 200, Button1Mask);
+  sendMouseButton(dpy, childWin, false, 338, 220, Button1Mask);
   plugFrame->pump(100);
   bool sawBegin = false, sawPerform = false, sawEnd = false;
   for (const auto& rec : handler->log) {
@@ -608,8 +608,8 @@ int main(int argc, char** argv) {
   morse_plugin::deserializePluginStateBinary(beforeStepStream->data.data(), beforeStepStream->data.size(), stBefore);
   beforeStepStream->release();
 
-  sendMouseButton(dpy, childWin, true, 56, 290);
-  sendMouseButton(dpy, childWin, false, 56, 290, Button1Mask);
+  sendMouseButton(dpy, childWin, true, 59, 470);
+  sendMouseButton(dpy, childWin, false, 59, 470, Button1Mask);
   plugFrame->pump(120);
 
   auto* afterStepStream = new MemoryBStream();
@@ -624,28 +624,28 @@ int main(int argc, char** argv) {
   check(stepChanged, "Real X11 step click reached Processor via IMessage and persisted in getState()");
 
   double nonBgBankB = 0.0;
-  check(captureWindowToPng(dpy, hostWin, 900, 420, outDir + "/vstgui_x11_bank_b_edited.png", nonBgBankB) &&
+  check(captureWindowToPng(dpy, hostWin, 1080, 620, outDir + "/vstgui_x11_bank_b_edited.png", nonBgBankB) &&
             nonBgBankB > 0.10,
-        "XGetImage Bank B edited 900x420 PNG captured");
+        "XGetImage Bank B edited 1080x620 PNG captured");
 
-  // 6. Resize to 150% (1350x630) & 200% (1800x840) + capture real XGetImage PNGs
-  ViewRect r150(0, 0, 1350, 630);
-  XResizeWindow(dpy, hostWin, 1350, 630);
+  // 6. Resize to 150% (1620x930) & 200% (2160x1240) + capture real XGetImage PNGs
+  ViewRect r150(0, 0, 1620, 930);
+  XResizeWindow(dpy, hostWin, 1620, 930);
   view->onSize(&r150);
   plugFrame->pump(180);
   double nonBg150 = 0.0;
-  check(captureWindowToPng(dpy, hostWin, 1350, 630, outDir + "/vstgui_x11_150pct.png", nonBg150) &&
+  check(captureWindowToPng(dpy, hostWin, 1620, 930, outDir + "/vstgui_x11_150pct.png", nonBg150) &&
             nonBg150 > 0.10,
-        "XGetImage 150% (1350x630) PNG captured & non-blank");
+        "XGetImage 150% (1620x930) PNG captured & non-blank");
 
-  ViewRect r200(0, 0, 1800, 840);
-  XResizeWindow(dpy, hostWin, 1800, 840);
+  ViewRect r200(0, 0, 2160, 1240);
+  XResizeWindow(dpy, hostWin, 2160, 1240);
   view->onSize(&r200);
   plugFrame->pump(180);
   double nonBg200 = 0.0;
-  check(captureWindowToPng(dpy, hostWin, 1800, 840, outDir + "/vstgui_x11_200pct.png", nonBg200) &&
+  check(captureWindowToPng(dpy, hostWin, 2160, 1240, outDir + "/vstgui_x11_200pct.png", nonBg200) &&
             nonBg200 > 0.10,
-        "XGetImage 200% (1800x840) PNG captured & non-blank");
+        "XGetImage 200% (2160x1240) PNG captured & non-blank");
 
   // Close initial view and confirm ZERO leaked timers or FD handlers!
   view->removed();
@@ -655,7 +655,7 @@ int main(int argc, char** argv) {
   check(plugFrame->fds.empty(), "0 leaked X11 FD event handlers after editor close");
 
   // 7. 100 real X11 open/close cycles!
-  XResizeWindow(dpy, hostWin, 900, 420);
+  XResizeWindow(dpy, hostWin, 1080, 620);
   XFlush(dpy);
   bool allCyclesOk = true;
   for (int c = 0; c < 100; ++c) {
@@ -681,7 +681,7 @@ int main(int argc, char** argv) {
   IPlugView* views[4]{};
   bool multiWinOk = true;
   for (int i = 0; i < 4; ++i) {
-    wins[i] = XCreateSimpleWindow(dpy, RootWindow(dpy, screen), 10 * i, 10 * i, 900, 420, 0,
+    wins[i] = XCreateSimpleWindow(dpy, RootWindow(dpy, screen), 10 * i, 10 * i, 1080, 620, 0,
                                   BlackPixel(dpy, screen), BlackPixel(dpy, screen));
     XMapWindow(dpy, wins[i]);
   }
@@ -755,11 +755,11 @@ int main(int argc, char** argv) {
     };
     handler->log.clear();
     auto baseline = renderTake(comp, *handler, false, true);
-    mouse(357, 146, true);
+    mouse(338, 160, true);
     plugFrame->pump(40);
-    mouse(357, 346, true, true);
+    mouse(338, 360, true, true);
     plugFrame->pump(40);
-    mouse(357, 346, false);
+    mouse(338, 360, false);
     plugFrame->pump(80);
     check(std::any_of(handler->log.begin(), handler->log.end(), [](const auto& event) {
       return event.kind == 1 && event.id == kParamDepth && event.val < .01;
@@ -770,24 +770,24 @@ int main(int argc, char** argv) {
     ctrl->setParamNormalized(kParamDepth, 1);
     handler->performEdit(kParamDepth, 1);
     renderTake(comp, *handler);
-    click(56, 290);
+    click(59, 470);
     auto muted = renderTake(comp, *handler);
     check(std::abs(muted[600]) < .001 && muted[6600] > .8, "R02 mute");
-    click(82, 298);
+    click(90, 474);
     auto tied = renderTake(comp, *handler);
     check(tied[5999] > .8 && tied[6000] > .8, "R03 tie");
-    click(56, 342);
+    click(59, 546);
     auto shortNote = renderTake(comp, *handler);
     check(shortNote[600] > .8 && std::abs(shortNote[1600]) < .001, "R04 staccato");
-    click(577, 27);
+    click(756, 32);
     auto bankB = renderTake(comp, *handler);
     check(std::abs(bankB[6600]) < .001, "R05 bank B");
-    click(519, 27);
+    click(684, 32);
     renderTake(comp, *handler);
-    click(205, 126);
+    click(244, 183);
     auto faster = renderTake(comp, *handler);
     check(shortNote[3600] < .001 && faster[3600] > .8, "R06 division");
-    click(828, 27);
+    click(958, 32);
     auto bypass = renderTake(comp, *handler, true);
     // MorseProcessor.ts uses an 8 ms one-pole crossfade, snapped to dry
     // when the remaining wet weight is below 1e-7 before the next sample.
@@ -806,7 +806,7 @@ int main(int argc, char** argv) {
     }
     if (firstMismatch >= 0) std::printf("R07 first mismatch at frame %d\n", firstMismatch);
     check(firstMismatch == -1, "R07 sine bypass");
-    click(828, 27);
+    click(958, 32);
     renderTake(comp, *handler);
     auto reference = renderTake(comp, *handler, true);
     close(editor);
