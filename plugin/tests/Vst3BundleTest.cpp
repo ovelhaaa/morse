@@ -644,6 +644,36 @@ int main(int argc, char** argv) {
           "setComponentState clobbered custom Gate!");
     CHECK(handler.restartCount == 0 && handler.performEditCount == 0,
           "setComponentState must NOT trigger restartComponent or performEdit");
+    // A changed channel filter requires exactly one MIDI refresh, never a user edit.
+    custom.midiProfile.channelFilter = 2;
+    auto filteredBytes = morse_plugin::serializePluginStateBinary(custom);
+    const int32 size = static_cast<int32>(filteredBytes.size());
+    auto* filtered = new TestMemoryStream(size);
+    CHECK(filtered->write(filteredBytes.data(), size, &written) == kResultOk && written == size,
+          "failed to write MIDI filter state");
+    filtered->rewind();
+    handler.resetCounts();
+    CHECK(ctrl->setComponentState(filtered) == kResultOk, "MIDI filter restore failed");
+    CHECK(handler.restartCount == 1 && handler.lastRestartFlags == Steinberg::Vst::RestartFlags::kMidiCCAssignmentChanged &&
+              handler.performEditCount == 0 && handler.beginEditCount == 0 && handler.endEditCount == 0,
+          "changed MIDI routes must only invalidate MIDI assignments");
+    CHECK(ctrl->queryInterface(IMidiMapping::iid, reinterpret_cast<void**>(&midiMap)) == kResultOk,
+          "missing restored IMidiMapping");
+    CHECK(midiMap->getMidiControllerAssignment(0, 0, 11, mappedDepthSlot) == kResultFalse &&
+              midiMap->getMidiControllerAssignment(0, 1, 11, mappedDepthSlot) == kResultTrue &&
+              mappedDepthSlot == morse_plugin::midiSlotIndexToParamId(0),
+          "restored CC11 must only match channel 2");
+    midiMap->release();
+    handler.resetCounts();
+    filtered->rewind();
+    CHECK(ctrl->setComponentState(filtered) == kResultOk && handler.restartCount == 0 &&
+              handler.performEditCount == 0, "repeated MIDI restore must be silent");
+    filtered->release();
+    customStream->rewind();
+    CHECK(ctrl->setComponentState(customStream) == kResultOk && handler.restartCount == 1 &&
+              handler.lastRestartFlags == Steinberg::Vst::RestartFlags::kMidiCCAssignmentChanged && handler.performEditCount == 0,
+          "restoring original MIDI routes must refresh assignments once");
+    handler.resetCounts();
     customStream->release();
 
     // Verify Processor audio-thread preset automation emits dependent parameters in outputParameterChanges
