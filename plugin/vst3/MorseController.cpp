@@ -209,6 +209,31 @@ tresult PLUGIN_API MorseController::setParamNormalized(ParamID tag, ParamValue v
   return res;
 }
 
+// The host caches the first matching slot for each channel/CC, not the
+// slot's DSP target, curve or range. Use the same lookup for restore and IMidiMapping.
+static int32_t assignedSlot(const morse_plugin::MorseMidiProfileData& profile,
+                            uint8_t channel1Based, uint8_t cc) {
+  if (!profile.midiEnabled) return -1;
+  for (int32_t i = 0; i < profile.slotCount && i < morse_plugin::kMaxMidiSlots; ++i) {
+    if (morse_plugin::midiSlotMatchesChannelAndCc(
+            profile.slots[i], channel1Based, cc, profile.channelFilter)) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+static bool midiAssignmentsChanged(const morse_plugin::MorseMidiProfileData& before,
+                                   const morse_plugin::MorseMidiProfileData& after) {
+  for (uint8_t channel = 1; channel <= 16; ++channel) {
+    for (uint8_t cc = 0; cc < 128; ++cc) {
+      if (!morse_plugin::isAssignableMidiCc(cc)) continue;
+      if (assignedSlot(before, channel, cc) != assignedSlot(after, channel, cc)) return true;
+    }
+  }
+  return false;
+}
+
 tresult PLUGIN_API MorseController::setComponentState(IBStream* state) {
   if (!state) return kInvalidArgument;
   std::vector<uint8_t> bytes;
@@ -221,6 +246,7 @@ tresult PLUGIN_API MorseController::setComponentState(IBStream* state) {
     return kResultFalse;
   }
 
+  const bool refreshMidi = midiAssignmentsChanged(cachedState_.midiProfile, loaded.midiProfile);
   cachedState_ = loaded;
   syncingFromComponentState_ = true;
   for (int32_t i = 0; i < morse_plugin::kNumPluginParameters; ++i) {
@@ -235,7 +261,7 @@ tresult PLUGIN_API MorseController::setComponentState(IBStream* state) {
   syncingFromComponentState_ = false;
 
   notifyObserversFullState();
-  if (componentHandler) {
+  if (refreshMidi && componentHandler) {
     componentHandler->restartComponent(Steinberg::Vst::RestartFlags::kMidiCCAssignmentChanged);
   }
   return kResultOk;
@@ -332,23 +358,14 @@ tresult PLUGIN_API MorseController::getMidiControllerAssignment(
   if (busIndex != 0 || channel < 0 || channel >= 16) {
     return kResultFalse;
   }
-  const auto& prof = cachedState_.midiProfile;
-  if (!prof.midiEnabled) {
-    return kResultFalse;
-  }
   if (!morse_plugin::isAssignableMidiCc(static_cast<int32_t>(midiControllerNumber))) {
     return kResultFalse;
   }
-
-  const uint8_t ch1 = static_cast<uint8_t>(channel + 1);
-  const uint8_t cc = static_cast<uint8_t>(midiControllerNumber);
-  for (int32_t s = 0; s < static_cast<int32_t>(prof.slotCount) && s < morse_plugin::kMaxMidiSlots; ++s) {
-    if (morse_plugin::midiSlotMatchesChannelAndCc(prof.slots[s], ch1, cc, prof.channelFilter)) {
-      id = static_cast<ParamID>(morse_plugin::midiSlotIndexToParamId(s));
-      return kResultTrue;
-    }
-  }
-  return kResultFalse;
+  const int32_t slot = assignedSlot(cachedState_.midiProfile, static_cast<uint8_t>(channel + 1),
+                                    static_cast<uint8_t>(midiControllerNumber));
+  if (slot < 0) return kResultFalse;
+  id = static_cast<ParamID>(morse_plugin::midiSlotIndexToParamId(slot));
+  return kResultTrue;
 }
 
 tresult PLUGIN_API MorseController::onLiveMIDIControllerInput(
