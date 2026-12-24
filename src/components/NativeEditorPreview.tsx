@@ -8,29 +8,10 @@ import {
   idToChainMode,
   indexToDivision,
 } from '../dsp/DspTypes';
-import {
-  DEFAULT_INITIAL_PRESET_INDEX,
-  FACTORY_PRESETS,
-} from '../presets/factoryPresets';
+import { DEFAULT_INITIAL_PRESET_INDEX } from '../presets/factoryPresets';
 import {
   MorseMiniState,
   OVERLAY_NONE,
-  VST3_PARAM_ATTACK_MS,
-  VST3_PARAM_BPM,
-  VST3_PARAM_CHAIN,
-  VST3_PARAM_DEPTH,
-  VST3_PARAM_DIVISION,
-  VST3_PARAM_FACTORY_PRESET,
-  VST3_PARAM_GATE,
-  VST3_PARAM_MIX,
-  VST3_PARAM_OUTPUT_DB,
-  VST3_PARAM_QUANTIZE,
-  VST3_PARAM_RELEASE_MS,
-  VST3_PARAM_SHAPE,
-  VST3_PARAM_STEPS,
-  VST3_PARAM_STEREO_MODE,
-  VST3_PARAM_STEREO_OFFSET,
-  VST3_PARAM_SWING,
 } from '../../experiments/geastack-ui/src/core/MorseMiniState';
 import { ENVELOPE_CURVE_POINTS } from '../../experiments/geastack-ui/src/core/MorseEnvelopePreview';
 import { MorseMiniController } from '../../experiments/geastack-ui/src/interaction/MorseMiniController';
@@ -52,11 +33,37 @@ import {
 } from '../../experiments/geastack-ui/src/geapanel/PointerState';
 import {
   UI_EVENT_CHANGE_PARAM,
+  UI_EVENT_MIDI_CONFIG_CHANGED,
+  UI_EVENT_MIDI_LEARN_CMD,
+  UI_EVENT_PERF_LOCK_CHANGED,
   UI_EVENT_SELECT_BANK,
   UI_EVENT_SELECT_PRESET,
   UI_EVENT_SET_PARAM_INSTANT,
   UI_EVENT_STEP_EDIT,
+  UI_EVENT_UI_FLAGS_CHANGED,
+  UI_EVENT_USER_PRESET_ACTION,
 } from '../../experiments/geastack-ui/src/geapanel/UiEvents';
+import {
+  MIDI_PROFILE_DEFAULT,
+  MIDI_PROFILE_EMPTY,
+  MIDI_PROFILE_EXPRESSION,
+  MIDI_PROFILE_FOUR_FOOT,
+  MIDI_PROFILE_KEYBOARD,
+  MIDI_PROFILE_TWO_FOOT,
+  getMidiProfileName,
+} from '../../experiments/geastack-ui/src/midi/MorseMidiModel';
+import {
+  WebMidiRouterRuntime,
+  createWebMidiRouterRuntime,
+  exportMorseMidiProfileJson,
+  exportMorseUserPresetJson,
+  importMorseMidiProfileJson,
+  importMorseUserPresetJson,
+  processWebPreviewMidiCc,
+  processWebPreviewProgramChange,
+  resetWebMidiPickupRuntime,
+  syncFactoryPresetWithPerfLock,
+} from '../utils/webMidiPreview';
 
 const SCALE_OPTIONS = [0.8, 1.0, 1.25, 1.5, 1.75, 2.0] as const;
 const SCALE_CANVAS_CLASSES: Record<number, string> = {
@@ -71,49 +78,13 @@ const SCALE_CANVAS_CLASSES: Record<number, string> = {
 const SHAPE_NAMES: EnvelopeShape[] = ['linear', 'smooth', 'exponential', 'optical'];
 const STEREO_NAMES: StereoMode[] = ['linked', 'offset', 'inverse', 'independent'];
 
-function syncFactoryPresetToUiState(uiState: MorseMiniState, presetIdx: number): void {
-  const safeIdx = Math.max(0, Math.min(FACTORY_PRESETS.length - 1, presetIdx));
-  const preset = FACTORY_PRESETS[safeIdx];
-  const p = preset.params;
-
-  uiState.setHostParameter(VST3_PARAM_BPM, (p.bpm - 30) / 270);
-  uiState.setHostParameter(VST3_PARAM_DIVISION, Math.max(0, ['1/1','1/2','1/4','1/8','1/16','1/32','1/64','1/4T','1/8T','1/16T','1/32T','1/4D','1/8D','1/16D'].indexOf(p.division)) / 13);
-  uiState.setHostParameter(VST3_PARAM_STEPS, (p.length - 1) / 31);
-  uiState.setHostParameter(VST3_PARAM_SWING, (p.swing - 0.5) / 0.25);
-  uiState.setHostParameter(VST3_PARAM_GATE, (p.gate - 0.01) / 0.99);
-  uiState.setHostParameter(VST3_PARAM_ATTACK_MS, Math.log(p.attackMs / 0.1) / Math.log(150 / 0.1));
-  uiState.setHostParameter(VST3_PARAM_RELEASE_MS, Math.log(p.releaseMs / 0.1) / Math.log(250 / 0.1));
-  uiState.setHostParameter(VST3_PARAM_DEPTH, p.depth);
-  uiState.setHostParameter(VST3_PARAM_SHAPE, Math.max(0, SHAPE_NAMES.indexOf(p.shape)) / 3);
-  uiState.setHostParameter(VST3_PARAM_MIX, p.mix);
-  uiState.setHostParameter(VST3_PARAM_OUTPUT_DB, (p.outputDb + 24) / 36);
-  uiState.setHostParameter(VST3_PARAM_STEREO_MODE, Math.max(0, STEREO_NAMES.indexOf(p.stereoMode)) / 3);
-  uiState.setHostParameter(VST3_PARAM_STEREO_OFFSET, p.stereoOffset / 31);
-  uiState.setHostParameter(VST3_PARAM_CHAIN, Math.max(0, ['A','B','AB','AABB','AAAB','ABBA'].indexOf(p.chainMode)) / 5);
-  uiState.setHostParameter(VST3_PARAM_QUANTIZE, p.quantizeBankSwitch ? 1 : 0);
-  uiState.setHostParameter(VST3_PARAM_FACTORY_PRESET, safeIdx / 15);
-
-  const syncArr = (bank: number, ch: number, steps: Step[]) => {
-    for (let i = 0; i < 32; i++) {
-      const s = steps[i];
-      if (!s) continue;
-      uiState.syncStepRaw(
-        bank,
-        ch,
-        i,
-        s.enabled ? 1 : 0,
-        s.tieToNext ? 1 : 0,
-        s.ratchet,
-        s.level,
-        s.gateOverride === null ? -1 : s.gateOverride
-      );
-    }
-  };
-  syncArr(0, 0, preset.patterns.A.L);
-  syncArr(0, 1, preset.patterns.A.R);
-  syncArr(1, 0, preset.patterns.B.L);
-  syncArr(1, 1, preset.patterns.B.R);
+interface WebMidiInputInfo {
+  id: string;
+  name: string;
+  manufacturer: string;
 }
+
+type BrowserMidiAccessLike = MIDIAccess;
 
 function buildDspParamsFromUi(uiState: MorseMiniState): Partial<DspParameters> {
   return {
@@ -153,12 +124,27 @@ function extractStepsFromUi(uiState: MorseMiniState, bank: number, ch: number): 
   return out;
 }
 
+function triggerTextDownload(filename: string, text: string): void {
+  const blob = new Blob([text], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
 export const NativeEditorPreview: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const uiStateRef = useRef<MorseMiniState | null>(null);
   const controllerRef = useRef<MorseMiniController | null>(null);
   const rendererRef = useRef<MorseMiniRenderer | null>(null);
   const cmdBufRef = useRef<RenderCommandBuffer | null>(null);
+  const midiRuntimeRef = useRef<WebMidiRouterRuntime>(createWebMidiRouterRuntime());
+  const midiAccessRef = useRef<BrowserMidiAccessLike | null>(null);
+  const userPresetSnapshotsRef = useRef<Record<number, string>>({});
 
   const [scale, setScale] = useState<number>(1.0);
   const [driveMode, setDriveMode] = useState<'simulated' | 'live'>('live');
@@ -166,6 +152,26 @@ export const NativeEditorPreview: React.FC = () => {
   const [synthHold, setSynthHold] = useState<boolean>(false);
   const [audioReady, setAudioReady] = useState<boolean>(false);
   const [audioError, setAudioError] = useState<string | null>(null);
+
+  // Web MIDI API (explicitly user-triggered; browser preview only)
+  const [webMidiStatus, setWebMidiStatus] = useState<'idle' | 'connected' | 'unsupported' | 'denied'>('idle');
+  const [webMidiError, setWebMidiError] = useState<string | null>(null);
+  const [midiInputs, setMidiInputs] = useState<WebMidiInputInfo[]>([]);
+  const [selectedMidiInputId, setSelectedMidiInputId] = useState<string>('all');
+
+  // Separate Virtual MIDI Controller (Diagnostic Drawer)
+  const [showVirtualMidi, setShowVirtualMidi] = useState<boolean>(false);
+  const [virtCh, setVirtCh] = useState<number>(1);
+  const [virtCc, setVirtCc] = useState<number>(11);
+  const [virtVal, setVirtVal] = useState<number>(64);
+  const [virtExpr, setVirtExpr] = useState<number>(96);
+  const [virtPgm, setVirtPgm] = useState<number>(2);
+  const [virtFootCc, setVirtFootCc] = useState<number>(80);
+  const [virtLog, setVirtLog] = useState<string>('Virtual MIDI Controller ready (diagnostic preview).');
+  const [activeProfileUi, setActiveProfileUi] = useState<number>(MIDI_PROFILE_DEFAULT);
+
+  const presetFileInputRef = useRef<HTMLInputElement | null>(null);
+  const midiFileInputRef = useRef<HTMLInputElement | null>(null);
 
   const simPhaseRef = useRef<number>(0);
   const simLastMsRef = useRef<number>(0);
@@ -175,7 +181,7 @@ export const NativeEditorPreview: React.FC = () => {
 
   if (!uiStateRef.current) {
     const s = new MorseMiniState();
-    syncFactoryPresetToUiState(s, DEFAULT_INITIAL_PRESET_INDEX);
+    syncFactoryPresetWithPerfLock(s, DEFAULT_INITIAL_PRESET_INDEX, false);
     uiStateRef.current = s;
     controllerRef.current = new MorseMiniController();
     rendererRef.current = new MorseMiniRenderer();
@@ -193,64 +199,6 @@ export const NativeEditorPreview: React.FC = () => {
     engine.updatePattern('B', 'R', extractStepsFromUi(uiState, 1, 1));
     engine.selectPlayingBank(uiState.selectedBank === 1 ? 'B' : 'A', true);
   }, []);
-
-  const drainUiEventsToAudio = useCallback(() => {
-    const uiState = uiStateRef.current;
-    if (!uiState) return;
-    const q = uiState.events;
-    if (q.count === 0) return;
-
-    let paramsDirty = false;
-    let presetSelected = -1;
-    let bankSelected = -1;
-    const dirtyBanks = new Set<string>();
-
-    for (let i = 0; i < q.count; i++) {
-      const t = q.types[i];
-      if (t === UI_EVENT_CHANGE_PARAM || t === UI_EVENT_SET_PARAM_INSTANT) {
-        paramsDirty = true;
-      } else if (t === UI_EVENT_SELECT_PRESET) {
-        presetSelected = q.idA[i];
-      } else if (t === UI_EVENT_SELECT_BANK) {
-        bankSelected = q.idA[i];
-      } else if (t === UI_EVENT_STEP_EDIT) {
-        const b = q.idA[i] === 1 ? 'B' : 'A';
-        const ch = q.idB[i];
-        if (ch === 2) {
-          dirtyBanks.add(`${b}:L`);
-          dirtyBanks.add(`${b}:R`);
-        } else {
-          dirtyBanks.add(`${b}:${ch === 1 ? 'R' : 'L'}`);
-        }
-      }
-    }
-    q.clear();
-
-    if (presetSelected >= 0) {
-      syncFactoryPresetToUiState(uiState, presetSelected);
-      if (driveModeRef.current === 'live') {
-        pushFullUiToAudioEngine();
-      }
-      return;
-    }
-
-    if (driveModeRef.current !== 'live') return;
-    const engine = AudioEngine.getInstance();
-    if (paramsDirty) {
-      engine.updateParameters(buildDspParamsFromUi(uiState));
-    }
-    if (bankSelected >= 0) {
-      engine.selectPlayingBank(bankSelected === 1 ? 'B' : 'A', uiState.quantize === 0);
-    }
-    dirtyBanks.forEach((key) => {
-      const [bStr, chStr] = key.split(':') as ['A' | 'B', 'L' | 'R'];
-      engine.updatePattern(
-        bStr,
-        chStr,
-        extractStepsFromUi(uiState, bStr === 'B' ? 1 : 0, chStr === 'R' ? 1 : 0)
-      );
-    });
-  }, [pushFullUiToAudioEngine]);
 
   const paintNow = useCallback(() => {
     const canvas = canvasRef.current;
@@ -275,6 +223,233 @@ export const NativeEditorPreview: React.FC = () => {
       renderCommandBufferToCanvas2D(ctx, buf, scale * dpr);
     }
   }, [scale]);
+
+  const applyMidiResultToAudio = useCallback(
+    (res: ReturnType<typeof processWebPreviewMidiCc>) => {
+      const uiState = uiStateRef.current;
+      if (!uiState) return;
+      if (res.statusNote) {
+        setVirtLog(res.statusNote);
+      }
+      if (driveModeRef.current === 'live') {
+        const engine = AudioEngine.getInstance();
+        if (res.presetLoaded) {
+          pushFullUiToAudioEngine();
+        } else if (res.paramsChanged) {
+          engine.updateParameters(buildDspParamsFromUi(uiState));
+        }
+        if (res.bankSelected >= 0) {
+          engine.selectPlayingBank(res.bankSelected === 1 ? 'B' : 'A', uiState.quantize === 0);
+        }
+        if (res.restartRequested) {
+          engine.restartPattern();
+        }
+      } else if (res.restartRequested) {
+        simPhaseRef.current = 0;
+      }
+      paintNow();
+    },
+    [paintNow, pushFullUiToAudioEngine]
+  );
+
+  const drainUiEventsToAudio = useCallback(() => {
+    const uiState = uiStateRef.current;
+    if (!uiState) return;
+    const q = uiState.events;
+    if (q.count === 0) return;
+
+    let paramsDirty = false;
+    let presetSelected = -1;
+    let bankSelected = -1;
+    let userPresetLoadIdx = -1;
+    const dirtyBanks = new Set<string>();
+
+    for (let i = 0; i < q.count; i++) {
+      const t = q.types[i];
+      if (t === UI_EVENT_CHANGE_PARAM || t === UI_EVENT_SET_PARAM_INSTANT) {
+        paramsDirty = true;
+      } else if (t === UI_EVENT_SELECT_PRESET) {
+        presetSelected = q.idA[i];
+      } else if (t === UI_EVENT_SELECT_BANK) {
+        bankSelected = q.idA[i];
+      } else if (t === UI_EVENT_STEP_EDIT) {
+        const b = q.idA[i] === 1 ? 'B' : 'A';
+        const ch = q.idB[i];
+        if (ch === 2) {
+          dirtyBanks.add(`${b}:L`);
+          dirtyBanks.add(`${b}:R`);
+        } else {
+          dirtyBanks.add(`${b}:${ch === 1 ? 'R' : 'L'}`);
+        }
+      } else if (t === UI_EVENT_MIDI_CONFIG_CHANGED) {
+        setActiveProfileUi(uiState.midi.activeProfileId);
+        resetWebMidiPickupRuntime(midiRuntimeRef.current);
+      } else if (t === UI_EVENT_MIDI_LEARN_CMD) {
+        const arm = (q.idA[i] >> 16) & 1;
+        setVirtLog(
+          arm !== 0
+            ? 'MIDI Learn ARMED — move a MIDI CC (0..119) on your controller or Virtual MIDI drawer.'
+            : 'MIDI Learn cancelled.'
+        );
+      } else if (t === UI_EVENT_PERF_LOCK_CHANGED) {
+        setVirtLog(`Performance Lock updated (${uiState.midi.countPerformanceLocks()} locks active).`);
+      } else if (t === UI_EVENT_UI_FLAGS_CHANGED) {
+        // Pure UI view-flag change (EDIT <-> PERFORM or LOCK GRID): ZERO audio/DSP side effects!
+      } else if (t === UI_EVENT_USER_PRESET_ACTION) {
+        const actionCode = q.idA[i];
+        const slotIdx = q.idB[i];
+        if (actionCode === 1 || actionCode === 3) {
+          const name = uiState.midi.userPresetNames[slotIdx] || `USER ${slotIdx + 1}`;
+          userPresetSnapshotsRef.current[slotIdx] = exportMorseUserPresetJson(uiState, name);
+          setVirtLog(`Saved user preset "${name}" (Web preview memory).`);
+        } else if (actionCode === 2) {
+          userPresetLoadIdx = slotIdx;
+        } else if (actionCode === 4) {
+          delete userPresetSnapshotsRef.current[slotIdx];
+          setVirtLog(`Deleted user preset slot #${slotIdx + 1}.`);
+        }
+      }
+    }
+    q.clear();
+
+    if (userPresetLoadIdx >= 0) {
+      const snap = userPresetSnapshotsRef.current[userPresetLoadIdx];
+      if (snap) {
+        try {
+          const msg = importMorseUserPresetJson(uiState, snap);
+          setVirtLog(msg);
+        } catch {
+          syncFactoryPresetWithPerfLock(uiState, uiState.midi.userPresetBaseFactory[userPresetLoadIdx] ?? 0, true);
+        }
+      } else {
+        syncFactoryPresetWithPerfLock(uiState, uiState.midi.userPresetBaseFactory[userPresetLoadIdx] ?? 0, true);
+      }
+      resetWebMidiPickupRuntime(midiRuntimeRef.current);
+      if (driveModeRef.current === 'live') {
+        pushFullUiToAudioEngine();
+      }
+      return;
+    }
+
+    if (presetSelected >= 0) {
+      syncFactoryPresetWithPerfLock(uiState, presetSelected, true);
+      resetWebMidiPickupRuntime(midiRuntimeRef.current);
+      if (driveModeRef.current === 'live') {
+        pushFullUiToAudioEngine();
+      }
+      return;
+    }
+
+    if (driveModeRef.current !== 'live') return;
+    const engine = AudioEngine.getInstance();
+    if (paramsDirty) {
+      engine.updateParameters(buildDspParamsFromUi(uiState));
+    }
+    if (bankSelected >= 0) {
+      engine.selectPlayingBank(bankSelected === 1 ? 'B' : 'A', uiState.quantize === 0);
+    }
+    dirtyBanks.forEach((key) => {
+      const [bStr, chStr] = key.split(':') as ['A' | 'B', 'L' | 'R'];
+      engine.updatePattern(
+        bStr,
+        chStr,
+        extractStepsFromUi(uiState, bStr === 'B' ? 1 : 0, chStr === 'R' ? 1 : 0)
+      );
+    });
+  }, [pushFullUiToAudioEngine]);
+
+  // Attach/detach Web MIDI message listeners when connected or device selection changes
+  const bindWebMidiListeners = useCallback(
+    (access: BrowserMidiAccessLike, selectedId: string) => {
+      const list: WebMidiInputInfo[] = [];
+      access.inputs.forEach((input) => {
+        list.push({
+          id: input.id,
+          name: input.name || 'MIDI Input',
+          manufacturer: input.manufacturer || '',
+        });
+        const shouldListen = selectedId === 'all' || selectedId === input.id;
+        input.onmidimessage = shouldListen
+          ? (ev) => {
+              const data = ev.data;
+              if (!data || data.length < 2) return;
+              const uiState = uiStateRef.current;
+              if (!uiState) return;
+              const status = data[0] & 0xf0;
+              const channel = (data[0] & 0x0f) + 1;
+              if (status === 0xb0 && data.length >= 3) {
+                const res = processWebPreviewMidiCc(
+                  uiState,
+                  midiRuntimeRef.current,
+                  channel,
+                  data[1] & 0x7f,
+                  data[2] & 0x7f,
+                  false,
+                  performance.now()
+                );
+                applyMidiResultToAudio(res);
+              } else if (status === 0xc0 && data.length >= 2) {
+                const res = processWebPreviewProgramChange(
+                  uiState,
+                  midiRuntimeRef.current,
+                  channel,
+                  data[1] & 0x7f
+                );
+                applyMidiResultToAudio(res);
+              }
+            }
+          : null;
+      });
+      setMidiInputs(list);
+    },
+    [applyMidiResultToAudio]
+  );
+
+  const handleConnectWebMidi = async () => {
+    setWebMidiError(null);
+    const nav = navigator as Navigator & {
+      requestMIDIAccess?: (opts?: { sysex?: boolean }) => Promise<BrowserMidiAccessLike>;
+    };
+    if (typeof nav.requestMIDIAccess !== 'function') {
+      setWebMidiStatus('unsupported');
+      setWebMidiError('Web MIDI API is not supported in this browser. Use the Virtual MIDI Controller below or REAPER VST3.');
+      return;
+    }
+    try {
+      const access = await nav.requestMIDIAccess({ sysex: false });
+      midiAccessRef.current = access;
+      setWebMidiStatus('connected');
+      bindWebMidiListeners(access, selectedMidiInputId);
+      access.onstatechange = () => {
+        if (midiAccessRef.current) {
+          bindWebMidiListeners(midiAccessRef.current, selectedMidiInputId);
+        }
+      };
+      setVirtLog('Web MIDI API connected (browser preview only — REAPER uses Steinberg VST3 MIDI).');
+    } catch (err) {
+      setWebMidiStatus('denied');
+      setWebMidiError(err instanceof Error ? err.message : 'Web MIDI permission denied.');
+    }
+  };
+
+  useEffect(() => {
+    if (midiAccessRef.current && webMidiStatus === 'connected') {
+      bindWebMidiListeners(midiAccessRef.current, selectedMidiInputId);
+    }
+  }, [bindWebMidiListeners, selectedMidiInputId, webMidiStatus]);
+
+  // Cleanup Web MIDI listeners on unmount
+  useEffect(() => {
+    return () => {
+      const access = midiAccessRef.current;
+      if (access) {
+        access.onstatechange = null;
+        access.inputs.forEach((inp) => {
+          inp.onmidimessage = null;
+        });
+      }
+    };
+  }, []);
 
   // Subscribe to real Web AudioEngine telemetry & run animation loop
   useEffect(() => {
@@ -346,7 +521,7 @@ export const NativeEditorPreview: React.FC = () => {
     };
   }, [paintNow]);
 
-  // Window blur (capture safety) & overlay-only keyboard forwarding (Direct Numeric Edit / Esc)
+  // Window blur (capture safety) & overlay-only keyboard forwarding
   useEffect(() => {
     const handleWindowBlur = () => {
       const uiState = uiStateRef.current;
@@ -384,7 +559,7 @@ export const NativeEditorPreview: React.FC = () => {
     };
   }, [drainUiEventsToAudio, paintNow]);
 
-  // Attach non-passive wheel listener to prevent page scroll while adjusting knobs/divisions
+  // Non-passive wheel listener for knobs & divisions
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -485,7 +660,6 @@ export const NativeEditorPreview: React.FC = () => {
     const uiState = uiStateRef.current;
     const ctrl = controllerRef.current;
     if (!uiState || !ctrl) return;
-    // P0 Safety Fix (M3.1): explicit onPointerLeave() — NEVER inject (-1000, -1000)!
     ctrl.onPointerLeave(uiState);
     paintNow();
   };
@@ -538,6 +712,97 @@ export const NativeEditorPreview: React.FC = () => {
     }
   };
 
+  // Virtual MIDI Controller dispatchers
+  const sendVirtualCc = (cc: number, val: number) => {
+    const uiState = uiStateRef.current;
+    if (!uiState) return;
+    const res = processWebPreviewMidiCc(
+      uiState,
+      midiRuntimeRef.current,
+      virtCh,
+      cc,
+      val,
+      true,
+      performance.now()
+    );
+    applyMidiResultToAudio(res);
+  };
+
+  const sendVirtualDuplicateBurst = () => {
+    sendVirtualCc(virtFootCc, 127);
+    sendVirtualCc(virtFootCc, 127);
+    sendVirtualCc(virtFootCc, 127);
+    sendVirtualCc(virtFootCc, 0);
+    setVirtLog(`Sent duplicate burst CC ${virtFootCc}: 127, 127, 127, 0 (must toggle/trigger ONCE).`);
+  };
+
+  const sendVirtualProgramChange = (pgm: number) => {
+    const uiState = uiStateRef.current;
+    if (!uiState) return;
+    const res = processWebPreviewProgramChange(uiState, midiRuntimeRef.current, virtCh, pgm);
+    applyMidiResultToAudio(res);
+  };
+
+  const handleSelectProfile = (profileId: number) => {
+    const uiState = uiStateRef.current;
+    if (!uiState) return;
+    uiState.midi.loadBuiltinProfile(profileId);
+    resetWebMidiPickupRuntime(midiRuntimeRef.current);
+    uiState.markFullDirty();
+    setActiveProfileUi(profileId);
+    setVirtLog(`Loaded MIDI profile: ${getMidiProfileName(profileId)}.`);
+    paintNow();
+  };
+
+  const handleExportPreset = () => {
+    const uiState = uiStateRef.current;
+    if (!uiState) return;
+    const json = exportMorseUserPresetJson(uiState, `MORSE User ${uiState.presetIndex + 1}`);
+    triggerTextDownload('morse-user-preset.morsepreset', json);
+    setVirtLog('Exported current pattern as .morsepreset JSON.');
+  };
+
+  const handleImportPresetFile = async (ev: React.ChangeEvent<HTMLInputElement>) => {
+    const file = ev.target.files?.[0];
+    const uiState = uiStateRef.current;
+    if (!file || !uiState) return;
+    try {
+      const txt = await file.text();
+      const msg = importMorseUserPresetJson(uiState, txt);
+      if (driveModeRef.current === 'live') pushFullUiToAudioEngine();
+      setVirtLog(msg);
+      paintNow();
+    } catch (err) {
+      setVirtLog(err instanceof Error ? err.message : 'Failed to import .morsepreset.');
+    }
+    ev.target.value = '';
+  };
+
+  const handleExportMidiProfile = () => {
+    const uiState = uiStateRef.current;
+    if (!uiState) return;
+    const json = exportMorseMidiProfileJson(uiState);
+    triggerTextDownload('morse-midi-profile.morsemidi', json);
+    setVirtLog('Exported active MIDI profile as .morsemidi JSON.');
+  };
+
+  const handleImportMidiProfileFile = async (ev: React.ChangeEvent<HTMLInputElement>) => {
+    const file = ev.target.files?.[0];
+    const uiState = uiStateRef.current;
+    if (!file || !uiState) return;
+    try {
+      const txt = await file.text();
+      const msg = importMorseMidiProfileJson(uiState, txt);
+      resetWebMidiPickupRuntime(midiRuntimeRef.current);
+      setActiveProfileUi(uiState.midi.activeProfileId);
+      setVirtLog(msg);
+      paintNow();
+    } catch (err) {
+      setVirtLog(err instanceof Error ? err.message : 'Failed to import .morsemidi.');
+    }
+    ev.target.value = '';
+  };
+
   return (
     <div className="min-h-screen bg-[#16181A] text-[#F1EFE8] flex flex-col items-center px-4 py-4 select-none">
       {/* Preview Host Harness Bar (external to the plugin faceplate) */}
@@ -550,7 +815,7 @@ export const NativeEditorPreview: React.FC = () => {
             Web App
           </a>
           <span className="text-xs font-semibold tracking-wider uppercase text-[#A4A6A5]">
-            MORSE M3.1 Native Editor Preview
+            MORSE M3.2 Native Editor Preview (v0.3.2)
           </span>
         </div>
 
@@ -607,8 +872,49 @@ export const NativeEditorPreview: React.FC = () => {
             </button>
           )}
 
+          {/* Explicit Web MIDI API Connect (browser preview only, NEVER auto-requested) */}
+          <div className="flex items-center gap-1.5 pl-2 border-l border-[#32363A]">
+            <button
+              type="button"
+              onClick={() => void handleConnectWebMidi()}
+              className={`px-2.5 py-1 text-xs font-semibold rounded transition-colors ${
+                webMidiStatus === 'connected'
+                  ? 'bg-[#72A875] text-[#151719]'
+                  : 'bg-[#2A2E32] hover:bg-[#363A3D] text-[#E8E5DC]'
+              }`}
+            >
+              {webMidiStatus === 'connected' ? `Web MIDI (${midiInputs.length})` : 'Connect Web MIDI'}
+            </button>
+            {webMidiStatus === 'connected' && midiInputs.length > 0 && (
+              <select
+                value={selectedMidiInputId}
+                onChange={(e) => setSelectedMidiInputId(e.target.value)}
+                className="px-2 py-1 text-xs rounded bg-[#151719] border border-[#32363A] text-[#E8E5DC]"
+                aria-label="Web MIDI Input Device"
+              >
+                <option value="all">All Web MIDI Inputs</option>
+                {midiInputs.map((inp) => (
+                  <option key={inp.id} value={inp.id}>
+                    {inp.name}
+                  </option>
+                ))}
+              </select>
+            )}
+            <button
+              type="button"
+              onClick={() => setShowVirtualMidi((v) => !v)}
+              className={`px-2.5 py-1 text-xs font-semibold rounded transition-colors ${
+                showVirtualMidi
+                  ? 'bg-[#F36A21] text-[#1A1D1F]'
+                  : 'bg-[#25282A] hover:bg-[#34393E] text-[#D2D4D2]'
+              }`}
+            >
+              Virtual MIDI
+            </button>
+          </div>
+
           {/* Scale selector 80%..200% */}
-          <div className="flex items-center gap-1 ml-2 pl-2 border-l border-[#32363A]">
+          <div className="flex items-center gap-1 ml-1 pl-2 border-l border-[#32363A]">
             {SCALE_OPTIONS.map((sc) => (
               <button
                 key={sc}
@@ -633,6 +939,12 @@ export const NativeEditorPreview: React.FC = () => {
         </div>
       )}
 
+      {webMidiError && (
+        <div className="mb-3 px-3 py-1.5 rounded bg-[#2B2418] border border-[#F2AD42] text-xs text-[#F2D59B]">
+          Web MIDI Preview: {webMidiError}
+        </div>
+      )}
+
       {/* Plugin Hardware Faceplate Canvas (1080x620 * scale) */}
       <div className="overflow-auto max-w-full rounded-xl shadow-[0_24px_60px_rgba(0,0,0,0.65)] border border-[#32363A]">
         <canvas
@@ -649,7 +961,7 @@ export const NativeEditorPreview: React.FC = () => {
         />
       </div>
 
-      <div className="mt-3 text-[11px] text-[#8E9190] flex flex-wrap items-center gap-4">
+      <div className="mt-3 text-[11px] text-[#8E9190] flex flex-wrap items-center justify-center gap-4">
         <span>
           Canvas: {Math.round(EDITOR_BASE_WIDTH * scale)} x {Math.round(EDITOR_BASE_HEIGHT * scale)} px ({Math.round(scale * 100)}%)
         </span>
@@ -657,9 +969,253 @@ export const NativeEditorPreview: React.FC = () => {
           Source: {driveMode === 'live' ? (audioReady ? 'Real Web AudioWorklet DSP' : 'Web AudioWorklet (click Play to start)') : 'Simulated Transport Clock'}
         </span>
         <span>
-          Click Value for Numeric Edit | EUCLID / MUTATE / SELECT in Toolbar | Right-Click Step for Inspector | Shift+Drag for 4x Fine
+          Web MIDI Preview (browser-only; REAPER VST3 uses Steinberg IMidiMapping/IMidiLearn)
         </span>
       </div>
+
+      {/* Clearly Separated Diagnostic Drawer: Virtual MIDI Controller & JSON Preset/Profile I/O */}
+      {showVirtualMidi && (
+        <div className="w-full max-w-[1080px] mt-4 p-4 rounded-lg bg-[#1D2023] border border-[#353A40] text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-[#2F343A]">
+            <div>
+              <h2 className="text-xs font-bold tracking-wider uppercase text-[#F36A21]">
+                Virtual MIDI Controller (Diagnostic Preview — External to Plugin Faceplate)
+              </h2>
+              <p className="text-[11px] text-[#9A9E9C] mt-0.5">
+                Simulates USB-MIDI footswitches, expression pedal, CC knobs &amp; Program Change against the canonical M3.2 UI model. Does not replace real REAPER VST3 hardware validation.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleExportPreset}
+                className="px-2 py-1 rounded bg-[#282C31] hover:bg-[#343940] text-[#E8E5DC] font-mono text-[11px]"
+              >
+                Export .morsepreset
+              </button>
+              <button
+                type="button"
+                onClick={() => presetFileInputRef.current?.click()}
+                className="px-2 py-1 rounded bg-[#282C31] hover:bg-[#343940] text-[#E8E5DC] font-mono text-[11px]"
+              >
+                Import .morsepreset
+              </button>
+              <button
+                type="button"
+                onClick={handleExportMidiProfile}
+                className="px-2 py-1 rounded bg-[#282C31] hover:bg-[#343940] text-[#E8E5DC] font-mono text-[11px]"
+              >
+                Export .morsemidi
+              </button>
+              <button
+                type="button"
+                onClick={() => midiFileInputRef.current?.click()}
+                className="px-2 py-1 rounded bg-[#282C31] hover:bg-[#343940] text-[#E8E5DC] font-mono text-[11px]"
+              >
+                Import .morsemidi
+              </button>
+              <input
+                ref={presetFileInputRef}
+                type="file"
+                accept=".morsepreset,.json"
+                onChange={(e) => void handleImportPresetFile(e)}
+                className="hidden"
+              />
+              <input
+                ref={midiFileInputRef}
+                type="file"
+                accept=".morsemidi,.json"
+                onChange={(e) => void handleImportMidiProfileFile(e)}
+                className="hidden"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* Column 1: General CC & Reserved CC Guard */}
+            <div className="p-3 rounded bg-[#16181B] border border-[#2C3136] flex flex-col gap-2">
+              <div className="font-semibold text-[#D6D8D6] uppercase tracking-wide text-[11px]">
+                MIDI CC Transmitter
+              </div>
+              <div className="flex items-center gap-2">
+                <label className="text-[#9A9E9C] w-12">CH</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={16}
+                  value={virtCh}
+                  onChange={(e) => setVirtCh(Math.max(1, Math.min(16, Number(e.target.value) || 1)))}
+                  className="w-16 px-2 py-1 rounded bg-[#23272C] border border-[#383D43] font-mono text-[#F1EFE8]"
+                />
+                <label className="text-[#9A9E9C] w-8 text-right">CC</label>
+                <input
+                  type="number"
+                  min={0}
+                  max={127}
+                  value={virtCc}
+                  onChange={(e) => setVirtCc(Math.max(0, Math.min(127, Number(e.target.value) || 0)))}
+                  className="w-16 px-2 py-1 rounded bg-[#23272C] border border-[#383D43] font-mono text-[#F1EFE8]"
+                />
+              </div>
+              <div className="flex items-center gap-2">
+                <label className="text-[#9A9E9C] w-12">VAL</label>
+                <input
+                  type="range"
+                  min={0}
+                  max={127}
+                  value={virtVal}
+                  onChange={(e) => {
+                    const v = Number(e.target.value);
+                    setVirtVal(v);
+                    sendVirtualCc(virtCc, v);
+                  }}
+                  className="flex-1 accent-[#F36A21]"
+                />
+                <span className="font-mono w-8 text-right">{virtVal}</span>
+              </div>
+              <div className="flex flex-wrap gap-1.5 mt-1">
+                <button
+                  type="button"
+                  onClick={() => sendVirtualCc(virtCc, virtVal)}
+                  className="px-2.5 py-1 rounded bg-[#F36A21] text-[#151719] font-semibold"
+                >
+                  Send CC
+                </button>
+                <button
+                  type="button"
+                  onClick={() => sendVirtualCc(120, 127)}
+                  className="px-2 py-1 rounded bg-[#3B1E1A] border border-[#D65745] text-[#F1EFE8]"
+                  title="Tests reserved CC 120..127 rejection in Learn and Router"
+                >
+                  Test Reserved CC 120
+                </button>
+              </div>
+            </div>
+
+            {/* Column 2: Expression Pedal (CC 11) & Footswitch Simulator */}
+            <div className="p-3 rounded bg-[#16181B] border border-[#2C3136] flex flex-col gap-2">
+              <div className="font-semibold text-[#D6D8D6] uppercase tracking-wide text-[11px]">
+                Expression Pedal &amp; Footswitch
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-[#9A9E9C] w-20">EXPR CC11</span>
+                <input
+                  type="range"
+                  min={0}
+                  max={127}
+                  value={virtExpr}
+                  onChange={(e) => {
+                    const v = Number(e.target.value);
+                    setVirtExpr(v);
+                    sendVirtualCc(11, v);
+                  }}
+                  className="flex-1 accent-[#72A875]"
+                />
+                <span className="font-mono w-8 text-right">{virtExpr}</span>
+              </div>
+              <div className="flex items-center gap-2 mt-1">
+                <span className="text-[#9A9E9C] w-14">FS CC</span>
+                <select
+                  value={virtFootCc}
+                  onChange={(e) => setVirtFootCc(Number(e.target.value))}
+                  className="flex-1 px-2 py-1 rounded bg-[#23272C] border border-[#383D43] text-[#F1EFE8]"
+                >
+                  <option value={80}>CC 80 — Bypass Toggle</option>
+                  <option value={81}>CC 81 — Bank A/B Toggle</option>
+                  <option value={82}>CC 82 — Prev Preset</option>
+                  <option value={83}>CC 83 — Next Preset</option>
+                  <option value={88}>CC 88 — Tap Tempo</option>
+                  <option value={89}>CC 89 — Restart Pattern</option>
+                </select>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => sendVirtualCc(virtFootCc, 127)}
+                  className="px-2.5 py-1 rounded bg-[#2A2E32] hover:bg-[#3A4046] text-[#F1EFE8] font-semibold"
+                >
+                  Press (127)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => sendVirtualCc(virtFootCc, 0)}
+                  className="px-2.5 py-1 rounded bg-[#23272B] hover:bg-[#31363C] text-[#B8BCB9]"
+                >
+                  Release (0)
+                </button>
+                <button
+                  type="button"
+                  onClick={sendVirtualDuplicateBurst}
+                  className="px-2 py-1 rounded bg-[#252B32] border border-[#47607A] text-[#C8DEF5]"
+                  title="Sends 127, 127, 127, 0 to verify duplicate-message deduplication"
+                >
+                  Dup 127x3
+                </button>
+              </div>
+            </div>
+
+            {/* Column 3: Program Change & Built-in Profiles */}
+            <div className="p-3 rounded bg-[#16181B] border border-[#2C3136] flex flex-col gap-2">
+              <div className="font-semibold text-[#D6D8D6] uppercase tracking-wide text-[11px]">
+                Program Change &amp; Profiles
+              </div>
+              <div className="flex items-center gap-1.5">
+                <label className="text-[#9A9E9C] w-10">PGM</label>
+                <input
+                  type="number"
+                  min={0}
+                  max={127}
+                  value={virtPgm}
+                  onChange={(e) => setVirtPgm(Math.max(0, Math.min(127, Number(e.target.value) || 0)))}
+                  className="w-16 px-2 py-1 rounded bg-[#23272C] border border-[#383D43] font-mono text-[#F1EFE8]"
+                />
+                <button
+                  type="button"
+                  onClick={() => sendVirtualProgramChange(virtPgm)}
+                  className="px-2.5 py-1 rounded bg-[#2A2E32] hover:bg-[#3A4046] text-[#F1EFE8] font-semibold"
+                >
+                  Send PC
+                </button>
+                <button
+                  type="button"
+                  onClick={() => sendVirtualProgramChange(16)}
+                  className="px-2 py-1 rounded bg-[#2B2418] border border-[#8A6D3B] text-[#F2D59B]"
+                  title="Tests out-of-range Program Change 16 (ignored safely)"
+                >
+                  Test PC 16
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-1 mt-1">
+                {[
+                  MIDI_PROFILE_EMPTY,
+                  MIDI_PROFILE_DEFAULT,
+                  MIDI_PROFILE_TWO_FOOT,
+                  MIDI_PROFILE_FOUR_FOOT,
+                  MIDI_PROFILE_EXPRESSION,
+                  MIDI_PROFILE_KEYBOARD,
+                ].map((pid) => (
+                  <button
+                    key={pid}
+                    type="button"
+                    onClick={() => handleSelectProfile(pid)}
+                    className={`px-2 py-1 rounded text-[10px] font-semibold ${
+                      activeProfileUi === pid
+                        ? 'bg-[#F36A21] text-[#151719]'
+                        : 'bg-[#25282A] text-[#B0B3B1] hover:text-[#F1EFE8]'
+                    }`}
+                  >
+                    {getMidiProfileName(pid)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-3 pt-2 border-t border-[#2C3136] font-mono text-[11px] text-[#A4A8A6]">
+            {virtLog}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

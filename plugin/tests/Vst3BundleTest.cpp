@@ -10,6 +10,7 @@
 #include "pluginterfaces/vst/ivstaudioprocessor.h"
 #include "pluginterfaces/vst/ivstcomponent.h"
 #include "pluginterfaces/vst/ivsteditcontroller.h"
+#include "pluginterfaces/vst/ivstmidilearn.h"
 #include "pluginterfaces/vst/ivstparameterchanges.h"
 #include "pluginterfaces/vst/ivstprocesscontext.h"
 #include "pluginterfaces/vst/ivstunits.h"
@@ -364,9 +365,26 @@ int main(int argc, char** argv) {
   CHECK(comp->queryInterface(IConnectionPoint::iid, reinterpret_cast<void**>(&procConnection)) == kResultOk, "Processor connection");
   CHECK(ctrl->queryInterface(IConnectionPoint::iid, reinterpret_cast<void**>(&cc)) == kResultOk, "Controller connection");
   CHECK(procConnection->connect(cc) == kResultOk && cc->connect(procConnection) == kResultOk, "Bidirectional connection");
-  CHECK(ctrl->getParameterCount() == morse_plugin::kNumPluginParameters, "Parameter count must be 19");
+  // Verify Event Input bus (MIDI In) is declared for host MIDI CC & Program Change routing
+  CHECK(comp->getBusCount(kEvent, kInput) == 1, "Expected 1 MIDI Event Input bus");
+  BusInfo evBus{};
+  CHECK(comp->getBusInfo(kEvent, kInput, 0, evBus) == kResultOk, "getBusInfo(kEvent, kInput, 0) failed");
+  CHECK(evBus.channelCount == 16, "MIDI Event Input bus must support 16 channels");
 
-  // Verify IUnitInfo ProgramList exposes all 16 factory presets
+  // Verify 19 canonical visible parameters + 24 hidden MIDI slot parameters
+  const int32 expectedTotalParams =
+      morse_plugin::kNumPluginParameters + morse_plugin::kMaxMidiSlots;
+  CHECK(ctrl->getParameterCount() == expectedTotalParams,
+        "Parameter count must be 19 canonical + 24 hidden MIDI slots");
+  int32 visibleCount = 0;
+  for (int32 p = 0; p < ctrl->getParameterCount(); ++p) {
+    ParameterInfo pi{};
+    CHECK(ctrl->getParameterInfo(p, pi) == kResultOk, "getParameterInfo failed");
+    if ((pi.flags & ParameterInfo::kIsHidden) == 0) ++visibleCount;
+  }
+  CHECK(visibleCount == morse_plugin::kNumPluginParameters, "Visible parameter count must remain 19");
+
+  // Verify IUnitInfo ProgramList exposes all 16 factory presets AND connects Event Input Bus 0
   IUnitInfo* unitInfo = nullptr;
   CHECK(ctrl->queryInterface(IUnitInfo::iid, reinterpret_cast<void**>(&unitInfo)) == kResultOk,
         "Controller must implement IUnitInfo");
@@ -374,7 +392,32 @@ int main(int argc, char** argv) {
   ProgramListInfo pli{};
   CHECK(unitInfo->getProgramListInfo(0, pli) == kResultOk, "getProgramListInfo failed");
   CHECK(pli.programCount == morse_plugin::kMorseFactoryPresetCount, "ProgramList must have 16 presets");
+  UnitID busUnitId = -1;
+  CHECK(unitInfo->getUnitByBus(kEvent, kInput, 0, 0, busUnitId) == kResultTrue &&
+            busUnitId == kRootUnitId,
+        "getUnitByBus(kEvent, kInput, 0, 0) must return kRootUnitId for MIDI Program Change");
   unitInfo->release();
+
+  // Verify IMidiMapping exposes MORSE Performance Default CCs and rejects reserved CC 120..127
+  IMidiMapping* midiMap = nullptr;
+  CHECK(ctrl->queryInterface(IMidiMapping::iid, reinterpret_cast<void**>(&midiMap)) == kResultOk,
+        "Controller must implement IMidiMapping");
+  ParamID mappedDepthSlot = 0;
+  CHECK(midiMap->getMidiControllerAssignment(0, 0, 11, mappedDepthSlot) == kResultTrue &&
+            mappedDepthSlot == morse_plugin::midiSlotIndexToParamId(0),
+        "IMidiMapping CC11 must map to MIDI slot 0 (1000)");
+  ParamID reservedId = 0;
+  CHECK(midiMap->getMidiControllerAssignment(0, 0, 120, reservedId) == kResultFalse,
+        "IMidiMapping must reject reserved CC 120");
+  midiMap->release();
+
+  // Verify IMidiLearn interface is exposed cleanly
+  IMidiLearn* midiLearn = nullptr;
+  CHECK(ctrl->queryInterface(IMidiLearn::iid, reinterpret_cast<void**>(&midiLearn)) == kResultOk,
+        "Controller must implement IMidiLearn");
+  CHECK(midiLearn->onLiveMIDIControllerInput(0, 0, 11) == kResultFalse,
+        "Unarmed IMidiLearn must return kResultFalse");
+  midiLearn->release();
 
   // Verify string formatting & string-to-value parsing round-trip
   String128 strBuf{};

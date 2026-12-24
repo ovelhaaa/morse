@@ -3,6 +3,7 @@
 
 #include "MorseFactoryPresets.h"
 #include "MorseParameterIds.h"
+#include "midi/MorseMidiProfile.h"
 
 #include <atomic>
 #include <cstdint>
@@ -14,15 +15,13 @@ namespace morse_plugin {
  * Complete POD snapshot of plugin state transferred lock-free from the
  * UI/host thread to the audio thread via a 3-slot triple buffer.
  *
- * M2.5 Correctness Invariants (P0-1 & P0-2):
+ * M2.5/M3.2 Correctness Invariants:
  *  - Every published snapshot carries the COMPLETE parameter array AND all 4
- *    pattern banks (AL, AR, BL, BR), so a subsequent parameter publish before
- *    the next audio callback can NEVER erase an unconsumed pattern/preset update.
+ *    pattern banks (AL, AR, BL, BR) AND MIDI profile + Performance Lock mask.
  *  - Monotonic per-parameter revisions (`paramRevisions[19]`), `patternRevision`,
- *    `monoToStereoRevision`, and action sequence counters (`snapSmoothersSeq`,
- *    `resetClockSeq`, `fullStateRestoreSeq`, `bankSelectForceSeq`) ensure the
- *    audio thread applies ONLY fields actually mutated by the host/UI thread
- *    without overwriting unrelated parameters mutated by host automation.
+ *    `monoToStereoRevision`, `midiProfileRevision`, `perfLockRevision`, and action
+ *    sequence counters ensure the audio thread applies ONLY mutated fields without
+ *    overwriting unrelated parameters mutated by host automation or MIDI.
  *  - Zero mutexes, zero heap allocations, wait-free audio consumption.
  */
 struct MorseControlSnapshot {
@@ -30,6 +29,8 @@ struct MorseControlSnapshot {
   uint64_t paramRevisions[kNumPluginParameters] = {};
   uint64_t patternRevision = 0;
   uint64_t monoToStereoRevision = 0;
+  uint64_t midiProfileRevision = 0;
+  uint64_t perfLockRevision = 0;
   uint64_t snapSmoothersSeq = 0;
   uint64_t resetClockSeq = 0;
   uint64_t fullStateRestoreSeq = 0;
@@ -41,6 +42,9 @@ struct MorseControlSnapshot {
   MorseStepData bankAR[kMorseMaxSteps] = {};
   MorseStepData bankBL[kMorseMaxSteps] = {};
   MorseStepData bankBR[kMorseMaxSteps] = {};
+
+  uint32_t performanceLockMask = kPerfLockNone;
+  MorseMidiProfileData midiProfile{};
 };
 
 /**

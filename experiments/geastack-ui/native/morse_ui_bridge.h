@@ -39,6 +39,11 @@ enum UiEventType : int32_t {
   kUiEventStepEdit = 5,
   kUiEventSelectBank = 6,
   kUiEventSelectPreset = 7,
+  kUiEventMidiConfigChanged = 8,
+  kUiEventMidiLearnCmd = 9,
+  kUiEventPerfLockChanged = 10,
+  kUiEventUiFlagsChanged = 11,
+  kUiEventUserPresetAction = 12,
 };
 
 struct RenderCommand {
@@ -181,6 +186,31 @@ public:
   double layoutKnobCy(int32_t knobIdx) const;
   double layoutStepX(int32_t visIdx) const;
   double layoutTieGapW(int32_t visIdx) const;
+
+  // M3.2 MIDI, Performance Mode & Performance Lock sync/query helpers
+  void syncPerfLockAndFlags(uint32_t lockMask, uint32_t uiFlags);
+  void syncMidiHeader(bool enabled, bool pgmEnabled, int32_t channelFilter, int32_t profileId);
+  void syncMidiSlot(
+      int32_t idx, bool enabled, int32_t ch, int32_t cc, int32_t kind, int32_t targetId,
+      int32_t mode, int32_t curve, bool invert, bool pickup, double minNorm, double maxNorm);
+  void syncMidiLearn(
+      int32_t status, int32_t targetKind, int32_t targetId, int32_t mode,
+      int32_t ch, int32_t cc, bool hostLiveSeen);
+  void pushMidiMonitor(
+      int32_t source, int32_t channel, int32_t cc, int32_t val,
+      int32_t targetKind, int32_t targetId, double norm, bool pickupWait);
+
+  int32_t getPerformanceMode() const;
+  uint32_t getPerfLockMask() const;
+  uint32_t getUiFlags() const;
+  bool getMidiEnabled() const;
+  bool getMidiPgmEnabled() const;
+  int32_t getMidiChannelFilter() const;
+  int32_t getMidiProfileId() const;
+  int32_t getMidiSlotPacked(int32_t idx) const;
+  int32_t getMidiSlotTargetId(int32_t idx) const;
+  double getMidiSlotMin(int32_t idx) const;
+  double getMidiSlotMax(int32_t idx) const;
 
 private:
   int32_t slot_ = -1;

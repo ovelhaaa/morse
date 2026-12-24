@@ -318,7 +318,7 @@ export function patternEuclidean(
 }
 
 /**
- * Controlled Musical Pattern Mutate (M3.1).
+ * Controlled Musical Pattern Mutate (M3.2 — strict preservation invariants).
  *
  * Reads from `src*` (indexed `0..length-1`), writes mutated result to `dst*`
  * at `baseOff..baseOff+length-1`.
@@ -326,7 +326,15 @@ export function patternEuclidean(
  * Guarantees:
  *  - `amountPct <= 0` produces a bit-exact copy of `src*` (0 changes!).
  *  - Deterministic across TS and C++20 for identical `(src, amountPct, flags, seedIn)`.
- *  - Respects `PRESERVE_DOWNBEAT`, `PRESERVE_TIES`, and `PRESERVE_DENSITY`.
+ *  - `PRESERVE_TIES`: pre-identifies all valid source tie phrases (start, middle,
+ *    end, circular wrap `(len-1)->0`, cross-page `16->17`, all-tied, odd lengths).
+ *    Participants cannot be flipped/swapped in active state, lose their tie, get
+ *    `ratchet > 1`, or receive incompatible staccato on outgoing tie steps. Level
+ *    mutations inside tie groups remain permitted when `MUTATE_FLAG_LEVELS` is on.
+ *  - `PRESERVE_DENSITY`: builds explicit eligible active/inactive pools excluding
+ *    protected steps (`inTieGroup`, downbeat) and only swaps between eligible pairs.
+ *    If no eligible swap pair exists, performs 0 swaps (never violates preservation).
+ *  - `PRESERVE_DOWNBEAT`: preserves exact original `srcEn[0]` (both ON and OFF).
  *  - Runs canonical `normalizeBankChannel` when `amountPct > 0`.
  */
 export function patternMutateFromSnapshot(
@@ -376,38 +384,85 @@ export function patternMutateFromSnapshot(
 
   let seed = (seedIn >>> 0) || 0x51a7c329;
 
-  // Count original active density if preservation is requested
+  // Pre-identify all valid source tie phrases (handles chains, circular wrap,
+  // cross-page 16->17, all-tied, odd lengths; len === 1 has no valid ties).
+  const inTieGroup = new Uint8Array(ART_MAX_STEPS);
+  const hasOutgoingTie = new Uint8Array(ART_MAX_STEPS);
+  if (len >= 2) {
+    for (let i = 0; i < len; i++) {
+      const nxt = (i + 1) % len;
+      if (
+        srcEn[i] !== 0 &&
+        srcTie[i] !== 0 &&
+        srcEn[nxt] !== 0 &&
+        srcRat[i] === 1 &&
+        srcRat[nxt] === 1
+      ) {
+        inTieGroup[i] = 1;
+        inTieGroup[nxt] = 1;
+        hasOutgoingTie[i] = 1;
+      }
+    }
+  }
+
+  // Steps whose active state is protected by preservation flags
+  const lockedActive = new Uint8Array(ART_MAX_STEPS);
   let origActiveCount = 0;
   for (let i = 0; i < len; i++) {
     if (srcEn[i] !== 0) origActiveCount += 1;
+    if ((preserveDownbeat && i === 0) || (preserveTies && inTieGroup[i] !== 0)) {
+      lockedActive[i] = 1;
+    }
   }
 
-  // 1. Active step flips (or density-preserving swaps)
+  // 1. Active step flips (or eligible-only density-preserving swaps)
   if (mutActive) {
     if (preserveDensity) {
-      const startIdx = preserveDownbeat ? 1 : 0;
-      const swaps = Math.max(0, Math.round((len - startIdx) * prob * 0.45));
-      for (let k = 0; k < swaps; k++) {
-        if (len - startIdx < 2) break;
-        seed = nextXorShift32(seed);
-        const a = startIdx + (seed % (len - startIdx));
-        seed = nextXorShift32(seed);
-        const b = startIdx + (seed % (len - startIdx));
-        if (a !== b && dstEn[baseOff + a] !== dstEn[baseOff + b]) {
-          const oa = baseOff + a;
-          const ob = baseOff + b;
-          const te = dstEn[oa]; dstEn[oa] = dstEn[ob]; dstEn[ob] = te;
+      const eligActive = new Uint8Array(ART_MAX_STEPS);
+      const eligInactive = new Uint8Array(ART_MAX_STEPS);
+      let eligActiveCount = 0;
+      let eligInactiveCount = 0;
+      for (let i = 0; i < len; i++) {
+        if (lockedActive[i] !== 0) continue;
+        if (dstEn[baseOff + i] !== 0) {
+          eligActive[eligActiveCount] = i;
+          eligActiveCount += 1;
+        } else {
+          eligInactive[eligInactiveCount] = i;
+          eligInactiveCount += 1;
+        }
+      }
+
+      const eligTotal = eligActiveCount + eligInactiveCount;
+      if (eligActiveCount > 0 && eligInactiveCount > 0) {
+        const swaps = Math.max(0, Math.round(eligTotal * prob * 0.45));
+        for (let k = 0; k < swaps; k++) {
+          seed = nextXorShift32(seed);
+          const ai = seed % eligActiveCount;
+          seed = nextXorShift32(seed);
+          const bi = seed % eligInactiveCount;
+          const idxA = eligActive[ai];
+          const idxB = eligInactive[bi];
+          const oa = baseOff + idxA;
+          const ob = baseOff + idxB;
+
+          dstEn[oa] = 0;
+          dstEn[ob] = 1;
+          dstTie[oa] = 0;
+          dstRat[oa] = 1;
           if (!preserveTies) {
-            dstTie[oa] = 0;
             dstTie[ob] = 0;
           }
-          if (dstEn[oa] !== 0 && dstLvl[oa] < 0.25) dstLvl[oa] = ART_NORMAL_LEVEL;
-          if (dstEn[ob] !== 0 && dstLvl[ob] < 0.25) dstLvl[ob] = ART_NORMAL_LEVEL;
+          if (dstLvl[ob] < 0.25) dstLvl[ob] = ART_NORMAL_LEVEL;
+
+          // Keep eligible pools synchronized
+          eligActive[ai] = idxB;
+          eligInactive[bi] = idxA;
         }
       }
     } else {
       for (let i = 0; i < len; i++) {
-        if (preserveDownbeat && i === 0) continue;
+        if (lockedActive[i] !== 0) continue;
         seed = nextXorShift32(seed);
         const r = (seed & 0xffff) / 65535.0;
         if (r < prob * 0.55) {
@@ -422,15 +477,25 @@ export function patternMutateFromSnapshot(
           }
         }
       }
-      // Avoid accidental all-silent result unless source was silent
+      // Avoid accidental all-silent result unless source was silent,
+      // strictly respecting lockedActive (never violate preserveDownbeat).
       if (origActiveCount > 0) {
         let curActive = 0;
         for (let i = 0; i < len; i++) {
           if (dstEn[baseOff + i] !== 0) curActive += 1;
         }
         if (curActive === 0) {
-          dstEn[baseOff] = 1;
-          dstLvl[baseOff] = ART_ACCENT_LEVEL;
+          let fallbackIdx = -1;
+          for (let i = 0; i < len; i++) {
+            if (lockedActive[i] === 0) {
+              fallbackIdx = i;
+              break;
+            }
+          }
+          if (fallbackIdx >= 0) {
+            dstEn[baseOff + fallbackIdx] = 1;
+            dstLvl[baseOff + fallbackIdx] = ART_ACCENT_LEVEL;
+          }
         }
       }
     }
@@ -440,6 +505,8 @@ export function patternMutateFromSnapshot(
   for (let i = 0; i < len; i++) {
     const o = baseOff + i;
     if (dstEn[o] === 0) continue;
+    const stepInProtectedTie = preserveTies && inTieGroup[i] !== 0;
+    const stepHasProtectedOutTie = preserveTies && hasOutgoingTie[i] !== 0;
 
     if (mutLevels) {
       seed = nextXorShift32(seed);
@@ -460,7 +527,7 @@ export function patternMutateFromSnapshot(
       const rTie = (seed & 0xffff) / 65535.0;
       if (rTie < prob * 0.30) {
         const nextIdx = (i + 1) % len;
-        if (dstEn[baseOff + nextIdx] !== 0 && dstRat[o] === 1) {
+        if (dstEn[baseOff + nextIdx] !== 0 && dstRat[o] === 1 && dstRat[baseOff + nextIdx] === 1) {
           dstTie[o] = dstTie[o] !== 0 ? 0 : 1;
           if (dstTie[o] !== 0 && dstGate[o] >= 0.0 && dstGate[o] <= 0.40) {
             dstGate[o] = -1.0;
@@ -469,7 +536,7 @@ export function patternMutateFromSnapshot(
       }
     }
 
-    if (mutStac) {
+    if (mutStac && !stepHasProtectedOutTie) {
       seed = nextXorShift32(seed);
       const rStac = (seed & 0xffff) / 65535.0;
       if (rStac < prob * 0.32 && dstTie[o] === 0) {
@@ -478,20 +545,45 @@ export function patternMutateFromSnapshot(
       }
     }
 
-    if (mutRat) {
+    if (mutRat && !stepInProtectedTie) {
       seed = nextXorShift32(seed);
       const rRat = (seed & 0xffff) / 65535.0;
       if (rRat < prob * 0.22 && dstTie[o] === 0) {
-        seed = nextXorShift32(seed);
-        const choice = (seed & 3);
-        dstRat[o] = choice === 0 ? 1 : choice === 1 ? 2 : choice === 2 ? 2 : 3;
+        const prevIdx = (i - 1 + len) % len;
+        const hasIncomingTie = len >= 2 && dstTie[baseOff + prevIdx] !== 0;
+        if (!hasIncomingTie) {
+          seed = nextXorShift32(seed);
+          const choice = (seed & 3);
+          dstRat[o] = choice === 0 ? 1 : choice === 1 ? 2 : choice === 2 ? 2 : 3;
+        }
       }
     }
   }
 
-  // Enforce downbeat presence if requested and source downbeat was active
-  if (preserveDownbeat && srcEn[0] !== 0) {
-    dstEn[baseOff] = 1;
+  // Final preservation invariants before canonical normalization
+  if (preserveDownbeat) {
+    dstEn[baseOff] = srcEn[0];
+    if (srcEn[0] === 0) {
+      dstTie[baseOff] = 0;
+      dstRat[baseOff] = 1;
+    }
+  }
+  if (preserveTies && len >= 2) {
+    for (let i = 0; i < len; i++) {
+      if (hasOutgoingTie[i] !== 0) {
+        const nxt = (i + 1) % len;
+        const o = baseOff + i;
+        const no = baseOff + nxt;
+        dstEn[o] = 1;
+        dstEn[no] = 1;
+        dstTie[o] = 1;
+        dstRat[o] = 1;
+        dstRat[no] = 1;
+        if (dstGate[o] >= 0.0 && dstGate[o] <= 0.40) {
+          dstGate[o] = -1.0;
+        }
+      }
+    }
   }
 
   normalizeBankChannel(dstEn, dstTie, dstRat, dstLvl, dstGate, baseOff, len);

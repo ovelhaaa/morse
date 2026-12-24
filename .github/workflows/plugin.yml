@@ -1,4 +1,4 @@
-name: VST3 Experimental Plugin Build, Validation & Packaging (v0.3.1)
+name: VST3 Experimental Plugin Build, Validation & Packaging (v0.3.2)
 
 on:
   workflow_dispatch:
@@ -39,7 +39,7 @@ on:
       - '.github/workflows/plugin.yml'
 
 env:
-  MORSE_PLUGIN_VERSION: '0.3.1'
+  MORSE_PLUGIN_VERSION: '0.3.2'
   MORSE_VST3_SDK_TAG: 'v3.8.1_build_84'
 
 defaults:
@@ -48,7 +48,7 @@ defaults:
 
 jobs:
   parity-and-demos:
-    name: PARITY + OFFLINE WAV DEMOS (v0.3.1)
+    name: PARITY + OFFLINE WAV DEMOS (v0.3.2)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -88,7 +88,7 @@ jobs:
           path: dist-vst3/MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Audio-Demos.zip.sha256
           if-no-files-found: error
   linux-x64-generic:
-    name: LINUX X64 GENERIC (MORSE.vst3 v0.3.1 + Validator + Layer E)
+    name: LINUX X64 GENERIC (MORSE.vst3 v0.3.2 + Validator + Layer E + M3.2 MIDI)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -116,8 +116,8 @@ jobs:
             -DMORSE_RUNTIME_COMPACT=ON \
             -DMORSE_RUN_VST_VALIDATOR=OFF \
             -DMORSE_VST3_SDK_DIR="$PWD/vst3sdk"
-      - name: Build Generic MORSE.vst3, Steinberg validator, host tests, and Layer E
-        run: cmake --build build-vst3-linux-generic --parallel 2 --target MORSE validator morse_plugin_host_tests morse_vst3_layer_e_test
+      - name: Build Generic MORSE.vst3, Steinberg validator, host tests, M3.2 tests, and Layer E
+        run: cmake --build build-vst3-linux-generic --parallel 2 --target MORSE validator morse_plugin_host_tests morse_m32_tests morse_vst3_layer_e_test
       - name: Verify bundle, zero GUI runtime deps, and exact 3 VST3 exported symbols
         run: |
           BUNDLE="build-vst3-linux-generic/VST3/Release/MORSE.vst3"
@@ -130,10 +130,11 @@ jobs:
           SYMS=$(nm -D --defined-only "$SO" | wc -l)
           nm -D --defined-only "$SO"
           test "$SYMS" -eq 3
-      - name: Run host tests (85 scenarios), Steinberg validator (47 tests), and Layer E
+      - name: Run host tests (85 scenarios), M3.2 MIDI/Perf tests, Steinberg validator, and Layer E
         run: |
           mkdir -p ci-logs
           ./build-vst3-linux-generic/morse_plugin_host_tests | tee ci-logs/host_tests.log
+          ./build-vst3-linux-generic/morse_m32_tests | tee ci-logs/m32_tests.log
           ./build-vst3-linux-generic/bin/Release/validator ./build-vst3-linux-generic/VST3/Release/MORSE.vst3 | tee ci-logs/validator.log
           ./build-vst3-linux-generic/morse_vst3_layer_e_test ./build-vst3-linux-generic/VST3/Release/MORSE.vst3/Contents/x86_64-linux/MORSE.so | tee ci-logs/layer_e.log
       - name: Package and reload extracted bundle
@@ -165,7 +166,7 @@ jobs:
             build-vst3-*/x11_captures/
 
   linux-x64-gui:
-    name: LINUX X64 VSTGUI (MORSE.vst3 v0.3.1 + Articulation + E2E + Concurrency + Xvfb)
+    name: LINUX X64 VSTGUI (MORSE.vst3 v0.3.2 + MIDI + Articulation + E2E + Concurrency + Xvfb)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -205,12 +206,13 @@ jobs:
             -DMORSE_RUNTIME_COMPACT=ON \
             -DMORSE_RUN_VST_VALIDATOR=OFF \
             -DMORSE_VST3_SDK_DIR="$PWD/vst3sdk"
-      - name: Build VSTGUI MORSE.vst3, validator, M2.7.1 test suites, and X11 host tests
+      - name: Build VSTGUI MORSE.vst3, validator, M2.7.1/M3.2 test suites, and X11 host tests
         run: |
           cmake --build build-vst3-linux-gui --parallel 2 --target \
             MORSE validator morse_plugin_host_tests morse_vst3_layer_e_test \
             morse_m271_articulation_tests morse_m271_e2e_audio_tests \
             morse_m27_gui_concurrency_tests morse_m271_benchmarks \
+            morse_m32_tests morse_m32_benchmarks \
             morse_vstgui_host_window_test
       - name: Verify VSTGUI bundle, zero gtkmm/sqlite3 runtime deps, and 3 exported symbols
         run: |
@@ -224,10 +226,12 @@ jobs:
           SYMS=$(nm -D --defined-only "$SO" | wc -l)
           nm -D --defined-only "$SO"
           test "$SYMS" -eq 3
-      - name: Run host tests (85), M01-M25, E01-E15, G01-G25+C01-C12, and Benchmarks A-G
+      - name: Run host tests (85), M3.2 MIDI/Perf, M01-M25, E01-E15, G01-G25+C01-C12, and Benchmarks
         run: |
           mkdir -p ci-logs
           ./build-vst3-linux-gui/morse_plugin_host_tests | tee ci-logs/host_tests.log
+          ./build-vst3-linux-gui/morse_m32_tests | tee ci-logs/m32_tests.log
+          ./build-vst3-linux-gui/morse_m32_benchmarks ci-logs/m32_benchmarks.json | tee ci-logs/m32_benchmarks.log
           ./build-vst3-linux-gui/morse_m271_articulation_tests | tee ci-logs/articulation.log
           ./build-vst3-linux-gui/morse_m271_e2e_audio_tests | tee ci-logs/e2e_audio.log
           ./build-vst3-linux-gui/morse_m27_gui_concurrency_tests ci-logs/m27_gui_benchmarks.json | tee ci-logs/concurrency.log
@@ -273,7 +277,7 @@ jobs:
             build-vst3-*/x11_captures/
 
   windows-x64-generic:
-    name: WINDOWS X64 GENERIC (clang-cl MORSE.vst3 v0.3.1 + Validator + Layer E)
+    name: WINDOWS X64 GENERIC (clang-cl MORSE.vst3 v0.3.2 + Validator + Layer E + M3.2 MIDI)
     runs-on: windows-latest
     defaults:
       run:
@@ -323,7 +327,7 @@ jobs:
             build-vst3-*/x11_captures/
 
   windows-x64-gui:
-    name: WINDOWS X64 VSTGUI (clang-cl MORSE.vst3 v0.3.1 + Articulation + E2E + Concurrency)
+    name: WINDOWS X64 VSTGUI (clang-cl MORSE.vst3 v0.3.2 + MIDI + Articulation + E2E + Concurrency)
     runs-on: windows-latest
     defaults:
       run:
@@ -393,25 +397,27 @@ jobs:
       - run: npm ci
       - run: npm run native:generate
       - run: npm run ui:generate
-      - name: Build & run ASan+UBSan (PluginCommon + Articulation + E2E + Concurrency)
+      - name: Build & run ASan+UBSan (PluginCommon + M3.2 MIDI + Articulation + E2E + Concurrency)
         run: |
           cmake -S plugin -B build-asan -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \
             -DMORSE_BUILD_VST3=OFF -DMORSE_BUILD_TESTS=ON -DMORSE_ENABLE_SANITIZERS=ON
           cmake --build build-asan --parallel 2 --target \
-            morse_plugin_common_sanitizer_test morse_m271_articulation_tests \
+            morse_plugin_common_sanitizer_test morse_m32_tests morse_m271_articulation_tests \
             morse_m271_e2e_audio_tests morse_m27_gui_concurrency_tests
           ./build-asan/morse_plugin_common_sanitizer_test
+          ./build-asan/morse_m32_tests
           ./build-asan/morse_m271_articulation_tests
           ./build-asan/morse_m271_e2e_audio_tests
           ./build-asan/morse_m27_gui_concurrency_tests --sanitizer
-      - name: Build & run TSan (PluginCommon + Articulation + E2E + Concurrency)
+      - name: Build & run TSan (PluginCommon + M3.2 MIDI + Articulation + E2E + Concurrency)
         run: |
           cmake -S plugin -B build-tsan -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \
             -DMORSE_BUILD_VST3=OFF -DMORSE_BUILD_TESTS=ON -DMORSE_ENABLE_TSAN=ON
           cmake --build build-tsan --parallel 2 --target \
-            morse_plugin_common_sanitizer_test morse_m271_articulation_tests \
+            morse_plugin_common_sanitizer_test morse_m32_tests morse_m271_articulation_tests \
             morse_m271_e2e_audio_tests morse_m27_gui_concurrency_tests
           ./build-tsan/morse_plugin_common_sanitizer_test
+          ./build-tsan/morse_m32_tests
           ./build-tsan/morse_m271_articulation_tests
           ./build-tsan/morse_m271_e2e_audio_tests
           ./build-tsan/morse_m27_gui_concurrency_tests --sanitizer

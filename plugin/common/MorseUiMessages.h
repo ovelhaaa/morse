@@ -3,6 +3,7 @@
 
 #include "MorseAtomicSnapshot.h"
 #include "MorseFactoryPresets.h"
+#include "midi/MorseMidiTelemetry.h"
 
 #include <cstdint>
 
@@ -13,9 +14,9 @@ namespace morse_vst3 {
  * and MorseProcessor (message thread `notify()`).
  *
  * Strictly NEVER constructed or dispatched on the audio thread!
- * Processor->Controller telemetry is read wait-free via `engine_.readTelemetry()`
- * inside Processor::notify() on the host message thread when requested by the open
- * editor's 30 FPS timer (0 messages when editor is closed!).
+ * Processor->Controller telemetry is read wait-free via `engine_.readTelemetry()` /
+ * `engine_.readMidiTelemetry()` inside Processor::notify() on the host message thread
+ * when requested by the open editor's 30 FPS timer (0 messages when editor is closed!).
  */
 static constexpr const char* kMsgIdStepEdit = "MorseStepEdit";
 static constexpr const char* kMsgIdStepBatchEdit = "MorseStepBatchEdit";
@@ -23,6 +24,12 @@ static constexpr const char* kMsgIdRequestFullSync = "MorseRequestFullSync";
 static constexpr const char* kMsgIdFullPatternSync = "MorseFullPatternSync";
 static constexpr const char* kMsgIdRequestTelemetry = "MorseRequestTelemetry";
 static constexpr const char* kMsgIdTelemetrySnapshot = "MorseTelemetrySnapshot";
+
+// M3.2 MIDI & Performance non-RT messages
+static constexpr const char* kMsgIdMidiConfigUpdate = "MorseMidiConfigUpdate";
+static constexpr const char* kMsgIdPerfLockUpdate = "MorsePerfLockUpdate";
+static constexpr const char* kMsgIdRequestMidiTelemetry = "MorseRequestMidiTelemetry";
+static constexpr const char* kMsgIdMidiTelemetrySnapshot = "MorseMidiTelemetrySnapshot";
 
 static constexpr const char* kAttrPayload = "payload";
 static constexpr int32_t kMaxBatchStepEdits = 32;
@@ -64,6 +71,11 @@ struct MorseTelemetryMsg {
   double effectiveBpm = 120.0;
   double envL = 0.0;
   double envR = 0.0;
+};
+
+struct MorsePerfLockMsg {
+  uint32_t lockMask = 0u;
+  uint32_t uiFlags = 0u;
 };
 #pragma pack(pop)
 

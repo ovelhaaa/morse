@@ -42,6 +42,7 @@ tresult PLUGIN_API MorseProcessor::initialize(FUnknown* context) {
 
   addAudioInput(STR16("Stereo In"), SpeakerArr::kStereo);
   addAudioOutput(STR16("Stereo Out"), SpeakerArr::kStereo);
+  addEventInput(STR16("MIDI In"), 16);
   return kResultOk;
 }
 
@@ -117,8 +118,9 @@ uint32 PLUGIN_API MorseProcessor::getProcessContextRequirements() {
 }
 
 tresult PLUGIN_API MorseProcessor::process(ProcessData& data) {
-  // 1. Extract sample-accurate parameter automation events (zero-alloc fixed queue)
+  // 1. Extract sample-accurate parameter automation & VST3 IMidiMapping slot events (zero-alloc)
   automationQueue_.clear();
+  bool hadMidiSlotEmission = false;
   if (data.inputParameterChanges) {
     const int32 numParamsChanged = data.inputParameterChanges->getParameterCount();
     for (int32 i = 0; i < numParamsChanged; ++i) {
@@ -126,12 +128,41 @@ tresult PLUGIN_API MorseProcessor::process(ProcessData& data) {
       if (!paramQueue) continue;
       const ParamID paramId = paramQueue->getParameterId();
       const int32 numPoints = paramQueue->getPointCount();
-      for (int32 p = 0; p < numPoints; ++p) {
-        ParamValue value = 0.0;
-        int32 sampleOffset = 0;
-        if (paramQueue->getPoint(p, sampleOffset, value) == kResultTrue) {
-          automationQueue_.pushNormalized(
-              sampleOffset, static_cast<uint32_t>(paramId), value, data.numSamples);
+      if (morse_plugin::isMidiSlotParamId(static_cast<uint32_t>(paramId))) {
+        const int32_t slotIdx =
+            morse_plugin::midiSlotParamIdToIndex(static_cast<uint32_t>(paramId));
+        for (int32 p = 0; p < numPoints; ++p) {
+          ParamValue value = 0.0;
+          int32 sampleOffset = 0;
+          if (paramQueue->getPoint(p, sampleOffset, value) == kResultTrue) {
+            const int32_t beforeCount = automationQueue_.count();
+            engine_.processMidiSlotEventOnAudioThread(
+                slotIdx,
+                value,
+                sampleOffset,
+                data.numSamples,
+                automationQueue_,
+                morse_plugin::MidiEventSource::MidiController,
+                0);
+            if (automationQueue_.count() > beforeCount) {
+              hadMidiSlotEmission = true;
+            }
+          }
+        }
+      } else {
+        for (int32 p = 0; p < numPoints; ++p) {
+          ParamValue value = 0.0;
+          int32 sampleOffset = 0;
+          if (paramQueue->getPoint(p, sampleOffset, value) == kResultTrue) {
+            automationQueue_.pushNormalized(
+                sampleOffset, static_cast<uint32_t>(paramId), value, data.numSamples);
+            if (p == numPoints - 1) {
+              engine_.recordDirectHostParamOnAudioThread(
+                  static_cast<uint32_t>(paramId),
+                  value,
+                  morse_plugin::MidiEventSource::HostParamChange);
+            }
+          }
         }
       }
     }
@@ -202,19 +233,40 @@ tresult PLUGIN_API MorseProcessor::process(ProcessData& data) {
   engine_.process(inL, inR, outL, outR, data.numSamples, hostCtx, &automationQueue_);
   const int32_t presetAfter = engine_.lastAppliedFactoryPreset();
 
-  // If host automation switched the factory preset on the audio thread, report the
-  // expanded preset parameter values via host-allocated outputParameterChanges so the
-  // DAW's generic editor stays 100% consistent with the DSP (strictly RT-safe, zero allocs).
+  // Report MIDI-slot-emitted canonical parameter updates back to the host/editor
+  // via host-allocated outputParameterChanges (strictly RT-safe, zero allocs).
+  if (hadMidiSlotEmission && data.outputParameterChanges) {
+    const int32_t qCount = automationQueue_.count();
+    for (int32_t e = 0; e < qCount; ++e) {
+      const auto& ev = automationQueue_.at(e);
+      if (morse_plugin::paramIdToIndex(ev.paramId) < 0) continue;
+      const double norm = ev.isPlain ? morse_plugin::plainToNormalized(ev.paramId, ev.value)
+                                     : morse_plugin::clampDouble(ev.value, 0.0, 1.0);
+      int32 qIdx = 0;
+      IParamValueQueue* outQ = data.outputParameterChanges->addParameterData(
+          static_cast<ParamID>(ev.paramId), qIdx);
+      if (outQ) {
+        int32 ptIdx = 0;
+        outQ->addPoint(ev.sampleOffset, norm, ptIdx);
+      }
+    }
+  }
+
+  // If host automation or MIDI Program Change switched the factory preset on the audio
+  // thread, report the expanded (unlocked) preset parameter values via host-allocated
+  // outputParameterChanges so the DAW & editor stay 100% consistent (zero allocs).
   if (presetAfter != presetBefore &&
       presetAfter >= 0 && presetAfter < morse_plugin::kMorseFactoryPresetCount &&
       data.outputParameterChanges) {
     morse_plugin::MorsePluginStateData presetState{};
     morse_plugin::loadFactoryPresetIntoState(presetAfter, presetState);
+    const uint32_t lockMask = engine_.performanceLockMask();
     for (int32_t i = 0; i < morse_plugin::kNumPluginParameters; ++i) {
       const uint32_t depId = morse_plugin::paramIndexToId(i);
       if (depId == morse_plugin::kParamBypass ||
           depId == morse_plugin::kParamSync ||
-          depId == morse_plugin::kParamFactoryPreset) {
+          depId == morse_plugin::kParamFactoryPreset ||
+          morse_plugin::isParamLockedByPerfMask(depId, lockMask)) {
         continue;
       }
       int32 qIdx = 0;
@@ -311,6 +363,19 @@ void MorseProcessor::sendTelemetrySnapshot() {
   }
 }
 
+void MorseProcessor::sendMidiTelemetrySnapshot() {
+  morse_plugin::MorseMidiTelemetrySnapshot tel{};
+  engine_.readMidiTelemetry(tel);
+  if (auto* msg = allocateMessage()) {
+    FReleaser releaser(msg);
+    msg->setMessageID(kMsgIdMidiTelemetrySnapshot);
+    if (IAttributeList* attrs = msg->getAttributes()) {
+      attrs->setBinary(kAttrPayload, &tel, sizeof(tel));
+      sendMessage(msg);
+    }
+  }
+}
+
 tresult PLUGIN_API MorseProcessor::notify(IMessage* message) {
   if (!message) return kInvalidArgument;
   const char* id = message->getMessageID();
@@ -369,6 +434,37 @@ tresult PLUGIN_API MorseProcessor::notify(IMessage* message) {
     return kResultFalse;
   }
 
+  if (std::strcmp(id, kMsgIdMidiConfigUpdate) == 0) {
+    if (IAttributeList* attrs = message->getAttributes()) {
+      const void* data = nullptr;
+      uint32 size = 0;
+      if (attrs->getBinary(kAttrPayload, data, size) == kResultOk &&
+          data && size == sizeof(morse_plugin::MorseMidiProfileData)) {
+        morse_plugin::MorseMidiProfileData prof{};
+        std::memcpy(&prof, data, sizeof(prof));
+        engine_.setMidiProfileFromUi(prof);
+        return kResultOk;
+      }
+    }
+    return kResultFalse;
+  }
+
+  if (std::strcmp(id, kMsgIdPerfLockUpdate) == 0) {
+    if (IAttributeList* attrs = message->getAttributes()) {
+      const void* data = nullptr;
+      uint32 size = 0;
+      if (attrs->getBinary(kAttrPayload, data, size) == kResultOk &&
+          data && size == sizeof(MorsePerfLockMsg)) {
+        MorsePerfLockMsg lockMsg{};
+        std::memcpy(&lockMsg, data, sizeof(lockMsg));
+        engine_.setPerformanceLockMaskFromUi(lockMsg.lockMask);
+        engine_.setUiFlagsFromUi(lockMsg.uiFlags);
+        return kResultOk;
+      }
+    }
+    return kResultFalse;
+  }
+
   if (std::strcmp(id, kMsgIdRequestFullSync) == 0) {
     sendFullPatternSync();
     return kResultOk;
@@ -376,6 +472,11 @@ tresult PLUGIN_API MorseProcessor::notify(IMessage* message) {
 
   if (std::strcmp(id, kMsgIdRequestTelemetry) == 0) {
     sendTelemetrySnapshot();
+    return kResultOk;
+  }
+
+  if (std::strcmp(id, kMsgIdRequestMidiTelemetry) == 0) {
+    sendMidiTelemetrySnapshot();
     return kResultOk;
   }
 

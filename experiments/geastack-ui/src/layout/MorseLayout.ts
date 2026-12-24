@@ -478,6 +478,228 @@ export const HIT_NUM_CANCEL = 731;
 export const HIT_NUM_DEFAULT = 732;
 
 // =============================================================================
+// M3.2 — EDIT MODE ACCESS BUTTONS (ZERO OVERLAP WITH M3.0/M3.1 CONTROLS!)
+// =============================================================================
+export const PERF_TOGGLE_X = 166;
+export const PERF_TOGGLE_Y = 16;
+export const PERF_TOGGLE_W = 54;
+export const PERF_TOGGLE_H = 32;
+
+export const MIDI_BTN_X = 224;
+export const MIDI_BTN_Y = 16;
+export const MIDI_BTN_W = 56;
+export const MIDI_BTN_H = 32;
+
+export const LOCK_BTN_X = 312;
+export const LOCK_BTN_Y = 587;
+export const LOCK_BTN_W = 58;
+export const LOCK_BTN_H = 22;
+
+export const USER_BTN_X = 374;
+export const USER_BTN_Y = 587;
+export const USER_BTN_W = 56;
+export const USER_BTN_H = 22;
+
+// =============================================================================
+// M3.2 — PERFORMANCE MODE STAGE LAYOUT (1080x620)
+// =============================================================================
+export const PERF_HEADER_H = 72;
+
+export const PERF_PST_PREV_X = 164;
+export const PERF_PST_PREV_Y = 12;
+export const PERF_PST_PREV_W = 72;
+export const PERF_PST_PREV_H = 48;
+
+export const PERF_PST_BOX_X = 242;
+export const PERF_PST_BOX_Y = 12;
+export const PERF_PST_BOX_W = 318;
+export const PERF_PST_BOX_H = 48;
+
+export const PERF_PST_NEXT_X = 566;
+export const PERF_PST_NEXT_Y = 12;
+export const PERF_PST_NEXT_W = 72;
+export const PERF_PST_NEXT_H = 48;
+
+export const PERF_USER_X = 654;
+export const PERF_USER_Y = 12;
+export const PERF_USER_W = 68;
+export const PERF_USER_H = 48;
+
+export const PERF_LOCK_X = 728;
+export const PERF_LOCK_Y = 12;
+export const PERF_LOCK_W = 86;
+export const PERF_LOCK_H = 48;
+
+export const PERF_MIDI_X = 820;
+export const PERF_MIDI_Y = 12;
+export const PERF_MIDI_W = 116;
+export const PERF_MIDI_H = 48;
+
+export const PERF_EDIT_X = 942;
+export const PERF_EDIT_Y = 12;
+export const PERF_EDIT_W = 122;
+export const PERF_EDIT_H = 48;
+
+// Stage Row 1: Clock & 4 Oversized Knobs
+export const PERF_CLOCK_X = 16;
+export const PERF_CLOCK_Y = 82;
+export const PERF_CLOCK_W = 276;
+export const PERF_CLOCK_H = 198;
+
+export const PERF_BPM_X = 28;
+export const PERF_BPM_Y = 104;
+export const PERF_BPM_W = 252;
+export const PERF_BPM_H = 62;
+
+export const PERF_SYNC_X = 28;
+export const PERF_SYNC_Y = 176;
+export const PERF_SYNC_W = 92;
+export const PERF_SYNC_H = 38;
+
+export const PERF_DIV_PREV_X = 128;
+export const PERF_DIV_PREV_Y = 176;
+export const PERF_DIV_PREV_W = 30;
+export const PERF_DIV_PREV_H = 38;
+
+export const PERF_DIV_BOX_X = 162;
+export const PERF_DIV_BOX_Y = 176;
+export const PERF_DIV_BOX_W = 84;
+export const PERF_DIV_BOX_H = 38;
+
+export const PERF_DIV_NEXT_X = 250;
+export const PERF_DIV_NEXT_Y = 176;
+export const PERF_DIV_NEXT_W = 30;
+export const PERF_DIV_NEXT_H = 38;
+
+export const PERF_KNOBS_X = 304;
+export const PERF_KNOBS_Y = 82;
+export const PERF_KNOBS_W = 760;
+export const PERF_KNOBS_H = 198;
+export const PERF_KNOB_CY = 176;
+export const PERF_KNOB_VIS_R = 36;
+export const PERF_KNOB_HIT_R = 48;
+
+export function getPerfKnobCx(slot: number): number {
+  if (slot === 0) return 400; // DEPTH
+  if (slot === 1) return 588; // GATE
+  if (slot === 2) return 776; // MIX
+  return 964;                 // SWING
+}
+
+// Stage Row 2: Live Envelope + Step Overview + Lock Grid
+export const PERF_VIS_X = 16;
+export const PERF_VIS_Y = 290;
+export const PERF_VIS_W = 1048;
+export const PERF_VIS_H = 178;
+
+export const PERF_LOCK_GRID_X = 918;
+export const PERF_LOCK_GRID_Y = 296;
+export const PERF_LOCK_GRID_W = 134;
+export const PERF_LOCK_GRID_H = 26;
+
+export const PERF_ENV_X = 28;
+export const PERF_ENV_Y = 328;
+export const PERF_ENV_W = 1024;
+export const PERF_ENV_H = 82;
+
+export const PERF_STEPS_X = 28;
+export const PERF_STEPS_Y = 416;
+export const PERF_STEPS_W = 1024;
+export const PERF_STEPS_H = 42;
+
+// Stage Row 3: Giant Footswitch Bar
+export const PERF_FOOT_Y = 478;
+export const PERF_FOOT_H = 126;
+
+export const PERF_BANK_A_X = 16;
+export const PERF_BANK_A_W = 252;
+
+export const PERF_BANK_B_X = 282;
+export const PERF_BANK_B_W = 252;
+
+export const PERF_BYPASS_X = 548;
+export const PERF_BYPASS_W = 252;
+
+export const PERF_TAP_X = 814;
+export const PERF_TAP_W = 250;
+
+// =============================================================================
+// M3.2 — MODALS (MIDI SETTINGS, USER PRESETS, PERFORMANCE LOCK)
+// =============================================================================
+export const MIDI_MODAL_X = 90;
+export const MIDI_MODAL_Y = 56;
+export const MIDI_MODAL_W = 900;
+export const MIDI_MODAL_H = 508;
+
+export const USER_MODAL_X = 170;
+export const USER_MODAL_Y = 82;
+export const USER_MODAL_W = 740;
+export const USER_MODAL_H = 456;
+
+export const LOCK_MODAL_X = 240;
+export const LOCK_MODAL_Y = 126;
+export const LOCK_MODAL_W = 600;
+export const LOCK_MODAL_H = 368;
+
+// =============================================================================
+// M3.2 — HIT TARGET IDS (750+)
+// =============================================================================
+export const HIT_PERF_TOGGLE = 750;
+export const HIT_MIDI_BTN = 751;
+export const HIT_LOCK_BTN = 752;
+export const HIT_USER_BTN = 753;
+export const HIT_PERF_LOCK_GRID = 754;
+export const HIT_PERF_STEP_BASE = 760; // 760..775
+
+// MIDI Settings Modal Hits
+export const HIT_MIDI_CLOSE = 800;
+export const HIT_MIDI_ENABLE = 801;
+export const HIT_MIDI_PGM_ENABLE = 802;
+export const HIT_MIDI_CH_DEC = 803;
+export const HIT_MIDI_CH_INC = 804;
+export const HIT_MIDI_TAB_BASE = 810; // 810..815 (6 tabs)
+export const HIT_MIDI_SLOT_BASE = 820; // 820..831 (12 visible slot rows)
+export const HIT_MIDI_CC_DEC = 840;
+export const HIT_MIDI_CC_INC = 841;
+export const HIT_MIDI_SLOT_CH_DEC = 842;
+export const HIT_MIDI_SLOT_CH_INC = 843;
+export const HIT_MIDI_TARGET_PREV = 844;
+export const HIT_MIDI_TARGET_NEXT = 845;
+export const HIT_MIDI_MODE_BASE = 850; // 850..855
+export const HIT_MIDI_CURVE_BASE = 860; // 860..863
+export const HIT_MIDI_INVERT = 865;
+export const HIT_MIDI_PICKUP = 866;
+export const HIT_MIDI_MIN_DEC = 867;
+export const HIT_MIDI_MIN_INC = 868;
+export const HIT_MIDI_MAX_DEC = 869;
+export const HIT_MIDI_MAX_INC = 870;
+export const HIT_MIDI_LEARN_BTN = 871;
+export const HIT_MIDI_LEARN_CANCEL = 872;
+export const HIT_MIDI_SLOT_CLEAR = 873;
+export const HIT_MIDI_SLOT_ADD = 874;
+export const HIT_MIDI_MONITOR_CLEAR = 875;
+export const HIT_MIDI_PROFILE_BASE = 880; // 880..885 (6 profiles)
+
+// Performance Lock Modal Hits
+export const HIT_LOCK_CLOSE = 900;
+export const HIT_LOCK_ITEM_BASE = 910; // 910..917 (8 lock toggles)
+export const HIT_LOCK_ALL = 920;
+export const HIT_LOCK_CLEAR = 921;
+
+// User Presets Modal Hits
+export const HIT_USER_CLOSE = 940;
+export const HIT_USER_SAVE_NEW = 941;
+export const HIT_USER_FAV_FILTER = 942;
+export const HIT_USER_CONFIRM_DEL_YES = 943;
+export const HIT_USER_CONFIRM_DEL_NO = 944;
+export const HIT_USER_LOAD_BASE = 950; // 950..961
+export const HIT_USER_FAV_BASE = 970; // 970..981
+export const HIT_USER_DUP_BASE = 990; // 990..1001
+export const HIT_USER_DEL_BASE = 1010; // 1010..1021
+export const HIT_USER_REN_BASE = 1030; // 1030..1041
+
+
+// =============================================================================
 // GEOMETRY ACCESSORS (shared between Controller, Renderer, and C++ tests)
 // =============================================================================
 export function getKnobCx(idx: number): number {

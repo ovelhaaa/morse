@@ -56,6 +56,10 @@ public:
   void onControllerFullStateSynced(
       const morse_plugin::MorsePluginStateData& state) override;
   void onControllerTelemetryReceived(const MorseTelemetryMsg& telemetry) override;
+  void onControllerMidiTelemetryReceived(
+      const morse_plugin::MorseMidiTelemetrySnapshot& snap) override;
+  void onControllerMidiLearnChanged(
+      const morse_plugin::MorseMidiLearnState& learnState) override;
 
   // Explicit platform type validation (accepts X11EmbedWindowID on Linux, HWND on Windows)
   Steinberg::tresult PLUGIN_API isPlatformTypeSupported(Steinberg::FIDString type) override;

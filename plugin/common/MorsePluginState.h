@@ -3,6 +3,7 @@
 
 #include "MorseFactoryPresets.h"
 #include "MorseParameterDefinitions.h"
+#include "midi/MorseMidiProfile.h"
 
 #include <cctype>
 #include <cmath>
@@ -16,7 +17,11 @@
 namespace morse_plugin {
 
 static constexpr uint8_t kStateMagic[4] = { 'M', 'R', 'S', 'E' };
-static constexpr uint32_t kStateVersion = 1;
+static constexpr uint32_t kStateVersionV1 = 1;
+static constexpr uint32_t kStateVersion = 2;
+
+static constexpr uint32_t kUiFlagPerformanceMode = 1u << 0;
+static constexpr uint32_t kUiFlagGridLocked      = 1u << 1;
 
 struct MorsePluginStateData {
   double plainParams[kNumPluginParameters] = {};
@@ -25,7 +30,21 @@ struct MorsePluginStateData {
   MorseStepData bankAR[kMorseMaxSteps] = {};
   MorseStepData bankBL[kMorseMaxSteps] = {};
   MorseStepData bankBR[kMorseMaxSteps] = {};
+
+  // M3.2 extended state (preserved independently of musical factory/user preset loads)
+  uint32_t performanceLockMask = kPerfLockNone;
+  uint32_t uiFlags = 0u;
+  char activeUserPresetName[64] = {};
+  MorseMidiProfileData midiProfile{};
 };
+
+inline void setActiveUserPresetNameSafe(MorsePluginStateData& state, const char* name) noexcept {
+  std::memset(state.activeUserPresetName, 0, sizeof(state.activeUserPresetName));
+  if (!name) return;
+  const size_t len = std::min(sizeof(state.activeUserPresetName) - 1, std::strlen(name));
+  std::memcpy(state.activeUserPresetName, name, len);
+  state.activeUserPresetName[len] = '\0';
+}
 
 inline void loadFactoryPresetIntoState(int32_t presetIndex, MorsePluginStateData& state) {
   const int32_t idx =
@@ -65,9 +84,20 @@ inline void loadFactoryPresetIntoState(int32_t presetIndex, MorsePluginStateData
   std::memcpy(state.bankAR, p.bankAR, sizeof(state.bankAR));
   std::memcpy(state.bankBL, p.bankBL, sizeof(state.bankBL));
   std::memcpy(state.bankBR, p.bankBR, sizeof(state.bankBR));
+  setActiveUserPresetNameSafe(state, "");
 }
 
 inline void initDefaultPluginState(MorsePluginStateData& state) {
+  std::memset(state.plainParams, 0, sizeof(state.plainParams));
+  state.monoToStereo = 0;
+  std::memset(state.bankAL, 0, sizeof(state.bankAL));
+  std::memset(state.bankAR, 0, sizeof(state.bankAR));
+  std::memset(state.bankBL, 0, sizeof(state.bankBL));
+  std::memset(state.bankBR, 0, sizeof(state.bankBR));
+  state.performanceLockMask = kPerfLockNone;
+  state.uiFlags = 0u;
+  std::memset(state.activeUserPresetName, 0, sizeof(state.activeUserPresetName));
+  loadBuiltinMidiProfile(BuiltinMidiProfileId::MorsePerformanceDefault, state.midiProfile);
   loadFactoryPresetIntoState(kMorseDefaultPresetIndex, state);
 }
 
@@ -102,6 +132,10 @@ inline void sanitizePluginState(MorsePluginStateData& state) {
     sanitizeStep(state.bankBL[i]);
     sanitizeStep(state.bankBR[i]);
   }
+  state.performanceLockMask &= kPerfLockAllMask;
+  state.uiFlags &= (kUiFlagPerformanceMode | kUiFlagGridLocked);
+  state.activeUserPresetName[sizeof(state.activeUserPresetName) - 1] = '\0';
+  sanitizeMidiProfile(state.midiProfile);
 }
 
 inline uint32_t crc32Bytes(const uint8_t* data, size_t len) {
@@ -187,26 +221,54 @@ inline bool readSteps(const uint8_t* data, size_t size, size_t& pos, MorseStepDa
   return true;
 }
 
+inline void appendMidiSlot(std::vector<uint8_t>& out, const MorseMidiSlot& s) {
+  out.push_back(s.enabled ? 1 : 0);
+  out.push_back(s.channel);
+  out.push_back(s.cc);
+  out.push_back(s.targetKind);
+  appendU32LE(out, s.targetId);
+  out.push_back(s.mode);
+  out.push_back(s.curve);
+  out.push_back(s.invert ? 1 : 0);
+  out.push_back(s.pickup ? 1 : 0);
+  appendF32LE(out, s.minNorm);
+  appendF32LE(out, s.maxNorm);
+  appendF32LE(out, s.threshold);
+}
+
+inline bool readMidiSlot(const uint8_t* data, size_t size, size_t& pos, MorseMidiSlot& s) {
+  if (pos + 4 > size) return false;
+  s.enabled = data[pos++];
+  s.channel = data[pos++];
+  s.cc = data[pos++];
+  s.targetKind = data[pos++];
+  if (!readU32LE(data, size, pos, s.targetId)) return false;
+  if (pos + 4 > size) return false;
+  s.mode = data[pos++];
+  s.curve = data[pos++];
+  s.invert = data[pos++];
+  s.pickup = data[pos++];
+  if (!readF32LE(data, size, pos, s.minNorm) ||
+      !readF32LE(data, size, pos, s.maxNorm) ||
+      !readF32LE(data, size, pos, s.threshold)) {
+    return false;
+  }
+  return true;
+}
+
 } // namespace state_io
 
 /**
- * Serializes plugin state into a portable, little-endian, versioned binary payload:
- *   [0..3]   Magic "MRSE"
- *   [4..7]   Format version (uint32 = 1)
- *   [8..11]  Param count (uint32 = 19)
- *   [12..15] Flags (bit 0 = monoToStereo)
- *   [...]    19 x (uint32 paramId + float64 plainValue)
- *   [...]    4 x 32 steps (Bank A L, A R, B L, B R)
- *   [end-4]  CRC-32 over all preceding bytes
+ * Legacy v1 serializer (M2.7..M3.1 format) preserved for compatibility regression tests.
  */
-inline std::vector<uint8_t> serializePluginStateBinary(const MorsePluginStateData& stateIn) {
+inline std::vector<uint8_t> serializePluginStateBinaryV1(const MorsePluginStateData& stateIn) {
   MorsePluginStateData state = stateIn;
   sanitizePluginState(state);
 
   std::vector<uint8_t> out;
   out.reserve(16 + kNumPluginParameters * 12 + 4 * kMorseMaxSteps * 12 + 4);
   out.insert(out.end(), kStateMagic, kStateMagic + 4);
-  state_io::appendU32LE(out, kStateVersion);
+  state_io::appendU32LE(out, kStateVersionV1);
   state_io::appendU32LE(out, static_cast<uint32_t>(kNumPluginParameters));
   state_io::appendU32LE(out, state.monoToStereo ? 1u : 0u);
 
@@ -225,6 +287,67 @@ inline std::vector<uint8_t> serializePluginStateBinary(const MorsePluginStateDat
   return out;
 }
 
+/**
+ * Serializes plugin state into a portable, little-endian, versioned binary payload (v2):
+ *   [0..3]   Magic "MRSE"
+ *   [4..7]   Format version (uint32 = 2)
+ *   [8..11]  Param count (uint32 = 19)
+ *   [12..15] Flags (bit 0 = monoToStereo)
+ *   [...]    19 x (uint32 paramId + float64 plainValue)
+ *   [...]    4 x 32 steps (Bank A L, A R, B L, B R)
+ *   [...]    v2 tail: performanceLockMask (u32), uiFlags (u32), activeUserPresetName (64B),
+ *            midiEnabled/programChangeEnabled/channelFilter/profileId (4B), profileName (48B),
+ *            slotCount (u32) + slotCount x MorseMidiSlot (24B each)
+ *   [end-4]  CRC-32 over all preceding bytes
+ */
+inline std::vector<uint8_t> serializePluginStateBinary(const MorsePluginStateData& stateIn) {
+  MorsePluginStateData state = stateIn;
+  sanitizePluginState(state);
+
+  std::vector<uint8_t> out;
+  out.reserve(16 + kNumPluginParameters * 12 + 4 * kMorseMaxSteps * 12 + 128 + kMaxMidiSlots * 24 + 4);
+  out.insert(out.end(), kStateMagic, kStateMagic + 4);
+  state_io::appendU32LE(out, kStateVersion);
+  state_io::appendU32LE(out, static_cast<uint32_t>(kNumPluginParameters));
+  state_io::appendU32LE(out, state.monoToStereo ? 1u : 0u);
+
+  for (int32_t i = 0; i < kNumPluginParameters; ++i) {
+    state_io::appendU32LE(out, paramIndexToId(i));
+    state_io::appendF64LE(out, state.plainParams[i]);
+  }
+
+  state_io::appendSteps(out, state.bankAL);
+  state_io::appendSteps(out, state.bankAR);
+  state_io::appendSteps(out, state.bankBL);
+  state_io::appendSteps(out, state.bankBR);
+
+  // v2 extension
+  state_io::appendU32LE(out, state.performanceLockMask);
+  state_io::appendU32LE(out, state.uiFlags);
+  out.insert(out.end(),
+             reinterpret_cast<const uint8_t*>(state.activeUserPresetName),
+             reinterpret_cast<const uint8_t*>(state.activeUserPresetName) + sizeof(state.activeUserPresetName));
+
+  const MorseMidiProfileData& mp = state.midiProfile;
+  out.push_back(mp.midiEnabled ? 1 : 0);
+  out.push_back(mp.programChangeEnabled ? 1 : 0);
+  out.push_back(mp.channelFilter);
+  out.push_back(mp.profileId);
+  out.insert(out.end(),
+             reinterpret_cast<const uint8_t*>(mp.profileName),
+             reinterpret_cast<const uint8_t*>(mp.profileName) + sizeof(mp.profileName));
+
+  const uint32_t slotCount = std::min<uint32_t>(mp.slotCount, static_cast<uint32_t>(kMaxMidiSlots));
+  state_io::appendU32LE(out, slotCount);
+  for (uint32_t i = 0; i < slotCount; ++i) {
+    state_io::appendMidiSlot(out, mp.slots[i]);
+  }
+
+  const uint32_t crc = crc32Bytes(out.data(), out.size());
+  state_io::appendU32LE(out, crc);
+  return out;
+}
+
 enum class StateLoadStatus : uint8_t {
   Ok = 0,
   Truncated = 1,
@@ -235,9 +358,9 @@ enum class StateLoadStatus : uint8_t {
 };
 
 /**
- * Deserializes a versioned binary state payload. On any error (corrupt bytes,
- * truncated buffer, bad CRC, unknown future version), `outState` is left untouched
- * (or can be reset to defaults by caller) and an explicit error status is returned.
+ * Deserializes a versioned binary state payload (accepts BOTH v1 M2.7..M3.1 AND v2 M3.2).
+ * On any error (corrupt bytes, truncated buffer, bad CRC, unknown future version),
+ * `outState` is left untouched and an explicit error status is returned.
  */
 inline StateLoadStatus deserializePluginStateBinary(
     const uint8_t* data,
@@ -264,7 +387,7 @@ inline StateLoadStatus deserializePluginStateBinary(
     return StateLoadStatus::Truncated;
   }
 
-  if (version != kStateVersion) {
+  if (version != kStateVersionV1 && version != kStateVersion) {
     return StateLoadStatus::UnsupportedVersion;
   }
   if (paramCount > 256) {
@@ -293,6 +416,43 @@ inline StateLoadStatus deserializePluginStateBinary(
       !state_io::readSteps(data, payloadLen, pos, candidate.bankBL) ||
       !state_io::readSteps(data, payloadLen, pos, candidate.bankBR)) {
     return StateLoadStatus::Truncated;
+  }
+
+  if (version == kStateVersion) {
+    if (!state_io::readU32LE(data, payloadLen, pos, candidate.performanceLockMask) ||
+        !state_io::readU32LE(data, payloadLen, pos, candidate.uiFlags)) {
+      return StateLoadStatus::Truncated;
+    }
+    if (pos + sizeof(candidate.activeUserPresetName) > payloadLen) {
+      return StateLoadStatus::Truncated;
+    }
+    std::memcpy(candidate.activeUserPresetName, data + pos, sizeof(candidate.activeUserPresetName));
+    pos += sizeof(candidate.activeUserPresetName);
+
+    if (pos + 4 + sizeof(candidate.midiProfile.profileName) > payloadLen) {
+      return StateLoadStatus::Truncated;
+    }
+    resetMidiProfile(candidate.midiProfile);
+    candidate.midiProfile.midiEnabled = data[pos++];
+    candidate.midiProfile.programChangeEnabled = data[pos++];
+    candidate.midiProfile.channelFilter = data[pos++];
+    candidate.midiProfile.profileId = data[pos++];
+    std::memcpy(candidate.midiProfile.profileName, data + pos, sizeof(candidate.midiProfile.profileName));
+    pos += sizeof(candidate.midiProfile.profileName);
+
+    uint32_t slotCount = 0;
+    if (!state_io::readU32LE(data, payloadLen, pos, slotCount)) {
+      return StateLoadStatus::Truncated;
+    }
+    if (slotCount > static_cast<uint32_t>(kMaxMidiSlots)) {
+      return StateLoadStatus::MalformedPayload;
+    }
+    candidate.midiProfile.slotCount = static_cast<uint8_t>(slotCount);
+    for (uint32_t i = 0; i < slotCount; ++i) {
+      if (!state_io::readMidiSlot(data, payloadLen, pos, candidate.midiProfile.slots[i])) {
+        return StateLoadStatus::Truncated;
+      }
+    }
   }
 
   sanitizePluginState(candidate);

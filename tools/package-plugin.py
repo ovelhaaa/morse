@@ -36,6 +36,9 @@ files['VERSION.txt'] = (f'MORSE {version} experimental {platform} x64 {variant}\
                         f'{os.environ["GITHUB_SHA"]}\nSDK {os.environ["MORSE_VST3_SDK_TAG"]}\n').encode()
 files['INSTALL_PT_BR.txt'] = Path('docs/REAPER_QUICKSTART_PT_BR.md').read_bytes()
 files['INSTALL_EN.txt'] = Path('docs/REAPER_QUICKSTART.md').read_bytes()
+midi_guide = Path('docs/MORSE_MIDI_PT_BR.md')
+if midi_guide.exists():
+    files['MIDI_GUIDE_PT_BR.txt'] = midi_guide.read_bytes()
 with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as out:
     for name, data in sorted(files.items()):
         out.writestr(name, data)

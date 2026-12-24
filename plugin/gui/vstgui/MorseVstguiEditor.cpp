@@ -105,9 +105,11 @@ bool PLUGIN_API MorseVstguiEditor::open(void* parent, const PlatformType& platfo
   if (morseController_) {
     MorseUiEventDispatcher::syncFullStateToUi(*ui_, morseController_->cachedState(), morseController_);
     MorseUiEventDispatcher::syncTelemetryToUi(*ui_, morseController_->cachedTelemetry());
+    MorseUiEventDispatcher::syncMidiLearnToUi(*ui_, morseController_->midiLearnState());
     morseController_->addEditorObserver(this);
     morseController_->requestFullSyncFromProcessor();
     morseController_->requestTelemetryFromProcessor();
+    morseController_->requestMidiTelemetryFromProcessor();
   }
 
   rootView_ = new MorseVstguiView(frameSize, morseController_, ui_.get());
@@ -173,6 +175,7 @@ void MorseVstguiEditor::onRefreshTimer() {
   if (!frame || !rootView_ || !ui_) return;
   if (morseController_) {
     morseController_->requestTelemetryFromProcessor();
+    morseController_->requestMidiTelemetryFromProcessor();
   }
   rootView_->invalidateFromDirtyRegion();
 }
@@ -251,6 +254,20 @@ void MorseVstguiEditor::onControllerFullStateSynced(const morse_plugin::MorsePlu
 void MorseVstguiEditor::onControllerTelemetryReceived(const MorseTelemetryMsg& telemetry) {
   if (!ui_ || !rootView_) return;
   MorseUiEventDispatcher::syncTelemetryToUi(*ui_, telemetry);
+  rootView_->invalidateFromDirtyRegion();
+}
+
+void MorseVstguiEditor::onControllerMidiTelemetryReceived(
+    const morse_plugin::MorseMidiTelemetrySnapshot& snap) {
+  if (!ui_ || !rootView_) return;
+  MorseUiEventDispatcher::syncMidiTelemetryToUi(*ui_, snap);
+  rootView_->invalidateFromDirtyRegion();
+}
+
+void MorseVstguiEditor::onControllerMidiLearnChanged(
+    const morse_plugin::MorseMidiLearnState& learnState) {
+  if (!ui_ || !rootView_) return;
+  MorseUiEventDispatcher::syncMidiLearnToUi(*ui_, learnState);
   rootView_->invalidateFromDirtyRegion();
 }
 

@@ -95,13 +95,16 @@ import {
   NUM_STEREO_MODES,
   OVERLAY_ABOUT,
   OVERLAY_EUCLIDEAN,
+  OVERLAY_MIDI_SETTINGS,
   OVERLAY_MUTATE,
   OVERLAY_NONE,
   OVERLAY_NUMERIC_EDIT,
   OVERLAY_PATTERN_TOOLS,
+  OVERLAY_PERF_LOCK,
   OVERLAY_PRESETS,
   OVERLAY_SELECTION_TOOLS,
   OVERLAY_STEP_EDITOR,
+  OVERLAY_USER_PRESETS,
   PARAM_ATTACK,
   PARAM_DEPTH,
   PARAM_GATE,
@@ -195,11 +198,18 @@ import {
   TOOLS_BTN_H, TOOLS_BTN_W, TOOLS_BTN_X, TOOLS_BTN_Y,
   TOOLS_MENU_H, TOOLS_MENU_W, TOOLS_MENU_X, TOOLS_MENU_Y,
   UNDO_BTN_H, UNDO_BTN_W, UNDO_BTN_X, UNDO_BTN_Y,
+  HIT_LOCK_BTN, HIT_MIDI_BTN, HIT_PERF_TOGGLE, HIT_USER_BTN,
+  LOCK_BTN_H, LOCK_BTN_W, LOCK_BTN_X, LOCK_BTN_Y,
+  MIDI_BTN_H, MIDI_BTN_W, MIDI_BTN_X, MIDI_BTN_Y,
+  PERF_TOGGLE_H, PERF_TOGGLE_W, PERF_TOGGLE_X, PERF_TOGGLE_Y,
+  USER_BTN_H, USER_BTN_W, USER_BTN_X, USER_BTN_Y,
   getKnobCx, getKnobCy, getKnobValueRectW, getKnobValueRectX, getKnobValueRectY,
   getKnobVisualRadius, getStepPopoverX, getStepPopoverY, getStepX, getTieGapWidth,
   isPrimaryKnob,
 } from '../layout/MorseLayout';
 import { clampRange } from '../geapanel/Geometry';
+import { LEARN_ARMED } from '../midi/MorseMidiModel';
+import { renderM32Overlays, renderPerformanceMode } from '../midi/MorseMidiOverlayRenderer';
 
 function getNumericTargetTitle(target: number): string {
   if (target === DRAG_BPM_ID) return 'INTERNAL TEMPO (BPM)';
@@ -359,6 +369,7 @@ export class MorseMiniRenderer {
 
   private renderOverlays(state: MorseMiniState, cmd: RenderCommandBuffer): void {
     if (state.openOverlay === OVERLAY_NONE) return;
+    if (renderM32Overlays(state, cmd)) return;
 
     // 1. Preset Browser Dropdown Menu
     if (state.openOverlay === OVERLAY_PRESETS) {
@@ -685,7 +696,7 @@ export class MorseMiniRenderer {
 
       this.drawMorseBrandEmblem(cmd, ABOUT_MODAL_X + 20, ABOUT_MODAL_Y + 18);
       cmd.drawText('MORSE', ABOUT_MODAL_X + 62, ABOUT_MODAL_Y + 34, 16, TOKEN_TEXT_DARK, TEXT_ALIGN_LEFT, 1);
-      cmd.drawText('RHYTHMIC AMPLITUDE SEQUENCER  |  v0.3.1', ABOUT_MODAL_X + 62, ABOUT_MODAL_Y + 48, 9, TOKEN_TEXT_DARK_MUTED, TEXT_ALIGN_LEFT, 1);
+      cmd.drawText('RHYTHMIC AMPLITUDE SEQUENCER  |  v0.3.2', ABOUT_MODAL_X + 62, ABOUT_MODAL_Y + 48, 9, TOKEN_TEXT_DARK_MUTED, TEXT_ALIGN_LEFT, 1);
       drawHardwareButton(cmd, ABOUT_MODAL_X + ABOUT_MODAL_W - 30, ABOUT_MODAL_Y + 10, 22, 22, 'X', false, false, false, TOKEN_ORANGE, 9, 4, false, 0);
 
       cmd.drawLine(ABOUT_MODAL_X + 20, ABOUT_MODAL_Y + 62, ABOUT_MODAL_X + ABOUT_MODAL_W - 20, ABOUT_MODAL_Y + 62, 1.0, TOKEN_BORDER_LIGHT);
@@ -697,8 +708,8 @@ export class MorseMiniRenderer {
       cmd.drawText('CLICK GAP BRIDGE      TIE / UNTIE ADJACENT OR WRAP STEPS', ABOUT_MODAL_X + 20, ABOUT_MODAL_Y + 166, 9, TOKEN_TEXT_DARK, TEXT_ALIGN_LEFT, 0);
       cmd.drawText('CLICK KNOB VALUE      DIRECT NUMERIC EDIT (TYPE EXACT VALUE)', ABOUT_MODAL_X + 20, ABOUT_MODAL_Y + 182, 9, TOKEN_TEXT_DARK, TEXT_ALIGN_LEFT, 0);
       cmd.drawText('SHIFT+DRAG / DBL-CLK  4x FINE PRECISION / RESET (0.0 DB)', ABOUT_MODAL_X + 20, ABOUT_MODAL_Y + 198, 9, TOKEN_TEXT_DARK, TEXT_ALIGN_LEFT, 0);
-      cmd.drawText('SELECT / EUCLID / MUT MULTI-STEP OPS, EUCLIDEAN & MUTATE', ABOUT_MODAL_X + 20, ABOUT_MODAL_Y + 214, 9, TOKEN_TEXT_DARK, TEXT_ALIGN_LEFT, 0);
-      cmd.drawText('CLICK ENVELOPE        FOCUS STEP  |  FOLLOW TRACKS PLAYBACK', ABOUT_MODAL_X + 20, ABOUT_MODAL_Y + 230, 9, TOKEN_TEXT_DARK, TEXT_ALIGN_LEFT, 0);
+      cmd.drawText('PERF / MIDI / LOCK    STAGE MODE, MIDI CC/LEARN, PERF LOCK', ABOUT_MODAL_X + 20, ABOUT_MODAL_Y + 214, 9, TOKEN_TEXT_DARK, TEXT_ALIGN_LEFT, 0);
+      cmd.drawText('USER PRESETS          SAVE, FAVORITE, DUPLICATE & IMPORT/EXPORT', ABOUT_MODAL_X + 20, ABOUT_MODAL_Y + 230, 9, TOKEN_TEXT_DARK, TEXT_ALIGN_LEFT, 0);
 
       drawHardwareButton(
         cmd, ABOUT_MODAL_X + ABOUT_MODAL_W - 86, ABOUT_MODAL_Y + ABOUT_MODAL_H - 38, 72, 26,
@@ -711,6 +722,16 @@ export class MorseMiniRenderer {
     state.ensureEnvelopePreviewUpToDate();
 
     cmd.reset();
+
+    // M3.2 Performance Mode (Dedicated Stage UI — ZERO audio disruption on switch!)
+    if (state.midi.performanceMode !== 0) {
+      renderPerformanceMode(state, cmd);
+      this.renderOverlays(state, cmd);
+      state.dirty = 0;
+      state.dirtyRegion.clear();
+      return;
+    }
+
     cmd.clear(TOKEN_CHASSIS_BG, EDITOR_BASE_WIDTH, EDITOR_BASE_HEIGHT);
 
     // =========================================================================
@@ -721,7 +742,23 @@ export class MorseMiniRenderer {
 
     this.drawMorseBrandEmblem(cmd, 16, 16);
     cmd.drawText('MORSE', 58, 32, 18.5, TOKEN_TEXT_DARK, TEXT_ALIGN_LEFT, 1);
-    cmd.drawText('RHYTHMIC AMPLITUDE SEQUENCER', 58, 46, 8.5, TOKEN_TEXT_DARK_MUTED, TEXT_ALIGN_LEFT, 1);
+    cmd.drawText('RHYTHMIC TREMOLO', 58, 46, 8.2, TOKEN_TEXT_DARK_MUTED, TEXT_ALIGN_LEFT, 1);
+
+    // M3.2 PERF & MIDI Quick Access Buttons (non-overlapping x=166..280)
+    drawHardwareButton(
+      cmd, PERF_TOGGLE_X, PERF_TOGGLE_Y, PERF_TOGGLE_W, PERF_TOGGLE_H, 'PERF',
+      false, state.hoverTarget === HIT_PERF_TOGGLE, false,
+      TOKEN_ORANGE, 9, RADIUS_CONTROL, false, 0
+    );
+    const midiLearnArmed = state.midi.learnStatus === LEARN_ARMED;
+    drawHardwareButton(
+      cmd, MIDI_BTN_X, MIDI_BTN_Y, MIDI_BTN_W, MIDI_BTN_H,
+      midiLearnArmed ? 'LRN' : 'MIDI',
+      state.openOverlay === OVERLAY_MIDI_SETTINGS || midiLearnArmed,
+      state.hoverTarget === HIT_MIDI_BTN, false,
+      midiLearnArmed ? TOKEN_AMBER : TOKEN_GRAPHITE_PANEL, 9, RADIUS_CONTROL, false,
+      midiLearnArmed ? TOKEN_RED : state.midi.midiEnabled !== 0 ? TOKEN_GREEN : 0
+    );
 
     // Preset Selector
     drawHardwareButton(
@@ -1261,14 +1298,31 @@ export class MorseMiniRenderer {
     // =========================================================================
     drawPanelCard(cmd, FOOTER_X, FOOTER_Y, FOOTER_W, FOOTER_H, 5, TOKEN_SURFACE_LIGHT, TOKEN_BORDER_LIGHT);
 
+    const rawHint = this.buildContextualHint(state);
+    const hintText = rawHint.length > 46 ? rawHint.slice(0, 46) : rawHint;
     cmd.drawText(
-      this.buildContextualHint(state),
+      hintText,
       FOOTER_X + 12,
       FOOTER_Y + 19.5,
-      9,
+      8.5,
       TOKEN_TEXT_DARK_MUTED,
       TEXT_ALIGN_LEFT,
       1
+    );
+
+    const lockCount = state.midi.countPerformanceLocks();
+    drawHardwareButton(
+      cmd, LOCK_BTN_X, LOCK_BTN_Y, LOCK_BTN_W, LOCK_BTN_H,
+      lockCount > 0 ? `LCK:${lockCount}` : 'LOCK',
+      lockCount > 0 || state.openOverlay === OVERLAY_PERF_LOCK,
+      state.hoverTarget === HIT_LOCK_BTN, false,
+      TOKEN_AMBER, 8.2, RADIUS_CONTROL, false, 0
+    );
+    drawHardwareButton(
+      cmd, USER_BTN_X, USER_BTN_Y, USER_BTN_W, USER_BTN_H, 'USER',
+      state.openOverlay === OVERLAY_USER_PRESETS,
+      state.hoverTarget === HIT_USER_BTN, false,
+      TOKEN_ORANGE, 8.2, RADIUS_CONTROL, false, 0
     );
 
     cmd.drawText('CHAIN', CHAIN_SEG_X - 8, FOOTER_Y + 19.5, 8.5, TOKEN_TEXT_DARK_MUTED, TEXT_ALIGN_RIGHT, 1);

@@ -17,6 +17,12 @@ export const UI_EVENT_SET_PARAM_INSTANT = 4;
 export const UI_EVENT_STEP_EDIT = 5;
 export const UI_EVENT_SELECT_BANK = 6;
 export const UI_EVENT_SELECT_PRESET = 7;
+// M3.2 MIDI & Performance UI events (non-RT host/controller messages)
+export const UI_EVENT_MIDI_CONFIG_CHANGED = 8;
+export const UI_EVENT_MIDI_LEARN_CMD = 9;
+export const UI_EVENT_PERF_LOCK_CHANGED = 10;
+export const UI_EVENT_UI_FLAGS_CHANGED = 11;
+export const UI_EVENT_USER_PRESET_ACTION = 12;
 
 export const MAX_UI_EVENTS = 256;
 
@@ -102,5 +108,26 @@ export class UiEventQueue {
 
   public pushSelectPreset(presetIndex: number, normalizedValue: number): void {
     this.push(UI_EVENT_SELECT_PRESET, presetIndex, 0, 0, normalizedValue, 0.0);
+  }
+
+  public pushMidiConfigChanged(profileId: number, slotIndex: number): void {
+    this.push(UI_EVENT_MIDI_CONFIG_CHANGED, profileId, slotIndex, 0, 0.0, 0.0);
+  }
+
+  public pushMidiLearnCmd(arm: number, targetKind: number, targetId: number, mode: number): void {
+    const packed = ((arm !== 0 ? 1 : 0) << 16) | ((mode & 0xff) << 8) | (targetKind & 0xff);
+    this.push(UI_EVENT_MIDI_LEARN_CMD, packed, targetId, 0, 0.0, 0.0);
+  }
+
+  public pushPerfLockChanged(lockMask: number, uiFlags: number): void {
+    this.push(UI_EVENT_PERF_LOCK_CHANGED, lockMask, uiFlags, 0, 0.0, 0.0);
+  }
+
+  public pushUiFlagsChanged(uiFlags: number): void {
+    this.push(UI_EVENT_UI_FLAGS_CHANGED, uiFlags, 0, 0, 0.0, 0.0);
+  }
+
+  public pushUserPresetAction(actionCode: number, slotIdx: number): void {
+    this.push(UI_EVENT_USER_PRESET_ACTION, actionCode, slotIdx, 0, 0.0, 0.0);
   }
 }

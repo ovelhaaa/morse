@@ -6,6 +6,7 @@
 #include "MorseHostSync.h"
 #include "MorseParameterDefinitions.h"
 #include "MorsePluginState.h"
+#include "midi/MorseMidiRouter.h"
 #include "morse_c_api.h"
 
 #include <atomic>
@@ -16,24 +17,18 @@
 namespace morse_plugin {
 
 /**
- * Host-agnostic MORSE native plugin engine (M2.5 hardened).
+ * Host-agnostic MORSE native plugin engine (M3.2 MIDI & Performance Edition).
  *
  * Strictly drives the real GeaStack-generated C++20 DSP via `morse_c_api.h`
  * (`MorseInstance*`) — never uses any manual C++ reimplementation.
  *
  * Lifecycle & Threading Contract:
  *  - `prepare()`, `release()`, `setStateBinary()`, `getStateBinary()`,
- *    `loadFactoryPreset()`, `setParameter*FromUi()`, `setStepFromUi()` run on
- *    non-RT host/UI threads and communicate lock-free with the audio thread via
- *    two wait-free triple buffers:
- *      1) Host -> Audio (`controlMailbox_`): complete snapshots + monotonic
- *         per-parameter & pattern revisions (P0-2 fix: zero pattern loss).
- *      2) Audio -> Host (`persistentMirrorMailbox_`): wait-free mirror of
- *         persistent parameter & preset changes applied via host automation
- *         (P0-1 fix: full persistence in getParameter/getState/UI without
- *         exposing transient playhead or temporary Host Sync tempo).
- *  - `process()` and `processParameterFlush()` run on the real-time audio
- *    thread with ZERO heap allocations and ZERO mutex locks.
+ *    `loadFactoryPreset()`, `loadUserPresetState()`, `setParameter*FromUi()`,
+ *    `setStepFromUi()`, `setMidiProfileFromUi()`, `setPerformanceLockMaskFromUi()`
+ *    run on non-RT host/UI threads and communicate lock-free with the audio thread.
+ *  - `process()`, `processParameterFlush()`, and `process*OnAudioThread()` run on
+ *    the real-time audio thread with ZERO heap allocations and ZERO mutex locks.
  */
 class MorsePluginEngine {
 public:
@@ -61,11 +56,26 @@ public:
 
   // Non-RT parameter & preset management (publishes lock-free complete snapshot)
   void loadFactoryPreset(int32_t presetIndex, bool snapSmoothers = false);
+  void loadUserPresetState(
+      const MorsePluginStateData& presetState,
+      const char* presetName,
+      bool snapSmoothers = false);
   void setParameterPlainFromUi(uint32_t paramId, double plainValue);
   void setParameterNormalizedFromUi(uint32_t paramId, double normalizedValue);
   void setStepFromUi(int32_t bankIndex, int32_t channelIndex, int32_t stepIndex, const MorseStepData& step);
   void setStepsBatchFromUi(const MorseStepBatchItem* items, int32_t count);
   void setMonoToStereoFromUi(bool enabled);
+
+  // Non-RT M3.2 MIDI Profile, Performance Lock, & UI Flags (independent of musical presets)
+  void setMidiProfileFromUi(const MorseMidiProfileData& profile);
+  void loadBuiltinMidiProfileFromUi(BuiltinMidiProfileId id);
+  void setPerformanceLockMaskFromUi(uint32_t lockMask);
+  void setUiFlagsFromUi(uint32_t uiFlags);
+  void setActiveUserPresetNameFromUi(const char* name);
+
+  const MorseMidiProfileData& midiProfile() const noexcept { return hostState_.midiProfile; }
+  uint32_t performanceLockMask() const noexcept { return hostState_.performanceLockMask; }
+  uint32_t uiFlags() const noexcept { return hostState_.uiFlags; }
 
   // Non-RT authoritative reads (wait-free merge from Audio -> Host mirror)
   double getParameterPlain(uint32_t paramId) const noexcept;
@@ -81,6 +91,38 @@ public:
   std::string exportWebJson(const char* presetName = "MORSE Plugin State") const;
   bool importWebJson(const std::string& json, bool snapSmoothers = true);
 
+  // Real-time audio-thread MIDI routing helpers (ZERO allocations, ZERO locks)
+  void processMidiSlotEventOnAudioThread(
+      int32_t slotIdx,
+      double inputNorm,
+      int32_t sampleOffset,
+      int32_t blockFrames,
+      SampleAccurateAutomationQueue& automationQueue,
+      MidiEventSource source = MidiEventSource::MidiController,
+      uint8_t confirmedChannel = 0) noexcept;
+
+  void processRawMidiCcOnAudioThread(
+      uint8_t channel1Based,
+      uint8_t cc,
+      uint8_t value7,
+      int32_t sampleOffset,
+      int32_t blockFrames,
+      SampleAccurateAutomationQueue& automationQueue,
+      MidiEventSource source = MidiEventSource::SimulatedTest) noexcept;
+
+  void processProgramChangeOnAudioThread(
+      uint8_t channel1Based,
+      int32_t programNumber,
+      int32_t sampleOffset,
+      int32_t blockFrames,
+      SampleAccurateAutomationQueue& automationQueue,
+      MidiEventSource source = MidiEventSource::ProgramChange) noexcept;
+
+  void recordDirectHostParamOnAudioThread(
+      uint32_t paramId,
+      double normalizedValue,
+      MidiEventSource source = MidiEventSource::HostParamChange) noexcept;
+
   // Real-time audio processing (ZERO allocations, ZERO locks)
   void process(
       const float* inL,
@@ -94,9 +136,12 @@ public:
   // Real-time zero-frame parameter flush (VST3 flush-only process() call, ZERO allocs/locks)
   void processParameterFlush(SampleAccurateAutomationQueue* automationQueue) noexcept;
 
-  // Lock-free UI telemetry reader
+  // Lock-free UI telemetry readers
   bool readTelemetry(MorsePluginTelemetry& out) const noexcept {
     return telemetryMailbox_.read(out);
+  }
+  bool readMidiTelemetry(MorseMidiTelemetrySnapshot& out) const noexcept {
+    return midiTelemetryMailbox_.read(out);
   }
 
   // Diagnostic readbacks (non-RT / test inspection)
@@ -117,7 +162,13 @@ private:
       const MorseStepData bankBR[kMorseMaxSteps],
       bool forceAll = false) noexcept;
   void applyAutomationEventOnAudioThread(const MorseParamEvent& ev) noexcept;
+  void handleMidiActionOutputOnAudioThread(
+      const MorseMidiActionOutput& out,
+      int32_t sampleOffset,
+      int32_t blockFrames,
+      SampleAccurateAutomationQueue& automationQueue) noexcept;
   void publishPersistentMirrorOnAudioThread() noexcept;
+  void publishMidiTelemetryOnAudioThread() noexcept;
 
   MorseInstance* dsp_ = nullptr;
   double sampleRate_ = 48000.0;
@@ -129,6 +180,8 @@ private:
   uint64_t hostParamRevisions_[kNumPluginParameters]{};
   uint64_t hostPatternRevision_ = 0;
   uint64_t hostMonoToStereoRevision_ = 0;
+  uint64_t hostMidiProfileRevision_ = 0;
+  uint64_t hostPerfLockRevision_ = 0;
   uint64_t hostSnapSmoothersSeq_ = 0;
   uint64_t hostResetClockSeq_ = 0;
   uint64_t hostFullStateRestoreSeq_ = 0;
@@ -143,6 +196,7 @@ private:
   // Audio-thread active mirror (mutated exclusively on audio thread or non-RT prepare())
   double audioParams_[kNumPluginParameters]{};
   uint8_t audioMonoToStereo_ = 0;
+  uint32_t audioPerfLockMask_ = kPerfLockNone;
   MorseStepData audioBankAL_[kMorseMaxSteps]{};
   MorseStepData audioBankAR_[kMorseMaxSteps]{};
   MorseStepData audioBankBL_[kMorseMaxSteps]{};
@@ -152,6 +206,8 @@ private:
   uint64_t appliedParamRevisions_[kNumPluginParameters]{};
   uint64_t appliedPatternRevision_ = 0;
   uint64_t appliedMonoToStereoRevision_ = 0;
+  uint64_t appliedMidiProfileRevision_ = 0;
+  uint64_t appliedPerfLockRevision_ = 0;
   uint64_t appliedSnapSmoothersSeq_ = 0;
   uint64_t appliedResetClockSeq_ = 0;
   uint64_t appliedFullStateRestoreSeq_ = 0;
@@ -162,15 +218,18 @@ private:
   uint64_t audioMonoToStereoSeq_ = 0;
   uint64_t audioMirrorCommitSeq_ = 0;
   bool audioMirrorDirty_ = false;
+  bool midiRestartPatternPending_ = false;
 
   int32_t lastAppliedFactoryPreset_ = -1;
   bool audioInitialized_ = false;
 
   HostSyncTracker hostSync_{};
+  MorseMidiRouter midiRouter_{};
   TripleBuffer<MorseControlSnapshot> controlMailbox_{};
   mutable TripleBuffer<MorsePersistentAudioMirror> persistentMirrorMailbox_{};
   std::atomic<bool> hasPersistentMirror_{false};
   mutable AtomicTelemetryMailbox telemetryMailbox_{};
+  mutable AtomicMidiTelemetryMailbox midiTelemetryMailbox_{};
 };
 
 } // namespace morse_plugin

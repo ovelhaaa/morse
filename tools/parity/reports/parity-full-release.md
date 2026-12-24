@@ -1,6 +1,6 @@
 # MORSE Parity Report (FULL / release)
 
-- Generated: 2026-12-24T00:19:54.927Z
+- Generated: 2026-12-24T16:47:45.913Z
 - Layer A (Current TS vs Current C++): **69** scenarios (69 BIT_EXACT, 0 PASS_WITHIN_TOL, 0 FAIL)
 - Total stereo frames compared: **4,480,926** (8,961,852 Float32 samples)
 - Layer A worst maxAbsError: `0.000e+0` (limit `0.00001`), worst rmsError: `0.000e+0` (limit `0.000001`)

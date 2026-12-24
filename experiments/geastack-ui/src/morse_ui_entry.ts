@@ -534,6 +534,157 @@ export class MorseUiNativeApi {
   public morse_ui_layout_tie_gap_w(visIdx: number): number {
     return getTieGapWidth(visIdx | 0);
   }
+
+  // M3.2 MIDI, Performance Mode & Performance Lock Bridge APIs
+  public morse_ui_sync_perf_lock(slot: number, lockMask: number, uiFlags: number): number {
+    const s = this.getSlotState(slot);
+    if (s === null) return 0;
+    s.syncPerfLockAndFlagsFromHost(lockMask | 0, uiFlags | 0);
+    return 1;
+  }
+
+  public morse_ui_sync_midi_header(
+    slot: number,
+    enabled: number,
+    pgmEnabled: number,
+    channelFilter: number,
+    profileId: number
+  ): number {
+    const s = this.getSlotState(slot);
+    if (s === null) return 0;
+    s.syncMidiHeaderFromHost(enabled | 0, pgmEnabled | 0, channelFilter | 0, profileId | 0);
+    return 1;
+  }
+
+  public morse_ui_sync_midi_slot(
+    slot: number,
+    idx: number,
+    enabled: number,
+    ch: number,
+    cc: number,
+    kind: number,
+    targetId: number,
+    mode: number,
+    curve: number,
+    invert: number,
+    pickup: number,
+    minNorm: number,
+    maxNorm: number
+  ): number {
+    const s = this.getSlotState(slot);
+    if (s === null) return 0;
+    s.syncMidiSlotFromHost(
+      idx | 0, enabled | 0, ch | 0, cc | 0, kind | 0, targetId | 0,
+      mode | 0, curve | 0, invert | 0, pickup | 0, minNorm, maxNorm
+    );
+    return 1;
+  }
+
+  public morse_ui_sync_midi_learn(
+    slot: number,
+    status: number,
+    targetKind: number,
+    targetId: number,
+    mode: number,
+    ch: number,
+    cc: number,
+    hostLiveSeen: number
+  ): number {
+    const s = this.getSlotState(slot);
+    if (s === null) return 0;
+    s.syncMidiLearnFromHost(status | 0, targetKind | 0, targetId | 0, mode | 0, ch | 0, cc | 0, hostLiveSeen | 0);
+    return 1;
+  }
+
+  public morse_ui_push_midi_monitor(
+    slot: number,
+    source: number,
+    channel: number,
+    cc: number,
+    val: number,
+    targetKind: number,
+    targetId: number,
+    norm: number,
+    pickupWait: number
+  ): number {
+    const s = this.getSlotState(slot);
+    if (s === null) return 0;
+    s.pushMidiMonitorFromHost(source | 0, channel | 0, cc | 0, val | 0, targetKind | 0, targetId | 0, norm, pickupWait | 0);
+    return 1;
+  }
+
+  public morse_ui_get_perf_mode(slot: number): number {
+    const s = this.getSlotState(slot);
+    return s !== null ? s.midi.performanceMode : 0;
+  }
+
+  public morse_ui_get_perf_lock_mask(slot: number): number {
+    const s = this.getSlotState(slot);
+    return s !== null ? s.midi.perfLockMask : 0;
+  }
+
+  public morse_ui_get_ui_flags(slot: number): number {
+    const s = this.getSlotState(slot);
+    return s !== null ? s.getUiFlagsBitmask() : 0;
+  }
+
+  public morse_ui_get_midi_enabled(slot: number): number {
+    const s = this.getSlotState(slot);
+    return s !== null ? s.midi.midiEnabled : 1;
+  }
+
+  public morse_ui_get_midi_pgm_enabled(slot: number): number {
+    const s = this.getSlotState(slot);
+    return s !== null ? s.midi.programChangeEnabled : 1;
+  }
+
+  public morse_ui_get_midi_ch_filter(slot: number): number {
+    const s = this.getSlotState(slot);
+    return s !== null ? s.midi.channelFilter : 0;
+  }
+
+  public morse_ui_get_midi_profile_id(slot: number): number {
+    const s = this.getSlotState(slot);
+    return s !== null ? s.midi.activeProfileId : 1;
+  }
+
+  public morse_ui_get_midi_slot_packed(slot: number, idx: number): number {
+    const s = this.getSlotState(slot);
+    const i = idx | 0;
+    if (s === null || i < 0 || i >= 24) return 0;
+    const m = s.midi;
+    return (
+      (m.slotEnabled[i] & 1) |
+      ((m.slotChannel[i] & 31) << 1) |
+      ((m.slotCc[i] & 127) << 6) |
+      ((m.slotTargetKind[i] & 3) << 13) |
+      ((m.slotMode[i] & 7) << 15) |
+      ((m.slotCurve[i] & 3) << 18) |
+      ((m.slotInvert[i] & 1) << 20) |
+      ((m.slotPickup[i] & 1) << 21)
+    );
+  }
+
+  public morse_ui_get_midi_slot_target_id(slot: number, idx: number): number {
+    const s = this.getSlotState(slot);
+    const i = idx | 0;
+    if (s === null || i < 0 || i >= 24) return 0;
+    return s.midi.slotTargetId[i];
+  }
+
+  public morse_ui_get_midi_slot_min(slot: number, idx: number): number {
+    const s = this.getSlotState(slot);
+    const i = idx | 0;
+    if (s === null || i < 0 || i >= 24) return 0.0;
+    return s.midi.slotMinNorm[i];
+  }
+
+  public morse_ui_get_midi_slot_max(slot: number, idx: number): number {
+    const s = this.getSlotState(slot);
+    const i = idx | 0;
+    if (s === null || i < 0 || i >= 24) return 1.0;
+    return s.midi.slotMaxNorm[i];
+  }
 }
 
 const g_api = new MorseUiNativeApi();
@@ -635,6 +786,35 @@ export const MORSE_UI_EXPORTS = {
   morse_ui_layout_knob_cy: (knobIdx: number): number => g_api.morse_ui_layout_knob_cy(knobIdx),
   morse_ui_layout_step_x: (visIdx: number): number => g_api.morse_ui_layout_step_x(visIdx),
   morse_ui_layout_tie_gap_w: (visIdx: number): number => g_api.morse_ui_layout_tie_gap_w(visIdx),
+  morse_ui_sync_perf_lock: (slot: number, lockMask: number, uiFlags: number): number =>
+    g_api.morse_ui_sync_perf_lock(slot, lockMask, uiFlags),
+  morse_ui_sync_midi_header: (slot: number, enabled: number, pgmEnabled: number, channelFilter: number, profileId: number): number =>
+    g_api.morse_ui_sync_midi_header(slot, enabled, pgmEnabled, channelFilter, profileId),
+  morse_ui_sync_midi_slot: (
+    slot: number, idx: number, enabled: number, ch: number, cc: number, kind: number,
+    targetId: number, mode: number, curve: number, invert: number, pickup: number, minNorm: number, maxNorm: number
+  ): number =>
+    g_api.morse_ui_sync_midi_slot(slot, idx, enabled, ch, cc, kind, targetId, mode, curve, invert, pickup, minNorm, maxNorm),
+  morse_ui_sync_midi_learn: (
+    slot: number, status: number, targetKind: number, targetId: number, mode: number, ch: number, cc: number, hostLiveSeen: number
+  ): number =>
+    g_api.morse_ui_sync_midi_learn(slot, status, targetKind, targetId, mode, ch, cc, hostLiveSeen),
+  morse_ui_push_midi_monitor: (
+    slot: number, source: number, channel: number, cc: number, val: number,
+    targetKind: number, targetId: number, norm: number, pickupWait: number
+  ): number =>
+    g_api.morse_ui_push_midi_monitor(slot, source, channel, cc, val, targetKind, targetId, norm, pickupWait),
+  morse_ui_get_perf_mode: (slot: number): number => g_api.morse_ui_get_perf_mode(slot),
+  morse_ui_get_perf_lock_mask: (slot: number): number => g_api.morse_ui_get_perf_lock_mask(slot),
+  morse_ui_get_ui_flags: (slot: number): number => g_api.morse_ui_get_ui_flags(slot),
+  morse_ui_get_midi_enabled: (slot: number): number => g_api.morse_ui_get_midi_enabled(slot),
+  morse_ui_get_midi_pgm_enabled: (slot: number): number => g_api.morse_ui_get_midi_pgm_enabled(slot),
+  morse_ui_get_midi_ch_filter: (slot: number): number => g_api.morse_ui_get_midi_ch_filter(slot),
+  morse_ui_get_midi_profile_id: (slot: number): number => g_api.morse_ui_get_midi_profile_id(slot),
+  morse_ui_get_midi_slot_packed: (slot: number, idx: number): number => g_api.morse_ui_get_midi_slot_packed(slot, idx),
+  morse_ui_get_midi_slot_target_id: (slot: number, idx: number): number => g_api.morse_ui_get_midi_slot_target_id(slot, idx),
+  morse_ui_get_midi_slot_min: (slot: number, idx: number): number => g_api.morse_ui_get_midi_slot_min(slot, idx),
+  morse_ui_get_midi_slot_max: (slot: number, idx: number): number => g_api.morse_ui_get_midi_slot_max(slot, idx),
 };
 
 // Guarded non-executing reference so GeaStack retains the complete MORSE_UI_EXPORTS record struct
@@ -718,6 +898,22 @@ if (__morseUiKeepAlive.length > 0) {
     MORSE_UI_EXPORTS.morse_ui_layout_knob_cy(0) +
     MORSE_UI_EXPORTS.morse_ui_layout_step_x(0) +
     MORSE_UI_EXPORTS.morse_ui_layout_tie_gap_w(0) +
+    MORSE_UI_EXPORTS.morse_ui_sync_perf_lock(s, 0, 0) +
+    MORSE_UI_EXPORTS.morse_ui_sync_midi_header(s, 1, 1, 0, 1) +
+    MORSE_UI_EXPORTS.morse_ui_sync_midi_slot(s, 0, 1, 0, 11, 1, 108, 0, 0, 0, 0, 0.0, 1.0) +
+    MORSE_UI_EXPORTS.morse_ui_sync_midi_learn(s, 0, 0, 0, 0, 0, 0, 0) +
+    MORSE_UI_EXPORTS.morse_ui_push_midi_monitor(s, 1, 1, 11, 64, 1, 108, 0.5, 0) +
+    MORSE_UI_EXPORTS.morse_ui_get_perf_mode(s) +
+    MORSE_UI_EXPORTS.morse_ui_get_perf_lock_mask(s) +
+    MORSE_UI_EXPORTS.morse_ui_get_ui_flags(s) +
+    MORSE_UI_EXPORTS.morse_ui_get_midi_enabled(s) +
+    MORSE_UI_EXPORTS.morse_ui_get_midi_pgm_enabled(s) +
+    MORSE_UI_EXPORTS.morse_ui_get_midi_ch_filter(s) +
+    MORSE_UI_EXPORTS.morse_ui_get_midi_profile_id(s) +
+    MORSE_UI_EXPORTS.morse_ui_get_midi_slot_packed(s, 0) +
+    MORSE_UI_EXPORTS.morse_ui_get_midi_slot_target_id(s, 0) +
+    MORSE_UI_EXPORTS.morse_ui_get_midi_slot_min(s, 0) +
+    MORSE_UI_EXPORTS.morse_ui_get_midi_slot_max(s, 0) +
     MORSE_UI_EXPORTS.morse_ui_destroy(s);
   console.log(sink);
 }

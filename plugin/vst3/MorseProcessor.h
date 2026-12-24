@@ -40,6 +40,7 @@ public:
 private:
   void sendFullPatternSync();
   void sendTelemetrySnapshot();
+  void sendMidiTelemetrySnapshot();
 
   morse_plugin::MorsePluginEngine engine_{};
   morse_plugin::SampleAccurateAutomationQueue automationQueue_{};

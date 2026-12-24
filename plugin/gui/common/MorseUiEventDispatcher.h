@@ -45,6 +45,89 @@ public:
       ui.syncStep(1, 0, s, bl.enabled, bl.tieToNext, bl.ratchet, bl.level, bl.gateOverride);
       ui.syncStep(1, 1, s, br.enabled, br.tieToNext, br.ratchet, br.level, br.gateOverride);
     }
+    ui.syncPerfLockAndFlags(state.performanceLockMask, state.uiFlags);
+    syncMidiProfileToUi(ui, state.midiProfile);
+  }
+
+  static void syncMidiProfileToUi(
+      morse_exp_ui::MorseMiniUiInstance& ui,
+      const morse_plugin::MorseMidiProfileData& p) {
+    ui.syncMidiHeader(
+        p.midiEnabled != 0,
+        p.programChangeEnabled != 0,
+        static_cast<int32_t>(p.channelFilter),
+        static_cast<int32_t>(p.profileId));
+    for (int32_t i = 0; i < morse_plugin::kMaxMidiSlots; ++i) {
+      const auto& sl = p.slots[i];
+      ui.syncMidiSlot(
+          i,
+          sl.enabled != 0,
+          static_cast<int32_t>(sl.channel),
+          static_cast<int32_t>(sl.cc),
+          static_cast<int32_t>(sl.targetKind),
+          static_cast<int32_t>(sl.targetId),
+          static_cast<int32_t>(sl.mode),
+          static_cast<int32_t>(sl.curve),
+          sl.invert != 0,
+          sl.pickup != 0,
+          static_cast<double>(sl.minNorm),
+          static_cast<double>(sl.maxNorm));
+    }
+  }
+
+  static void syncMidiLearnToUi(
+      morse_exp_ui::MorseMiniUiInstance& ui,
+      const morse_plugin::MorseMidiLearnState& ls) {
+    ui.syncMidiLearn(
+        static_cast<int32_t>(ls.status),
+        static_cast<int32_t>(ls.targetKind),
+        static_cast<int32_t>(ls.targetId),
+        static_cast<int32_t>(ls.mode),
+        static_cast<int32_t>(ls.capturedChannel),
+        static_cast<int32_t>(ls.capturedCc),
+        ls.hostLiveInputSeen != 0);
+  }
+
+  static void syncMidiTelemetryToUi(
+      morse_exp_ui::MorseMiniUiInstance& ui,
+      const morse_plugin::MorseMidiTelemetrySnapshot& snap) {
+    if (snap.historyCount == 0) return;
+    const auto& last = snap.lastEvent;
+    ui.pushMidiMonitor(
+        static_cast<int32_t>(last.source),
+        static_cast<int32_t>(last.channel),
+        static_cast<int32_t>(last.controllerOrProgram),
+        static_cast<int32_t>(last.value),
+        static_cast<int32_t>(last.targetKind),
+        static_cast<int32_t>(last.targetId),
+        static_cast<double>(last.mappedNormalized),
+        last.pickupWaiting != 0);
+  }
+
+  static morse_plugin::MorseMidiProfileData readMidiProfileFromUi(
+      const morse_exp_ui::MorseMiniUiInstance& ui) {
+    morse_plugin::MorseMidiProfileData out;
+    morse_plugin::resetMidiProfile(out);
+    out.midiEnabled = ui.getMidiEnabled() ? 1 : 0;
+    out.programChangeEnabled = ui.getMidiPgmEnabled() ? 1 : 0;
+    out.channelFilter = static_cast<uint8_t>(ui.getMidiChannelFilter());
+    out.profileId = static_cast<uint8_t>(ui.getMidiProfileId());
+    for (int32_t i = 0; i < morse_plugin::kMaxMidiSlots; ++i) {
+      const int32_t pk = ui.getMidiSlotPacked(i);
+      auto& sl = out.slots[i];
+      sl.enabled = static_cast<uint8_t>(pk & 1);
+      sl.channel = static_cast<uint8_t>((pk >> 1) & 31);
+      sl.cc = static_cast<uint8_t>((pk >> 6) & 127);
+      sl.targetKind = static_cast<uint8_t>((pk >> 13) & 3);
+      sl.mode = static_cast<uint8_t>((pk >> 15) & 7);
+      sl.curve = static_cast<uint8_t>((pk >> 18) & 3);
+      sl.invert = static_cast<uint8_t>((pk >> 20) & 1);
+      sl.pickup = static_cast<uint8_t>((pk >> 21) & 1);
+      sl.targetId = static_cast<uint32_t>(ui.getMidiSlotTargetId(i));
+      sl.minNorm = static_cast<float>(ui.getMidiSlotMin(i));
+      sl.maxNorm = static_cast<float>(ui.getMidiSlotMax(i));
+    }
+    return out;
   }
 
   static void syncTelemetryToUi(
@@ -136,6 +219,32 @@ public:
           msg.gateOverride = static_cast<float>(ev.valB);
           break;
         }
+        case morse_exp_ui::kUiEventMidiConfigChanged: {
+          const auto profile = readMidiProfileFromUi(ui);
+          controller->sendMidiProfileToProcessor(profile);
+          break;
+        }
+        case morse_exp_ui::kUiEventMidiLearnCmd: {
+          const bool arm = ((ev.idA >> 16) & 1) != 0;
+          if (arm) {
+            const auto kind = static_cast<morse_plugin::MidiTargetKind>(ev.idA & 0xff);
+            const auto mode = static_cast<morse_plugin::MidiSlotMode>((ev.idA >> 8) & 0xff);
+            controller->armMidiLearn(kind, static_cast<uint32_t>(ev.idB), mode);
+          } else {
+            controller->cancelMidiLearn();
+          }
+          break;
+        }
+        case morse_exp_ui::kUiEventPerfLockChanged:
+          controller->sendPerfLockToProcessor(
+              static_cast<uint32_t>(ev.idA),
+              static_cast<uint32_t>(ev.idB));
+          break;
+        case morse_exp_ui::kUiEventUiFlagsChanged:
+          controller->sendPerfLockToProcessor(
+              ui.getPerfLockMask(),
+              static_cast<uint32_t>(ev.idA));
+          break;
         default:
           break;
       }

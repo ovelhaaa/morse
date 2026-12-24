@@ -23,8 +23,10 @@ Invoke-Checked cmake @('-S','plugin','-B',$build,'-G','Ninja','-DCMAKE_BUILD_TYP
     "-DMORSE_GUI_BACKEND=$backend","-DMORSE_VST3_SDK_DIR=$sdk")
 Copy-Item "$build/compile_commands.json" $logs
 Stage runtime @('morse_c_api','morse_native_parity')
-Stage engine @('morse_plugin_host_tests')
+Stage engine @('morse_plugin_host_tests','morse_m32_tests')
 Invoke-Checked (Binary morse_plugin_host_tests) @()
+$log = "$logs/morse_m32_tests.log"
+Invoke-Checked (Binary morse_m32_tests) @()
 Stage steinberg @('sdk','validator','morse_vst3_layer_e_test')
 if ($gui) { Stage vstgui @('vstgui_support') }
 Stage plugin @('MORSE')
@@ -42,7 +44,7 @@ Invoke-Checked (Binary morse_vst3_layer_e_test) @($bin)
 if ($gui) {
     Stage hwnd @('morse_vstgui_host_window_test')
     Invoke-Checked (Binary morse_vstgui_host_window_test) @($bin)
-    $suites = 'morse_m271_articulation_tests','morse_m271_e2e_audio_tests','morse_m27_gui_concurrency_tests','morse_m271_benchmarks'
+    $suites = 'morse_m271_articulation_tests','morse_m271_e2e_audio_tests','morse_m27_gui_concurrency_tests','morse_m271_benchmarks','morse_m32_benchmarks'
     Stage suites $suites
     foreach ($t in $suites) {
         $log = "$logs/$t.log"

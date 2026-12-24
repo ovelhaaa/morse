@@ -14,6 +14,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <vector>
 
@@ -82,6 +84,25 @@ tresult PLUGIN_API MorseController::initialize(FUnknown* context) {
     parameters.addParameter(new Parameter(info));
   }
 
+  // Register 24 hidden VST3 auxiliary MIDI slot parameters (1000..1023).
+  // Strictly hidden from host automation lanes; used exclusively by IMidiMapping
+  // so MIDI CC curves, min/max, invert, Pickup, footswitches, and actions execute
+  // sample-accurately on the audio thread even when the editor is closed.
+  for (int32_t s = 0; s < morse_plugin::kMaxMidiSlots; ++s) {
+    ParameterInfo minfo{};
+    minfo.id = static_cast<ParamID>(morse_plugin::midiSlotIndexToParamId(s));
+    char titleBuf[32];
+    std::snprintf(titleBuf, sizeof(titleBuf), "MIDI Slot %02d", s + 1);
+    UString(minfo.title, 128).fromAscii(titleBuf);
+    UString(minfo.shortTitle, 128).fromAscii(titleBuf);
+    UString(minfo.units, 128).fromAscii("");
+    minfo.stepCount = 0;
+    minfo.defaultNormalizedValue = 0.0;
+    minfo.unitId = kRootUnitId;
+    minfo.flags = ParameterInfo::kIsHidden;
+    parameters.addParameter(new Parameter(minfo));
+  }
+
   morse_plugin::initDefaultPluginState(cachedState_);
   cachedTelemetry_.effectiveBpm =
       cachedState_.plainParams[morse_plugin::paramIdToIndex(morse_plugin::kParamBpm)];
@@ -127,20 +148,26 @@ tresult PLUGIN_API MorseController::setParamNormalized(ParamID tag, ParamValue v
       updatingDependentParams_ = true;
       lastExpandedPreset_ = presetIdx;
 
+      double prevParams[morse_plugin::kNumPluginParameters]{};
+      std::memcpy(prevParams, cachedState_.plainParams, sizeof(prevParams));
+      const uint32_t lockMask = cachedState_.performanceLockMask;
+
       const int32_t bypassIdx = morse_plugin::paramIdToIndex(morse_plugin::kParamBypass);
       const int32_t syncIdx = morse_plugin::paramIdToIndex(morse_plugin::kParamSync);
-      const double prevBypass = cachedState_.plainParams[bypassIdx];
-      const double prevSync = cachedState_.plainParams[syncIdx];
 
       morse_plugin::loadFactoryPresetIntoState(presetIdx, cachedState_);
-      cachedState_.plainParams[bypassIdx] = prevBypass;
-      cachedState_.plainParams[syncIdx] = prevSync;
+      cachedState_.plainParams[bypassIdx] = prevParams[bypassIdx];
+      cachedState_.plainParams[syncIdx] = prevParams[syncIdx];
 
       for (int32_t i = 0; i < morse_plugin::kNumPluginParameters; ++i) {
         const uint32_t depId = morse_plugin::paramIndexToId(i);
         if (depId == morse_plugin::kParamBypass ||
             depId == morse_plugin::kParamSync ||
             depId == morse_plugin::kParamFactoryPreset) {
+          continue;
+        }
+        if (morse_plugin::isParamLockedByPerfMask(depId, lockMask)) {
+          cachedState_.plainParams[i] = prevParams[i];
           continue;
         }
         const double depNorm = morse_plugin::plainToNormalized(depId, cachedState_.plainParams[i]);
@@ -213,12 +240,20 @@ tresult PLUGIN_API MorseController::getParamStringByValue(
     ParamID id,
     ParamValue valueNormalized,
     String128 string) {
-  if (morse_plugin::paramIdToIndex(static_cast<uint32_t>(id)) < 0) {
+  const uint32_t pid = static_cast<uint32_t>(id);
+  if (morse_plugin::isMidiSlotParamId(pid)) {
+    char buf[32];
+    const int ccVal = std::max(0, std::min(127, static_cast<int>(std::lround(valueNormalized * 127.0))));
+    std::snprintf(buf, sizeof(buf), "%d", ccVal);
+    UString(string, 128).fromAscii(buf);
+    return kResultOk;
+  }
+  if (morse_plugin::paramIdToIndex(pid) < 0) {
     return kInvalidArgument;
   }
-  const double plain = morse_plugin::normalizedToPlain(static_cast<uint32_t>(id), valueNormalized);
+  const double plain = morse_plugin::normalizedToPlain(pid, valueNormalized);
   char buf[128];
-  morse_plugin::formatPlainValue(static_cast<uint32_t>(id), plain, buf, sizeof(buf));
+  morse_plugin::formatPlainValue(pid, plain, buf, sizeof(buf));
   UString(string, 128).fromAscii(buf);
   return kResultOk;
 }
@@ -227,29 +262,109 @@ tresult PLUGIN_API MorseController::getParamValueByString(
     ParamID id,
     TChar* string,
     ParamValue& valueNormalized) {
-  if (!string || morse_plugin::paramIdToIndex(static_cast<uint32_t>(id)) < 0) {
+  const uint32_t pid = static_cast<uint32_t>(id);
+  if (!string) return kInvalidArgument;
+  if (morse_plugin::isMidiSlotParamId(pid)) {
+    char ascii[64];
+    UString(string, 128).toAscii(ascii, static_cast<int32>(sizeof(ascii)));
+    const double v = std::atof(ascii);
+    valueNormalized = morse_plugin::clampDouble(v / 127.0, 0.0, 1.0);
+    return kResultOk;
+  }
+  if (morse_plugin::paramIdToIndex(pid) < 0) {
     return kInvalidArgument;
   }
   char ascii[128];
   UString(string, 128).toAscii(ascii, static_cast<int32>(sizeof(ascii)));
   double plain = 0.0;
-  if (!morse_plugin::parsePlainValue(static_cast<uint32_t>(id), ascii, plain)) {
+  if (!morse_plugin::parsePlainValue(pid, ascii, plain)) {
     return kResultFalse;
   }
-  valueNormalized = morse_plugin::plainToNormalized(static_cast<uint32_t>(id), plain);
+  valueNormalized = morse_plugin::plainToNormalized(pid, plain);
   return kResultOk;
 }
 
 ParamValue PLUGIN_API MorseController::normalizedParamToPlain(
     ParamID id,
     ParamValue valueNormalized) {
-  return morse_plugin::normalizedToPlain(static_cast<uint32_t>(id), valueNormalized);
+  const uint32_t pid = static_cast<uint32_t>(id);
+  if (morse_plugin::isMidiSlotParamId(pid)) {
+    return morse_plugin::clampDouble(valueNormalized, 0.0, 1.0) * 127.0;
+  }
+  return morse_plugin::normalizedToPlain(pid, valueNormalized);
 }
 
 ParamValue PLUGIN_API MorseController::plainParamToNormalized(
     ParamID id,
     ParamValue plainValue) {
-  return morse_plugin::plainToNormalized(static_cast<uint32_t>(id), plainValue);
+  const uint32_t pid = static_cast<uint32_t>(id);
+  if (morse_plugin::isMidiSlotParamId(pid)) {
+    return morse_plugin::clampDouble(plainValue / 127.0, 0.0, 1.0);
+  }
+  return morse_plugin::plainToNormalized(pid, plainValue);
+}
+
+tresult PLUGIN_API MorseController::getUnitByBus(
+    MediaType type,
+    BusDirection dir,
+    int32 busIndex,
+    int32 channel,
+    UnitID& unitId) {
+  if (type == kEvent && dir == kInput && busIndex == 0 && channel >= 0 && channel < 16) {
+    unitId = kRootUnitId;
+    return kResultTrue;
+  }
+  return EditControllerEx1::getUnitByBus(type, dir, busIndex, channel, unitId);
+}
+
+tresult PLUGIN_API MorseController::getMidiControllerAssignment(
+    int32 busIndex,
+    int16 channel,
+    CtrlNumber midiControllerNumber,
+    ParamID& id) {
+  if (busIndex != 0 || channel < 0 || channel >= 16) {
+    return kResultFalse;
+  }
+  const auto& prof = cachedState_.midiProfile;
+  if (!prof.midiEnabled) {
+    return kResultFalse;
+  }
+  if (!morse_plugin::isAssignableMidiCc(static_cast<int32_t>(midiControllerNumber))) {
+    return kResultFalse;
+  }
+
+  const uint8_t ch1 = static_cast<uint8_t>(channel + 1);
+  const uint8_t cc = static_cast<uint8_t>(midiControllerNumber);
+  for (int32_t s = 0; s < static_cast<int32_t>(prof.slotCount) && s < morse_plugin::kMaxMidiSlots; ++s) {
+    if (morse_plugin::midiSlotMatchesChannelAndCc(prof.slots[s], ch1, cc, prof.channelFilter)) {
+      id = static_cast<ParamID>(morse_plugin::midiSlotIndexToParamId(s));
+      return kResultTrue;
+    }
+  }
+  return kResultFalse;
+}
+
+tresult PLUGIN_API MorseController::onLiveMIDIControllerInput(
+    int32 busIndex,
+    int16 channel,
+    CtrlNumber midiCC) {
+  if (busIndex != 0 || channel < 0 || channel >= 16) {
+    return kResultFalse;
+  }
+  if (!midiLearn_.isArmed()) {
+    return kResultFalse;
+  }
+  const bool changed = midiLearn_.onLiveMidiCc(
+      static_cast<uint8_t>(channel + 1),
+      static_cast<int32_t>(midiCC),
+      cachedState_.midiProfile,
+      true);
+  if (changed) {
+    sendMidiProfileToProcessor(cachedState_.midiProfile);
+    notifyObserversFullState();
+  }
+  notifyObserversMidiLearn();
+  return kResultTrue;
 }
 
 tresult PLUGIN_API MorseController::notify(IMessage* message) {
@@ -290,6 +405,20 @@ tresult PLUGIN_API MorseController::notify(IMessage* message) {
     return kResultFalse;
   }
 
+  if (std::strcmp(id, kMsgIdMidiTelemetrySnapshot) == 0) {
+    if (IAttributeList* attrs = message->getAttributes()) {
+      const void* data = nullptr;
+      uint32 size = 0;
+      if (attrs->getBinary(kAttrPayload, data, size) == kResultOk &&
+          data && size == sizeof(morse_plugin::MorseMidiTelemetrySnapshot)) {
+        std::memcpy(&cachedMidiTelemetry_, data, sizeof(cachedMidiTelemetry_));
+        notifyObserversMidiTelemetry();
+        return kResultOk;
+      }
+    }
+    return kResultFalse;
+  }
+
   return EditControllerEx1::notify(message);
 }
 
@@ -319,6 +448,18 @@ void MorseController::notifyObserversFullState() {
 void MorseController::notifyObserversTelemetry() {
   for (auto* obs : observers_) {
     if (obs) obs->onControllerTelemetryReceived(cachedTelemetry_);
+  }
+}
+
+void MorseController::notifyObserversMidiTelemetry() {
+  for (auto* obs : observers_) {
+    if (obs) obs->onControllerMidiTelemetryReceived(cachedMidiTelemetry_);
+  }
+}
+
+void MorseController::notifyObserversMidiLearn() {
+  for (auto* obs : observers_) {
+    if (obs) obs->onControllerMidiLearnChanged(midiLearn_.state());
   }
 }
 
@@ -382,6 +523,56 @@ void MorseController::sendStepBatchEditToProcessor(const MorseStepBatchEditMsg& 
   markComponentDirty();
 }
 
+void MorseController::sendMidiProfileToProcessor(const morse_plugin::MorseMidiProfileData& profile) {
+  cachedState_.midiProfile = profile;
+  morse_plugin::sanitizeMidiProfile(cachedState_.midiProfile);
+
+  if (auto* msg = allocateMessage()) {
+    FReleaser releaser(msg);
+    msg->setMessageID(kMsgIdMidiConfigUpdate);
+    if (IAttributeList* attrs = msg->getAttributes()) {
+      attrs->setBinary(kAttrPayload, &cachedState_.midiProfile, sizeof(cachedState_.midiProfile));
+      sendMessage(msg);
+    }
+  }
+
+  if (componentHandler) {
+    componentHandler->restartComponent(kMidiCCAssignmentChanged);
+  }
+  markComponentDirty();
+}
+
+void MorseController::sendPerfLockToProcessor(uint32_t lockMask, uint32_t uiFlags) {
+  cachedState_.performanceLockMask = lockMask & morse_plugin::kPerfLockAllMask;
+  cachedState_.uiFlags = uiFlags & (morse_plugin::kUiFlagPerformanceMode | morse_plugin::kUiFlagGridLocked);
+
+  if (auto* msg = allocateMessage()) {
+    FReleaser releaser(msg);
+    msg->setMessageID(kMsgIdPerfLockUpdate);
+    if (IAttributeList* attrs = msg->getAttributes()) {
+      MorsePerfLockMsg payload{};
+      payload.lockMask = cachedState_.performanceLockMask;
+      payload.uiFlags = cachedState_.uiFlags;
+      attrs->setBinary(kAttrPayload, &payload, sizeof(payload));
+      sendMessage(msg);
+    }
+  }
+  markComponentDirty();
+}
+
+void MorseController::armMidiLearn(
+    morse_plugin::MidiTargetKind kind,
+    uint32_t targetId,
+    morse_plugin::MidiSlotMode mode) {
+  midiLearn_.arm(kind, targetId, mode);
+  notifyObserversMidiLearn();
+}
+
+void MorseController::cancelMidiLearn() {
+  midiLearn_.cancel();
+  notifyObserversMidiLearn();
+}
+
 void MorseController::requestFullSyncFromProcessor() {
   if (auto* msg = allocateMessage()) {
     FReleaser releaser(msg);
@@ -394,6 +585,14 @@ void MorseController::requestTelemetryFromProcessor() {
   if (auto* msg = allocateMessage()) {
     FReleaser releaser(msg);
     msg->setMessageID(kMsgIdRequestTelemetry);
+    sendMessage(msg);
+  }
+}
+
+void MorseController::requestMidiTelemetryFromProcessor() {
+  if (auto* msg = allocateMessage()) {
+    FReleaser releaser(msg);
+    msg->setMessageID(kMsgIdRequestMidiTelemetry);
     sendMessage(msg);
   }
 }

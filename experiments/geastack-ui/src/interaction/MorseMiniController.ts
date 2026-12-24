@@ -82,13 +82,16 @@ import {
   NUM_STEREO_MODES,
   OVERLAY_ABOUT,
   OVERLAY_EUCLIDEAN,
+  OVERLAY_MIDI_SETTINGS,
   OVERLAY_MUTATE,
   OVERLAY_NONE,
   OVERLAY_NUMERIC_EDIT,
   OVERLAY_PATTERN_TOOLS,
+  OVERLAY_PERF_LOCK,
   OVERLAY_PRESETS,
   OVERLAY_SELECTION_TOOLS,
   OVERLAY_STEP_EDITOR,
+  OVERLAY_USER_PRESETS,
   PARAM_ATTACK,
   PARAM_DEPTH,
   PARAM_GATE,
@@ -200,10 +203,20 @@ import {
   TOOLS_BTN_H, TOOLS_BTN_W, TOOLS_BTN_X, TOOLS_BTN_Y,
   TOOLS_MENU_H, TOOLS_MENU_W, TOOLS_MENU_X, TOOLS_MENU_Y,
   UNDO_BTN_H, UNDO_BTN_W, UNDO_BTN_X, UNDO_BTN_Y,
+  HIT_LOCK_BTN, HIT_MIDI_BTN, HIT_PERF_LOCK_GRID, HIT_PERF_STEP_BASE, HIT_PERF_TOGGLE, HIT_USER_BTN,
+  LOCK_BTN_H, LOCK_BTN_W, LOCK_BTN_X, LOCK_BTN_Y,
+  MIDI_BTN_H, MIDI_BTN_W, MIDI_BTN_X, MIDI_BTN_Y,
+  PERF_TOGGLE_H, PERF_TOGGLE_W, PERF_TOGGLE_X, PERF_TOGGLE_Y,
+  USER_BTN_H, USER_BTN_W, USER_BTN_X, USER_BTN_Y,
   getKnobCx, getKnobCy, getKnobHitRadius,
   getKnobValueRectH, getKnobValueRectW, getKnobValueRectX, getKnobValueRectY,
   getStepPopoverX, getStepPopoverY, getStepX, getTieGapWidth,
 } from '../layout/MorseLayout';
+import {
+  handleM32OverlayClick,
+  hitTestM32Overlay,
+  hitTestPerformanceMode,
+} from '../midi/MorseMidiOverlayController';
 
 function knobIndexToVst3Param(knobIdx: number): number {
   if (knobIdx === PARAM_DEPTH) return VST3_PARAM_DEPTH;
@@ -701,6 +714,14 @@ export class MorseMiniController {
       return HIT_POPOVER_BODY;
     }
 
+    if (
+      state.openOverlay === OVERLAY_MIDI_SETTINGS ||
+      state.openOverlay === OVERLAY_PERF_LOCK ||
+      state.openOverlay === OVERLAY_USER_PRESETS
+    ) {
+      return hitTestM32Overlay(x, y, state);
+    }
+
     return HIT_NONE;
   }
 
@@ -711,7 +732,13 @@ export class MorseMiniController {
       return this.hitTestOverlay(x, y, state);
     }
 
-    // Region A — Header
+    if (state.midi.performanceMode !== 0) {
+      return hitTestPerformanceMode(x, y, state);
+    }
+
+    // Region A — Header (M3.2 non-overlapping PERF + MIDI buttons + preserved M3.0/M3.1 buttons)
+    if (pointInRect(x, y, PERF_TOGGLE_X, PERF_TOGGLE_Y, PERF_TOGGLE_W, PERF_TOGGLE_H)) return HIT_PERF_TOGGLE;
+    if (pointInRect(x, y, MIDI_BTN_X, MIDI_BTN_Y, MIDI_BTN_W, MIDI_BTN_H)) return HIT_MIDI_BTN;
     if (pointInRect(x, y, PRESET_PREV_X, PRESET_PREV_Y, PRESET_PREV_W, PRESET_PREV_H)) return HIT_PRESET_PREV;
     if (pointInRect(x, y, PRESET_BOX_X, PRESET_BOX_Y, PRESET_BOX_W, PRESET_BOX_H)) return HIT_PRESET_MENU;
     if (pointInRect(x, y, PRESET_NEXT_X, PRESET_NEXT_Y, PRESET_NEXT_W, PRESET_NEXT_H)) return HIT_PRESET_NEXT;
@@ -819,6 +846,8 @@ export class MorseMiniController {
     }
 
     // Region E — Footer
+    if (pointInRect(x, y, LOCK_BTN_X, LOCK_BTN_Y, LOCK_BTN_W, LOCK_BTN_H)) return HIT_LOCK_BTN;
+    if (pointInRect(x, y, USER_BTN_X, USER_BTN_Y, USER_BTN_W, USER_BTN_H)) return HIT_USER_BTN;
     for (let c = 0; c < NUM_CHAIN_MODES; c++) {
       if (pointInRect(x, y, CHAIN_SEG_X + c * CHAIN_SEG_ITEM_W, CHAIN_SEG_Y, CHAIN_SEG_ITEM_W, CHAIN_SEG_H)) {
         return HIT_CHAIN_BASE + c;
@@ -1280,6 +1309,19 @@ export class MorseMiniController {
     // Handle active overlays first
     if (state.openOverlay !== OVERLAY_NONE) {
       if (
+        state.openOverlay === OVERLAY_MIDI_SETTINGS ||
+        state.openOverlay === OVERLAY_PERF_LOCK ||
+        state.openOverlay === OVERLAY_USER_PRESETS
+      ) {
+        if (target === HIT_NONE) {
+          this.cancelActiveOverlay(state);
+          return;
+        }
+        handleM32OverlayClick(state, target);
+        return;
+      }
+
+      if (
         target === HIT_NONE ||
         target === HIT_POPOVER_CLOSE ||
         target === HIT_ABOUT_CLOSE ||
@@ -1544,6 +1586,57 @@ export class MorseMiniController {
     }
 
     if (target === HIT_NONE) return;
+
+    // 0. M3.2 Performance Mode toggle (STRICTLY VIEW-ONLY: 0 audio/param/clock events!)
+    if (target === HIT_PERF_TOGGLE) {
+      state.midi.performanceMode = state.midi.performanceMode !== 0 ? 0 : 1;
+      state.events.pushUiFlagsChanged(state.getUiFlagsBitmask());
+      state.markFullDirty();
+      return;
+    }
+    if (target === HIT_MIDI_BTN) {
+      state.openOverlay = OVERLAY_MIDI_SETTINGS;
+      state.markFullDirty();
+      return;
+    }
+    if (target === HIT_LOCK_BTN) {
+      state.openOverlay = OVERLAY_PERF_LOCK;
+      state.markFullDirty();
+      return;
+    }
+    if (target === HIT_USER_BTN) {
+      state.openOverlay = OVERLAY_USER_PRESETS;
+      state.markFullDirty();
+      return;
+    }
+    if (target === HIT_PERF_LOCK_GRID) {
+      state.midi.lockGrid = state.midi.lockGrid !== 0 ? 0 : 1;
+      state.events.pushUiFlagsChanged(state.getUiFlagsBitmask());
+      state.markFullDirty();
+      return;
+    }
+    if (target >= HIT_PERF_STEP_BASE && target < HIT_PERF_STEP_BASE + VISIBLE_STEPS) {
+      if (state.midi.lockGrid !== 0) return;
+      const absIdx = state.getVisibleStepOffset() + (target - HIT_PERF_STEP_BASE);
+      if (absIdx >= state.activeLength) return;
+      state.beginUndoablePatternGesture();
+      const bank = state.selectedBank;
+      const ch = state.getCurrentChannel();
+      const baseOff = state.channelBaseOffset(bank, ch);
+      const nextEn = state.getStepEnabledRaw(bank, ch, absIdx) !== 0 ? 0 : 1;
+      if (nextEn !== 0 && state.stepLevel[baseOff + absIdx] < 0.10) {
+        state.stepLevel[baseOff + absIdx] = ART_NORMAL_LEVEL;
+      }
+      const count = applyStepEnabled(
+        state.stepEnabled, state.stepTie, state.stepRatchet,
+        state.stepLevel, state.stepGateOverride,
+        baseOff, state.activeLength, absIdx, nextEn, this.modScratch
+      );
+      this.finalizeModifiedSteps(state, count);
+      if (count > 0) state.commitUndoCheckpoint();
+      state.markFullDirty();
+      return;
+    }
 
     // 1. Preset controls (< / menu / > / revert)
     if (target === HIT_PRESET_PREV || target === HIT_PRESET_NEXT) {

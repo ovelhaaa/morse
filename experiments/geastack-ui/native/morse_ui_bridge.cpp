@@ -526,4 +526,170 @@ double MorseMiniUiInstance::layoutTieGapW(int32_t visIdx) const {
   return ex ? ex->morse_ui_layout_tie_gap_w(static_cast<double>(visIdx)) : 0.0;
 }
 
+void MorseMiniUiInstance::syncPerfLockAndFlags(uint32_t lockMask, uint32_t uiFlags) {
+  if (slot_ < 0) return;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  if (ex) {
+    ex->morse_ui_sync_perf_lock(
+        static_cast<double>(slot_),
+        static_cast<double>(lockMask),
+        static_cast<double>(uiFlags));
+  }
+}
+
+void MorseMiniUiInstance::syncMidiHeader(bool enabled, bool pgmEnabled, int32_t channelFilter, int32_t profileId) {
+  if (slot_ < 0) return;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  if (ex) {
+    ex->morse_ui_sync_midi_header(
+        static_cast<double>(slot_),
+        enabled ? 1.0 : 0.0,
+        pgmEnabled ? 1.0 : 0.0,
+        static_cast<double>(channelFilter),
+        static_cast<double>(profileId));
+  }
+}
+
+void MorseMiniUiInstance::syncMidiSlot(
+    int32_t idx, bool enabled, int32_t ch, int32_t cc, int32_t kind, int32_t targetId,
+    int32_t mode, int32_t curve, bool invert, bool pickup, double minNorm, double maxNorm) {
+  if (slot_ < 0) return;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  if (ex) {
+    ex->morse_ui_sync_midi_slot(
+        static_cast<double>(slot_),
+        static_cast<double>(idx),
+        enabled ? 1.0 : 0.0,
+        static_cast<double>(ch),
+        static_cast<double>(cc),
+        static_cast<double>(kind),
+        static_cast<double>(targetId),
+        static_cast<double>(mode),
+        static_cast<double>(curve),
+        invert ? 1.0 : 0.0,
+        pickup ? 1.0 : 0.0,
+        minNorm,
+        maxNorm);
+  }
+}
+
+void MorseMiniUiInstance::syncMidiLearn(
+    int32_t status, int32_t targetKind, int32_t targetId, int32_t mode,
+    int32_t ch, int32_t cc, bool hostLiveSeen) {
+  if (slot_ < 0) return;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  if (ex) {
+    ex->morse_ui_sync_midi_learn(
+        static_cast<double>(slot_),
+        static_cast<double>(status),
+        static_cast<double>(targetKind),
+        static_cast<double>(targetId),
+        static_cast<double>(mode),
+        static_cast<double>(ch),
+        static_cast<double>(cc),
+        hostLiveSeen ? 1.0 : 0.0);
+  }
+}
+
+void MorseMiniUiInstance::pushMidiMonitor(
+    int32_t source, int32_t channel, int32_t cc, int32_t val,
+    int32_t targetKind, int32_t targetId, double norm, bool pickupWait) {
+  if (slot_ < 0) return;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  if (ex) {
+    ex->morse_ui_push_midi_monitor(
+        static_cast<double>(slot_),
+        static_cast<double>(source),
+        static_cast<double>(channel),
+        static_cast<double>(cc),
+        static_cast<double>(val),
+        static_cast<double>(targetKind),
+        static_cast<double>(targetId),
+        norm,
+        pickupWait ? 1.0 : 0.0);
+  }
+}
+
+int32_t MorseMiniUiInstance::getPerformanceMode() const {
+  if (slot_ < 0) return 0;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? static_cast<int32_t>(ex->morse_ui_get_perf_mode(static_cast<double>(slot_))) : 0;
+}
+
+uint32_t MorseMiniUiInstance::getPerfLockMask() const {
+  if (slot_ < 0) return 0;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? static_cast<uint32_t>(ex->morse_ui_get_perf_lock_mask(static_cast<double>(slot_))) : 0u;
+}
+
+uint32_t MorseMiniUiInstance::getUiFlags() const {
+  if (slot_ < 0) return 0;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? static_cast<uint32_t>(ex->morse_ui_get_ui_flags(static_cast<double>(slot_))) : 0u;
+}
+
+bool MorseMiniUiInstance::getMidiEnabled() const {
+  if (slot_ < 0) return true;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? (ex->morse_ui_get_midi_enabled(static_cast<double>(slot_)) != 0.0) : true;
+}
+
+bool MorseMiniUiInstance::getMidiPgmEnabled() const {
+  if (slot_ < 0) return true;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? (ex->morse_ui_get_midi_pgm_enabled(static_cast<double>(slot_)) != 0.0) : true;
+}
+
+int32_t MorseMiniUiInstance::getMidiChannelFilter() const {
+  if (slot_ < 0) return 0;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? static_cast<int32_t>(ex->morse_ui_get_midi_ch_filter(static_cast<double>(slot_))) : 0;
+}
+
+int32_t MorseMiniUiInstance::getMidiProfileId() const {
+  if (slot_ < 0) return 1;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? static_cast<int32_t>(ex->morse_ui_get_midi_profile_id(static_cast<double>(slot_))) : 1;
+}
+
+int32_t MorseMiniUiInstance::getMidiSlotPacked(int32_t idx) const {
+  if (slot_ < 0) return 0;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? static_cast<int32_t>(ex->morse_ui_get_midi_slot_packed(static_cast<double>(slot_), static_cast<double>(idx))) : 0;
+}
+
+int32_t MorseMiniUiInstance::getMidiSlotTargetId(int32_t idx) const {
+  if (slot_ < 0) return 0;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? static_cast<int32_t>(ex->morse_ui_get_midi_slot_target_id(static_cast<double>(slot_), static_cast<double>(idx))) : 0;
+}
+
+double MorseMiniUiInstance::getMidiSlotMin(int32_t idx) const {
+  if (slot_ < 0) return 0.0;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? ex->morse_ui_get_midi_slot_min(static_cast<double>(slot_), static_cast<double>(idx)) : 0.0;
+}
+
+double MorseMiniUiInstance::getMidiSlotMax(int32_t idx) const {
+  if (slot_ < 0) return 1.0;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? ex->morse_ui_get_midi_slot_max(static_cast<double>(slot_), static_cast<double>(idx)) : 1.0;
+}
+
 } // namespace morse_exp_ui

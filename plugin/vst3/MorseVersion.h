@@ -8,7 +8,7 @@ namespace morse_vst3 {
 static constexpr const char* kPluginName = "MORSE";
 static constexpr const char* kPluginFullName = "MORSE — Rhythmic Tremolo";
 static constexpr const char* kPluginDescription = "Rhythmic Tremolo";
-static constexpr const char* kPluginVersion = "0.3.1";
+static constexpr const char* kPluginVersion = "0.3.2";
 static constexpr const char* kPluginVendor = "MORSE Audio Lab";
 static constexpr const char* kPluginUrl = "https://github.com/ovelhaaa/morse";
 static constexpr const char* kPluginEmail = "";

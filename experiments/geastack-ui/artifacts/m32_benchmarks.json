@@ -1,0 +1,30 @@
+{
+  "version": "0.3.2",
+  "results": [
+    {"scenario": "A_Idle_Bypass_MidiEnabled", "sampleRate": 48000.000, "blockSize": 128, "blocks": 1000, "avgUs": 40.506, "p95Us": 14.956, "p99Us": 36.452, "maxUs": 31645.841, "budgetUs": 2666.667, "cpuPct": 1.519},
+    {"scenario": "B_ActiveDSP_MidiDisabled", "sampleRate": 48000.000, "blockSize": 128, "blocks": 1000, "avgUs": 9.606, "p95Us": 16.316, "p99Us": 30.597, "maxUs": 294.622, "budgetUs": 2666.667, "cpuPct": 0.360},
+    {"scenario": "C_ActiveDSP_MidiEnabled_Idle", "sampleRate": 48000.000, "blockSize": 128, "blocks": 1000, "avgUs": 8.650, "p95Us": 10.290, "p99Us": 15.129, "maxUs": 283.612, "budgetUs": 2666.667, "cpuPct": 0.324},
+    {"scenario": "D_Continuous_Expression_CC11", "sampleRate": 48000.000, "blockSize": 128, "blocks": 1000, "avgUs": 9.791, "p95Us": 12.397, "p99Us": 63.283, "maxUs": 350.123, "budgetUs": 2666.667, "cpuPct": 0.367},
+    {"scenario": "E_Dense_16CC_Burst", "sampleRate": 48000.000, "blockSize": 128, "blocks": 1000, "avgUs": 22.173, "p95Us": 20.174, "p99Us": 107.295, "maxUs": 4172.715, "budgetUs": 2666.667, "cpuPct": 0.831},
+    {"scenario": "F_Footswitch_Dup127x3", "sampleRate": 48000.000, "blockSize": 128, "blocks": 1000, "avgUs": 9.165, "p95Us": 10.923, "p99Us": 15.104, "maxUs": 160.912, "budgetUs": 2666.667, "cpuPct": 0.344},
+    {"scenario": "G_ProgramChange_PerfLock", "sampleRate": 48000.000, "blockSize": 128, "blocks": 1000, "avgUs": 40.296, "p95Us": 80.667, "p99Us": 125.926, "maxUs": 25152.057, "budgetUs": 2666.667, "cpuPct": 1.511},
+    {"scenario": "H_32Step_Stereo_MIDI", "sampleRate": 48000.000, "blockSize": 128, "blocks": 1000, "avgUs": 16.582, "p95Us": 19.448, "p99Us": 24.185, "maxUs": 130.320, "budgetUs": 2666.667, "cpuPct": 0.622},
+    {"scenario": "I_ParamFlush_MIDI", "sampleRate": 48000.000, "blockSize": 128, "blocks": 1000, "avgUs": 0.428, "p95Us": 0.424, "p99Us": 0.644, "maxUs": 8.315, "budgetUs": 2666.667, "cpuPct": 0.016},
+    {"scenario": "J_MultiInstance_4x_MIDI", "sampleRate": 48000.000, "blockSize": 128, "blocks": 1000, "avgUs": 36.185, "p95Us": 40.575, "p99Us": 71.349, "maxUs": 2141.324, "budgetUs": 2666.667, "cpuPct": 1.357},
+    {"scenario": "D_Matrix_ExprCC11", "sampleRate": 44100.000, "blockSize": 32, "blocks": 600, "avgUs": 4.246, "p95Us": 4.234, "p99Us": 9.509, "maxUs": 116.130, "budgetUs": 725.624, "cpuPct": 0.585},
+    {"scenario": "D_Matrix_ExprCC11", "sampleRate": 44100.000, "blockSize": 64, "blocks": 600, "avgUs": 5.811, "p95Us": 7.315, "p99Us": 12.575, "maxUs": 138.204, "budgetUs": 1451.247, "cpuPct": 0.400},
+    {"scenario": "D_Matrix_ExprCC11", "sampleRate": 44100.000, "blockSize": 128, "blocks": 600, "avgUs": 8.656, "p95Us": 9.467, "p99Us": 13.478, "maxUs": 235.429, "budgetUs": 2902.494, "cpuPct": 0.298},
+    {"scenario": "D_Matrix_ExprCC11", "sampleRate": 44100.000, "blockSize": 256, "blocks": 600, "avgUs": 16.318, "p95Us": 36.428, "p99Us": 57.699, "maxUs": 82.684, "budgetUs": 5804.989, "cpuPct": 0.281},
+    {"scenario": "D_Matrix_ExprCC11", "sampleRate": 44100.000, "blockSize": 512, "blocks": 600, "avgUs": 27.827, "p95Us": 33.610, "p99Us": 68.421, "maxUs": 174.629, "budgetUs": 11609.977, "cpuPct": 0.240},
+    {"scenario": "D_Matrix_ExprCC11", "sampleRate": 48000.000, "blockSize": 32, "blocks": 600, "avgUs": 4.938, "p95Us": 24.121, "p99Us": 27.212, "maxUs": 34.576, "budgetUs": 666.667, "cpuPct": 0.741},
+    {"scenario": "D_Matrix_ExprCC11", "sampleRate": 48000.000, "blockSize": 64, "blocks": 600, "avgUs": 6.510, "p95Us": 6.955, "p99Us": 45.768, "maxUs": 437.218, "budgetUs": 1333.333, "cpuPct": 0.488},
+    {"scenario": "D_Matrix_ExprCC11", "sampleRate": 48000.000, "blockSize": 128, "blocks": 600, "avgUs": 8.735, "p95Us": 10.441, "p99Us": 17.763, "maxUs": 123.787, "budgetUs": 2666.667, "cpuPct": 0.328},
+    {"scenario": "D_Matrix_ExprCC11", "sampleRate": 48000.000, "blockSize": 256, "blocks": 600, "avgUs": 88.667, "p95Us": 35.694, "p99Us": 69.312, "maxUs": 41660.816, "budgetUs": 5333.333, "cpuPct": 1.663},
+    {"scenario": "D_Matrix_ExprCC11", "sampleRate": 48000.000, "blockSize": 512, "blocks": 600, "avgUs": 55.788, "p95Us": 78.174, "p99Us": 269.783, "maxUs": 1676.992, "budgetUs": 10666.667, "cpuPct": 0.523},
+    {"scenario": "D_Matrix_ExprCC11", "sampleRate": 96000.000, "blockSize": 32, "blocks": 600, "avgUs": 7.360, "p95Us": 7.829, "p99Us": 17.907, "maxUs": 20.389, "budgetUs": 333.333, "cpuPct": 2.208},
+    {"scenario": "D_Matrix_ExprCC11", "sampleRate": 96000.000, "blockSize": 64, "blocks": 600, "avgUs": 96.758, "p95Us": 13.753, "p99Us": 21.509, "maxUs": 51715.848, "budgetUs": 666.667, "cpuPct": 14.514},
+    {"scenario": "D_Matrix_ExprCC11", "sampleRate": 96000.000, "blockSize": 128, "blocks": 600, "avgUs": 17.230, "p95Us": 24.146, "p99Us": 35.618, "maxUs": 83.582, "budgetUs": 1333.333, "cpuPct": 1.292},
+    {"scenario": "D_Matrix_ExprCC11", "sampleRate": 96000.000, "blockSize": 256, "blocks": 600, "avgUs": 30.236, "p95Us": 41.338, "p99Us": 59.889, "maxUs": 72.269, "budgetUs": 2666.667, "cpuPct": 1.134},
+    {"scenario": "D_Matrix_ExprCC11", "sampleRate": 96000.000, "blockSize": 512, "blocks": 600, "avgUs": 134.884, "p95Us": 92.597, "p99Us": 147.374, "maxUs": 48058.881, "budgetUs": 5333.333, "cpuPct": 2.529}
+  ]
+}

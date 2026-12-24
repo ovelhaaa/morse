@@ -13,6 +13,11 @@ import { UiEventQueue } from '../geapanel/UiEvents';
 import { MorseEnvelopePreviewCache } from './MorseEnvelopePreview';
 import { MUTATE_DEFAULT_FLAGS } from './MorsePatternTools';
 import {
+  MorseMidiUiModel,
+  UI_FLAG_LOCK_GRID,
+  UI_FLAG_PERFORMANCE_MODE,
+} from '../midi/MorseMidiModel';
+import {
   CONTROLS_H,
   CONTROLS_Y,
   EDITOR_BASE_HEIGHT,
@@ -94,6 +99,9 @@ export const OVERLAY_EUCLIDEAN = 5;
 export const OVERLAY_MUTATE = 6;
 export const OVERLAY_NUMERIC_EDIT = 7;
 export const OVERLAY_SELECTION_TOOLS = 8;
+export const OVERLAY_MIDI_SETTINGS = 9;
+export const OVERLAY_USER_PRESETS = 10;
+export const OVERLAY_PERF_LOCK = 11;
 
 // Step drag sub-modes
 export const STEP_DRAG_NONE = 0;
@@ -419,6 +427,9 @@ export class MorseMiniState {
   // Cached canonical DSP Rhythm Envelope curve (512-pt peak-preserving)
   public readonly envelopeCache: MorseEnvelopePreviewCache = new MorseEnvelopePreviewCache();
   public envelopeRevision: number = 1;
+
+  // M3.2 MIDI, Performance Mode, Performance Lock & User Presets state
+  public readonly midi: MorseMidiUiModel = new MorseMidiUiModel();
 
   // Consumable outgoing UI events + dirty-region tracker
   public readonly events: UiEventQueue = new UiEventQueue();
@@ -1312,5 +1323,98 @@ export class MorseMiniState {
       this.markSequencerDirty();
     }
     if (playheadChanged) this.markPlayheadDirty();
+  }
+
+  // ===========================================================================
+  // M3.2 SILENT MIDI / PERFORMANCE LOCK / UI FLAGS SYNC (ZERO OUTGOING EVENTS)
+  // ===========================================================================
+  public getUiFlagsBitmask(): number {
+    let flags = 0;
+    if (this.midi.performanceMode !== 0) flags |= UI_FLAG_PERFORMANCE_MODE;
+    if (this.midi.lockGrid !== 0) flags |= UI_FLAG_LOCK_GRID;
+    return flags;
+  }
+
+  public syncPerfLockAndFlagsFromHost(lockMask: number, uiFlags: number): void {
+    const cleanLock = lockMask & 0xff;
+    const perfMode = (uiFlags & UI_FLAG_PERFORMANCE_MODE) !== 0 ? 1 : 0;
+    const lockGrid = (uiFlags & UI_FLAG_LOCK_GRID) !== 0 ? 1 : 0;
+    if (
+      this.midi.perfLockMask !== cleanLock ||
+      this.midi.performanceMode !== perfMode ||
+      this.midi.lockGrid !== lockGrid
+    ) {
+      this.midi.perfLockMask = cleanLock;
+      this.midi.performanceMode = perfMode;
+      this.midi.lockGrid = lockGrid;
+      this.markFullDirty();
+    }
+  }
+
+  public syncMidiHeaderFromHost(
+    enabled: number,
+    pgmEnabled: number,
+    channelFilter: number,
+    profileId: number
+  ): void {
+    this.midi.midiEnabled = enabled !== 0 ? 1 : 0;
+    this.midi.programChangeEnabled = pgmEnabled !== 0 ? 1 : 0;
+    this.midi.channelFilter = clampRange(channelFilter | 0, 0, 16);
+    this.midi.activeProfileId = clampRange(profileId | 0, 0, 5);
+    this.markFullDirty();
+  }
+
+  public syncMidiSlotFromHost(
+    idx: number,
+    enabled: number,
+    ch: number,
+    cc: number,
+    kind: number,
+    targetId: number,
+    mode: number,
+    curve: number,
+    invert: number,
+    pickup: number,
+    minNorm: number,
+    maxNorm: number
+  ): void {
+    this.midi.setSlot(idx, enabled, ch, cc, kind, targetId, mode, curve, invert, pickup, minNorm, maxNorm);
+    this.markFullDirty();
+  }
+
+  public syncMidiLearnFromHost(
+    status: number,
+    targetKind: number,
+    targetId: number,
+    mode: number,
+    ch: number,
+    cc: number,
+    hostLiveSeen: number
+  ): void {
+    this.midi.learnStatus = status | 0;
+    this.midi.learnTargetKind = targetKind | 0;
+    this.midi.learnTargetId = targetId | 0;
+    this.midi.learnMode = mode | 0;
+    this.midi.learnCapturedChannel = ch | 0;
+    this.midi.learnCapturedCc = cc | 0;
+    this.midi.hostLiveLearnSeen = hostLiveSeen !== 0 ? 1 : 0;
+    this.markFullDirty();
+  }
+
+  public pushMidiMonitorFromHost(
+    source: number,
+    channel: number,
+    cc: number,
+    val: number,
+    targetKind: number,
+    targetId: number,
+    norm: number,
+    pickupWait: number
+  ): void {
+    this.midi.pushMonitorEntry(source, channel, cc, val, targetKind, targetId, norm, pickupWait);
+    this.markHeaderDirty();
+    if (this.openOverlay === OVERLAY_MIDI_SETTINGS) {
+      this.markFullDirty();
+    }
   }
 }
