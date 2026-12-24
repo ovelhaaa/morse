@@ -692,4 +692,72 @@ double MorseMiniUiInstance::getMidiSlotMax(int32_t idx) const {
   return ex ? ex->morse_ui_get_midi_slot_max(static_cast<double>(slot_), static_cast<double>(idx)) : 1.0;
 }
 
+void MorseMiniUiInstance::syncUserPresetsClear() {
+  if (slot_ < 0) return;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  if (ex) {
+    ex->morse_ui_clear_user_presets(static_cast<double>(slot_));
+  }
+}
+
+void MorseMiniUiInstance::syncUserPresetSlot(
+    int32_t idx,
+    const std::string& name,
+    bool favorite,
+    int32_t steps,
+    double bpm,
+    int32_t divisionIndex,
+    int32_t baseFactory) {
+  if (slot_ < 0) return;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  if (!ex) return;
+  const double s = static_cast<double>(slot_);
+  ex->morse_ui_begin_user_preset_name(s);
+  const size_t maxLen = std::min<size_t>(name.size(), 40);
+  for (size_t i = 0; i < maxLen; ++i) {
+    const unsigned char ch = static_cast<unsigned char>(name[i]);
+    if (ch >= 32 && ch <= 126) {
+      ex->morse_ui_push_user_preset_name_char(s, static_cast<double>(ch));
+    }
+  }
+  ex->morse_ui_commit_user_preset_slot(
+      s,
+      static_cast<double>(idx),
+      favorite ? 1.0 : 0.0,
+      static_cast<double>(steps),
+      bpm,
+      static_cast<double>(divisionIndex),
+      static_cast<double>(baseFactory));
+}
+
+int32_t MorseMiniUiInstance::getUserPresetCount() const {
+  if (slot_ < 0) return 0;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? static_cast<int32_t>(ex->morse_ui_get_user_preset_count(static_cast<double>(slot_))) : 0;
+}
+
+std::string MorseMiniUiInstance::getUserPresetName(int32_t idx) const {
+  if (slot_ < 0) return {};
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  if (!ex) return {};
+  const double s = static_cast<double>(slot_);
+  const double di = static_cast<double>(idx);
+  const int32_t len = std::min<int32_t>(
+      40,
+      std::max<int32_t>(0, static_cast<int32_t>(ex->morse_ui_get_user_preset_name_len(s, di))));
+  std::string out;
+  out.reserve(static_cast<size_t>(len));
+  for (int32_t p = 0; p < len; ++p) {
+    const int32_t code = static_cast<int32_t>(ex->morse_ui_get_user_preset_name_char(s, di, static_cast<double>(p)));
+    if (code >= 32 && code <= 126) {
+      out.push_back(static_cast<char>(code));
+    }
+  }
+  return out;
+}
+
 } // namespace morse_exp_ui

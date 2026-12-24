@@ -239,6 +239,7 @@ tresult PLUGIN_API MorseProcessor::process(ProcessData& data) {
     const int32_t qCount = automationQueue_.count();
     for (int32_t e = 0; e < qCount; ++e) {
       const auto& ev = automationQueue_.at(e);
+      if (ev.fromMidi == 0) continue;
       if (morse_plugin::paramIdToIndex(ev.paramId) < 0) continue;
       const double norm = ev.isPlain ? morse_plugin::plainToNormalized(ev.paramId, ev.value)
                                      : morse_plugin::clampDouble(ev.value, 0.0, 1.0);
@@ -260,7 +261,7 @@ tresult PLUGIN_API MorseProcessor::process(ProcessData& data) {
       data.outputParameterChanges) {
     morse_plugin::MorsePluginStateData presetState{};
     morse_plugin::loadFactoryPresetIntoState(presetAfter, presetState);
-    const uint32_t lockMask = engine_.performanceLockMask();
+    const uint32_t lockMask = engine_.audioPerformanceLockMask();
     for (int32_t i = 0; i < morse_plugin::kNumPluginParameters; ++i) {
       const uint32_t depId = morse_plugin::paramIndexToId(i);
       if (depId == morse_plugin::kParamBypass ||
@@ -459,6 +460,30 @@ tresult PLUGIN_API MorseProcessor::notify(IMessage* message) {
         std::memcpy(&lockMsg, data, sizeof(lockMsg));
         engine_.setPerformanceLockMaskFromUi(lockMsg.lockMask);
         engine_.setUiFlagsFromUi(lockMsg.uiFlags);
+        return kResultOk;
+      }
+    }
+    return kResultFalse;
+  }
+
+  if (std::strcmp(id, kMsgIdLoadUserPreset) == 0) {
+    if (IAttributeList* attrs = message->getAttributes()) {
+      const void* data = nullptr;
+      uint32 size = 0;
+      if (attrs->getBinary(kAttrPayload, data, size) == kResultOk &&
+          data && size == sizeof(MorseUserPresetLoadMsg)) {
+        MorseUserPresetLoadMsg upMsg{};
+        std::memcpy(&upMsg, data, sizeof(upMsg));
+        morse_plugin::MorsePluginStateData presetState{};
+        morse_plugin::initDefaultPluginState(presetState);
+        std::memcpy(presetState.plainParams, upMsg.plainParams, sizeof(presetState.plainParams));
+        presetState.monoToStereo = upMsg.monoToStereo ? 1 : 0;
+        std::memcpy(presetState.bankAL, upMsg.bankAL, sizeof(presetState.bankAL));
+        std::memcpy(presetState.bankAR, upMsg.bankAR, sizeof(presetState.bankAR));
+        std::memcpy(presetState.bankBL, upMsg.bankBL, sizeof(presetState.bankBL));
+        std::memcpy(presetState.bankBR, upMsg.bankBR, sizeof(presetState.bankBR));
+        upMsg.presetName[sizeof(upMsg.presetName) - 1] = '\0';
+        engine_.loadUserPresetState(presetState, upMsg.presetName, false);
         return kResultOk;
       }
     }

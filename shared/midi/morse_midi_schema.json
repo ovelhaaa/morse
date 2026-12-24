@@ -1,0 +1,178 @@
+{
+  "schema": "morse.midi.contract",
+  "contractVersion": 2,
+  "pluginVersion": "0.3.2.1",
+  "constants": {
+    "maxMidiSlots": 24,
+    "maxMidiMonitorEntries": 8,
+    "maxUserPresetSlots": 12,
+    "maxAssignableCc": 119,
+    "reservedCcMin": 120,
+    "reservedCcMax": 127,
+    "ccUnassigned": 255,
+    "channelOmni": 0,
+    "midiSlotParamBase": 1000,
+    "outputMinDb": -24.0,
+    "outputMaxDb": 12.0,
+    "outputSafeMinDb": -18.0,
+    "outputSafeMaxDb": 0.0
+  },
+  "targetKinds": [
+    { "name": "Parameter", "tsName": "MIDI_TARGET_PARAMETER", "value": 0 },
+    { "name": "Action", "tsName": "MIDI_TARGET_ACTION", "value": 1 },
+    { "name": "None", "tsName": "MIDI_TARGET_NONE", "value": 2 }
+  ],
+  "slotModes": [
+    { "name": "Direct", "tsName": "MIDI_MODE_DIRECT", "value": 0, "label": "DIRECT" },
+    { "name": "Absolute", "tsName": "MIDI_MODE_ABSOLUTE", "value": 1, "label": "ABSOL" },
+    { "name": "Momentary", "tsName": "MIDI_MODE_MOMENTARY", "value": 2, "label": "MOMENT" },
+    { "name": "Toggle", "tsName": "MIDI_MODE_TOGGLE", "value": 3, "label": "TOGGLE" },
+    { "name": "Trigger", "tsName": "MIDI_MODE_TRIGGER", "value": 4, "label": "TRIG" }
+  ],
+  "curves": [
+    { "name": "Linear", "tsName": "MIDI_CURVE_LINEAR", "value": 0, "label": "LINEAR" },
+    { "name": "EaseIn", "tsName": "MIDI_CURVE_EASE_IN", "value": 1, "label": "EASE IN" },
+    { "name": "EaseOut", "tsName": "MIDI_CURVE_EASE_OUT", "value": 2, "label": "EASE OUT" },
+    { "name": "SCurve", "tsName": "MIDI_CURVE_S_CURVE", "value": 3, "label": "S-CURVE" }
+  ],
+  "actions": [
+    { "name": "None", "tsName": "MIDI_ACTION_NONE", "value": 0, "label": "UNASSIGNED" },
+    { "name": "TapTempo", "tsName": "MIDI_ACTION_TAP_TEMPO", "value": 1, "label": "TAP TEMPO" },
+    { "name": "PrevPreset", "tsName": "MIDI_ACTION_PREV_PRESET", "value": 2, "label": "PREV PST" },
+    { "name": "NextPreset", "tsName": "MIDI_ACTION_NEXT_PRESET", "value": 3, "label": "NEXT PST" },
+    { "name": "RestartPattern", "tsName": "MIDI_ACTION_RESTART_PATTERN", "value": 4, "label": "RESTART" },
+    { "name": "TogglePerformanceMode", "tsName": "MIDI_ACTION_TOGGLE_PERF_MODE", "value": 5, "label": "PERF MODE" },
+    { "name": "SelectBankA", "tsName": "MIDI_ACTION_SELECT_BANK_A", "value": 6, "label": "BANK A" },
+    { "name": "SelectBankB", "tsName": "MIDI_ACTION_SELECT_BANK_B", "value": 7, "label": "BANK B" },
+    { "name": "ToggleBankAB", "tsName": "MIDI_ACTION_TOGGLE_BANK_AB", "value": 8, "label": "TGL BANK" },
+    { "name": "ToggleBypass", "tsName": "MIDI_ACTION_TOGGLE_BYPASS", "value": 9, "label": "TGL BYPASS" },
+    { "name": "SetBypassOn", "tsName": "MIDI_ACTION_SET_BYPASS_ON", "value": 10, "label": "BYPASS ON" },
+    { "name": "SetBypassOff", "tsName": "MIDI_ACTION_SET_BYPASS_OFF", "value": 11, "label": "BYPASS OFF" },
+    { "name": "ToggleSync", "tsName": "MIDI_ACTION_TOGGLE_SYNC", "value": 12, "label": "TGL SYNC" },
+    { "name": "ToggleQuantize", "tsName": "MIDI_ACTION_TOGGLE_QUANTIZE", "value": 13, "label": "TGL QUANT" }
+  ],
+  "eventSources": [
+    { "name": "None", "tsName": "MIDI_SRC_NONE", "value": 0, "label": "---" },
+    { "name": "MidiController", "tsName": "MIDI_SRC_MIDI_CONTROLLER", "value": 1, "label": "MIDI CC" },
+    { "name": "HostParamChange", "tsName": "MIDI_SRC_HOST_PARAM_CHANGE", "value": 2, "label": "HOST PRM" },
+    { "name": "HostAutomation", "tsName": "MIDI_SRC_HOST_AUTOMATION", "value": 3, "label": "HOST AUT" },
+    { "name": "SimulatedTest", "tsName": "MIDI_SRC_SIMULATED_TEST", "value": 4, "label": "SIM TEST" },
+    { "name": "ProgramChange", "tsName": "MIDI_SRC_PROGRAM_CHANGE", "value": 5, "label": "PGM CHG" }
+  ],
+  "learnStatuses": [
+    { "name": "Idle", "tsName": "LEARN_IDLE", "value": 0 },
+    { "name": "Armed", "tsName": "LEARN_ARMED", "value": 1 },
+    { "name": "Learned", "tsName": "LEARN_CAPTURED", "value": 2 },
+    { "name": "RejectedReservedCc", "tsName": "LEARN_REJECTED_RESERVED", "value": 3 },
+    { "name": "UnsupportedByHost", "tsName": "LEARN_UNSUPPORTED_BY_HOST", "value": 4 },
+    { "name": "Cancelled", "tsName": "LEARN_CANCELLED", "value": 5 }
+  ],
+  "perfLockBits": [
+    { "name": "Bpm", "cppName": "kPerfLockBpm", "tsName": "PERF_LOCK_BPM", "bit": 0, "label": "BPM" },
+    { "name": "Sync", "cppName": "kPerfLockSync", "tsName": "PERF_LOCK_SYNC", "bit": 1, "label": "SYNC" },
+    { "name": "Division", "cppName": "kPerfLockDivision", "tsName": "PERF_LOCK_DIVISION", "bit": 2, "label": "DIVISION" },
+    { "name": "Depth", "cppName": "kPerfLockDepth", "tsName": "PERF_LOCK_DEPTH", "bit": 3, "label": "DEPTH" },
+    { "name": "Mix", "cppName": "kPerfLockMix", "tsName": "PERF_LOCK_MIX", "bit": 4, "label": "MIX" },
+    { "name": "Output", "cppName": "kPerfLockOutput", "tsName": "PERF_LOCK_OUTPUT", "bit": 5, "label": "OUTPUT" },
+    { "name": "Bypass", "cppName": "kPerfLockBypass", "tsName": "PERF_LOCK_BYPASS", "bit": 6, "label": "BYPASS" },
+    { "name": "MidiProfile", "cppName": "kPerfLockMidiProfile", "tsName": "PERF_LOCK_MIDI_PROFILE", "bit": 7, "label": "MIDI PROFILE" }
+  ],
+  "builtinProfiles": [
+    {
+      "id": 0,
+      "cppName": "Empty",
+      "tsName": "MIDI_PROFILE_EMPTY",
+      "displayName": "Empty",
+      "uiName": "EMPTY (NO MIDI)",
+      "description": "NO ACTIVE CC SLOTS. MANUAL ASSIGN OR LEARN.",
+      "slots": []
+    },
+    {
+      "id": 1,
+      "cppName": "MorsePerformanceDefault",
+      "tsName": "MIDI_PROFILE_DEFAULT",
+      "displayName": "MORSE Performance Default",
+      "uiName": "MORSE PERFORMANCE",
+      "description": "CC11 DEPTH, CC20-29 PARAMS, CC80-89 FOOTSWITCHES.",
+      "slots": [
+        { "channel": 0, "cc": 11, "targetKind": "Parameter", "targetId": 108, "mode": "Direct", "curve": "Linear", "invert": false, "pickup": false, "minNorm": 0.0, "maxNorm": 1.0 },
+        { "channel": 0, "cc": 20, "targetKind": "Parameter", "targetId": 111, "mode": "Direct", "curve": "Linear", "invert": false, "pickup": false, "minNorm": 0.0, "maxNorm": 1.0 },
+        { "channel": 0, "cc": 21, "targetKind": "Parameter", "targetId": 105, "mode": "Direct", "curve": "Linear", "invert": false, "pickup": false, "minNorm": 0.0, "maxNorm": 1.0 },
+        { "channel": 0, "cc": 22, "targetKind": "Parameter", "targetId": 106, "mode": "Direct", "curve": "Linear", "invert": false, "pickup": false, "minNorm": 0.0, "maxNorm": 1.0 },
+        { "channel": 0, "cc": 23, "targetKind": "Parameter", "targetId": 107, "mode": "Direct", "curve": "Linear", "invert": false, "pickup": false, "minNorm": 0.0, "maxNorm": 1.0 },
+        { "channel": 0, "cc": 24, "targetKind": "Parameter", "targetId": 110, "mode": "Direct", "curve": "Linear", "invert": false, "pickup": false, "minNorm": 0.0, "maxNorm": 1.0 },
+        { "channel": 0, "cc": 25, "targetKind": "Parameter", "targetId": 104, "mode": "Direct", "curve": "Linear", "invert": false, "pickup": false, "minNorm": 0.0, "maxNorm": 1.0 },
+        { "channel": 0, "cc": 26, "targetKind": "Parameter", "targetId": 103, "mode": "Direct", "curve": "Linear", "invert": false, "pickup": false, "minNorm": 0.0, "maxNorm": 1.0 },
+        { "channel": 0, "cc": 27, "targetKind": "Parameter", "targetId": 109, "mode": "Direct", "curve": "Linear", "invert": false, "pickup": false, "minNorm": 0.0, "maxNorm": 1.0 },
+        { "channel": 0, "cc": 28, "targetKind": "Parameter", "targetId": 112, "mode": "Direct", "curve": "Linear", "invert": false, "pickup": false, "minNorm": "OUTPUT_SAFE_MIN", "maxNorm": "OUTPUT_SAFE_MAX" },
+        { "channel": 0, "cc": 29, "targetKind": "Parameter", "targetId": 114, "mode": "Direct", "curve": "Linear", "invert": false, "pickup": false, "minNorm": 0.0, "maxNorm": 1.0 },
+        { "channel": 0, "cc": 80, "targetKind": "Parameter", "targetId": 100, "mode": "Toggle", "curve": "Linear", "invert": false, "pickup": false, "minNorm": 0.0, "maxNorm": 1.0 },
+        { "channel": 0, "cc": 81, "targetKind": "Parameter", "targetId": 115, "mode": "Toggle", "curve": "Linear", "invert": false, "pickup": false, "minNorm": 0.0, "maxNorm": 1.0 },
+        { "channel": 0, "cc": 82, "targetKind": "Parameter", "targetId": 116, "mode": "Direct", "curve": "Linear", "invert": false, "pickup": false, "minNorm": 0.0, "maxNorm": 1.0 },
+        { "channel": 0, "cc": 83, "targetKind": "Parameter", "targetId": 117, "mode": "Toggle", "curve": "Linear", "invert": false, "pickup": false, "minNorm": 0.0, "maxNorm": 1.0 },
+        { "channel": 0, "cc": 85, "targetKind": "Action", "targetId": 1, "mode": "Trigger", "curve": "Linear", "invert": false, "pickup": false, "minNorm": 0.0, "maxNorm": 1.0 },
+        { "channel": 0, "cc": 86, "targetKind": "Action", "targetId": 2, "mode": "Trigger", "curve": "Linear", "invert": false, "pickup": false, "minNorm": 0.0, "maxNorm": 1.0 },
+        { "channel": 0, "cc": 87, "targetKind": "Action", "targetId": 3, "mode": "Trigger", "curve": "Linear", "invert": false, "pickup": false, "minNorm": 0.0, "maxNorm": 1.0 },
+        { "channel": 0, "cc": 88, "targetKind": "Action", "targetId": 4, "mode": "Trigger", "curve": "Linear", "invert": false, "pickup": false, "minNorm": 0.0, "maxNorm": 1.0 },
+        { "channel": 0, "cc": 89, "targetKind": "Action", "targetId": 5, "mode": "Trigger", "curve": "Linear", "invert": false, "pickup": false, "minNorm": 0.0, "maxNorm": 1.0 }
+      ]
+    },
+    {
+      "id": 2,
+      "cppName": "TwoFootswitches",
+      "tsName": "MIDI_PROFILE_TWO_FOOT",
+      "displayName": "Two Footswitches",
+      "uiName": "TWO FOOTSWITCHES",
+      "description": "FS1 (CC80) BYPASS TOGGLE  |  FS2 (CC81) BANK A/B.",
+      "slots": [
+        { "channel": 0, "cc": 80, "targetKind": "Parameter", "targetId": 100, "mode": "Toggle", "curve": "Linear", "invert": false, "pickup": false, "minNorm": 0.0, "maxNorm": 1.0 },
+        { "channel": 0, "cc": 81, "targetKind": "Parameter", "targetId": 115, "mode": "Toggle", "curve": "Linear", "invert": false, "pickup": false, "minNorm": 0.0, "maxNorm": 1.0 }
+      ]
+    },
+    {
+      "id": 3,
+      "cppName": "FourFootswitches",
+      "tsName": "MIDI_PROFILE_FOUR_FOOT",
+      "displayName": "Four Footswitches",
+      "uiName": "FOUR FOOTSWITCHES",
+      "description": "CC80 BYPASS, CC81 BANK A/B, CC85 TAP, CC87 NEXT PST.",
+      "slots": [
+        { "channel": 0, "cc": 80, "targetKind": "Parameter", "targetId": 100, "mode": "Toggle", "curve": "Linear", "invert": false, "pickup": false, "minNorm": 0.0, "maxNorm": 1.0 },
+        { "channel": 0, "cc": 81, "targetKind": "Parameter", "targetId": 115, "mode": "Toggle", "curve": "Linear", "invert": false, "pickup": false, "minNorm": 0.0, "maxNorm": 1.0 },
+        { "channel": 0, "cc": 85, "targetKind": "Action", "targetId": 1, "mode": "Trigger", "curve": "Linear", "invert": false, "pickup": false, "minNorm": 0.0, "maxNorm": 1.0 },
+        { "channel": 0, "cc": 87, "targetKind": "Action", "targetId": 3, "mode": "Trigger", "curve": "Linear", "invert": false, "pickup": false, "minNorm": 0.0, "maxNorm": 1.0 }
+      ]
+    },
+    {
+      "id": 4,
+      "cppName": "ExpressionPedal",
+      "tsName": "MIDI_PROFILE_EXPRESSION",
+      "displayName": "Expression Pedal",
+      "uiName": "EXPRESSION PEDAL",
+      "description": "CC11 DEPTH (S-CURVE), CC1 MIX, CC7 OUTPUT, CC80 BYP.",
+      "slots": [
+        { "channel": 0, "cc": 11, "targetKind": "Parameter", "targetId": 108, "mode": "Direct", "curve": "SCurve", "invert": false, "pickup": true, "minNorm": 0.0, "maxNorm": 1.0 },
+        { "channel": 0, "cc": 1, "targetKind": "Parameter", "targetId": 111, "mode": "Direct", "curve": "Linear", "invert": false, "pickup": true, "minNorm": 0.0, "maxNorm": 1.0 },
+        { "channel": 0, "cc": 7, "targetKind": "Parameter", "targetId": 112, "mode": "Direct", "curve": "EaseOut", "invert": false, "pickup": true, "minNorm": "OUTPUT_SAFE_MIN", "maxNorm": "OUTPUT_SAFE_MAX" },
+        { "channel": 0, "cc": 80, "targetKind": "Parameter", "targetId": 100, "mode": "Toggle", "curve": "Linear", "invert": false, "pickup": false, "minNorm": 0.0, "maxNorm": 1.0 }
+      ]
+    },
+    {
+      "id": 5,
+      "cppName": "KeyboardController",
+      "tsName": "MIDI_PROFILE_KEYBOARD",
+      "displayName": "Keyboard Controller",
+      "uiName": "KEYBOARD CTRL",
+      "description": "CC1 DEPTH, CC74 GATE, CC71 SWING, CC73/72 ENV, CC64.",
+      "slots": [
+        { "channel": 0, "cc": 1, "targetKind": "Parameter", "targetId": 108, "mode": "Direct", "curve": "Linear", "invert": false, "pickup": false, "minNorm": 0.0, "maxNorm": 1.0 },
+        { "channel": 0, "cc": 74, "targetKind": "Parameter", "targetId": 105, "mode": "Direct", "curve": "Linear", "invert": false, "pickup": false, "minNorm": 0.0, "maxNorm": 1.0 },
+        { "channel": 0, "cc": 71, "targetKind": "Parameter", "targetId": 110, "mode": "Direct", "curve": "Linear", "invert": false, "pickup": false, "minNorm": 0.0, "maxNorm": 1.0 },
+        { "channel": 0, "cc": 73, "targetKind": "Parameter", "targetId": 106, "mode": "Direct", "curve": "Linear", "invert": false, "pickup": false, "minNorm": 0.0, "maxNorm": 1.0 },
+        { "channel": 0, "cc": 72, "targetKind": "Parameter", "targetId": 107, "mode": "Direct", "curve": "Linear", "invert": false, "pickup": false, "minNorm": 0.0, "maxNorm": 1.0 },
+        { "channel": 0, "cc": 64, "targetKind": "Parameter", "targetId": 100, "mode": "Momentary", "curve": "Linear", "invert": false, "pickup": false, "minNorm": 0.0, "maxNorm": 1.0 },
+        { "channel": 0, "cc": 81, "targetKind": "Parameter", "targetId": 115, "mode": "Toggle", "curve": "Linear", "invert": false, "pickup": false, "minNorm": 0.0, "maxNorm": 1.0 }
+      ]
+    }
+  ]
+}

@@ -1,90 +1,167 @@
 /**
- * MORSE M3.2 — Canonical MIDI, Performance Lock & User Presets UI Model
+ * MORSE M3.2.1 — Canonical MIDI, Performance Lock & User Presets UI Model
  * (100% GeaStack-strict: flat typed arrays, zero closures, zero dynamic maps)
  *
- * Mirrors the exact C++20 structures in:
- *   - plugin/common/midi/MorseMidiMapping.h
- *   - plugin/common/midi/MorseMidiProfile.h
- *   - plugin/common/midi/MorseMidiTelemetry.h
- *   - plugin/common/midi/MorseMidiLearn.h
+ * Single Source of Truth:
+ *   All enum IDs, slot limits, Performance Lock bits, and built-in MIDI profiles
+ *   are imported directly from `./MorseMidiContract.generated` (generated from
+ *   `shared/midi/morse_midi_schema.json` alongside C++ `MorseMidiContract.generated.h`).
  */
 
 import { clamp01, clampRange } from '../geapanel/Geometry';
+import {
+  LEARN_ARMED,
+  LEARN_CANCELLED,
+  LEARN_CAPTURED,
+  LEARN_IDLE,
+  LEARN_REJECTED_RESERVED,
+  LEARN_UNSUPPORTED_BY_HOST,
+  MAX_MIDI_MONITOR_ENTRIES,
+  MAX_MIDI_SLOTS,
+  MAX_USER_PRESET_SLOTS,
+  MIDI_ACTION_NEXT_PRESET,
+  MIDI_ACTION_NONE,
+  MIDI_ACTION_PREV_PRESET,
+  MIDI_ACTION_RESTART_PATTERN,
+  MIDI_ACTION_SELECT_BANK_A,
+  MIDI_ACTION_SELECT_BANK_B,
+  MIDI_ACTION_SET_BYPASS_OFF,
+  MIDI_ACTION_SET_BYPASS_ON,
+  MIDI_ACTION_TAP_TEMPO,
+  MIDI_ACTION_TOGGLE_BANK_AB,
+  MIDI_ACTION_TOGGLE_BYPASS,
+  MIDI_ACTION_TOGGLE_PERF_MODE,
+  MIDI_ACTION_TOGGLE_QUANTIZE,
+  MIDI_ACTION_TOGGLE_SYNC,
+  MIDI_CC_MAX_ASSIGNABLE,
+  MIDI_CC_RESERVED_MAX,
+  MIDI_CC_RESERVED_MIN,
+  MIDI_CC_UNASSIGNED,
+  MIDI_CHANNEL_OMNI,
+  MIDI_CONTRACT_VERSION,
+  MIDI_CURVE_EASE_IN,
+  MIDI_CURVE_EASE_OUT,
+  MIDI_CURVE_LINEAR,
+  MIDI_CURVE_S_CURVE,
+  MIDI_MODE_ABSOLUTE,
+  MIDI_MODE_DIRECT,
+  MIDI_MODE_MOMENTARY,
+  MIDI_MODE_TOGGLE,
+  MIDI_MODE_TRIGGER,
+  MIDI_OUTPUT_SAFE_MAX_NORM,
+  MIDI_OUTPUT_SAFE_MIN_NORM,
+  MIDI_PROFILE_CUSTOM,
+  MIDI_PROFILE_DEFAULT,
+  MIDI_PROFILE_EMPTY,
+  MIDI_PROFILE_EXPRESSION,
+  MIDI_PROFILE_FOUR_FOOT,
+  MIDI_PROFILE_KEYBOARD,
+  MIDI_PROFILE_TWO_FOOT,
+  MIDI_SLOT_PARAM_BASE,
+  MIDI_SRC_HOST_AUTOMATION,
+  MIDI_SRC_HOST_PARAM_CHANGE,
+  MIDI_SRC_MIDI_CONTROLLER,
+  MIDI_SRC_NONE,
+  MIDI_SRC_PROGRAM_CHANGE,
+  MIDI_SRC_SIMULATED_TEST,
+  MIDI_TARGET_ACTION,
+  MIDI_TARGET_NONE,
+  MIDI_TARGET_PARAMETER,
+  NUM_MIDI_ACTIONS,
+  NUM_MIDI_CURVES,
+  NUM_MIDI_MODES,
+  NUM_MIDI_PROFILES,
+  PERF_LOCK_ALL,
+  PERF_LOCK_BPM,
+  PERF_LOCK_BYPASS,
+  PERF_LOCK_DEPTH,
+  PERF_LOCK_DIVISION,
+  PERF_LOCK_MIDI_PROFILE,
+  PERF_LOCK_MIX,
+  PERF_LOCK_OUTPUT,
+  PERF_LOCK_SYNC,
+  getCanonicalMidiActionLabel,
+  getCanonicalMidiCurveLabel,
+  getCanonicalMidiModeLabel,
+  getCanonicalMidiProfileDesc,
+  getCanonicalMidiProfileName,
+  getCanonicalMidiSourceLabel,
+  getCanonicalPerfLockLabel,
+  populateCanonicalBuiltinProfile,
+} from './MorseMidiContract.generated';
 
-export const MAX_MIDI_SLOTS = 24;
-export const MAX_MIDI_MONITOR_ENTRIES = 8;
-export const NUM_MIDI_PROFILES = 6;
-export const MAX_USER_PRESET_SLOTS = 12;
-
-// MIDI Target Kind (matches plugin/common/midi/MorseMidiMapping.h)
-export const MIDI_TARGET_NONE = 0;
-export const MIDI_TARGET_PARAMETER = 1;
-export const MIDI_TARGET_ACTION = 2;
-
-// MIDI Slot Mode (matches MorseMidiMapping.h)
-export const MIDI_MODE_CONTINUOUS = 0;
-export const MIDI_MODE_DIRECT = 1;
-export const MIDI_MODE_ABSOLUTE = 2;
-export const MIDI_MODE_MOMENTARY = 3;
-export const MIDI_MODE_TOGGLE = 4;
-export const MIDI_MODE_TRIGGER = 5;
-export const NUM_MIDI_MODES = 6;
-
-// MIDI Expression Curves (matches MorseMidiMapping.h)
-export const MIDI_CURVE_LINEAR = 0;
-export const MIDI_CURVE_EASE_IN = 1;
-export const MIDI_CURVE_EASE_OUT = 2;
-export const MIDI_CURVE_S_CURVE = 3;
-export const NUM_MIDI_CURVES = 4;
-
-// MIDI Discrete Actions (matches MorseMidiMapping.h)
-export const MIDI_ACTION_NONE = 0;
-export const MIDI_ACTION_TOGGLE_BYPASS = 1;
-export const MIDI_ACTION_SET_BYPASS_ON = 2;
-export const MIDI_ACTION_SET_BYPASS_OFF = 3;
-export const MIDI_ACTION_SELECT_BANK_A = 4;
-export const MIDI_ACTION_SELECT_BANK_B = 5;
-export const MIDI_ACTION_TOGGLE_BANK_AB = 6;
-export const MIDI_ACTION_NEXT_PRESET = 7;
-export const MIDI_ACTION_PREV_PRESET = 8;
-export const MIDI_ACTION_TAP_TEMPO = 9;
-export const MIDI_ACTION_RESTART_PATTERN = 10;
-export const MIDI_ACTION_TOGGLE_SYNC = 11;
-export const MIDI_ACTION_TOGGLE_QUANTIZE = 12;
-export const NUM_MIDI_ACTIONS = 13;
-
-// MIDI Built-in Profiles (matches MorseMidiProfile.h)
-export const MIDI_PROFILE_EMPTY = 0;
-export const MIDI_PROFILE_DEFAULT = 1;
-export const MIDI_PROFILE_TWO_FOOT = 2;
-export const MIDI_PROFILE_FOUR_FOOT = 3;
-export const MIDI_PROFILE_EXPRESSION = 4;
-export const MIDI_PROFILE_KEYBOARD = 5;
-
-// Honest MIDI Monitor Event Sources (matches MorseMidiTelemetry.h)
-export const MIDI_SRC_NONE = 0;
-export const MIDI_SRC_MIDI_CONTROLLER = 1;
-export const MIDI_SRC_HOST_PARAM_CHANGE = 2;
-export const MIDI_SRC_HOST_AUTOMATION = 3;
-export const MIDI_SRC_SIMULATED_TEST = 4;
-export const MIDI_SRC_PROGRAM_CHANGE = 5;
-
-// MIDI Learn States (matches MorseMidiLearn.h)
-export const LEARN_IDLE = 0;
-export const LEARN_ARMED = 1;
-export const LEARN_CAPTURED = 2;
-export const LEARN_REJECTED_RESERVED = 3;
-
-// Performance Lock Bitmask (matches MorseMidiMapping.h)
-export const PERF_LOCK_BPM = 1 << 0;
-export const PERF_LOCK_SYNC = 1 << 1;
-export const PERF_LOCK_DIVISION = 1 << 2;
-export const PERF_LOCK_DEPTH = 1 << 3;
-export const PERF_LOCK_MIX = 1 << 4;
-export const PERF_LOCK_OUTPUT = 1 << 5;
-export const PERF_LOCK_BYPASS = 1 << 6;
-export const PERF_LOCK_MIDI_PROFILE = 1 << 7;
-export const PERF_LOCK_ALL = 0xff;
+export {
+  LEARN_ARMED,
+  LEARN_CANCELLED,
+  LEARN_CAPTURED,
+  LEARN_IDLE,
+  LEARN_REJECTED_RESERVED,
+  LEARN_UNSUPPORTED_BY_HOST,
+  MAX_MIDI_MONITOR_ENTRIES,
+  MAX_MIDI_SLOTS,
+  MAX_USER_PRESET_SLOTS,
+  MIDI_ACTION_NEXT_PRESET,
+  MIDI_ACTION_NONE,
+  MIDI_ACTION_PREV_PRESET,
+  MIDI_ACTION_RESTART_PATTERN,
+  MIDI_ACTION_SELECT_BANK_A,
+  MIDI_ACTION_SELECT_BANK_B,
+  MIDI_ACTION_SET_BYPASS_OFF,
+  MIDI_ACTION_SET_BYPASS_ON,
+  MIDI_ACTION_TAP_TEMPO,
+  MIDI_ACTION_TOGGLE_BANK_AB,
+  MIDI_ACTION_TOGGLE_BYPASS,
+  MIDI_ACTION_TOGGLE_PERF_MODE,
+  MIDI_ACTION_TOGGLE_QUANTIZE,
+  MIDI_ACTION_TOGGLE_SYNC,
+  MIDI_CC_MAX_ASSIGNABLE,
+  MIDI_CC_RESERVED_MAX,
+  MIDI_CC_RESERVED_MIN,
+  MIDI_CC_UNASSIGNED,
+  MIDI_CHANNEL_OMNI,
+  MIDI_CONTRACT_VERSION,
+  MIDI_CURVE_EASE_IN,
+  MIDI_CURVE_EASE_OUT,
+  MIDI_CURVE_LINEAR,
+  MIDI_CURVE_S_CURVE,
+  MIDI_MODE_ABSOLUTE,
+  MIDI_MODE_DIRECT,
+  MIDI_MODE_MOMENTARY,
+  MIDI_MODE_TOGGLE,
+  MIDI_MODE_TRIGGER,
+  MIDI_OUTPUT_SAFE_MAX_NORM,
+  MIDI_OUTPUT_SAFE_MIN_NORM,
+  MIDI_PROFILE_CUSTOM,
+  MIDI_PROFILE_DEFAULT,
+  MIDI_PROFILE_EMPTY,
+  MIDI_PROFILE_EXPRESSION,
+  MIDI_PROFILE_FOUR_FOOT,
+  MIDI_PROFILE_KEYBOARD,
+  MIDI_PROFILE_TWO_FOOT,
+  MIDI_SLOT_PARAM_BASE,
+  MIDI_SRC_HOST_AUTOMATION,
+  MIDI_SRC_HOST_PARAM_CHANGE,
+  MIDI_SRC_MIDI_CONTROLLER,
+  MIDI_SRC_NONE,
+  MIDI_SRC_PROGRAM_CHANGE,
+  MIDI_SRC_SIMULATED_TEST,
+  MIDI_TARGET_ACTION,
+  MIDI_TARGET_NONE,
+  MIDI_TARGET_PARAMETER,
+  NUM_MIDI_ACTIONS,
+  NUM_MIDI_CURVES,
+  NUM_MIDI_MODES,
+  NUM_MIDI_PROFILES,
+  PERF_LOCK_ALL,
+  PERF_LOCK_BPM,
+  PERF_LOCK_BYPASS,
+  PERF_LOCK_DEPTH,
+  PERF_LOCK_DIVISION,
+  PERF_LOCK_MIDI_PROFILE,
+  PERF_LOCK_MIX,
+  PERF_LOCK_OUTPUT,
+  PERF_LOCK_SYNC,
+};
 
 // UI Flags Bitmask (persisted in v2 state)
 export const UI_FLAG_PERFORMANCE_MODE = 1 << 0;
@@ -119,16 +196,12 @@ const P_PATTERN = 115;
 const P_CHAIN = 116;
 const P_QUANTIZE = 117;
 
-// Conservative Output MIDI default (-18..0 dB in -24..+12 dB normalized domain)
-export const MIDI_OUTPUT_SAFE_MIN_NORM = 6.0 / 36.0;
-export const MIDI_OUTPUT_SAFE_MAX_NORM = 24.0 / 36.0;
-
 export function isReservedMidiCc(cc: number): boolean {
-  return cc >= 120 && cc <= 127;
+  return cc >= MIDI_CC_RESERVED_MIN && cc <= MIDI_CC_RESERVED_MAX;
 }
 
 export function isValidAssignableCc(cc: number): boolean {
-  return cc >= 0 && cc <= 119;
+  return cc >= 0 && cc <= MIDI_CC_MAX_ASSIGNABLE;
 }
 
 export function applyMidiCurveTs(x: number, curve: number): number {
@@ -158,50 +231,23 @@ export function mapMidiNormalizedTs(
 }
 
 export function getMidiProfileName(profileId: number): string {
-  if (profileId === MIDI_PROFILE_EMPTY) return 'EMPTY (NO MIDI)';
-  if (profileId === MIDI_PROFILE_DEFAULT) return 'MORSE PERFORMANCE';
-  if (profileId === MIDI_PROFILE_TWO_FOOT) return 'TWO FOOTSWITCHES';
-  if (profileId === MIDI_PROFILE_FOUR_FOOT) return 'FOUR FOOTSWITCHES';
-  if (profileId === MIDI_PROFILE_EXPRESSION) return 'EXPRESSION PEDAL';
-  if (profileId === MIDI_PROFILE_KEYBOARD) return 'KEYBOARD CTRL';
-  return 'CUSTOM PROFILE';
+  return getCanonicalMidiProfileName(profileId);
 }
 
 export function getMidiProfileDesc(profileId: number): string {
-  if (profileId === MIDI_PROFILE_EMPTY) return 'NO ACTIVE CC SLOTS. MANUAL ASSIGN OR LEARN.';
-  if (profileId === MIDI_PROFILE_DEFAULT) return 'CC11 DEPTH, CC20-29 PARAMS, CC80-89 FOOTSWITCHES.';
-  if (profileId === MIDI_PROFILE_TWO_FOOT) return 'FS1 (CC80) BYPASS TOGGLE  |  FS2 (CC81) BANK A/B.';
-  if (profileId === MIDI_PROFILE_FOUR_FOOT) return 'CC80 BYPASS, CC81 A/B, CC82/83 PRESET, CC88 TAP.';
-  if (profileId === MIDI_PROFILE_EXPRESSION) return 'CC11 DEPTH (S-CURVE) + CC20 MIX + PICKUP READY.';
-  if (profileId === MIDI_PROFILE_KEYBOARD) return 'MOD CC1 DEPTH, CC74 GATE, CC71 MIX, CC73/72 ENV.';
-  return 'USER CUSTOMIZED MIDI ROUTING PROFILE.';
+  return getCanonicalMidiProfileDesc(profileId);
 }
 
 export function getMidiModeLabel(mode: number): string {
-  if (mode === MIDI_MODE_CONTINUOUS) return 'CONT';
-  if (mode === MIDI_MODE_DIRECT) return 'DIRECT';
-  if (mode === MIDI_MODE_ABSOLUTE) return 'ABSOL';
-  if (mode === MIDI_MODE_MOMENTARY) return 'MOMENT';
-  if (mode === MIDI_MODE_TOGGLE) return 'TOGGLE';
-  if (mode === MIDI_MODE_TRIGGER) return 'TRIG';
-  return 'CONT';
+  return getCanonicalMidiModeLabel(mode);
 }
 
 export function getMidiCurveLabel(curve: number): string {
-  if (curve === MIDI_CURVE_LINEAR) return 'LINEAR';
-  if (curve === MIDI_CURVE_EASE_IN) return 'EASE IN';
-  if (curve === MIDI_CURVE_EASE_OUT) return 'EASE OUT';
-  if (curve === MIDI_CURVE_S_CURVE) return 'S-CURVE';
-  return 'LINEAR';
+  return getCanonicalMidiCurveLabel(curve);
 }
 
 export function getMidiSourceLabel(src: number): string {
-  if (src === MIDI_SRC_MIDI_CONTROLLER) return 'MIDI CC';
-  if (src === MIDI_SRC_HOST_PARAM_CHANGE) return 'HOST PRM';
-  if (src === MIDI_SRC_HOST_AUTOMATION) return 'HOST AUT';
-  if (src === MIDI_SRC_SIMULATED_TEST) return 'SIM TEST';
-  if (src === MIDI_SRC_PROGRAM_CHANGE) return 'PGM CHG';
-  return '---';
+  return getCanonicalMidiSourceLabel(src);
 }
 
 export function getMidiTargetLabel(kind: number, targetId: number): string {
@@ -228,37 +274,19 @@ export function getMidiTargetLabel(kind: number, targetId: number): string {
     return `PRM ${targetId}`;
   }
   if (kind === MIDI_TARGET_ACTION) {
-    if (targetId === MIDI_ACTION_TOGGLE_BYPASS) return 'TGL BYPASS';
-    if (targetId === MIDI_ACTION_SET_BYPASS_ON) return 'BYPASS ON';
-    if (targetId === MIDI_ACTION_SET_BYPASS_OFF) return 'BYPASS OFF';
-    if (targetId === MIDI_ACTION_SELECT_BANK_A) return 'BANK A';
-    if (targetId === MIDI_ACTION_SELECT_BANK_B) return 'BANK B';
-    if (targetId === MIDI_ACTION_TOGGLE_BANK_AB) return 'TGL BANK';
-    if (targetId === MIDI_ACTION_NEXT_PRESET) return 'NEXT PST';
-    if (targetId === MIDI_ACTION_PREV_PRESET) return 'PREV PST';
-    if (targetId === MIDI_ACTION_TAP_TEMPO) return 'TAP TEMPO';
-    if (targetId === MIDI_ACTION_RESTART_PATTERN) return 'RESTART';
-    if (targetId === MIDI_ACTION_TOGGLE_SYNC) return 'TGL SYNC';
-    if (targetId === MIDI_ACTION_TOGGLE_QUANTIZE) return 'TGL QUANT';
+    return getCanonicalMidiActionLabel(targetId);
   }
   return 'UNASSIGNED';
 }
 
 export function getPerfLockLabel(bitIdx: number): string {
-  if (bitIdx === 0) return 'BPM';
-  if (bitIdx === 1) return 'SYNC';
-  if (bitIdx === 2) return 'DIVISION';
-  if (bitIdx === 3) return 'DEPTH';
-  if (bitIdx === 4) return 'MIX';
-  if (bitIdx === 5) return 'OUTPUT';
-  if (bitIdx === 6) return 'BYPASS';
-  return 'MIDI PROFILE';
+  return getCanonicalPerfLockLabel(bitIdx);
 }
 
 export class MorseMidiUiModel {
   public midiEnabled: number = 1;
   public programChangeEnabled: number = 1;
-  public channelFilter: number = 0; // 0 = Omni, 1..16
+  public channelFilter: number = MIDI_CHANNEL_OMNI; // 0 = Omni, 1..16
   public activeProfileId: number = MIDI_PROFILE_DEFAULT;
   public perfLockMask: number = 0;
 
@@ -287,7 +315,7 @@ export class MorseMidiUiModel {
   public learnStatus: number = LEARN_IDLE;
   public learnTargetKind: number = MIDI_TARGET_NONE;
   public learnTargetId: number = 0;
-  public learnMode: number = MIDI_MODE_CONTINUOUS;
+  public learnMode: number = MIDI_MODE_DIRECT;
   public learnCapturedChannel: number = 0;
   public learnCapturedCc: number = 0;
   public hostLiveLearnSeen: number = 0;
@@ -319,6 +347,7 @@ export class MorseMidiUiModel {
   public userPresetBpm: Float64Array = new Float64Array(MAX_USER_PRESET_SLOTS);
   public userPresetDiv: Int32Array = new Int32Array(MAX_USER_PRESET_SLOTS);
   public userPresetBaseFactory: Int32Array = new Int32Array(MAX_USER_PRESET_SLOTS);
+  private stagingNameBuf: string = '';
 
   constructor() {
     this.loadBuiltinProfile(MIDI_PROFILE_DEFAULT);
@@ -326,7 +355,7 @@ export class MorseMidiUiModel {
   }
 
   private seedInitialUserPresets(): void {
-    // 2 example user slots ready for demonstration / UI inspection; users can add/rename/dup/delete
+    // Initial preview presets (overwritten silently by host disk sync in native VST3)
     this.userPresetCount = 2;
     this.userPresetNames[0] = 'STAGE CHOP A/B';
     this.userPresetFav[0] = 1;
@@ -343,14 +372,77 @@ export class MorseMidiUiModel {
     this.userPresetBaseFactory[1] = 8;
   }
 
+  public clearUserPresetsFromHost(): void {
+    this.userPresetCount = 0;
+    this.userPresetSelected = -1;
+    this.userPresetConfirmDeleteIdx = -1;
+    this.stagingNameBuf = '';
+    for (let i = 0; i < MAX_USER_PRESET_SLOTS; i++) {
+      this.userPresetNames[i] = '';
+      this.userPresetFav[i] = 0;
+      this.userPresetSteps[i] = 16;
+      this.userPresetBpm[i] = 120.0;
+      this.userPresetDiv[i] = 4;
+      this.userPresetBaseFactory[i] = 2;
+    }
+  }
+
+  public beginUserPresetNameFromHost(): void {
+    this.stagingNameBuf = '';
+  }
+
+  public pushUserPresetNameCharFromHost(charCode: number): void {
+    const code = charCode | 0;
+    if (code >= 32 && code <= 126 && this.stagingNameBuf.length < 40) {
+      this.stagingNameBuf = `${this.stagingNameBuf}${String.fromCharCode(code)}`;
+    }
+  }
+
+  public commitUserPresetSlotFromHost(
+    idx: number,
+    fav: number,
+    steps: number,
+    bpm: number,
+    div: number,
+    baseFactory: number
+  ): void {
+    const i = idx | 0;
+    if (i < 0 || i >= MAX_USER_PRESET_SLOTS) return;
+    this.userPresetNames[i] = this.stagingNameBuf.length > 0 ? this.stagingNameBuf : `USER PRESET ${i + 1}`;
+    this.userPresetFav[i] = fav !== 0 ? 1 : 0;
+    this.userPresetSteps[i] = clampRange(steps | 0, 1, 32);
+    this.userPresetBpm[i] = clampRange(bpm, 30.0, 300.0);
+    this.userPresetDiv[i] = clampRange(div | 0, 0, 13);
+    this.userPresetBaseFactory[i] = clampRange(baseFactory | 0, 0, 15);
+    if (i + 1 > this.userPresetCount) {
+      this.userPresetCount = i + 1;
+    }
+    this.stagingNameBuf = '';
+  }
+
+  public getUserPresetNameLen(idx: number): number {
+    const i = idx | 0;
+    if (i < 0 || i >= this.userPresetCount) return 0;
+    return this.userPresetNames[i].length;
+  }
+
+  public getUserPresetNameChar(idx: number, pos: number): number {
+    const i = idx | 0;
+    const p = pos | 0;
+    if (i < 0 || i >= this.userPresetCount) return 0;
+    const name = this.userPresetNames[i];
+    if (p < 0 || p >= name.length) return 0;
+    return name.charCodeAt(p);
+  }
+
   public clearAllSlots(): void {
     for (let i = 0; i < MAX_MIDI_SLOTS; i++) {
       this.slotEnabled[i] = 0;
-      this.slotChannel[i] = 0;
+      this.slotChannel[i] = MIDI_CHANNEL_OMNI;
       this.slotCc[i] = 0;
       this.slotTargetKind[i] = MIDI_TARGET_NONE;
       this.slotTargetId[i] = 0;
-      this.slotMode[i] = MIDI_MODE_CONTINUOUS;
+      this.slotMode[i] = MIDI_MODE_DIRECT;
       this.slotCurve[i] = MIDI_CURVE_LINEAR;
       this.slotInvert[i] = 0;
       this.slotPickup[i] = 0;
@@ -377,8 +469,8 @@ export class MorseMidiUiModel {
     if (enabled !== 0 && !isValidAssignableCc(cc)) return;
     this.slotEnabled[idx] = enabled !== 0 ? 1 : 0;
     this.slotChannel[idx] = clampRange(ch | 0, 0, 16);
-    this.slotCc[idx] = clampRange(cc | 0, 0, 119);
-    this.slotTargetKind[idx] = kind | 0;
+    this.slotCc[idx] = isValidAssignableCc(cc | 0) ? (cc | 0) : 0;
+    this.slotTargetKind[idx] = clampRange(kind | 0, 0, MIDI_TARGET_NONE);
     this.slotTargetId[idx] = targetId | 0;
     this.slotMode[idx] = clampRange(mode | 0, 0, NUM_MIDI_MODES - 1);
     this.slotCurve[idx] = clampRange(curve | 0, 0, NUM_MIDI_CURVES - 1);
@@ -392,67 +484,10 @@ export class MorseMidiUiModel {
     this.clearAllSlots();
     this.midiEnabled = 1;
     this.programChangeEnabled = 1;
-    this.channelFilter = 0;
-    this.activeProfileId = clampRange(profileId | 0, 0, NUM_MIDI_PROFILES - 1);
+    this.channelFilter = MIDI_CHANNEL_OMNI;
+    this.activeProfileId = clampRange(profileId | 0, 0, MIDI_PROFILE_CUSTOM);
     this.selectedSlotIndex = 0;
-
-    if (profileId === MIDI_PROFILE_EMPTY) {
-      return;
-    }
-
-    if (profileId === MIDI_PROFILE_DEFAULT) {
-      this.setSlot(0, 1, 0, 11, MIDI_TARGET_PARAMETER, P_DEPTH, MIDI_MODE_CONTINUOUS, MIDI_CURVE_LINEAR, 0, 0, 0.0, 1.0);
-      this.setSlot(1, 1, 0, 20, MIDI_TARGET_PARAMETER, P_MIX, MIDI_MODE_CONTINUOUS, MIDI_CURVE_LINEAR, 0, 0, 0.0, 1.0);
-      this.setSlot(2, 1, 0, 21, MIDI_TARGET_PARAMETER, P_GATE, MIDI_MODE_CONTINUOUS, MIDI_CURVE_LINEAR, 0, 0, 0.0, 1.0);
-      this.setSlot(3, 1, 0, 22, MIDI_TARGET_PARAMETER, P_SWING, MIDI_MODE_CONTINUOUS, MIDI_CURVE_LINEAR, 0, 0, 0.0, 1.0);
-      this.setSlot(4, 1, 0, 23, MIDI_TARGET_PARAMETER, P_ATTACK, MIDI_MODE_CONTINUOUS, MIDI_CURVE_LINEAR, 0, 0, 0.0, 1.0);
-      this.setSlot(5, 1, 0, 24, MIDI_TARGET_PARAMETER, P_RELEASE, MIDI_MODE_CONTINUOUS, MIDI_CURVE_LINEAR, 0, 0, 0.0, 1.0);
-      this.setSlot(6, 1, 0, 25, MIDI_TARGET_PARAMETER, P_OUTPUT, MIDI_MODE_CONTINUOUS, MIDI_CURVE_LINEAR, 0, 1, MIDI_OUTPUT_SAFE_MIN_NORM, MIDI_OUTPUT_SAFE_MAX_NORM);
-      this.setSlot(7, 1, 0, 26, MIDI_TARGET_PARAMETER, P_DIVISION, MIDI_MODE_CONTINUOUS, MIDI_CURVE_LINEAR, 0, 0, 0.0, 1.0);
-      this.setSlot(8, 1, 0, 27, MIDI_TARGET_PARAMETER, P_SHAPE, MIDI_MODE_CONTINUOUS, MIDI_CURVE_LINEAR, 0, 0, 0.0, 1.0);
-      this.setSlot(9, 1, 0, 28, MIDI_TARGET_PARAMETER, P_STEREO_MODE, MIDI_MODE_CONTINUOUS, MIDI_CURVE_LINEAR, 0, 0, 0.0, 1.0);
-      this.setSlot(10, 1, 0, 29, MIDI_TARGET_PARAMETER, P_STEREO_OFFSET, MIDI_MODE_CONTINUOUS, MIDI_CURVE_LINEAR, 0, 0, 0.0, 1.0);
-      this.setSlot(11, 1, 0, 80, MIDI_TARGET_ACTION, MIDI_ACTION_TOGGLE_BYPASS, MIDI_MODE_TOGGLE, MIDI_CURVE_LINEAR, 0, 0, 0.0, 1.0);
-      this.setSlot(12, 1, 0, 81, MIDI_TARGET_ACTION, MIDI_ACTION_TOGGLE_BANK_AB, MIDI_MODE_TOGGLE, MIDI_CURVE_LINEAR, 0, 0, 0.0, 1.0);
-      this.setSlot(13, 1, 0, 82, MIDI_TARGET_ACTION, MIDI_ACTION_PREV_PRESET, MIDI_MODE_TRIGGER, MIDI_CURVE_LINEAR, 0, 0, 0.0, 1.0);
-      this.setSlot(14, 1, 0, 83, MIDI_TARGET_ACTION, MIDI_ACTION_NEXT_PRESET, MIDI_MODE_TRIGGER, MIDI_CURVE_LINEAR, 0, 0, 0.0, 1.0);
-      this.setSlot(15, 1, 0, 85, MIDI_TARGET_ACTION, MIDI_ACTION_SELECT_BANK_A, MIDI_MODE_TRIGGER, MIDI_CURVE_LINEAR, 0, 0, 0.0, 1.0);
-      this.setSlot(16, 1, 0, 86, MIDI_TARGET_ACTION, MIDI_ACTION_SELECT_BANK_B, MIDI_MODE_TRIGGER, MIDI_CURVE_LINEAR, 0, 0, 0.0, 1.0);
-      this.setSlot(17, 1, 0, 87, MIDI_TARGET_ACTION, MIDI_ACTION_TOGGLE_QUANTIZE, MIDI_MODE_TOGGLE, MIDI_CURVE_LINEAR, 0, 0, 0.0, 1.0);
-      this.setSlot(18, 1, 0, 88, MIDI_TARGET_ACTION, MIDI_ACTION_TAP_TEMPO, MIDI_MODE_TRIGGER, MIDI_CURVE_LINEAR, 0, 0, 0.0, 1.0);
-      this.setSlot(19, 1, 0, 89, MIDI_TARGET_ACTION, MIDI_ACTION_RESTART_PATTERN, MIDI_MODE_TRIGGER, MIDI_CURVE_LINEAR, 0, 0, 0.0, 1.0);
-      return;
-    }
-
-    if (profileId === MIDI_PROFILE_TWO_FOOT) {
-      this.setSlot(0, 1, 0, 80, MIDI_TARGET_ACTION, MIDI_ACTION_TOGGLE_BYPASS, MIDI_MODE_TOGGLE, MIDI_CURVE_LINEAR, 0, 0, 0.0, 1.0);
-      this.setSlot(1, 1, 0, 81, MIDI_TARGET_ACTION, MIDI_ACTION_TOGGLE_BANK_AB, MIDI_MODE_TOGGLE, MIDI_CURVE_LINEAR, 0, 0, 0.0, 1.0);
-      return;
-    }
-
-    if (profileId === MIDI_PROFILE_FOUR_FOOT) {
-      this.setSlot(0, 1, 0, 80, MIDI_TARGET_ACTION, MIDI_ACTION_TOGGLE_BYPASS, MIDI_MODE_TOGGLE, MIDI_CURVE_LINEAR, 0, 0, 0.0, 1.0);
-      this.setSlot(1, 1, 0, 81, MIDI_TARGET_ACTION, MIDI_ACTION_TOGGLE_BANK_AB, MIDI_MODE_TOGGLE, MIDI_CURVE_LINEAR, 0, 0, 0.0, 1.0);
-      this.setSlot(2, 1, 0, 82, MIDI_TARGET_ACTION, MIDI_ACTION_PREV_PRESET, MIDI_MODE_TRIGGER, MIDI_CURVE_LINEAR, 0, 0, 0.0, 1.0);
-      this.setSlot(3, 1, 0, 83, MIDI_TARGET_ACTION, MIDI_ACTION_NEXT_PRESET, MIDI_MODE_TRIGGER, MIDI_CURVE_LINEAR, 0, 0, 0.0, 1.0);
-      this.setSlot(4, 1, 0, 88, MIDI_TARGET_ACTION, MIDI_ACTION_TAP_TEMPO, MIDI_MODE_TRIGGER, MIDI_CURVE_LINEAR, 0, 0, 0.0, 1.0);
-      return;
-    }
-
-    if (profileId === MIDI_PROFILE_EXPRESSION) {
-      this.setSlot(0, 1, 0, 11, MIDI_TARGET_PARAMETER, P_DEPTH, MIDI_MODE_CONTINUOUS, MIDI_CURVE_S_CURVE, 0, 1, 0.0, 1.0);
-      this.setSlot(1, 1, 0, 20, MIDI_TARGET_PARAMETER, P_MIX, MIDI_MODE_CONTINUOUS, MIDI_CURVE_EASE_OUT, 0, 1, 0.0, 1.0);
-      this.setSlot(2, 1, 0, 21, MIDI_TARGET_PARAMETER, P_GATE, MIDI_MODE_CONTINUOUS, MIDI_CURVE_LINEAR, 0, 0, 0.15, 0.95);
-      return;
-    }
-
-    // MIDI_PROFILE_KEYBOARD
-    this.setSlot(0, 1, 0, 1, MIDI_TARGET_PARAMETER, P_DEPTH, MIDI_MODE_CONTINUOUS, MIDI_CURVE_LINEAR, 0, 0, 0.0, 1.0);
-    this.setSlot(1, 1, 0, 74, MIDI_TARGET_PARAMETER, P_GATE, MIDI_MODE_CONTINUOUS, MIDI_CURVE_LINEAR, 0, 0, 0.0, 1.0);
-    this.setSlot(2, 1, 0, 71, MIDI_TARGET_PARAMETER, P_MIX, MIDI_MODE_CONTINUOUS, MIDI_CURVE_LINEAR, 0, 0, 0.0, 1.0);
-    this.setSlot(3, 1, 0, 73, MIDI_TARGET_PARAMETER, P_ATTACK, MIDI_MODE_CONTINUOUS, MIDI_CURVE_LINEAR, 0, 0, 0.0, 1.0);
-    this.setSlot(4, 1, 0, 72, MIDI_TARGET_PARAMETER, P_RELEASE, MIDI_MODE_CONTINUOUS, MIDI_CURVE_LINEAR, 0, 0, 0.0, 1.0);
-    this.setSlot(5, 1, 0, 64, MIDI_TARGET_ACTION, MIDI_ACTION_TOGGLE_BYPASS, MIDI_MODE_MOMENTARY, MIDI_CURVE_LINEAR, 0, 0, 0.0, 1.0);
+    populateCanonicalBuiltinProfile(this.activeProfileId, this);
   }
 
   public getActiveSlotCount(): number {
@@ -464,12 +499,16 @@ export class MorseMidiUiModel {
   }
 
   public findCcForParam(paramId: number): number {
+    return this.findCcForTarget(MIDI_TARGET_PARAMETER, paramId);
+  }
+
+  public findCcForTarget(kind: number, targetId: number): number {
     if (this.midiEnabled === 0) return -1;
     for (let i = 0; i < MAX_MIDI_SLOTS; i++) {
       if (
         this.slotEnabled[i] !== 0 &&
-        this.slotTargetKind[i] === MIDI_TARGET_PARAMETER &&
-        this.slotTargetId[i] === paramId
+        this.slotTargetKind[i] === kind &&
+        this.slotTargetId[i] === targetId
       ) {
         return this.slotCc[i];
       }
@@ -557,7 +596,7 @@ export class MorseMidiUiModel {
     }
 
     const chSafe = clampRange(channel | 0, 0, 16);
-    const ccSafe = clampRange(cc | 0, 0, 119);
+    const ccSafe = clampRange(cc | 0, 0, MIDI_CC_MAX_ASSIGNABLE);
 
     // Replace existing slot with same target, or conflict on same CC, or first empty slot
     let slotIdx = -1;
@@ -611,6 +650,7 @@ export class MorseMidiUiModel {
       isOut ? MIDI_OUTPUT_SAFE_MIN_NORM : 0.0,
       isOut ? MIDI_OUTPUT_SAFE_MAX_NORM : 1.0
     );
+    this.activeProfileId = MIDI_PROFILE_CUSTOM;
     this.selectedSlotIndex = slotIdx;
     this.learnStatus = LEARN_CAPTURED;
     this.learnCapturedChannel = chSafe;

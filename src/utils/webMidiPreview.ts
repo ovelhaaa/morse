@@ -45,10 +45,10 @@ import {
   MIDI_ACTION_TAP_TEMPO,
   MIDI_ACTION_TOGGLE_BANK_AB,
   MIDI_ACTION_TOGGLE_BYPASS,
+  MIDI_ACTION_TOGGLE_PERF_MODE,
   MIDI_ACTION_TOGGLE_QUANTIZE,
   MIDI_ACTION_TOGGLE_SYNC,
   MIDI_MODE_ABSOLUTE,
-  MIDI_MODE_CONTINUOUS,
   MIDI_MODE_DIRECT,
   MIDI_MODE_MOMENTARY,
   MIDI_MODE_TOGGLE,
@@ -295,21 +295,66 @@ export function processWebPreviewMidiCc(
     const mode = m.slotMode[i];
     const sRt = rt.slots[i];
 
-    // Parameter continuous / direct / absolute / pickup
+    // Parameter target (Direct / Absolute / Toggle / Momentary / Trigger — mirrors MorseMidiRouter.h)
     if (kind === MIDI_TARGET_PARAMETER) {
+      const curNorm = getUiParamNormalized(uiState, targetId);
+      const minV = m.slotMinNorm[i];
+      const maxV = m.slotMaxNorm[i];
+
+      if (mode === MIDI_MODE_TOGGLE || mode === MIDI_MODE_MOMENTARY || mode === MIDI_MODE_TRIGGER) {
+        const pressed = val >= 64;
+        const risingEdge = pressed && !sRt.prevPressed;
+        const isDuplicate = val === sRt.lastRawVal;
+        sRt.lastRawVal = val;
+        sRt.prevPressed = pressed;
+
+        let outNorm = curNorm;
+        let emit = false;
+        if (mode === MIDI_MODE_TOGGLE) {
+          if (risingEdge && !isDuplicate) {
+            const mid = 0.5 * (minV + maxV);
+            outNorm = curNorm >= mid ? minV : maxV;
+            emit = true;
+          }
+        } else if (mode === MIDI_MODE_MOMENTARY) {
+          if (!isDuplicate) {
+            outNorm = pressed ? (m.slotInvert[i] !== 0 ? minV : maxV) : (m.slotInvert[i] !== 0 ? maxV : minV);
+            emit = true;
+          }
+        } else if (mode === MIDI_MODE_TRIGGER) {
+          if (risingEdge && !isDuplicate) {
+            outNorm = maxV;
+            emit = true;
+          }
+        }
+
+        if (!emit) {
+          m.pushMonitorEntry(src, ch, ccNum, val, kind, targetId, curNorm, 0);
+          res.statusNote = `CH ${ch} CC ${ccNum} = ${val} (release/duplicate ignored).`;
+          continue;
+        }
+        uiState.setHostParameter(targetId, outNorm);
+        if (targetId === VST3_PARAM_PATTERN) {
+          res.bankSelected = outNorm >= 0.5 ? 1 : 0;
+        }
+        m.pushMonitorEntry(src, ch, ccNum, val, kind, targetId, outNorm, 0);
+        res.paramsChanged = true;
+        res.statusNote = `CH ${ch} CC ${ccNum} = ${val} -> Param ${targetId} (${Math.round(outNorm * 100)}%)`;
+        continue;
+      }
+
       const mapped = mapMidiNormalizedTs(
         rawNorm,
         m.slotCurve[i],
         m.slotInvert[i],
-        m.slotMinNorm[i],
-        m.slotMaxNorm[i]
+        minV,
+        maxV
       );
-      const curNorm = getUiParamNormalized(uiState, targetId);
 
       // Pickup / Soft Takeover
       if (
         m.slotPickup[i] !== 0 &&
-        (mode === MIDI_MODE_CONTINUOUS || mode === MIDI_MODE_DIRECT || mode === MIDI_MODE_ABSOLUTE)
+        (mode === MIDI_MODE_DIRECT || mode === MIDI_MODE_ABSOLUTE)
       ) {
         if (!sRt.pickupCaught) {
           if (Math.abs(mapped - curNorm) <= 0.035) {
@@ -413,6 +458,9 @@ export function processWebPreviewMidiCc(
       } else if (targetId === MIDI_ACTION_TOGGLE_QUANTIZE) {
         uiState.setHostParameter(VST3_PARAM_QUANTIZE, uiState.quantize !== 0 ? 0 : 1);
         res.paramsChanged = true;
+      } else if (targetId === MIDI_ACTION_TOGGLE_PERF_MODE) {
+        m.performanceMode = m.performanceMode !== 0 ? 0 : 1;
+        res.paramsChanged = true;
       }
       res.statusNote = `CH ${ch} CC ${ccNum} = ${val} -> Action #${targetId}`;
     }
@@ -503,9 +551,10 @@ export function exportMorseMidiProfileJson(uiState: MorseMiniState): string {
   }
   return JSON.stringify(
     {
+      schema: 'morse.midi.profile',
       format: 'morsemidi',
       formatVersion: 1,
-      pluginVersion: '0.3.2',
+      pluginVersion: '0.3.2.1',
       activeProfileId: m.activeProfileId,
       midiEnabled: m.midiEnabled !== 0,
       programChangeEnabled: m.programChangeEnabled !== 0,
@@ -519,11 +568,17 @@ export function exportMorseMidiProfileJson(uiState: MorseMiniState): string {
 
 /**
  * Validate and import `.morsemidi` JSON into MorseMiniState.
+ * Accepts both canonical C++ (`schema: "morse.midi.profile"`) and Web (`format: "morsemidi"`).
  */
 export function importMorseMidiProfileJson(uiState: MorseMiniState, jsonText: string): string {
   const parsed = JSON.parse(jsonText);
-  if (!parsed || parsed.format !== 'morsemidi' || parsed.formatVersion !== 1 || !Array.isArray(parsed.slots)) {
-    throw new Error('Invalid .morsemidi file (expected format="morsemidi", formatVersion=1).');
+  const validFormat =
+    parsed &&
+    (parsed.schema === 'morse.midi.profile' || parsed.format === 'morsemidi') &&
+    (parsed.formatVersion === 1 || parsed.version === 1) &&
+    Array.isArray(parsed.slots);
+  if (!validFormat) {
+    throw new Error('Invalid .morsemidi file (expected schema="morse.midi.profile" or format="morsemidi").');
   }
   const m = uiState.midi;
   m.clearAllSlots();
@@ -575,9 +630,10 @@ export function exportMorseUserPresetJson(uiState: MorseMiniState, name: string)
   };
   return JSON.stringify(
     {
+      schema: 'morse.preset',
       format: 'morsepreset',
       formatVersion: 1,
-      pluginVersion: '0.3.2',
+      pluginVersion: '0.3.2.1',
       name: name || 'MORSE User Preset',
       category: 'User',
       params: {
@@ -610,11 +666,17 @@ export function exportMorseUserPresetJson(uiState: MorseMiniState, name: string)
 
 /**
  * Validate and import `.morsepreset` JSON into MorseMiniState (respecting Performance Lock).
+ * Accepts both canonical (`schema: "morse.preset"`) and Web (`format: "morsepreset"`).
  */
 export function importMorseUserPresetJson(uiState: MorseMiniState, jsonText: string): string {
   const parsed = JSON.parse(jsonText);
-  if (!parsed || parsed.format !== 'morsepreset' || parsed.formatVersion !== 1 || !parsed.params) {
-    throw new Error('Invalid .morsepreset file (expected format="morsepreset", formatVersion=1).');
+  const validFormat =
+    parsed &&
+    (parsed.schema === 'morse.preset' || parsed.format === 'morsepreset') &&
+    (parsed.formatVersion === 1 || parsed.version === 1) &&
+    parsed.params;
+  if (!validFormat) {
+    throw new Error('Invalid .morsepreset file (expected schema="morse.preset" or format="morsepreset").');
   }
   const p = parsed.params;
   const lockMask = uiState.midi.perfLockMask;

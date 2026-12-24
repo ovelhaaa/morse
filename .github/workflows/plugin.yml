@@ -1,4 +1,4 @@
-name: VST3 Experimental Plugin Build, Validation & Packaging (v0.3.2)
+name: VST3 Experimental Plugin Build, Validation & Packaging (v0.3.2.1)
 
 on:
   workflow_dispatch:
@@ -7,6 +7,7 @@ on:
       - 'src/dsp/**'
       - 'src/presets/**'
       - 'src/tests/**'
+      - 'shared/midi/**'
       - 'native/adapter/**'
       - 'plugin/**'
       - 'experiments/geastack-ui/**'
@@ -14,6 +15,8 @@ on:
       - 'tools/windows/**'
       - 'tools/package-plugin.py'
       - 'docs/REAPER_QUICKSTART*'
+      - 'docs/MORSE_MIDI_PT_BR.md'
+      - 'docs/M3_2_1_REAPER_TEST_GUIDE.md'
       - 'package*.json'
       - 'tools/demos/**'
       - 'THIRD_PARTY_NOTICES.md'
@@ -25,6 +28,7 @@ on:
       - 'src/dsp/**'
       - 'src/presets/**'
       - 'src/tests/**'
+      - 'shared/midi/**'
       - 'native/adapter/**'
       - 'plugin/**'
       - 'experiments/geastack-ui/**'
@@ -32,6 +36,8 @@ on:
       - 'tools/windows/**'
       - 'tools/package-plugin.py'
       - 'docs/REAPER_QUICKSTART*'
+      - 'docs/MORSE_MIDI_PT_BR.md'
+      - 'docs/M3_2_1_REAPER_TEST_GUIDE.md'
       - 'package*.json'
       - 'tools/demos/**'
       - 'THIRD_PARTY_NOTICES.md'
@@ -39,7 +45,7 @@ on:
       - '.github/workflows/plugin.yml'
 
 env:
-  MORSE_PLUGIN_VERSION: '0.3.2'
+  MORSE_PLUGIN_VERSION: '0.3.2.1'
   MORSE_VST3_SDK_TAG: 'v3.8.1_build_84'
 
 defaults:
@@ -48,7 +54,7 @@ defaults:
 
 jobs:
   parity-and-demos:
-    name: PARITY + OFFLINE WAV DEMOS (v0.3.2)
+    name: PARITY + OFFLINE WAV DEMOS (v0.3.2.1)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -58,6 +64,7 @@ jobs:
           cache: npm
       - run: sudo apt-get update && sudo apt-get install -y zip
       - run: npm ci
+      - run: npm run midi:contract:check
       - run: npm run m2:presets:check
       - run: npm test
       - run: npm run native:generate
@@ -88,7 +95,7 @@ jobs:
           path: dist-vst3/MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Audio-Demos.zip.sha256
           if-no-files-found: error
   linux-x64-generic:
-    name: LINUX X64 GENERIC (MORSE.vst3 v0.3.2 + Validator + Layer E + M3.2 MIDI)
+    name: LINUX X64 GENERIC (MORSE.vst3 v0.3.2.1 + Validator + Layer E + M3.2 MIDI)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -99,6 +106,7 @@ jobs:
       - name: Install minimal Linux VST3 build tools (NO GUI dependencies)
         run: sudo apt-get update && sudo apt-get install -y cmake ninja-build zip
       - run: npm ci
+      - run: npm run midi:contract:check
       - run: npm run m2:presets:check
       - run: npm test
       - run: npm run native:generate
@@ -166,7 +174,7 @@ jobs:
             build-vst3-*/x11_captures/
 
   linux-x64-gui:
-    name: LINUX X64 VSTGUI (MORSE.vst3 v0.3.2 + MIDI + Articulation + E2E + Concurrency + Xvfb)
+    name: LINUX X64 VSTGUI (MORSE.vst3 v0.3.2.1 + M3.2.1 Stabilization + Articulation + E2E + Concurrency + Xvfb)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -185,6 +193,7 @@ jobs:
             libgtkmm-3.0-dev libsqlite3-dev \
             xvfb fonts-dejavu-core
       - run: npm ci
+      - run: npm run midi:contract:check
       - run: npm run m2:presets:check
       - run: npm test
       - run: npm run native:generate
@@ -206,13 +215,13 @@ jobs:
             -DMORSE_RUNTIME_COMPACT=ON \
             -DMORSE_RUN_VST_VALIDATOR=OFF \
             -DMORSE_VST3_SDK_DIR="$PWD/vst3sdk"
-      - name: Build VSTGUI MORSE.vst3, validator, M2.7.1/M3.2 test suites, and X11 host tests
+      - name: Build VSTGUI MORSE.vst3, validator, M2.7.1/M3.2/M3.2.1 test suites, and X11 host tests
         run: |
           cmake --build build-vst3-linux-gui --parallel 2 --target \
             MORSE validator morse_plugin_host_tests morse_vst3_layer_e_test \
             morse_m271_articulation_tests morse_m271_e2e_audio_tests \
             morse_m27_gui_concurrency_tests morse_m271_benchmarks \
-            morse_m32_tests morse_m32_benchmarks \
+            morse_m32_tests morse_m321_tests morse_m32_benchmarks \
             morse_vstgui_host_window_test
       - name: Verify VSTGUI bundle, zero gtkmm/sqlite3 runtime deps, and 3 exported symbols
         run: |
@@ -226,11 +235,12 @@ jobs:
           SYMS=$(nm -D --defined-only "$SO" | wc -l)
           nm -D --defined-only "$SO"
           test "$SYMS" -eq 3
-      - name: Run host tests (85), M3.2 MIDI/Perf, M01-M25, E01-E15, G01-G25+C01-C12, and Benchmarks
+      - name: Run host tests (85), M3.2 MIDI/Perf, M3.2.1 Groups A-G (66), M01-M25, E01-E15, G01-G25+C01-C12, and Benchmarks
         run: |
           mkdir -p ci-logs
           ./build-vst3-linux-gui/morse_plugin_host_tests | tee ci-logs/host_tests.log
           ./build-vst3-linux-gui/morse_m32_tests | tee ci-logs/m32_tests.log
+          ./build-vst3-linux-gui/morse_m321_tests | tee ci-logs/m321_tests.log
           ./build-vst3-linux-gui/morse_m32_benchmarks ci-logs/m32_benchmarks.json | tee ci-logs/m32_benchmarks.log
           ./build-vst3-linux-gui/morse_m271_articulation_tests | tee ci-logs/articulation.log
           ./build-vst3-linux-gui/morse_m271_e2e_audio_tests | tee ci-logs/e2e_audio.log
@@ -277,7 +287,7 @@ jobs:
             build-vst3-*/x11_captures/
 
   windows-x64-generic:
-    name: WINDOWS X64 GENERIC (clang-cl MORSE.vst3 v0.3.2 + Validator + Layer E + M3.2 MIDI)
+    name: WINDOWS X64 GENERIC (clang-cl MORSE.vst3 v0.3.2.1 + Validator + Layer E + M3.2 MIDI)
     runs-on: windows-latest
     defaults:
       run:
@@ -289,6 +299,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run midi:contract:check
       - run: npm run m2:presets:check
       - run: npm test
       - run: npm run native:generate
@@ -327,7 +338,7 @@ jobs:
             build-vst3-*/x11_captures/
 
   windows-x64-gui:
-    name: WINDOWS X64 VSTGUI (clang-cl MORSE.vst3 v0.3.2 + MIDI + Articulation + E2E + Concurrency)
+    name: WINDOWS X64 VSTGUI (clang-cl MORSE.vst3 v0.3.2.1 + M3.2.1 Stabilization + Articulation + E2E + Concurrency)
     runs-on: windows-latest
     defaults:
       run:
@@ -339,6 +350,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run midi:contract:check
       - run: npm run m2:presets:check
       - run: npm test
       - run: npm run native:generate
@@ -385,7 +397,7 @@ jobs:
             build-vst3-*/x11_captures/
 
   linux-sanitizers:
-    name: LINUX X64 SANITIZERS (ASan+UBSan & TSan — Plugin Common + M2.7.1 Suites)
+    name: LINUX X64 SANITIZERS (ASan+UBSan & TSan — Plugin Common + M3.2.1 + M2.7.1 Suites)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -395,29 +407,32 @@ jobs:
           cache: npm
       - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build
       - run: npm ci
+      - run: npm run midi:contract:check
       - run: npm run native:generate
       - run: npm run ui:generate
-      - name: Build & run ASan+UBSan (PluginCommon + M3.2 MIDI + Articulation + E2E + Concurrency)
+      - name: Build & run ASan+UBSan (PluginCommon + M3.2 + M3.2.1 + Articulation + E2E + Concurrency)
         run: |
           cmake -S plugin -B build-asan -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \
             -DMORSE_BUILD_VST3=OFF -DMORSE_BUILD_TESTS=ON -DMORSE_ENABLE_SANITIZERS=ON
           cmake --build build-asan --parallel 2 --target \
-            morse_plugin_common_sanitizer_test morse_m32_tests morse_m271_articulation_tests \
-            morse_m271_e2e_audio_tests morse_m27_gui_concurrency_tests
+            morse_plugin_common_sanitizer_test morse_m32_tests morse_m321_tests \
+            morse_m271_articulation_tests morse_m271_e2e_audio_tests morse_m27_gui_concurrency_tests
           ./build-asan/morse_plugin_common_sanitizer_test
           ./build-asan/morse_m32_tests
+          ./build-asan/morse_m321_tests
           ./build-asan/morse_m271_articulation_tests
           ./build-asan/morse_m271_e2e_audio_tests
           ./build-asan/morse_m27_gui_concurrency_tests --sanitizer
-      - name: Build & run TSan (PluginCommon + M3.2 MIDI + Articulation + E2E + Concurrency)
+      - name: Build & run TSan (PluginCommon + M3.2 + M3.2.1 + Articulation + E2E + Concurrency)
         run: |
           cmake -S plugin -B build-tsan -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \
             -DMORSE_BUILD_VST3=OFF -DMORSE_BUILD_TESTS=ON -DMORSE_ENABLE_TSAN=ON
           cmake --build build-tsan --parallel 2 --target \
-            morse_plugin_common_sanitizer_test morse_m32_tests morse_m271_articulation_tests \
-            morse_m271_e2e_audio_tests morse_m27_gui_concurrency_tests
+            morse_plugin_common_sanitizer_test morse_m32_tests morse_m321_tests \
+            morse_m271_articulation_tests morse_m271_e2e_audio_tests morse_m27_gui_concurrency_tests
           ./build-tsan/morse_plugin_common_sanitizer_test
           ./build-tsan/morse_m32_tests
+          ./build-tsan/morse_m321_tests
           ./build-tsan/morse_m271_articulation_tests
           ./build-tsan/morse_m271_e2e_audio_tests
           ./build-tsan/morse_m27_gui_concurrency_tests --sanitizer

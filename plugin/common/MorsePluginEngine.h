@@ -75,6 +75,7 @@ public:
 
   const MorseMidiProfileData& midiProfile() const noexcept { return hostState_.midiProfile; }
   uint32_t performanceLockMask() const noexcept { return hostState_.performanceLockMask; }
+  uint32_t audioPerformanceLockMask() const noexcept { return audioPerfLockMask_; }
   uint32_t uiFlags() const noexcept { return hostState_.uiFlags; }
 
   // Non-RT authoritative reads (wait-free merge from Audio -> Host mirror)
@@ -218,7 +219,9 @@ private:
   uint64_t audioMonoToStereoSeq_ = 0;
   uint64_t audioMirrorCommitSeq_ = 0;
   bool audioMirrorDirty_ = false;
-  bool midiRestartPatternPending_ = false;
+  static constexpr int32_t kMaxPendingMidiRestarts = 16;
+  int32_t pendingRestartOffsets_[kMaxPendingMidiRestarts]{};
+  int32_t pendingRestartCount_ = 0;
 
   int32_t lastAppliedFactoryPreset_ = -1;
   bool audioInitialized_ = false;

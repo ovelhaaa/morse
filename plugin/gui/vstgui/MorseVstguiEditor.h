@@ -60,6 +60,7 @@ public:
       const morse_plugin::MorseMidiTelemetrySnapshot& snap) override;
   void onControllerMidiLearnChanged(
       const morse_plugin::MorseMidiLearnState& learnState) override;
+  void onControllerUserPresetsChanged() override;
 
   // Explicit platform type validation (accepts X11EmbedWindowID on Linux, HWND on Windows)
   Steinberg::tresult PLUGIN_API isPlatformTypeSupported(Steinberg::FIDString type) override;
@@ -72,6 +73,7 @@ private:
   MorseVstguiView* rootView_ = nullptr; // Owned by CFrame while open
   VSTGUI::SharedPointer<VSTGUI::CVSTGUITimer> refreshTimer_{};
   double contentScale_ = 1.0;
+  uint32_t lastPerfModeToggleSeq_ = 0;
 };
 
 } // namespace morse_vst3

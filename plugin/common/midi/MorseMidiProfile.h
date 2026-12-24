@@ -14,30 +14,6 @@ namespace morse_plugin {
 
 static constexpr int32_t kMidiProfileFormatVersion = 1;
 
-enum class BuiltinMidiProfileId : uint8_t {
-  Empty = 0,
-  MorsePerformanceDefault = 1,
-  TwoFootswitches = 2,
-  FourFootswitches = 3,
-  ExpressionPedal = 4,
-  KeyboardController = 5,
-  Custom = 6
-};
-
-static constexpr int32_t kBuiltinMidiProfileCount = 6;
-
-inline const char* builtinMidiProfileName(BuiltinMidiProfileId id) noexcept {
-  switch (id) {
-    case BuiltinMidiProfileId::Empty:                   return "Empty";
-    case BuiltinMidiProfileId::MorsePerformanceDefault: return "MORSE Performance Default";
-    case BuiltinMidiProfileId::TwoFootswitches:         return "Two Footswitches";
-    case BuiltinMidiProfileId::FourFootswitches:        return "Four Footswitches";
-    case BuiltinMidiProfileId::ExpressionPedal:         return "Expression Pedal";
-    case BuiltinMidiProfileId::KeyboardController:      return "Keyboard Controller";
-    default:                                            return "Custom Profile";
-  }
-}
-
 struct MorseMidiProfileData {
   uint8_t midiEnabled = 1;
   uint8_t programChangeEnabled = 1;
@@ -52,8 +28,8 @@ inline void resetMidiSlot(MorseMidiSlot& s) noexcept {
   s.enabled = 0;
   s.channel = kMidiChannelOmni;
   s.cc = kMidiCcUnassigned;
-  s.targetKind = static_cast<uint8_t>(MidiTargetKind::Parameter);
-  s.targetId = kParamDepth;
+  s.targetKind = static_cast<uint8_t>(MidiTargetKind::None);
+  s.targetId = 0;
   s.mode = static_cast<uint8_t>(MidiSlotMode::Direct);
   s.curve = static_cast<uint8_t>(MidiCurve::Linear);
   s.invert = 0;
@@ -132,6 +108,23 @@ inline MorseMidiSlot makeActionSlot(
   return s;
 }
 
+/**
+ * Computes the accurate high-water `slotCount` across `p.slots[0..kMaxMidiSlots-1]`
+ * after sanitizing each slot, preserving sparse & disabled interior slots without
+ * truncating higher populated slots. Empty profiles deterministically yield `0`.
+ */
+inline uint8_t recomputeMidiProfileSlotCount(MorseMidiProfileData& p) noexcept {
+  int32_t highWater = 0;
+  for (int32_t i = 0; i < kMaxMidiSlots; ++i) {
+    sanitizeMidiSlot(p.slots[i]);
+    if (isMidiSlotPopulated(p.slots[i])) {
+      highWater = i + 1;
+    }
+  }
+  p.slotCount = static_cast<uint8_t>(highWater);
+  return p.slotCount;
+}
+
 inline void sanitizeMidiProfile(MorseMidiProfileData& p) noexcept {
   p.midiEnabled = p.midiEnabled ? 1 : 0;
   p.programChangeEnabled = p.programChangeEnabled ? 1 : 0;
@@ -163,74 +156,28 @@ inline void loadBuiltinMidiProfile(BuiltinMidiProfileId id, MorseMidiProfileData
   out.profileId = static_cast<uint8_t>(id);
   setProfileNameSafe(out, builtinMidiProfileName(id));
 
-  auto add = [&out](const MorseMidiSlot& s) {
-    if (out.slotCount < static_cast<uint8_t>(kMaxMidiSlots)) {
+  int32_t specCount = 0;
+  const MorseMidiCanonicalSlotSpec* specs = getBuiltinMidiProfileSlots(id, specCount);
+  if (specs != nullptr && specCount > 0) {
+    const int32_t limit = std::min(specCount, kMaxMidiSlots);
+    for (int32_t i = 0; i < limit; ++i) {
+      const MorseMidiCanonicalSlotSpec& sp = specs[i];
+      MorseMidiSlot s{};
+      s.enabled = 1;
+      s.channel = sp.channel;
+      s.cc = sp.cc;
+      s.targetKind = sp.targetKind;
+      s.targetId = sp.targetId;
+      s.mode = sp.mode;
+      s.curve = sp.curve;
+      s.invert = sp.invert;
+      s.pickup = sp.pickup;
+      s.minNorm = sp.minNorm;
+      s.maxNorm = sp.maxNorm;
+      s.threshold = 0.5f;
+      sanitizeMidiSlot(s);
       out.slots[out.slotCount++] = s;
     }
-  };
-
-  const float outMin = static_cast<float>(conservativeOutputMinNorm());
-  const float outMax = static_cast<float>(conservativeOutputMaxNorm());
-
-  switch (id) {
-    case BuiltinMidiProfileId::Empty:
-      break;
-
-    case BuiltinMidiProfileId::MorsePerformanceDefault:
-      // Canonical Section 7 CC table (safe musical defaults, Output <= 0 dB)
-      add(makeParamSlot(11, kParamDepth,        MidiSlotMode::Direct, MidiCurve::Linear, 0.0f, 1.0f, 0));
-      add(makeParamSlot(20, kParamMix,          MidiSlotMode::Direct, MidiCurve::Linear, 0.0f, 1.0f, 0));
-      add(makeParamSlot(21, kParamGate,         MidiSlotMode::Direct, MidiCurve::Linear, 0.0f, 1.0f, 0));
-      add(makeParamSlot(22, kParamAttack,       MidiSlotMode::Direct, MidiCurve::Linear, 0.0f, 1.0f, 0));
-      add(makeParamSlot(23, kParamRelease,      MidiSlotMode::Direct, MidiCurve::Linear, 0.0f, 1.0f, 0));
-      add(makeParamSlot(24, kParamSwing,        MidiSlotMode::Direct, MidiCurve::Linear, 0.0f, 1.0f, 0));
-      add(makeParamSlot(25, kParamSteps,        MidiSlotMode::Direct, MidiCurve::Linear, 0.0f, 1.0f, 0));
-      add(makeParamSlot(26, kParamDivision,     MidiSlotMode::Direct, MidiCurve::Linear, 0.0f, 1.0f, 0));
-      add(makeParamSlot(27, kParamShape,        MidiSlotMode::Direct, MidiCurve::Linear, 0.0f, 1.0f, 0));
-      add(makeParamSlot(28, kParamOutput,       MidiSlotMode::Direct, MidiCurve::Linear, outMin, outMax, 0));
-      add(makeParamSlot(29, kParamStereoOffset, MidiSlotMode::Direct, MidiCurve::Linear, 0.0f, 1.0f, 0));
-      add(makeParamSlot(80, kParamBypass,       MidiSlotMode::Toggle));
-      add(makeParamSlot(81, kParamPattern,      MidiSlotMode::Toggle));
-      add(makeParamSlot(82, kParamChain,        MidiSlotMode::Direct));
-      add(makeParamSlot(83, kParamQuantize,     MidiSlotMode::Toggle));
-      add(makeActionSlot(85, MidiActionId::TapTempo,              MidiSlotMode::Trigger));
-      add(makeActionSlot(86, MidiActionId::PrevPreset,            MidiSlotMode::Trigger));
-      add(makeActionSlot(87, MidiActionId::NextPreset,            MidiSlotMode::Trigger));
-      add(makeActionSlot(88, MidiActionId::RestartPattern,        MidiSlotMode::Trigger));
-      add(makeActionSlot(89, MidiActionId::TogglePerformanceMode, MidiSlotMode::Trigger));
-      break;
-
-    case BuiltinMidiProfileId::TwoFootswitches:
-      add(makeParamSlot(80, kParamBypass,  MidiSlotMode::Toggle));
-      add(makeParamSlot(81, kParamPattern, MidiSlotMode::Toggle));
-      break;
-
-    case BuiltinMidiProfileId::FourFootswitches:
-      add(makeParamSlot(80, kParamBypass,  MidiSlotMode::Toggle));
-      add(makeParamSlot(81, kParamPattern, MidiSlotMode::Toggle));
-      add(makeActionSlot(85, MidiActionId::TapTempo,   MidiSlotMode::Trigger));
-      add(makeActionSlot(87, MidiActionId::NextPreset, MidiSlotMode::Trigger));
-      break;
-
-    case BuiltinMidiProfileId::ExpressionPedal:
-      add(makeParamSlot(11, kParamDepth,  MidiSlotMode::Direct, MidiCurve::SCurve, 0.0f, 1.0f, 1));
-      add(makeParamSlot(1,  kParamMix,    MidiSlotMode::Direct, MidiCurve::Linear, 0.0f, 1.0f, 1));
-      add(makeParamSlot(7,  kParamOutput, MidiSlotMode::Direct, MidiCurve::EaseOut, outMin, outMax, 1));
-      add(makeParamSlot(80, kParamBypass, MidiSlotMode::Toggle));
-      break;
-
-    case BuiltinMidiProfileId::KeyboardController:
-      add(makeParamSlot(1,  kParamDepth,   MidiSlotMode::Direct, MidiCurve::Linear, 0.0f, 1.0f, 0));
-      add(makeParamSlot(74, kParamGate,    MidiSlotMode::Direct, MidiCurve::Linear, 0.0f, 1.0f, 0));
-      add(makeParamSlot(71, kParamSwing,   MidiSlotMode::Direct, MidiCurve::Linear, 0.0f, 1.0f, 0));
-      add(makeParamSlot(73, kParamAttack,  MidiSlotMode::Direct, MidiCurve::Linear, 0.0f, 1.0f, 0));
-      add(makeParamSlot(72, kParamRelease, MidiSlotMode::Direct, MidiCurve::Linear, 0.0f, 1.0f, 0));
-      add(makeParamSlot(64, kParamBypass,  MidiSlotMode::Momentary));
-      add(makeParamSlot(81, kParamPattern, MidiSlotMode::Toggle));
-      break;
-
-    default:
-      break;
   }
 
   sanitizeMidiProfile(out);

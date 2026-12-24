@@ -39,6 +39,9 @@ files['INSTALL_EN.txt'] = Path('docs/REAPER_QUICKSTART.md').read_bytes()
 midi_guide = Path('docs/MORSE_MIDI_PT_BR.md')
 if midi_guide.exists():
     files['MIDI_GUIDE_PT_BR.txt'] = midi_guide.read_bytes()
+reaper_test_guide = Path('docs/M3_2_1_REAPER_TEST_GUIDE.md')
+if reaper_test_guide.exists():
+    files['REAPER_TEST_GUIDE_PT_BR.txt'] = reaper_test_guide.read_bytes()
 with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as out:
     for name, data in sorted(files.items()):
         out.writestr(name, data)

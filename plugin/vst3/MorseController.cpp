@@ -11,6 +11,7 @@
 
 #include "pluginterfaces/base/ibstream.h"
 #include "pluginterfaces/base/ustring.h"
+#include "pluginterfaces/vst/ivstcomponent.h"
 
 #include <algorithm>
 #include <cmath>
@@ -119,6 +120,7 @@ tresult PLUGIN_API MorseController::initialize(FUnknown* context) {
       std::lround(cachedState_.plainParams[morse_plugin::paramIdToIndex(morse_plugin::kParamChain)]));
   syncingFromComponentState_ = false;
 
+  userPresetStore_.refreshFromDisk();
   return kResultOk;
 }
 
@@ -180,7 +182,7 @@ tresult PLUGIN_API MorseController::setParamNormalized(ParamID tag, ParamValue v
 
       notifyObserversFullState();
       if (componentHandler) {
-        componentHandler->restartComponent(kParamValuesChanged);
+        componentHandler->restartComponent(Steinberg::Vst::RestartFlags::kParamValuesChanged);
       }
     }
   } else if (paramId == morse_plugin::kParamChain) {
@@ -198,7 +200,7 @@ tresult PLUGIN_API MorseController::setParamNormalized(ParamID tag, ParamValue v
         updatingDependentParams_ = false;
         notifyObserversParam(morse_plugin::kParamPattern, bankNorm);
         if (componentHandler) {
-          componentHandler->restartComponent(kParamValuesChanged);
+          componentHandler->restartComponent(Steinberg::Vst::RestartFlags::kParamValuesChanged);
         }
       }
     }
@@ -233,6 +235,9 @@ tresult PLUGIN_API MorseController::setComponentState(IBStream* state) {
   syncingFromComponentState_ = false;
 
   notifyObserversFullState();
+  if (componentHandler) {
+    componentHandler->restartComponent(Steinberg::Vst::RestartFlags::kMidiCCAssignmentChanged);
+  }
   return kResultOk;
 }
 
@@ -310,7 +315,9 @@ tresult PLUGIN_API MorseController::getUnitByBus(
     int32 busIndex,
     int32 channel,
     UnitID& unitId) {
-  if (type == kEvent && dir == kInput && busIndex == 0 && channel >= 0 && channel < 16) {
+  if (type == Steinberg::Vst::MediaTypes::kEvent &&
+      dir == Steinberg::Vst::BusDirections::kInput &&
+      busIndex == 0 && channel >= 0 && channel < 16) {
     unitId = kRootUnitId;
     return kResultTrue;
   }
@@ -463,6 +470,12 @@ void MorseController::notifyObserversMidiLearn() {
   }
 }
 
+void MorseController::notifyObserversUserPresets() {
+  for (auto* obs : observers_) {
+    if (obs) obs->onControllerUserPresetsChanged();
+  }
+}
+
 void MorseController::markComponentDirty() {
   if (!componentHandler) return;
   FUnknownPtr<IComponentHandler2> handler2(componentHandler);
@@ -537,7 +550,7 @@ void MorseController::sendMidiProfileToProcessor(const morse_plugin::MorseMidiPr
   }
 
   if (componentHandler) {
-    componentHandler->restartComponent(kMidiCCAssignmentChanged);
+    componentHandler->restartComponent(Steinberg::Vst::RestartFlags::kMidiCCAssignmentChanged);
   }
   markComponentDirty();
 }
@@ -558,6 +571,84 @@ void MorseController::sendPerfLockToProcessor(uint32_t lockMask, uint32_t uiFlag
     }
   }
   markComponentDirty();
+}
+
+void MorseController::sendUserPresetLoadToProcessor(const morse_plugin::MorseUserPresetDocument& doc) {
+  if (auto* msg = allocateMessage()) {
+    FReleaser releaser(msg);
+    msg->setMessageID(kMsgIdLoadUserPreset);
+    if (IAttributeList* attrs = msg->getAttributes()) {
+      MorseUserPresetLoadMsg payload{};
+      std::memcpy(payload.plainParams, doc.state.plainParams, sizeof(payload.plainParams));
+      payload.monoToStereo = doc.state.monoToStereo ? 1 : 0;
+      const size_t nLen = std::min(sizeof(payload.presetName) - 1, doc.meta.name.size());
+      std::memcpy(payload.presetName, doc.meta.name.data(), nLen);
+      payload.presetName[nLen] = '\0';
+      std::memcpy(payload.bankAL, doc.state.bankAL, sizeof(payload.bankAL));
+      std::memcpy(payload.bankAR, doc.state.bankAR, sizeof(payload.bankAR));
+      std::memcpy(payload.bankBL, doc.state.bankBL, sizeof(payload.bankBL));
+      std::memcpy(payload.bankBR, doc.state.bankBR, sizeof(payload.bankBR));
+      attrs->setBinary(kAttrPayload, &payload, sizeof(payload));
+      sendMessage(msg);
+    }
+  }
+}
+
+bool MorseController::handleUserPresetAction(int32_t actionType, int32_t slotIdx, const char* uiName) {
+  using Store = morse_plugin::MorseUserPresetStore;
+  bool ok = false;
+  switch (actionType) {
+    case Store::kActionSaveCurrent:
+      ok = userPresetStore_.saveCurrent(cachedState_, uiName) >= 0;
+      break;
+    case Store::kActionLoad: {
+      morse_plugin::MorseUserPresetDocument doc{};
+      if (userPresetStore_.loadSlot(slotIdx, doc)) {
+        updatingDependentParams_ = true;
+        Store::applyUserPresetRespectingLocks(doc, cachedState_);
+        for (int32_t i = 0; i < morse_plugin::kNumPluginParameters; ++i) {
+          const uint32_t pid = morse_plugin::paramIndexToId(i);
+          if (pid == morse_plugin::kParamBypass ||
+              pid == morse_plugin::kParamSync ||
+              pid == morse_plugin::kParamFactoryPreset) {
+            continue;
+          }
+          const double depNorm = morse_plugin::plainToNormalized(pid, cachedState_.plainParams[i]);
+          EditControllerEx1::setParamNormalized(pid, depNorm);
+        }
+        lastChainMode_ = static_cast<int32_t>(std::lround(
+            cachedState_.plainParams[morse_plugin::paramIdToIndex(morse_plugin::kParamChain)]));
+        updatingDependentParams_ = false;
+        sendUserPresetLoadToProcessor(doc);
+        notifyObserversFullState();
+        if (componentHandler) {
+          componentHandler->restartComponent(Steinberg::Vst::RestartFlags::kParamValuesChanged);
+        }
+        markComponentDirty();
+        ok = true;
+      }
+      break;
+    }
+    case Store::kActionDuplicate:
+      ok = userPresetStore_.duplicateSlot(slotIdx) >= 0;
+      break;
+    case Store::kActionDelete:
+      ok = userPresetStore_.deleteSlot(slotIdx);
+      break;
+    case Store::kActionToggleFavorite:
+      ok = userPresetStore_.toggleFavoriteSlot(slotIdx) >= 0;
+      break;
+    case Store::kActionRename:
+      ok = userPresetStore_.renameSlot(slotIdx, uiName) >= 0;
+      break;
+    case Store::kActionOverwrite:
+      ok = userPresetStore_.overwriteSlot(slotIdx, cachedState_);
+      break;
+    default:
+      break;
+  }
+  notifyObserversUserPresets();
+  return ok;
 }
 
 void MorseController::armMidiLearn(

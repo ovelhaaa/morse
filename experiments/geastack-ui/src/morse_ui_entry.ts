@@ -685,6 +685,60 @@ export class MorseUiNativeApi {
     if (s === null || i < 0 || i >= 24) return 1.0;
     return s.midi.slotMaxNorm[i];
   }
+
+  // M3.2.1 Numeric-only User Presets Host Sync & Name Readback FFI
+  public morse_ui_clear_user_presets(slot: number): number {
+    const s = this.getSlotState(slot);
+    if (s === null) return 0;
+    s.midi.clearUserPresetsFromHost();
+    s.markFullDirty();
+    return 1;
+  }
+
+  public morse_ui_begin_user_preset_name(slot: number): number {
+    const s = this.getSlotState(slot);
+    if (s === null) return 0;
+    s.midi.beginUserPresetNameFromHost();
+    return 1;
+  }
+
+  public morse_ui_push_user_preset_name_char(slot: number, charCode: number): number {
+    const s = this.getSlotState(slot);
+    if (s === null) return 0;
+    s.midi.pushUserPresetNameCharFromHost(charCode | 0);
+    return 1;
+  }
+
+  public morse_ui_commit_user_preset_slot(
+    slot: number,
+    idx: number,
+    fav: number,
+    steps: number,
+    bpm: number,
+    div: number,
+    baseFactory: number
+  ): number {
+    const s = this.getSlotState(slot);
+    if (s === null) return 0;
+    s.midi.commitUserPresetSlotFromHost(idx | 0, fav | 0, steps | 0, bpm, div | 0, baseFactory | 0);
+    s.markFullDirty();
+    return 1;
+  }
+
+  public morse_ui_get_user_preset_count(slot: number): number {
+    const s = this.getSlotState(slot);
+    return s !== null ? s.midi.userPresetCount : 0;
+  }
+
+  public morse_ui_get_user_preset_name_len(slot: number, idx: number): number {
+    const s = this.getSlotState(slot);
+    return s !== null ? s.midi.getUserPresetNameLen(idx | 0) : 0;
+  }
+
+  public morse_ui_get_user_preset_name_char(slot: number, idx: number, pos: number): number {
+    const s = this.getSlotState(slot);
+    return s !== null ? s.midi.getUserPresetNameChar(idx | 0, pos | 0) : 0;
+  }
 }
 
 const g_api = new MorseUiNativeApi();
@@ -815,6 +869,18 @@ export const MORSE_UI_EXPORTS = {
   morse_ui_get_midi_slot_target_id: (slot: number, idx: number): number => g_api.morse_ui_get_midi_slot_target_id(slot, idx),
   morse_ui_get_midi_slot_min: (slot: number, idx: number): number => g_api.morse_ui_get_midi_slot_min(slot, idx),
   morse_ui_get_midi_slot_max: (slot: number, idx: number): number => g_api.morse_ui_get_midi_slot_max(slot, idx),
+  morse_ui_clear_user_presets: (slot: number): number => g_api.morse_ui_clear_user_presets(slot),
+  morse_ui_begin_user_preset_name: (slot: number): number => g_api.morse_ui_begin_user_preset_name(slot),
+  morse_ui_push_user_preset_name_char: (slot: number, charCode: number): number =>
+    g_api.morse_ui_push_user_preset_name_char(slot, charCode),
+  morse_ui_commit_user_preset_slot: (
+    slot: number, idx: number, fav: number, steps: number, bpm: number, div: number, baseFactory: number
+  ): number => g_api.morse_ui_commit_user_preset_slot(slot, idx, fav, steps, bpm, div, baseFactory),
+  morse_ui_get_user_preset_count: (slot: number): number => g_api.morse_ui_get_user_preset_count(slot),
+  morse_ui_get_user_preset_name_len: (slot: number, idx: number): number =>
+    g_api.morse_ui_get_user_preset_name_len(slot, idx),
+  morse_ui_get_user_preset_name_char: (slot: number, idx: number, pos: number): number =>
+    g_api.morse_ui_get_user_preset_name_char(slot, idx, pos),
 };
 
 // Guarded non-executing reference so GeaStack retains the complete MORSE_UI_EXPORTS record struct
@@ -914,6 +980,13 @@ if (__morseUiKeepAlive.length > 0) {
     MORSE_UI_EXPORTS.morse_ui_get_midi_slot_target_id(s, 0) +
     MORSE_UI_EXPORTS.morse_ui_get_midi_slot_min(s, 0) +
     MORSE_UI_EXPORTS.morse_ui_get_midi_slot_max(s, 0) +
+    MORSE_UI_EXPORTS.morse_ui_clear_user_presets(s) +
+    MORSE_UI_EXPORTS.morse_ui_begin_user_preset_name(s) +
+    MORSE_UI_EXPORTS.morse_ui_push_user_preset_name_char(s, 65) +
+    MORSE_UI_EXPORTS.morse_ui_commit_user_preset_slot(s, 0, 0, 16, 120.0, 4, 2) +
+    MORSE_UI_EXPORTS.morse_ui_get_user_preset_count(s) +
+    MORSE_UI_EXPORTS.morse_ui_get_user_preset_name_len(s, 0) +
+    MORSE_UI_EXPORTS.morse_ui_get_user_preset_name_char(s, 0, 0) +
     MORSE_UI_EXPORTS.morse_ui_destroy(s);
   console.log(sink);
 }

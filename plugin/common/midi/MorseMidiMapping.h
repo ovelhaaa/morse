@@ -2,6 +2,7 @@
 #define MORSE_MIDI_MAPPING_H
 
 #include "../MorseParameterDefinitions.h"
+#include "MorseMidiContract.generated.h"
 
 #include <algorithm>
 #include <cmath>
@@ -9,27 +10,8 @@
 
 namespace morse_plugin {
 
-// Hidden VST3 auxiliary MIDI slot parameter range (never collides with canonical 100..118)
-static constexpr uint32_t kParamMidiSlotBase = 1000u;
-static constexpr int32_t kMaxMidiSlots = 24;
-
-static constexpr uint8_t kMidiChannelOmni = 0; // 0 = Any (1..16), 1..16 = specific MIDI channel
-static constexpr uint8_t kMidiReservedCcMin = 120;
-static constexpr uint8_t kMidiReservedCcMax = 127;
-static constexpr uint8_t kMidiCcUnassigned = 255;
-
-// Performance Lock bitmask (applied during preset loads & Program Change;
-// bypassed during full DAW project/state restore so saved sessions restore 100% faithfully).
-static constexpr uint32_t kPerfLockNone        = 0u;
-static constexpr uint32_t kPerfLockBpm         = 1u << 0;
-static constexpr uint32_t kPerfLockSync        = 1u << 1;
-static constexpr uint32_t kPerfLockDivision    = 1u << 2;
-static constexpr uint32_t kPerfLockDepth       = 1u << 3;
-static constexpr uint32_t kPerfLockMix         = 1u << 4;
-static constexpr uint32_t kPerfLockOutput      = 1u << 5;
-static constexpr uint32_t kPerfLockBypass      = 1u << 6;
-static constexpr uint32_t kPerfLockMidiProfile = 1u << 7;
-static constexpr uint32_t kPerfLockAllMask     = 0xFFu;
+static constexpr uint8_t kMidiReservedCcMin = static_cast<uint8_t>(kMidiCcReservedMin);
+static constexpr uint8_t kMidiReservedCcMax = static_cast<uint8_t>(kMidiCcReservedMax);
 
 inline bool isParamLockedByPerfMask(uint32_t paramId, uint32_t lockMask) noexcept {
   switch (paramId) {
@@ -44,44 +26,12 @@ inline bool isParamLockedByPerfMask(uint32_t paramId, uint32_t lockMask) noexcep
   }
 }
 
-enum class MidiTargetKind : uint8_t {
-  Parameter = 0,
-  Action = 1
-};
-
-enum class MidiSlotMode : uint8_t {
-  Direct = 0,     // Continuous parameter mapping (knobs / expression)
-  Absolute = 1,   // Switch: >= threshold => ON (1), < threshold => OFF (0)
-  Momentary = 2,  // Switch: held while >= threshold, released when < threshold
-  Toggle = 3,     // Switch: toggles ON/OFF on rising edge (deduplicates repeated 127s)
-  Trigger = 4     // Action trigger: fires once on rising edge (deduplicates repeated 127s)
-};
-
-enum class MidiCurve : uint8_t {
-  Linear = 0,
-  EaseIn = 1,
-  EaseOut = 2,
-  SCurve = 3
-};
-
-enum class MidiActionId : uint32_t {
-  None = 0,
-  TapTempo = 1,
-  PrevPreset = 2,
-  NextPreset = 3,
-  RestartPattern = 4,
-  TogglePerformanceMode = 5,
-  SelectBankA = 6,
-  SelectBankB = 7,
-  ToggleBankAB = 8
-};
-
 struct MorseMidiSlot {
   uint8_t enabled = 0;
   uint8_t channel = kMidiChannelOmni; // 0 = Omni, 1..16 = channel
   uint8_t cc = kMidiCcUnassigned;     // 0..119 (120..127 reserved & rejected)
-  uint8_t targetKind = static_cast<uint8_t>(MidiTargetKind::Parameter);
-  uint32_t targetId = kParamDepth;
+  uint8_t targetKind = static_cast<uint8_t>(MidiTargetKind::None);
+  uint32_t targetId = 0;
   uint8_t mode = static_cast<uint8_t>(MidiSlotMode::Direct);
   uint8_t curve = static_cast<uint8_t>(MidiCurve::Linear);
   uint8_t invert = 0;
@@ -120,17 +70,24 @@ inline bool isValidMidiTarget(uint8_t targetKind, uint32_t targetId) noexcept {
   }
   if (targetKind == static_cast<uint8_t>(MidiTargetKind::Action)) {
     return targetId >= static_cast<uint32_t>(MidiActionId::TapTempo) &&
-           targetId <= static_cast<uint32_t>(MidiActionId::ToggleBankAB);
+           targetId <= kMaxMidiActionId;
   }
   return false;
 }
 
+inline bool isMidiSlotPopulated(const MorseMidiSlot& slot) noexcept {
+  if (slot.enabled != 0) return true;
+  return isAssignableMidiCc(static_cast<int32_t>(slot.cc)) &&
+         slot.targetKind != static_cast<uint8_t>(MidiTargetKind::None) &&
+         isValidMidiTarget(slot.targetKind, slot.targetId);
+}
+
 inline double conservativeOutputMinNorm() noexcept {
-  return plainToNormalized(kParamOutput, -18.0);
+  return plainToNormalized(kParamOutput, kMidiOutputSafeMinDb);
 }
 
 inline double conservativeOutputMaxNorm() noexcept {
-  return plainToNormalized(kParamOutput, 0.0);
+  return plainToNormalized(kParamOutput, kMidiOutputSafeMaxDb);
 }
 
 inline void sanitizeMidiSlot(MorseMidiSlot& slot) noexcept {
@@ -140,13 +97,16 @@ inline void sanitizeMidiSlot(MorseMidiSlot& slot) noexcept {
     slot.cc = kMidiCcUnassigned;
     slot.enabled = 0;
   }
-  if (slot.targetKind > static_cast<uint8_t>(MidiTargetKind::Action)) {
-    slot.targetKind = static_cast<uint8_t>(MidiTargetKind::Parameter);
+  if (slot.targetKind == static_cast<uint8_t>(MidiTargetKind::None)) {
+    slot.targetId = 0;
     slot.enabled = 0;
-  }
-  if (!isValidMidiTarget(slot.targetKind, slot.targetId)) {
-    slot.targetKind = static_cast<uint8_t>(MidiTargetKind::Parameter);
-    slot.targetId = kParamDepth;
+  } else if (slot.targetKind > static_cast<uint8_t>(MidiTargetKind::None)) {
+    slot.targetKind = static_cast<uint8_t>(MidiTargetKind::None);
+    slot.targetId = 0;
+    slot.enabled = 0;
+  } else if (!isValidMidiTarget(slot.targetKind, slot.targetId)) {
+    slot.targetKind = static_cast<uint8_t>(MidiTargetKind::None);
+    slot.targetId = 0;
     slot.enabled = 0;
   }
   if (slot.mode > static_cast<uint8_t>(MidiSlotMode::Trigger)) {
@@ -228,6 +188,11 @@ inline const char* midiActionName(MidiActionId action) noexcept {
     case MidiActionId::SelectBankA:           return "Select Bank A";
     case MidiActionId::SelectBankB:           return "Select Bank B";
     case MidiActionId::ToggleBankAB:          return "Toggle Bank A/B";
+    case MidiActionId::ToggleBypass:          return "Toggle Bypass";
+    case MidiActionId::SetBypassOn:           return "Bypass On";
+    case MidiActionId::SetBypassOff:          return "Bypass Off";
+    case MidiActionId::ToggleSync:            return "Toggle Sync";
+    case MidiActionId::ToggleQuantize:        return "Toggle Quantize";
     default:                                  return "None";
   }
 }

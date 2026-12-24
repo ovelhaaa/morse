@@ -8,6 +8,7 @@ struct gea_native_protocol_Float64ArrayConstructor_v1;
 struct gea_native_protocol_Int32ArrayConstructor_v1;
 struct gea_native_protocol_Math_v1;
 struct gea_native_protocol_NumberConstructor_v1;
+struct gea_native_protocol_StringConstructor_v1;
 struct gea_native_protocol_Uint32ArrayConstructor_v1;
 struct gea_native_protocol_Uint8ArrayConstructor_v1;
 extern gea::NativeHandle<gea_native_protocol_Console_v1> console;
@@ -16,12 +17,12 @@ struct gea_class_decl_f0_1119;
 struct gea_class_decl_f11_115;
 struct gea_class_decl_f16_85;
 struct gea_class_decl_f18_1340;
-struct gea_class_decl_f20_1281;
-struct gea_class_decl_f23_49;
+struct gea_class_decl_f21_887;
+struct gea_class_decl_f24_49;
 struct gea_class_decl_f2_1858;
 struct gea_class_decl_f3_1402;
 struct gea_class_decl_f7_175;
-struct gea_record_type_903;
+struct gea_record_type_906;
 using gea_union_0 = gea::TaggedUnion<std::string, double>;
 }  // namespace
 namespace gea::detail {
@@ -31,24 +32,24 @@ template <> inline constexpr bool dynamicProtocolOmitted<gea_class_decl_f0_1119>
 template <> inline constexpr bool dynamicProtocolOmitted<gea_class_decl_f11_115> = true;
 template <> inline constexpr bool dynamicProtocolOmitted<gea_class_decl_f16_85> = true;
 template <> inline constexpr bool dynamicProtocolOmitted<gea_class_decl_f18_1340> = true;
-template <> inline constexpr bool dynamicProtocolOmitted<gea_class_decl_f20_1281> = true;
-template <> inline constexpr bool dynamicProtocolOmitted<gea_class_decl_f23_49> = true;
+template <> inline constexpr bool dynamicProtocolOmitted<gea_class_decl_f21_887> = true;
+template <> inline constexpr bool dynamicProtocolOmitted<gea_class_decl_f24_49> = true;
 template <> inline constexpr bool dynamicProtocolOmitted<gea_class_decl_f2_1858> = true;
 template <> inline constexpr bool dynamicProtocolOmitted<gea_class_decl_f3_1402> = true;
 template <> inline constexpr bool dynamicProtocolOmitted<gea_class_decl_f7_175> = true;
-template <> inline constexpr bool dynamicProtocolOmitted<gea_record_type_903> = true;
+template <> inline constexpr bool dynamicProtocolOmitted<gea_record_type_906> = true;
 }  // namespace gea::detail
 namespace {
 struct gea_class_decl_f0_1119;
 struct gea_class_decl_f11_115;
 struct gea_class_decl_f16_85;
 struct gea_class_decl_f18_1340;
-struct gea_class_decl_f20_1281;
-struct gea_class_decl_f23_49;
+struct gea_class_decl_f21_887;
+struct gea_class_decl_f24_49;
 struct gea_class_decl_f2_1858;
 struct gea_class_decl_f3_1402;
 struct gea_class_decl_f7_175;
-struct gea_record_type_903;
+struct gea_record_type_906;
 struct gea_class_decl_f0_1119 final {
   static inline gea::Ref<gea::NativeClassMethodState> gea_method_state;
   static constexpr bool gea_traceLeaf = true;
@@ -408,7 +409,7 @@ struct gea_class_decl_f18_1340 final {
     return true;
   }
 };
-struct gea_class_decl_f20_1281 final {
+struct gea_class_decl_f21_887 final {
   static inline gea::Ref<gea::NativeClassMethodState> gea_method_state;
   long long midiEnabled;
   long long programChangeEnabled;
@@ -459,6 +460,7 @@ struct gea_class_decl_f20_1281 final {
   gea::Ref<gea::TypedArray<double>> userPresetBpm;
   gea::Ref<gea::TypedArray<int32_t>> userPresetDiv;
   gea::Ref<gea::TypedArray<int32_t>> userPresetBaseFactory;
+  std::string stagingNameBuf;
   static inline bool gea_present_midiEnabled = true;
   static inline bool gea_present_programChangeEnabled = true;
   static inline bool gea_present_channelFilter = true;
@@ -508,6 +510,7 @@ struct gea_class_decl_f20_1281 final {
   static inline bool gea_present_userPresetBpm = true;
   static inline bool gea_present_userPresetDiv = true;
   static inline bool gea_present_userPresetBaseFactory = true;
+  static inline bool gea_present_stagingNameBuf = true;
   static inline gea::NativeIndexAttributes gea_attributes_midiEnabled;
   static inline gea::NativeIndexAttributes gea_attributes_programChangeEnabled;
   static inline gea::NativeIndexAttributes gea_attributes_channelFilter;
@@ -557,9 +560,10 @@ struct gea_class_decl_f20_1281 final {
   static inline gea::NativeIndexAttributes gea_attributes_userPresetBpm;
   static inline gea::NativeIndexAttributes gea_attributes_userPresetDiv;
   static inline gea::NativeIndexAttributes gea_attributes_userPresetBaseFactory;
+  static inline gea::NativeIndexAttributes gea_attributes_stagingNameBuf;
   static constexpr bool gea_traceLeaf = true;
-  [[maybe_unused]] friend auto geaTraceRefs(const gea_class_decl_f20_1281& value, gea::detail::RefVisitor& visitor)
-    -> std::bool_constant<gea::detail::TraceEdges<decltype(midiEnabled)>::supported || gea::detail::TraceEdges<decltype(programChangeEnabled)>::supported || gea::detail::TraceEdges<decltype(channelFilter)>::supported || gea::detail::TraceEdges<decltype(activeProfileId)>::supported || gea::detail::TraceEdges<decltype(perfLockMask)>::supported || gea::detail::TraceEdges<decltype(performanceMode)>::supported || gea::detail::TraceEdges<decltype(lockGrid)>::supported || gea::detail::TraceEdges<decltype(activeMidiTab)>::supported || gea::detail::TraceEdges<decltype(selectedSlotIndex)>::supported || gea::detail::TraceEdges<decltype(slotEnabled)>::supported || gea::detail::TraceEdges<decltype(slotChannel)>::supported || gea::detail::TraceEdges<decltype(slotCc)>::supported || gea::detail::TraceEdges<decltype(slotTargetKind)>::supported || gea::detail::TraceEdges<decltype(slotTargetId)>::supported || gea::detail::TraceEdges<decltype(slotMode)>::supported || gea::detail::TraceEdges<decltype(slotCurve)>::supported || gea::detail::TraceEdges<decltype(slotInvert)>::supported || gea::detail::TraceEdges<decltype(slotPickup)>::supported || gea::detail::TraceEdges<decltype(slotMinNorm)>::supported || gea::detail::TraceEdges<decltype(slotMaxNorm)>::supported || gea::detail::TraceEdges<decltype(learnStatus)>::supported || gea::detail::TraceEdges<decltype(learnTargetKind)>::supported || gea::detail::TraceEdges<decltype(learnTargetId)>::supported || gea::detail::TraceEdges<decltype(learnMode)>::supported || gea::detail::TraceEdges<decltype(learnCapturedChannel)>::supported || gea::detail::TraceEdges<decltype(learnCapturedCc)>::supported || gea::detail::TraceEdges<decltype(hostLiveLearnSeen)>::supported || gea::detail::TraceEdges<decltype(monCount)>::supported || gea::detail::TraceEdges<decltype(monTotalMidiEvents)>::supported || gea::detail::TraceEdges<decltype(monTotalHostParamEvents)>::supported || gea::detail::TraceEdges<decltype(monActivityFlash)>::supported || gea::detail::TraceEdges<decltype(monSource)>::supported || gea::detail::TraceEdges<decltype(monChannel)>::supported || gea::detail::TraceEdges<decltype(monCc)>::supported || gea::detail::TraceEdges<decltype(monValue)>::supported || gea::detail::TraceEdges<decltype(monTargetKind)>::supported || gea::detail::TraceEdges<decltype(monTargetId)>::supported || gea::detail::TraceEdges<decltype(monNorm)>::supported || gea::detail::TraceEdges<decltype(monPickupWait)>::supported || gea::detail::TraceEdges<decltype(userPresetCount)>::supported || gea::detail::TraceEdges<decltype(userPresetSelected)>::supported || gea::detail::TraceEdges<decltype(userPresetFavoritesOnly)>::supported || gea::detail::TraceEdges<decltype(userPresetConfirmDeleteIdx)>::supported || gea::detail::TraceEdges<decltype(userPresetNames)>::supported || gea::detail::TraceEdges<decltype(userPresetFav)>::supported || gea::detail::TraceEdges<decltype(userPresetSteps)>::supported || gea::detail::TraceEdges<decltype(userPresetBpm)>::supported || gea::detail::TraceEdges<decltype(userPresetDiv)>::supported || gea::detail::TraceEdges<decltype(userPresetBaseFactory)>::supported> {
+  [[maybe_unused]] friend auto geaTraceRefs(const gea_class_decl_f21_887& value, gea::detail::RefVisitor& visitor)
+    -> std::bool_constant<gea::detail::TraceEdges<decltype(midiEnabled)>::supported || gea::detail::TraceEdges<decltype(programChangeEnabled)>::supported || gea::detail::TraceEdges<decltype(channelFilter)>::supported || gea::detail::TraceEdges<decltype(activeProfileId)>::supported || gea::detail::TraceEdges<decltype(perfLockMask)>::supported || gea::detail::TraceEdges<decltype(performanceMode)>::supported || gea::detail::TraceEdges<decltype(lockGrid)>::supported || gea::detail::TraceEdges<decltype(activeMidiTab)>::supported || gea::detail::TraceEdges<decltype(selectedSlotIndex)>::supported || gea::detail::TraceEdges<decltype(slotEnabled)>::supported || gea::detail::TraceEdges<decltype(slotChannel)>::supported || gea::detail::TraceEdges<decltype(slotCc)>::supported || gea::detail::TraceEdges<decltype(slotTargetKind)>::supported || gea::detail::TraceEdges<decltype(slotTargetId)>::supported || gea::detail::TraceEdges<decltype(slotMode)>::supported || gea::detail::TraceEdges<decltype(slotCurve)>::supported || gea::detail::TraceEdges<decltype(slotInvert)>::supported || gea::detail::TraceEdges<decltype(slotPickup)>::supported || gea::detail::TraceEdges<decltype(slotMinNorm)>::supported || gea::detail::TraceEdges<decltype(slotMaxNorm)>::supported || gea::detail::TraceEdges<decltype(learnStatus)>::supported || gea::detail::TraceEdges<decltype(learnTargetKind)>::supported || gea::detail::TraceEdges<decltype(learnTargetId)>::supported || gea::detail::TraceEdges<decltype(learnMode)>::supported || gea::detail::TraceEdges<decltype(learnCapturedChannel)>::supported || gea::detail::TraceEdges<decltype(learnCapturedCc)>::supported || gea::detail::TraceEdges<decltype(hostLiveLearnSeen)>::supported || gea::detail::TraceEdges<decltype(monCount)>::supported || gea::detail::TraceEdges<decltype(monTotalMidiEvents)>::supported || gea::detail::TraceEdges<decltype(monTotalHostParamEvents)>::supported || gea::detail::TraceEdges<decltype(monActivityFlash)>::supported || gea::detail::TraceEdges<decltype(monSource)>::supported || gea::detail::TraceEdges<decltype(monChannel)>::supported || gea::detail::TraceEdges<decltype(monCc)>::supported || gea::detail::TraceEdges<decltype(monValue)>::supported || gea::detail::TraceEdges<decltype(monTargetKind)>::supported || gea::detail::TraceEdges<decltype(monTargetId)>::supported || gea::detail::TraceEdges<decltype(monNorm)>::supported || gea::detail::TraceEdges<decltype(monPickupWait)>::supported || gea::detail::TraceEdges<decltype(userPresetCount)>::supported || gea::detail::TraceEdges<decltype(userPresetSelected)>::supported || gea::detail::TraceEdges<decltype(userPresetFavoritesOnly)>::supported || gea::detail::TraceEdges<decltype(userPresetConfirmDeleteIdx)>::supported || gea::detail::TraceEdges<decltype(userPresetNames)>::supported || gea::detail::TraceEdges<decltype(userPresetFav)>::supported || gea::detail::TraceEdges<decltype(userPresetSteps)>::supported || gea::detail::TraceEdges<decltype(userPresetBpm)>::supported || gea::detail::TraceEdges<decltype(userPresetDiv)>::supported || gea::detail::TraceEdges<decltype(userPresetBaseFactory)>::supported || gea::detail::TraceEdges<decltype(stagingNameBuf)>::supported> {
     gea::detail::traceRefs(value.midiEnabled, visitor);
     gea::detail::traceRefs(value.programChangeEnabled, visitor);
     gea::detail::traceRefs(value.channelFilter, visitor);
@@ -609,58 +613,60 @@ struct gea_class_decl_f20_1281 final {
     gea::detail::traceRefs(value.userPresetBpm, visitor);
     gea::detail::traceRefs(value.userPresetDiv, visitor);
     gea::detail::traceRefs(value.userPresetBaseFactory, visitor);
+    gea::detail::traceRefs(value.stagingNameBuf, visitor);
     return {};
   }
-  inline static constexpr gea::detail::NativeStringFieldMetadata<gea_class_decl_f20_1281> gea_stringFieldMetadata[] = {
-    {"midiEnabled", &gea_class_decl_f20_1281::gea_present_midiEnabled, &gea_class_decl_f20_1281::gea_attributes_midiEnabled},
-    {"programChangeEnabled", &gea_class_decl_f20_1281::gea_present_programChangeEnabled, &gea_class_decl_f20_1281::gea_attributes_programChangeEnabled},
-    {"channelFilter", &gea_class_decl_f20_1281::gea_present_channelFilter, &gea_class_decl_f20_1281::gea_attributes_channelFilter},
-    {"activeProfileId", &gea_class_decl_f20_1281::gea_present_activeProfileId, &gea_class_decl_f20_1281::gea_attributes_activeProfileId},
-    {"perfLockMask", &gea_class_decl_f20_1281::gea_present_perfLockMask, &gea_class_decl_f20_1281::gea_attributes_perfLockMask},
-    {"performanceMode", &gea_class_decl_f20_1281::gea_present_performanceMode, &gea_class_decl_f20_1281::gea_attributes_performanceMode},
-    {"lockGrid", &gea_class_decl_f20_1281::gea_present_lockGrid, &gea_class_decl_f20_1281::gea_attributes_lockGrid},
-    {"activeMidiTab", &gea_class_decl_f20_1281::gea_present_activeMidiTab, &gea_class_decl_f20_1281::gea_attributes_activeMidiTab},
-    {"selectedSlotIndex", &gea_class_decl_f20_1281::gea_present_selectedSlotIndex, &gea_class_decl_f20_1281::gea_attributes_selectedSlotIndex},
-    {"slotEnabled", &gea_class_decl_f20_1281::gea_present_slotEnabled, &gea_class_decl_f20_1281::gea_attributes_slotEnabled},
-    {"slotChannel", &gea_class_decl_f20_1281::gea_present_slotChannel, &gea_class_decl_f20_1281::gea_attributes_slotChannel},
-    {"slotCc", &gea_class_decl_f20_1281::gea_present_slotCc, &gea_class_decl_f20_1281::gea_attributes_slotCc},
-    {"slotTargetKind", &gea_class_decl_f20_1281::gea_present_slotTargetKind, &gea_class_decl_f20_1281::gea_attributes_slotTargetKind},
-    {"slotTargetId", &gea_class_decl_f20_1281::gea_present_slotTargetId, &gea_class_decl_f20_1281::gea_attributes_slotTargetId},
-    {"slotMode", &gea_class_decl_f20_1281::gea_present_slotMode, &gea_class_decl_f20_1281::gea_attributes_slotMode},
-    {"slotCurve", &gea_class_decl_f20_1281::gea_present_slotCurve, &gea_class_decl_f20_1281::gea_attributes_slotCurve},
-    {"slotInvert", &gea_class_decl_f20_1281::gea_present_slotInvert, &gea_class_decl_f20_1281::gea_attributes_slotInvert},
-    {"slotPickup", &gea_class_decl_f20_1281::gea_present_slotPickup, &gea_class_decl_f20_1281::gea_attributes_slotPickup},
-    {"slotMinNorm", &gea_class_decl_f20_1281::gea_present_slotMinNorm, &gea_class_decl_f20_1281::gea_attributes_slotMinNorm},
-    {"slotMaxNorm", &gea_class_decl_f20_1281::gea_present_slotMaxNorm, &gea_class_decl_f20_1281::gea_attributes_slotMaxNorm},
-    {"learnStatus", &gea_class_decl_f20_1281::gea_present_learnStatus, &gea_class_decl_f20_1281::gea_attributes_learnStatus},
-    {"learnTargetKind", &gea_class_decl_f20_1281::gea_present_learnTargetKind, &gea_class_decl_f20_1281::gea_attributes_learnTargetKind},
-    {"learnTargetId", &gea_class_decl_f20_1281::gea_present_learnTargetId, &gea_class_decl_f20_1281::gea_attributes_learnTargetId},
-    {"learnMode", &gea_class_decl_f20_1281::gea_present_learnMode, &gea_class_decl_f20_1281::gea_attributes_learnMode},
-    {"learnCapturedChannel", &gea_class_decl_f20_1281::gea_present_learnCapturedChannel, &gea_class_decl_f20_1281::gea_attributes_learnCapturedChannel},
-    {"learnCapturedCc", &gea_class_decl_f20_1281::gea_present_learnCapturedCc, &gea_class_decl_f20_1281::gea_attributes_learnCapturedCc},
-    {"hostLiveLearnSeen", &gea_class_decl_f20_1281::gea_present_hostLiveLearnSeen, &gea_class_decl_f20_1281::gea_attributes_hostLiveLearnSeen},
-    {"monCount", &gea_class_decl_f20_1281::gea_present_monCount, &gea_class_decl_f20_1281::gea_attributes_monCount},
-    {"monTotalMidiEvents", &gea_class_decl_f20_1281::gea_present_monTotalMidiEvents, &gea_class_decl_f20_1281::gea_attributes_monTotalMidiEvents},
-    {"monTotalHostParamEvents", &gea_class_decl_f20_1281::gea_present_monTotalHostParamEvents, &gea_class_decl_f20_1281::gea_attributes_monTotalHostParamEvents},
-    {"monActivityFlash", &gea_class_decl_f20_1281::gea_present_monActivityFlash, &gea_class_decl_f20_1281::gea_attributes_monActivityFlash},
-    {"monSource", &gea_class_decl_f20_1281::gea_present_monSource, &gea_class_decl_f20_1281::gea_attributes_monSource},
-    {"monChannel", &gea_class_decl_f20_1281::gea_present_monChannel, &gea_class_decl_f20_1281::gea_attributes_monChannel},
-    {"monCc", &gea_class_decl_f20_1281::gea_present_monCc, &gea_class_decl_f20_1281::gea_attributes_monCc},
-    {"monValue", &gea_class_decl_f20_1281::gea_present_monValue, &gea_class_decl_f20_1281::gea_attributes_monValue},
-    {"monTargetKind", &gea_class_decl_f20_1281::gea_present_monTargetKind, &gea_class_decl_f20_1281::gea_attributes_monTargetKind},
-    {"monTargetId", &gea_class_decl_f20_1281::gea_present_monTargetId, &gea_class_decl_f20_1281::gea_attributes_monTargetId},
-    {"monNorm", &gea_class_decl_f20_1281::gea_present_monNorm, &gea_class_decl_f20_1281::gea_attributes_monNorm},
-    {"monPickupWait", &gea_class_decl_f20_1281::gea_present_monPickupWait, &gea_class_decl_f20_1281::gea_attributes_monPickupWait},
-    {"userPresetCount", &gea_class_decl_f20_1281::gea_present_userPresetCount, &gea_class_decl_f20_1281::gea_attributes_userPresetCount},
-    {"userPresetSelected", &gea_class_decl_f20_1281::gea_present_userPresetSelected, &gea_class_decl_f20_1281::gea_attributes_userPresetSelected},
-    {"userPresetFavoritesOnly", &gea_class_decl_f20_1281::gea_present_userPresetFavoritesOnly, &gea_class_decl_f20_1281::gea_attributes_userPresetFavoritesOnly},
-    {"userPresetConfirmDeleteIdx", &gea_class_decl_f20_1281::gea_present_userPresetConfirmDeleteIdx, &gea_class_decl_f20_1281::gea_attributes_userPresetConfirmDeleteIdx},
-    {"userPresetNames", &gea_class_decl_f20_1281::gea_present_userPresetNames, &gea_class_decl_f20_1281::gea_attributes_userPresetNames},
-    {"userPresetFav", &gea_class_decl_f20_1281::gea_present_userPresetFav, &gea_class_decl_f20_1281::gea_attributes_userPresetFav},
-    {"userPresetSteps", &gea_class_decl_f20_1281::gea_present_userPresetSteps, &gea_class_decl_f20_1281::gea_attributes_userPresetSteps},
-    {"userPresetBpm", &gea_class_decl_f20_1281::gea_present_userPresetBpm, &gea_class_decl_f20_1281::gea_attributes_userPresetBpm},
-    {"userPresetDiv", &gea_class_decl_f20_1281::gea_present_userPresetDiv, &gea_class_decl_f20_1281::gea_attributes_userPresetDiv},
-    {"userPresetBaseFactory", &gea_class_decl_f20_1281::gea_present_userPresetBaseFactory, &gea_class_decl_f20_1281::gea_attributes_userPresetBaseFactory},
+  inline static constexpr gea::detail::NativeStringFieldMetadata<gea_class_decl_f21_887> gea_stringFieldMetadata[] = {
+    {"midiEnabled", &gea_class_decl_f21_887::gea_present_midiEnabled, &gea_class_decl_f21_887::gea_attributes_midiEnabled},
+    {"programChangeEnabled", &gea_class_decl_f21_887::gea_present_programChangeEnabled, &gea_class_decl_f21_887::gea_attributes_programChangeEnabled},
+    {"channelFilter", &gea_class_decl_f21_887::gea_present_channelFilter, &gea_class_decl_f21_887::gea_attributes_channelFilter},
+    {"activeProfileId", &gea_class_decl_f21_887::gea_present_activeProfileId, &gea_class_decl_f21_887::gea_attributes_activeProfileId},
+    {"perfLockMask", &gea_class_decl_f21_887::gea_present_perfLockMask, &gea_class_decl_f21_887::gea_attributes_perfLockMask},
+    {"performanceMode", &gea_class_decl_f21_887::gea_present_performanceMode, &gea_class_decl_f21_887::gea_attributes_performanceMode},
+    {"lockGrid", &gea_class_decl_f21_887::gea_present_lockGrid, &gea_class_decl_f21_887::gea_attributes_lockGrid},
+    {"activeMidiTab", &gea_class_decl_f21_887::gea_present_activeMidiTab, &gea_class_decl_f21_887::gea_attributes_activeMidiTab},
+    {"selectedSlotIndex", &gea_class_decl_f21_887::gea_present_selectedSlotIndex, &gea_class_decl_f21_887::gea_attributes_selectedSlotIndex},
+    {"slotEnabled", &gea_class_decl_f21_887::gea_present_slotEnabled, &gea_class_decl_f21_887::gea_attributes_slotEnabled},
+    {"slotChannel", &gea_class_decl_f21_887::gea_present_slotChannel, &gea_class_decl_f21_887::gea_attributes_slotChannel},
+    {"slotCc", &gea_class_decl_f21_887::gea_present_slotCc, &gea_class_decl_f21_887::gea_attributes_slotCc},
+    {"slotTargetKind", &gea_class_decl_f21_887::gea_present_slotTargetKind, &gea_class_decl_f21_887::gea_attributes_slotTargetKind},
+    {"slotTargetId", &gea_class_decl_f21_887::gea_present_slotTargetId, &gea_class_decl_f21_887::gea_attributes_slotTargetId},
+    {"slotMode", &gea_class_decl_f21_887::gea_present_slotMode, &gea_class_decl_f21_887::gea_attributes_slotMode},
+    {"slotCurve", &gea_class_decl_f21_887::gea_present_slotCurve, &gea_class_decl_f21_887::gea_attributes_slotCurve},
+    {"slotInvert", &gea_class_decl_f21_887::gea_present_slotInvert, &gea_class_decl_f21_887::gea_attributes_slotInvert},
+    {"slotPickup", &gea_class_decl_f21_887::gea_present_slotPickup, &gea_class_decl_f21_887::gea_attributes_slotPickup},
+    {"slotMinNorm", &gea_class_decl_f21_887::gea_present_slotMinNorm, &gea_class_decl_f21_887::gea_attributes_slotMinNorm},
+    {"slotMaxNorm", &gea_class_decl_f21_887::gea_present_slotMaxNorm, &gea_class_decl_f21_887::gea_attributes_slotMaxNorm},
+    {"learnStatus", &gea_class_decl_f21_887::gea_present_learnStatus, &gea_class_decl_f21_887::gea_attributes_learnStatus},
+    {"learnTargetKind", &gea_class_decl_f21_887::gea_present_learnTargetKind, &gea_class_decl_f21_887::gea_attributes_learnTargetKind},
+    {"learnTargetId", &gea_class_decl_f21_887::gea_present_learnTargetId, &gea_class_decl_f21_887::gea_attributes_learnTargetId},
+    {"learnMode", &gea_class_decl_f21_887::gea_present_learnMode, &gea_class_decl_f21_887::gea_attributes_learnMode},
+    {"learnCapturedChannel", &gea_class_decl_f21_887::gea_present_learnCapturedChannel, &gea_class_decl_f21_887::gea_attributes_learnCapturedChannel},
+    {"learnCapturedCc", &gea_class_decl_f21_887::gea_present_learnCapturedCc, &gea_class_decl_f21_887::gea_attributes_learnCapturedCc},
+    {"hostLiveLearnSeen", &gea_class_decl_f21_887::gea_present_hostLiveLearnSeen, &gea_class_decl_f21_887::gea_attributes_hostLiveLearnSeen},
+    {"monCount", &gea_class_decl_f21_887::gea_present_monCount, &gea_class_decl_f21_887::gea_attributes_monCount},
+    {"monTotalMidiEvents", &gea_class_decl_f21_887::gea_present_monTotalMidiEvents, &gea_class_decl_f21_887::gea_attributes_monTotalMidiEvents},
+    {"monTotalHostParamEvents", &gea_class_decl_f21_887::gea_present_monTotalHostParamEvents, &gea_class_decl_f21_887::gea_attributes_monTotalHostParamEvents},
+    {"monActivityFlash", &gea_class_decl_f21_887::gea_present_monActivityFlash, &gea_class_decl_f21_887::gea_attributes_monActivityFlash},
+    {"monSource", &gea_class_decl_f21_887::gea_present_monSource, &gea_class_decl_f21_887::gea_attributes_monSource},
+    {"monChannel", &gea_class_decl_f21_887::gea_present_monChannel, &gea_class_decl_f21_887::gea_attributes_monChannel},
+    {"monCc", &gea_class_decl_f21_887::gea_present_monCc, &gea_class_decl_f21_887::gea_attributes_monCc},
+    {"monValue", &gea_class_decl_f21_887::gea_present_monValue, &gea_class_decl_f21_887::gea_attributes_monValue},
+    {"monTargetKind", &gea_class_decl_f21_887::gea_present_monTargetKind, &gea_class_decl_f21_887::gea_attributes_monTargetKind},
+    {"monTargetId", &gea_class_decl_f21_887::gea_present_monTargetId, &gea_class_decl_f21_887::gea_attributes_monTargetId},
+    {"monNorm", &gea_class_decl_f21_887::gea_present_monNorm, &gea_class_decl_f21_887::gea_attributes_monNorm},
+    {"monPickupWait", &gea_class_decl_f21_887::gea_present_monPickupWait, &gea_class_decl_f21_887::gea_attributes_monPickupWait},
+    {"userPresetCount", &gea_class_decl_f21_887::gea_present_userPresetCount, &gea_class_decl_f21_887::gea_attributes_userPresetCount},
+    {"userPresetSelected", &gea_class_decl_f21_887::gea_present_userPresetSelected, &gea_class_decl_f21_887::gea_attributes_userPresetSelected},
+    {"userPresetFavoritesOnly", &gea_class_decl_f21_887::gea_present_userPresetFavoritesOnly, &gea_class_decl_f21_887::gea_attributes_userPresetFavoritesOnly},
+    {"userPresetConfirmDeleteIdx", &gea_class_decl_f21_887::gea_present_userPresetConfirmDeleteIdx, &gea_class_decl_f21_887::gea_attributes_userPresetConfirmDeleteIdx},
+    {"userPresetNames", &gea_class_decl_f21_887::gea_present_userPresetNames, &gea_class_decl_f21_887::gea_attributes_userPresetNames},
+    {"userPresetFav", &gea_class_decl_f21_887::gea_present_userPresetFav, &gea_class_decl_f21_887::gea_attributes_userPresetFav},
+    {"userPresetSteps", &gea_class_decl_f21_887::gea_present_userPresetSteps, &gea_class_decl_f21_887::gea_attributes_userPresetSteps},
+    {"userPresetBpm", &gea_class_decl_f21_887::gea_present_userPresetBpm, &gea_class_decl_f21_887::gea_attributes_userPresetBpm},
+    {"userPresetDiv", &gea_class_decl_f21_887::gea_present_userPresetDiv, &gea_class_decl_f21_887::gea_attributes_userPresetDiv},
+    {"userPresetBaseFactory", &gea_class_decl_f21_887::gea_present_userPresetBaseFactory, &gea_class_decl_f21_887::gea_attributes_userPresetBaseFactory},
+    {"stagingNameBuf", &gea_class_decl_f21_887::gea_present_stagingNameBuf, &gea_class_decl_f21_887::gea_attributes_stagingNameBuf},
   };
   template <typename Self, typename F> static bool gea_eachOwnField(Self& self, F&& visit) {
     return visit("midiEnabled", self.gea_present_midiEnabled, self.gea_attributes_midiEnabled)
@@ -711,7 +717,8 @@ struct gea_class_decl_f20_1281 final {
       || visit("userPresetSteps", self.gea_present_userPresetSteps, self.gea_attributes_userPresetSteps)
       || visit("userPresetBpm", self.gea_present_userPresetBpm, self.gea_attributes_userPresetBpm)
       || visit("userPresetDiv", self.gea_present_userPresetDiv, self.gea_attributes_userPresetDiv)
-      || visit("userPresetBaseFactory", self.gea_present_userPresetBaseFactory, self.gea_attributes_userPresetBaseFactory);
+      || visit("userPresetBaseFactory", self.gea_present_userPresetBaseFactory, self.gea_attributes_userPresetBaseFactory)
+      || visit("stagingNameBuf", self.gea_present_stagingNameBuf, self.gea_attributes_stagingNameBuf);
   }
   bool gea_ownFieldPresent(const gea::PropertyKey& gea_key, bool& gea_out) const {
     if (gea_key.isSymbol()) return false;
@@ -750,7 +757,7 @@ struct gea_class_decl_f20_1281 final {
     return true;
   }
 };
-struct gea_class_decl_f23_49 final {
+struct gea_class_decl_f24_49 final {
   static inline gea::Ref<gea::NativeClassMethodState> gea_method_state;
   gea::Ref<gea::ArrayObject<gea::Ref<gea_class_decl_f3_1402>>> states;
   gea::Ref<gea::ArrayObject<gea::Ref<gea_class_decl_f11_115>>> buffers;
@@ -765,7 +772,7 @@ struct gea_class_decl_f23_49 final {
   static inline gea::NativeIndexAttributes gea_attributes_controller;
   static inline gea::NativeIndexAttributes gea_attributes_renderer;
   static constexpr bool gea_traceLeaf = true;
-  [[maybe_unused]] friend auto geaTraceRefs(const gea_class_decl_f23_49& value, gea::detail::RefVisitor& visitor)
+  [[maybe_unused]] friend auto geaTraceRefs(const gea_class_decl_f24_49& value, gea::detail::RefVisitor& visitor)
     -> std::bool_constant<gea::detail::TraceEdges<decltype(states)>::supported || gea::detail::TraceEdges<decltype(buffers)>::supported || gea::detail::TraceEdges<decltype(controller)>::supported || gea::detail::TraceEdges<decltype(renderer)>::supported> {
     gea::detail::traceRefs(value.states, visitor);
     gea::detail::traceRefs(value.buffers, visitor);
@@ -1006,7 +1013,7 @@ struct gea_class_decl_f3_1402 final {
   double pressedTarget;
   gea::Ref<gea_class_decl_f2_1858> envelopeCache{gea::Ref<gea_class_decl_f2_1858>::undefined()};
   double envelopeRevision;
-  gea::Ref<gea_class_decl_f20_1281> midi{gea::Ref<gea_class_decl_f20_1281>::undefined()};
+  gea::Ref<gea_class_decl_f21_887> midi{gea::Ref<gea_class_decl_f21_887>::undefined()};
   gea::Ref<gea_class_decl_f16_85> events{gea::Ref<gea_class_decl_f16_85>::undefined()};
   gea::Ref<gea_class_decl_f7_175> dirtyRegion{gea::Ref<gea_class_decl_f7_175>::undefined()};
   double dirty;
@@ -1680,7 +1687,7 @@ struct gea_class_decl_f7_175 final {
     return true;
   }
 };
-struct gea_record_type_903 final {
+struct gea_record_type_906 final {
   gea::CallableObject<double()> morse_ui_create;
   gea::CallableObject<double(double)> morse_ui_destroy;
   gea::CallableObject<double(double, double)> morse_ui_set_time_ms;
@@ -1775,6 +1782,13 @@ struct gea_record_type_903 final {
   gea::CallableObject<double(double, double)> morse_ui_get_midi_slot_target_id;
   gea::CallableObject<double(double, double)> morse_ui_get_midi_slot_min;
   gea::CallableObject<double(double, double)> morse_ui_get_midi_slot_max;
+  gea::CallableObject<double(double)> morse_ui_clear_user_presets;
+  gea::CallableObject<double(double)> morse_ui_begin_user_preset_name;
+  gea::CallableObject<double(double, double)> morse_ui_push_user_preset_name_char;
+  gea::CallableObject<double(double, double, double, double, double, double, double)> morse_ui_commit_user_preset_slot;
+  gea::CallableObject<double(double)> morse_ui_get_user_preset_count;
+  gea::CallableObject<double(double, double)> morse_ui_get_user_preset_name_len;
+  gea::CallableObject<double(double, double, double)> morse_ui_get_user_preset_name_char;
   static inline bool gea_present_morse_ui_create = true;
   static inline bool gea_present_morse_ui_destroy = true;
   static inline bool gea_present_morse_ui_set_time_ms = true;
@@ -1869,6 +1883,13 @@ struct gea_record_type_903 final {
   static inline bool gea_present_morse_ui_get_midi_slot_target_id = true;
   static inline bool gea_present_morse_ui_get_midi_slot_min = true;
   static inline bool gea_present_morse_ui_get_midi_slot_max = true;
+  static inline bool gea_present_morse_ui_clear_user_presets = true;
+  static inline bool gea_present_morse_ui_begin_user_preset_name = true;
+  static inline bool gea_present_morse_ui_push_user_preset_name_char = true;
+  static inline bool gea_present_morse_ui_commit_user_preset_slot = true;
+  static inline bool gea_present_morse_ui_get_user_preset_count = true;
+  static inline bool gea_present_morse_ui_get_user_preset_name_len = true;
+  static inline bool gea_present_morse_ui_get_user_preset_name_char = true;
   static inline gea::NativeIndexAttributes gea_attributes_morse_ui_create;
   static inline gea::NativeIndexAttributes gea_attributes_morse_ui_destroy;
   static inline gea::NativeIndexAttributes gea_attributes_morse_ui_set_time_ms;
@@ -1963,8 +1984,15 @@ struct gea_record_type_903 final {
   static inline gea::NativeIndexAttributes gea_attributes_morse_ui_get_midi_slot_target_id;
   static inline gea::NativeIndexAttributes gea_attributes_morse_ui_get_midi_slot_min;
   static inline gea::NativeIndexAttributes gea_attributes_morse_ui_get_midi_slot_max;
-  [[maybe_unused]] friend auto geaTraceRefs(const gea_record_type_903& value, gea::detail::RefVisitor& visitor)
-    -> std::bool_constant<gea::detail::TraceEdges<decltype(morse_ui_create)>::supported || gea::detail::TraceEdges<decltype(morse_ui_destroy)>::supported || gea::detail::TraceEdges<decltype(morse_ui_set_time_ms)>::supported || gea::detail::TraceEdges<decltype(morse_ui_pointer_down)>::supported || gea::detail::TraceEdges<decltype(morse_ui_pointer_move)>::supported || gea::detail::TraceEdges<decltype(morse_ui_pointer_up)>::supported || gea::detail::TraceEdges<decltype(morse_ui_pointer_cancel)>::supported || gea::detail::TraceEdges<decltype(morse_ui_pointer_leave)>::supported || gea::detail::TraceEdges<decltype(morse_ui_pointer_enter)>::supported || gea::detail::TraceEdges<decltype(morse_ui_capture_lost)>::supported || gea::detail::TraceEdges<decltype(morse_ui_key_down)>::supported || gea::detail::TraceEdges<decltype(morse_ui_wheel)>::supported || gea::detail::TraceEdges<decltype(morse_ui_set_host_param)>::supported || gea::detail::TraceEdges<decltype(morse_ui_set_knob)>::supported || gea::detail::TraceEdges<decltype(morse_ui_sync_step)>::supported || gea::detail::TraceEdges<decltype(morse_ui_set_playhead)>::supported || gea::detail::TraceEdges<decltype(morse_ui_update_telemetry)>::supported || gea::detail::TraceEdges<decltype(morse_ui_render)>::supported || gea::detail::TraceEdges<decltype(morse_ui_is_dirty)>::supported || gea::detail::TraceEdges<decltype(morse_ui_dirty_is_full)>::supported || gea::detail::TraceEdges<decltype(morse_ui_dirty_x)>::supported || gea::detail::TraceEdges<decltype(morse_ui_dirty_y)>::supported || gea::detail::TraceEdges<decltype(morse_ui_dirty_w)>::supported || gea::detail::TraceEdges<decltype(morse_ui_dirty_h)>::supported || gea::detail::TraceEdges<decltype(morse_ui_event_count)>::supported || gea::detail::TraceEdges<decltype(morse_ui_event_type)>::supported || gea::detail::TraceEdges<decltype(morse_ui_event_id_a)>::supported || gea::detail::TraceEdges<decltype(morse_ui_event_id_b)>::supported || gea::detail::TraceEdges<decltype(morse_ui_event_id_c)>::supported || gea::detail::TraceEdges<decltype(morse_ui_event_val_a)>::supported || gea::detail::TraceEdges<decltype(morse_ui_event_val_b)>::supported || gea::detail::TraceEdges<decltype(morse_ui_events_clear)>::supported || gea::detail::TraceEdges<decltype(morse_ui_cmd_count)>::supported || gea::detail::TraceEdges<decltype(morse_ui_cmd_overflow)>::supported || gea::detail::TraceEdges<decltype(morse_ui_cmd_opcode)>::supported || gea::detail::TraceEdges<decltype(morse_ui_cmd_x)>::supported || gea::detail::TraceEdges<decltype(morse_ui_cmd_y)>::supported || gea::detail::TraceEdges<decltype(morse_ui_cmd_w)>::supported || gea::detail::TraceEdges<decltype(morse_ui_cmd_h)>::supported || gea::detail::TraceEdges<decltype(morse_ui_cmd_p0)>::supported || gea::detail::TraceEdges<decltype(morse_ui_cmd_p1)>::supported || gea::detail::TraceEdges<decltype(morse_ui_cmd_color)>::supported || gea::detail::TraceEdges<decltype(morse_ui_cmd_color2)>::supported || gea::detail::TraceEdges<decltype(morse_ui_cmd_text_offset)>::supported || gea::detail::TraceEdges<decltype(morse_ui_cmd_text_length)>::supported || gea::detail::TraceEdges<decltype(morse_ui_text_arena_used)>::supported || gea::detail::TraceEdges<decltype(morse_ui_text_arena_char)>::supported || gea::detail::TraceEdges<decltype(morse_ui_poly_used)>::supported || gea::detail::TraceEdges<decltype(morse_ui_poly_x)>::supported || gea::detail::TraceEdges<decltype(morse_ui_poly_y)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_knob)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_bank)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_chain)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_division)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_length)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_bypass)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_preset)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_preset_modified)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_overlay)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_undo_depth)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_redo_depth)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_env_compute_count)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_env_curve_l)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_active_drag_knob)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_follow_playback)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_sel_start)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_sel_end)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_step_mode)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_step_tie)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_step_staccato)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_step_enabled)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_step_ratchet)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_step_level)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_step_gate_override)>::supported || gea::detail::TraceEdges<decltype(morse_ui_layout_knob_cx)>::supported || gea::detail::TraceEdges<decltype(morse_ui_layout_knob_cy)>::supported || gea::detail::TraceEdges<decltype(morse_ui_layout_step_x)>::supported || gea::detail::TraceEdges<decltype(morse_ui_layout_tie_gap_w)>::supported || gea::detail::TraceEdges<decltype(morse_ui_sync_perf_lock)>::supported || gea::detail::TraceEdges<decltype(morse_ui_sync_midi_header)>::supported || gea::detail::TraceEdges<decltype(morse_ui_sync_midi_slot)>::supported || gea::detail::TraceEdges<decltype(morse_ui_sync_midi_learn)>::supported || gea::detail::TraceEdges<decltype(morse_ui_push_midi_monitor)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_perf_mode)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_perf_lock_mask)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_ui_flags)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_midi_enabled)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_midi_pgm_enabled)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_midi_ch_filter)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_midi_profile_id)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_midi_slot_packed)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_midi_slot_target_id)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_midi_slot_min)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_midi_slot_max)>::supported> {
+  static inline gea::NativeIndexAttributes gea_attributes_morse_ui_clear_user_presets;
+  static inline gea::NativeIndexAttributes gea_attributes_morse_ui_begin_user_preset_name;
+  static inline gea::NativeIndexAttributes gea_attributes_morse_ui_push_user_preset_name_char;
+  static inline gea::NativeIndexAttributes gea_attributes_morse_ui_commit_user_preset_slot;
+  static inline gea::NativeIndexAttributes gea_attributes_morse_ui_get_user_preset_count;
+  static inline gea::NativeIndexAttributes gea_attributes_morse_ui_get_user_preset_name_len;
+  static inline gea::NativeIndexAttributes gea_attributes_morse_ui_get_user_preset_name_char;
+  [[maybe_unused]] friend auto geaTraceRefs(const gea_record_type_906& value, gea::detail::RefVisitor& visitor)
+    -> std::bool_constant<gea::detail::TraceEdges<decltype(morse_ui_create)>::supported || gea::detail::TraceEdges<decltype(morse_ui_destroy)>::supported || gea::detail::TraceEdges<decltype(morse_ui_set_time_ms)>::supported || gea::detail::TraceEdges<decltype(morse_ui_pointer_down)>::supported || gea::detail::TraceEdges<decltype(morse_ui_pointer_move)>::supported || gea::detail::TraceEdges<decltype(morse_ui_pointer_up)>::supported || gea::detail::TraceEdges<decltype(morse_ui_pointer_cancel)>::supported || gea::detail::TraceEdges<decltype(morse_ui_pointer_leave)>::supported || gea::detail::TraceEdges<decltype(morse_ui_pointer_enter)>::supported || gea::detail::TraceEdges<decltype(morse_ui_capture_lost)>::supported || gea::detail::TraceEdges<decltype(morse_ui_key_down)>::supported || gea::detail::TraceEdges<decltype(morse_ui_wheel)>::supported || gea::detail::TraceEdges<decltype(morse_ui_set_host_param)>::supported || gea::detail::TraceEdges<decltype(morse_ui_set_knob)>::supported || gea::detail::TraceEdges<decltype(morse_ui_sync_step)>::supported || gea::detail::TraceEdges<decltype(morse_ui_set_playhead)>::supported || gea::detail::TraceEdges<decltype(morse_ui_update_telemetry)>::supported || gea::detail::TraceEdges<decltype(morse_ui_render)>::supported || gea::detail::TraceEdges<decltype(morse_ui_is_dirty)>::supported || gea::detail::TraceEdges<decltype(morse_ui_dirty_is_full)>::supported || gea::detail::TraceEdges<decltype(morse_ui_dirty_x)>::supported || gea::detail::TraceEdges<decltype(morse_ui_dirty_y)>::supported || gea::detail::TraceEdges<decltype(morse_ui_dirty_w)>::supported || gea::detail::TraceEdges<decltype(morse_ui_dirty_h)>::supported || gea::detail::TraceEdges<decltype(morse_ui_event_count)>::supported || gea::detail::TraceEdges<decltype(morse_ui_event_type)>::supported || gea::detail::TraceEdges<decltype(morse_ui_event_id_a)>::supported || gea::detail::TraceEdges<decltype(morse_ui_event_id_b)>::supported || gea::detail::TraceEdges<decltype(morse_ui_event_id_c)>::supported || gea::detail::TraceEdges<decltype(morse_ui_event_val_a)>::supported || gea::detail::TraceEdges<decltype(morse_ui_event_val_b)>::supported || gea::detail::TraceEdges<decltype(morse_ui_events_clear)>::supported || gea::detail::TraceEdges<decltype(morse_ui_cmd_count)>::supported || gea::detail::TraceEdges<decltype(morse_ui_cmd_overflow)>::supported || gea::detail::TraceEdges<decltype(morse_ui_cmd_opcode)>::supported || gea::detail::TraceEdges<decltype(morse_ui_cmd_x)>::supported || gea::detail::TraceEdges<decltype(morse_ui_cmd_y)>::supported || gea::detail::TraceEdges<decltype(morse_ui_cmd_w)>::supported || gea::detail::TraceEdges<decltype(morse_ui_cmd_h)>::supported || gea::detail::TraceEdges<decltype(morse_ui_cmd_p0)>::supported || gea::detail::TraceEdges<decltype(morse_ui_cmd_p1)>::supported || gea::detail::TraceEdges<decltype(morse_ui_cmd_color)>::supported || gea::detail::TraceEdges<decltype(morse_ui_cmd_color2)>::supported || gea::detail::TraceEdges<decltype(morse_ui_cmd_text_offset)>::supported || gea::detail::TraceEdges<decltype(morse_ui_cmd_text_length)>::supported || gea::detail::TraceEdges<decltype(morse_ui_text_arena_used)>::supported || gea::detail::TraceEdges<decltype(morse_ui_text_arena_char)>::supported || gea::detail::TraceEdges<decltype(morse_ui_poly_used)>::supported || gea::detail::TraceEdges<decltype(morse_ui_poly_x)>::supported || gea::detail::TraceEdges<decltype(morse_ui_poly_y)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_knob)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_bank)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_chain)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_division)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_length)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_bypass)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_preset)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_preset_modified)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_overlay)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_undo_depth)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_redo_depth)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_env_compute_count)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_env_curve_l)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_active_drag_knob)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_follow_playback)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_sel_start)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_sel_end)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_step_mode)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_step_tie)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_step_staccato)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_step_enabled)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_step_ratchet)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_step_level)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_step_gate_override)>::supported || gea::detail::TraceEdges<decltype(morse_ui_layout_knob_cx)>::supported || gea::detail::TraceEdges<decltype(morse_ui_layout_knob_cy)>::supported || gea::detail::TraceEdges<decltype(morse_ui_layout_step_x)>::supported || gea::detail::TraceEdges<decltype(morse_ui_layout_tie_gap_w)>::supported || gea::detail::TraceEdges<decltype(morse_ui_sync_perf_lock)>::supported || gea::detail::TraceEdges<decltype(morse_ui_sync_midi_header)>::supported || gea::detail::TraceEdges<decltype(morse_ui_sync_midi_slot)>::supported || gea::detail::TraceEdges<decltype(morse_ui_sync_midi_learn)>::supported || gea::detail::TraceEdges<decltype(morse_ui_push_midi_monitor)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_perf_mode)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_perf_lock_mask)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_ui_flags)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_midi_enabled)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_midi_pgm_enabled)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_midi_ch_filter)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_midi_profile_id)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_midi_slot_packed)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_midi_slot_target_id)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_midi_slot_min)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_midi_slot_max)>::supported || gea::detail::TraceEdges<decltype(morse_ui_clear_user_presets)>::supported || gea::detail::TraceEdges<decltype(morse_ui_begin_user_preset_name)>::supported || gea::detail::TraceEdges<decltype(morse_ui_push_user_preset_name_char)>::supported || gea::detail::TraceEdges<decltype(morse_ui_commit_user_preset_slot)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_user_preset_count)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_user_preset_name_len)>::supported || gea::detail::TraceEdges<decltype(morse_ui_get_user_preset_name_char)>::supported> {
     gea::detail::traceRefs(value.morse_ui_create, visitor);
     gea::detail::traceRefs(value.morse_ui_destroy, visitor);
     gea::detail::traceRefs(value.morse_ui_set_time_ms, visitor);
@@ -2059,103 +2087,117 @@ struct gea_record_type_903 final {
     gea::detail::traceRefs(value.morse_ui_get_midi_slot_target_id, visitor);
     gea::detail::traceRefs(value.morse_ui_get_midi_slot_min, visitor);
     gea::detail::traceRefs(value.morse_ui_get_midi_slot_max, visitor);
+    gea::detail::traceRefs(value.morse_ui_clear_user_presets, visitor);
+    gea::detail::traceRefs(value.morse_ui_begin_user_preset_name, visitor);
+    gea::detail::traceRefs(value.morse_ui_push_user_preset_name_char, visitor);
+    gea::detail::traceRefs(value.morse_ui_commit_user_preset_slot, visitor);
+    gea::detail::traceRefs(value.morse_ui_get_user_preset_count, visitor);
+    gea::detail::traceRefs(value.morse_ui_get_user_preset_name_len, visitor);
+    gea::detail::traceRefs(value.morse_ui_get_user_preset_name_char, visitor);
     return {};
   }
-  inline static constexpr gea::detail::NativeStringFieldMetadata<gea_record_type_903> gea_stringFieldMetadata[] = {
-    {"morse_ui_create", &gea_record_type_903::gea_present_morse_ui_create, &gea_record_type_903::gea_attributes_morse_ui_create},
-    {"morse_ui_destroy", &gea_record_type_903::gea_present_morse_ui_destroy, &gea_record_type_903::gea_attributes_morse_ui_destroy},
-    {"morse_ui_set_time_ms", &gea_record_type_903::gea_present_morse_ui_set_time_ms, &gea_record_type_903::gea_attributes_morse_ui_set_time_ms},
-    {"morse_ui_pointer_down", &gea_record_type_903::gea_present_morse_ui_pointer_down, &gea_record_type_903::gea_attributes_morse_ui_pointer_down},
-    {"morse_ui_pointer_move", &gea_record_type_903::gea_present_morse_ui_pointer_move, &gea_record_type_903::gea_attributes_morse_ui_pointer_move},
-    {"morse_ui_pointer_up", &gea_record_type_903::gea_present_morse_ui_pointer_up, &gea_record_type_903::gea_attributes_morse_ui_pointer_up},
-    {"morse_ui_pointer_cancel", &gea_record_type_903::gea_present_morse_ui_pointer_cancel, &gea_record_type_903::gea_attributes_morse_ui_pointer_cancel},
-    {"morse_ui_pointer_leave", &gea_record_type_903::gea_present_morse_ui_pointer_leave, &gea_record_type_903::gea_attributes_morse_ui_pointer_leave},
-    {"morse_ui_pointer_enter", &gea_record_type_903::gea_present_morse_ui_pointer_enter, &gea_record_type_903::gea_attributes_morse_ui_pointer_enter},
-    {"morse_ui_capture_lost", &gea_record_type_903::gea_present_morse_ui_capture_lost, &gea_record_type_903::gea_attributes_morse_ui_capture_lost},
-    {"morse_ui_key_down", &gea_record_type_903::gea_present_morse_ui_key_down, &gea_record_type_903::gea_attributes_morse_ui_key_down},
-    {"morse_ui_wheel", &gea_record_type_903::gea_present_morse_ui_wheel, &gea_record_type_903::gea_attributes_morse_ui_wheel},
-    {"morse_ui_set_host_param", &gea_record_type_903::gea_present_morse_ui_set_host_param, &gea_record_type_903::gea_attributes_morse_ui_set_host_param},
-    {"morse_ui_set_knob", &gea_record_type_903::gea_present_morse_ui_set_knob, &gea_record_type_903::gea_attributes_morse_ui_set_knob},
-    {"morse_ui_sync_step", &gea_record_type_903::gea_present_morse_ui_sync_step, &gea_record_type_903::gea_attributes_morse_ui_sync_step},
-    {"morse_ui_set_playhead", &gea_record_type_903::gea_present_morse_ui_set_playhead, &gea_record_type_903::gea_attributes_morse_ui_set_playhead},
-    {"morse_ui_update_telemetry", &gea_record_type_903::gea_present_morse_ui_update_telemetry, &gea_record_type_903::gea_attributes_morse_ui_update_telemetry},
-    {"morse_ui_render", &gea_record_type_903::gea_present_morse_ui_render, &gea_record_type_903::gea_attributes_morse_ui_render},
-    {"morse_ui_is_dirty", &gea_record_type_903::gea_present_morse_ui_is_dirty, &gea_record_type_903::gea_attributes_morse_ui_is_dirty},
-    {"morse_ui_dirty_is_full", &gea_record_type_903::gea_present_morse_ui_dirty_is_full, &gea_record_type_903::gea_attributes_morse_ui_dirty_is_full},
-    {"morse_ui_dirty_x", &gea_record_type_903::gea_present_morse_ui_dirty_x, &gea_record_type_903::gea_attributes_morse_ui_dirty_x},
-    {"morse_ui_dirty_y", &gea_record_type_903::gea_present_morse_ui_dirty_y, &gea_record_type_903::gea_attributes_morse_ui_dirty_y},
-    {"morse_ui_dirty_w", &gea_record_type_903::gea_present_morse_ui_dirty_w, &gea_record_type_903::gea_attributes_morse_ui_dirty_w},
-    {"morse_ui_dirty_h", &gea_record_type_903::gea_present_morse_ui_dirty_h, &gea_record_type_903::gea_attributes_morse_ui_dirty_h},
-    {"morse_ui_event_count", &gea_record_type_903::gea_present_morse_ui_event_count, &gea_record_type_903::gea_attributes_morse_ui_event_count},
-    {"morse_ui_event_type", &gea_record_type_903::gea_present_morse_ui_event_type, &gea_record_type_903::gea_attributes_morse_ui_event_type},
-    {"morse_ui_event_id_a", &gea_record_type_903::gea_present_morse_ui_event_id_a, &gea_record_type_903::gea_attributes_morse_ui_event_id_a},
-    {"morse_ui_event_id_b", &gea_record_type_903::gea_present_morse_ui_event_id_b, &gea_record_type_903::gea_attributes_morse_ui_event_id_b},
-    {"morse_ui_event_id_c", &gea_record_type_903::gea_present_morse_ui_event_id_c, &gea_record_type_903::gea_attributes_morse_ui_event_id_c},
-    {"morse_ui_event_val_a", &gea_record_type_903::gea_present_morse_ui_event_val_a, &gea_record_type_903::gea_attributes_morse_ui_event_val_a},
-    {"morse_ui_event_val_b", &gea_record_type_903::gea_present_morse_ui_event_val_b, &gea_record_type_903::gea_attributes_morse_ui_event_val_b},
-    {"morse_ui_events_clear", &gea_record_type_903::gea_present_morse_ui_events_clear, &gea_record_type_903::gea_attributes_morse_ui_events_clear},
-    {"morse_ui_cmd_count", &gea_record_type_903::gea_present_morse_ui_cmd_count, &gea_record_type_903::gea_attributes_morse_ui_cmd_count},
-    {"morse_ui_cmd_overflow", &gea_record_type_903::gea_present_morse_ui_cmd_overflow, &gea_record_type_903::gea_attributes_morse_ui_cmd_overflow},
-    {"morse_ui_cmd_opcode", &gea_record_type_903::gea_present_morse_ui_cmd_opcode, &gea_record_type_903::gea_attributes_morse_ui_cmd_opcode},
-    {"morse_ui_cmd_x", &gea_record_type_903::gea_present_morse_ui_cmd_x, &gea_record_type_903::gea_attributes_morse_ui_cmd_x},
-    {"morse_ui_cmd_y", &gea_record_type_903::gea_present_morse_ui_cmd_y, &gea_record_type_903::gea_attributes_morse_ui_cmd_y},
-    {"morse_ui_cmd_w", &gea_record_type_903::gea_present_morse_ui_cmd_w, &gea_record_type_903::gea_attributes_morse_ui_cmd_w},
-    {"morse_ui_cmd_h", &gea_record_type_903::gea_present_morse_ui_cmd_h, &gea_record_type_903::gea_attributes_morse_ui_cmd_h},
-    {"morse_ui_cmd_p0", &gea_record_type_903::gea_present_morse_ui_cmd_p0, &gea_record_type_903::gea_attributes_morse_ui_cmd_p0},
-    {"morse_ui_cmd_p1", &gea_record_type_903::gea_present_morse_ui_cmd_p1, &gea_record_type_903::gea_attributes_morse_ui_cmd_p1},
-    {"morse_ui_cmd_color", &gea_record_type_903::gea_present_morse_ui_cmd_color, &gea_record_type_903::gea_attributes_morse_ui_cmd_color},
-    {"morse_ui_cmd_color2", &gea_record_type_903::gea_present_morse_ui_cmd_color2, &gea_record_type_903::gea_attributes_morse_ui_cmd_color2},
-    {"morse_ui_cmd_text_offset", &gea_record_type_903::gea_present_morse_ui_cmd_text_offset, &gea_record_type_903::gea_attributes_morse_ui_cmd_text_offset},
-    {"morse_ui_cmd_text_length", &gea_record_type_903::gea_present_morse_ui_cmd_text_length, &gea_record_type_903::gea_attributes_morse_ui_cmd_text_length},
-    {"morse_ui_text_arena_used", &gea_record_type_903::gea_present_morse_ui_text_arena_used, &gea_record_type_903::gea_attributes_morse_ui_text_arena_used},
-    {"morse_ui_text_arena_char", &gea_record_type_903::gea_present_morse_ui_text_arena_char, &gea_record_type_903::gea_attributes_morse_ui_text_arena_char},
-    {"morse_ui_poly_used", &gea_record_type_903::gea_present_morse_ui_poly_used, &gea_record_type_903::gea_attributes_morse_ui_poly_used},
-    {"morse_ui_poly_x", &gea_record_type_903::gea_present_morse_ui_poly_x, &gea_record_type_903::gea_attributes_morse_ui_poly_x},
-    {"morse_ui_poly_y", &gea_record_type_903::gea_present_morse_ui_poly_y, &gea_record_type_903::gea_attributes_morse_ui_poly_y},
-    {"morse_ui_get_knob", &gea_record_type_903::gea_present_morse_ui_get_knob, &gea_record_type_903::gea_attributes_morse_ui_get_knob},
-    {"morse_ui_get_bank", &gea_record_type_903::gea_present_morse_ui_get_bank, &gea_record_type_903::gea_attributes_morse_ui_get_bank},
-    {"morse_ui_get_chain", &gea_record_type_903::gea_present_morse_ui_get_chain, &gea_record_type_903::gea_attributes_morse_ui_get_chain},
-    {"morse_ui_get_division", &gea_record_type_903::gea_present_morse_ui_get_division, &gea_record_type_903::gea_attributes_morse_ui_get_division},
-    {"morse_ui_get_length", &gea_record_type_903::gea_present_morse_ui_get_length, &gea_record_type_903::gea_attributes_morse_ui_get_length},
-    {"morse_ui_get_bypass", &gea_record_type_903::gea_present_morse_ui_get_bypass, &gea_record_type_903::gea_attributes_morse_ui_get_bypass},
-    {"morse_ui_get_preset", &gea_record_type_903::gea_present_morse_ui_get_preset, &gea_record_type_903::gea_attributes_morse_ui_get_preset},
-    {"morse_ui_get_preset_modified", &gea_record_type_903::gea_present_morse_ui_get_preset_modified, &gea_record_type_903::gea_attributes_morse_ui_get_preset_modified},
-    {"morse_ui_get_overlay", &gea_record_type_903::gea_present_morse_ui_get_overlay, &gea_record_type_903::gea_attributes_morse_ui_get_overlay},
-    {"morse_ui_get_undo_depth", &gea_record_type_903::gea_present_morse_ui_get_undo_depth, &gea_record_type_903::gea_attributes_morse_ui_get_undo_depth},
-    {"morse_ui_get_redo_depth", &gea_record_type_903::gea_present_morse_ui_get_redo_depth, &gea_record_type_903::gea_attributes_morse_ui_get_redo_depth},
-    {"morse_ui_get_env_compute_count", &gea_record_type_903::gea_present_morse_ui_get_env_compute_count, &gea_record_type_903::gea_attributes_morse_ui_get_env_compute_count},
-    {"morse_ui_get_env_curve_l", &gea_record_type_903::gea_present_morse_ui_get_env_curve_l, &gea_record_type_903::gea_attributes_morse_ui_get_env_curve_l},
-    {"morse_ui_get_active_drag_knob", &gea_record_type_903::gea_present_morse_ui_get_active_drag_knob, &gea_record_type_903::gea_attributes_morse_ui_get_active_drag_knob},
-    {"morse_ui_get_follow_playback", &gea_record_type_903::gea_present_morse_ui_get_follow_playback, &gea_record_type_903::gea_attributes_morse_ui_get_follow_playback},
-    {"morse_ui_get_sel_start", &gea_record_type_903::gea_present_morse_ui_get_sel_start, &gea_record_type_903::gea_attributes_morse_ui_get_sel_start},
-    {"morse_ui_get_sel_end", &gea_record_type_903::gea_present_morse_ui_get_sel_end, &gea_record_type_903::gea_attributes_morse_ui_get_sel_end},
-    {"morse_ui_get_step_mode", &gea_record_type_903::gea_present_morse_ui_get_step_mode, &gea_record_type_903::gea_attributes_morse_ui_get_step_mode},
-    {"morse_ui_get_step_tie", &gea_record_type_903::gea_present_morse_ui_get_step_tie, &gea_record_type_903::gea_attributes_morse_ui_get_step_tie},
-    {"morse_ui_get_step_staccato", &gea_record_type_903::gea_present_morse_ui_get_step_staccato, &gea_record_type_903::gea_attributes_morse_ui_get_step_staccato},
-    {"morse_ui_get_step_enabled", &gea_record_type_903::gea_present_morse_ui_get_step_enabled, &gea_record_type_903::gea_attributes_morse_ui_get_step_enabled},
-    {"morse_ui_get_step_ratchet", &gea_record_type_903::gea_present_morse_ui_get_step_ratchet, &gea_record_type_903::gea_attributes_morse_ui_get_step_ratchet},
-    {"morse_ui_get_step_level", &gea_record_type_903::gea_present_morse_ui_get_step_level, &gea_record_type_903::gea_attributes_morse_ui_get_step_level},
-    {"morse_ui_get_step_gate_override", &gea_record_type_903::gea_present_morse_ui_get_step_gate_override, &gea_record_type_903::gea_attributes_morse_ui_get_step_gate_override},
-    {"morse_ui_layout_knob_cx", &gea_record_type_903::gea_present_morse_ui_layout_knob_cx, &gea_record_type_903::gea_attributes_morse_ui_layout_knob_cx},
-    {"morse_ui_layout_knob_cy", &gea_record_type_903::gea_present_morse_ui_layout_knob_cy, &gea_record_type_903::gea_attributes_morse_ui_layout_knob_cy},
-    {"morse_ui_layout_step_x", &gea_record_type_903::gea_present_morse_ui_layout_step_x, &gea_record_type_903::gea_attributes_morse_ui_layout_step_x},
-    {"morse_ui_layout_tie_gap_w", &gea_record_type_903::gea_present_morse_ui_layout_tie_gap_w, &gea_record_type_903::gea_attributes_morse_ui_layout_tie_gap_w},
-    {"morse_ui_sync_perf_lock", &gea_record_type_903::gea_present_morse_ui_sync_perf_lock, &gea_record_type_903::gea_attributes_morse_ui_sync_perf_lock},
-    {"morse_ui_sync_midi_header", &gea_record_type_903::gea_present_morse_ui_sync_midi_header, &gea_record_type_903::gea_attributes_morse_ui_sync_midi_header},
-    {"morse_ui_sync_midi_slot", &gea_record_type_903::gea_present_morse_ui_sync_midi_slot, &gea_record_type_903::gea_attributes_morse_ui_sync_midi_slot},
-    {"morse_ui_sync_midi_learn", &gea_record_type_903::gea_present_morse_ui_sync_midi_learn, &gea_record_type_903::gea_attributes_morse_ui_sync_midi_learn},
-    {"morse_ui_push_midi_monitor", &gea_record_type_903::gea_present_morse_ui_push_midi_monitor, &gea_record_type_903::gea_attributes_morse_ui_push_midi_monitor},
-    {"morse_ui_get_perf_mode", &gea_record_type_903::gea_present_morse_ui_get_perf_mode, &gea_record_type_903::gea_attributes_morse_ui_get_perf_mode},
-    {"morse_ui_get_perf_lock_mask", &gea_record_type_903::gea_present_morse_ui_get_perf_lock_mask, &gea_record_type_903::gea_attributes_morse_ui_get_perf_lock_mask},
-    {"morse_ui_get_ui_flags", &gea_record_type_903::gea_present_morse_ui_get_ui_flags, &gea_record_type_903::gea_attributes_morse_ui_get_ui_flags},
-    {"morse_ui_get_midi_enabled", &gea_record_type_903::gea_present_morse_ui_get_midi_enabled, &gea_record_type_903::gea_attributes_morse_ui_get_midi_enabled},
-    {"morse_ui_get_midi_pgm_enabled", &gea_record_type_903::gea_present_morse_ui_get_midi_pgm_enabled, &gea_record_type_903::gea_attributes_morse_ui_get_midi_pgm_enabled},
-    {"morse_ui_get_midi_ch_filter", &gea_record_type_903::gea_present_morse_ui_get_midi_ch_filter, &gea_record_type_903::gea_attributes_morse_ui_get_midi_ch_filter},
-    {"morse_ui_get_midi_profile_id", &gea_record_type_903::gea_present_morse_ui_get_midi_profile_id, &gea_record_type_903::gea_attributes_morse_ui_get_midi_profile_id},
-    {"morse_ui_get_midi_slot_packed", &gea_record_type_903::gea_present_morse_ui_get_midi_slot_packed, &gea_record_type_903::gea_attributes_morse_ui_get_midi_slot_packed},
-    {"morse_ui_get_midi_slot_target_id", &gea_record_type_903::gea_present_morse_ui_get_midi_slot_target_id, &gea_record_type_903::gea_attributes_morse_ui_get_midi_slot_target_id},
-    {"morse_ui_get_midi_slot_min", &gea_record_type_903::gea_present_morse_ui_get_midi_slot_min, &gea_record_type_903::gea_attributes_morse_ui_get_midi_slot_min},
-    {"morse_ui_get_midi_slot_max", &gea_record_type_903::gea_present_morse_ui_get_midi_slot_max, &gea_record_type_903::gea_attributes_morse_ui_get_midi_slot_max},
+  inline static constexpr gea::detail::NativeStringFieldMetadata<gea_record_type_906> gea_stringFieldMetadata[] = {
+    {"morse_ui_create", &gea_record_type_906::gea_present_morse_ui_create, &gea_record_type_906::gea_attributes_morse_ui_create},
+    {"morse_ui_destroy", &gea_record_type_906::gea_present_morse_ui_destroy, &gea_record_type_906::gea_attributes_morse_ui_destroy},
+    {"morse_ui_set_time_ms", &gea_record_type_906::gea_present_morse_ui_set_time_ms, &gea_record_type_906::gea_attributes_morse_ui_set_time_ms},
+    {"morse_ui_pointer_down", &gea_record_type_906::gea_present_morse_ui_pointer_down, &gea_record_type_906::gea_attributes_morse_ui_pointer_down},
+    {"morse_ui_pointer_move", &gea_record_type_906::gea_present_morse_ui_pointer_move, &gea_record_type_906::gea_attributes_morse_ui_pointer_move},
+    {"morse_ui_pointer_up", &gea_record_type_906::gea_present_morse_ui_pointer_up, &gea_record_type_906::gea_attributes_morse_ui_pointer_up},
+    {"morse_ui_pointer_cancel", &gea_record_type_906::gea_present_morse_ui_pointer_cancel, &gea_record_type_906::gea_attributes_morse_ui_pointer_cancel},
+    {"morse_ui_pointer_leave", &gea_record_type_906::gea_present_morse_ui_pointer_leave, &gea_record_type_906::gea_attributes_morse_ui_pointer_leave},
+    {"morse_ui_pointer_enter", &gea_record_type_906::gea_present_morse_ui_pointer_enter, &gea_record_type_906::gea_attributes_morse_ui_pointer_enter},
+    {"morse_ui_capture_lost", &gea_record_type_906::gea_present_morse_ui_capture_lost, &gea_record_type_906::gea_attributes_morse_ui_capture_lost},
+    {"morse_ui_key_down", &gea_record_type_906::gea_present_morse_ui_key_down, &gea_record_type_906::gea_attributes_morse_ui_key_down},
+    {"morse_ui_wheel", &gea_record_type_906::gea_present_morse_ui_wheel, &gea_record_type_906::gea_attributes_morse_ui_wheel},
+    {"morse_ui_set_host_param", &gea_record_type_906::gea_present_morse_ui_set_host_param, &gea_record_type_906::gea_attributes_morse_ui_set_host_param},
+    {"morse_ui_set_knob", &gea_record_type_906::gea_present_morse_ui_set_knob, &gea_record_type_906::gea_attributes_morse_ui_set_knob},
+    {"morse_ui_sync_step", &gea_record_type_906::gea_present_morse_ui_sync_step, &gea_record_type_906::gea_attributes_morse_ui_sync_step},
+    {"morse_ui_set_playhead", &gea_record_type_906::gea_present_morse_ui_set_playhead, &gea_record_type_906::gea_attributes_morse_ui_set_playhead},
+    {"morse_ui_update_telemetry", &gea_record_type_906::gea_present_morse_ui_update_telemetry, &gea_record_type_906::gea_attributes_morse_ui_update_telemetry},
+    {"morse_ui_render", &gea_record_type_906::gea_present_morse_ui_render, &gea_record_type_906::gea_attributes_morse_ui_render},
+    {"morse_ui_is_dirty", &gea_record_type_906::gea_present_morse_ui_is_dirty, &gea_record_type_906::gea_attributes_morse_ui_is_dirty},
+    {"morse_ui_dirty_is_full", &gea_record_type_906::gea_present_morse_ui_dirty_is_full, &gea_record_type_906::gea_attributes_morse_ui_dirty_is_full},
+    {"morse_ui_dirty_x", &gea_record_type_906::gea_present_morse_ui_dirty_x, &gea_record_type_906::gea_attributes_morse_ui_dirty_x},
+    {"morse_ui_dirty_y", &gea_record_type_906::gea_present_morse_ui_dirty_y, &gea_record_type_906::gea_attributes_morse_ui_dirty_y},
+    {"morse_ui_dirty_w", &gea_record_type_906::gea_present_morse_ui_dirty_w, &gea_record_type_906::gea_attributes_morse_ui_dirty_w},
+    {"morse_ui_dirty_h", &gea_record_type_906::gea_present_morse_ui_dirty_h, &gea_record_type_906::gea_attributes_morse_ui_dirty_h},
+    {"morse_ui_event_count", &gea_record_type_906::gea_present_morse_ui_event_count, &gea_record_type_906::gea_attributes_morse_ui_event_count},
+    {"morse_ui_event_type", &gea_record_type_906::gea_present_morse_ui_event_type, &gea_record_type_906::gea_attributes_morse_ui_event_type},
+    {"morse_ui_event_id_a", &gea_record_type_906::gea_present_morse_ui_event_id_a, &gea_record_type_906::gea_attributes_morse_ui_event_id_a},
+    {"morse_ui_event_id_b", &gea_record_type_906::gea_present_morse_ui_event_id_b, &gea_record_type_906::gea_attributes_morse_ui_event_id_b},
+    {"morse_ui_event_id_c", &gea_record_type_906::gea_present_morse_ui_event_id_c, &gea_record_type_906::gea_attributes_morse_ui_event_id_c},
+    {"morse_ui_event_val_a", &gea_record_type_906::gea_present_morse_ui_event_val_a, &gea_record_type_906::gea_attributes_morse_ui_event_val_a},
+    {"morse_ui_event_val_b", &gea_record_type_906::gea_present_morse_ui_event_val_b, &gea_record_type_906::gea_attributes_morse_ui_event_val_b},
+    {"morse_ui_events_clear", &gea_record_type_906::gea_present_morse_ui_events_clear, &gea_record_type_906::gea_attributes_morse_ui_events_clear},
+    {"morse_ui_cmd_count", &gea_record_type_906::gea_present_morse_ui_cmd_count, &gea_record_type_906::gea_attributes_morse_ui_cmd_count},
+    {"morse_ui_cmd_overflow", &gea_record_type_906::gea_present_morse_ui_cmd_overflow, &gea_record_type_906::gea_attributes_morse_ui_cmd_overflow},
+    {"morse_ui_cmd_opcode", &gea_record_type_906::gea_present_morse_ui_cmd_opcode, &gea_record_type_906::gea_attributes_morse_ui_cmd_opcode},
+    {"morse_ui_cmd_x", &gea_record_type_906::gea_present_morse_ui_cmd_x, &gea_record_type_906::gea_attributes_morse_ui_cmd_x},
+    {"morse_ui_cmd_y", &gea_record_type_906::gea_present_morse_ui_cmd_y, &gea_record_type_906::gea_attributes_morse_ui_cmd_y},
+    {"morse_ui_cmd_w", &gea_record_type_906::gea_present_morse_ui_cmd_w, &gea_record_type_906::gea_attributes_morse_ui_cmd_w},
+    {"morse_ui_cmd_h", &gea_record_type_906::gea_present_morse_ui_cmd_h, &gea_record_type_906::gea_attributes_morse_ui_cmd_h},
+    {"morse_ui_cmd_p0", &gea_record_type_906::gea_present_morse_ui_cmd_p0, &gea_record_type_906::gea_attributes_morse_ui_cmd_p0},
+    {"morse_ui_cmd_p1", &gea_record_type_906::gea_present_morse_ui_cmd_p1, &gea_record_type_906::gea_attributes_morse_ui_cmd_p1},
+    {"morse_ui_cmd_color", &gea_record_type_906::gea_present_morse_ui_cmd_color, &gea_record_type_906::gea_attributes_morse_ui_cmd_color},
+    {"morse_ui_cmd_color2", &gea_record_type_906::gea_present_morse_ui_cmd_color2, &gea_record_type_906::gea_attributes_morse_ui_cmd_color2},
+    {"morse_ui_cmd_text_offset", &gea_record_type_906::gea_present_morse_ui_cmd_text_offset, &gea_record_type_906::gea_attributes_morse_ui_cmd_text_offset},
+    {"morse_ui_cmd_text_length", &gea_record_type_906::gea_present_morse_ui_cmd_text_length, &gea_record_type_906::gea_attributes_morse_ui_cmd_text_length},
+    {"morse_ui_text_arena_used", &gea_record_type_906::gea_present_morse_ui_text_arena_used, &gea_record_type_906::gea_attributes_morse_ui_text_arena_used},
+    {"morse_ui_text_arena_char", &gea_record_type_906::gea_present_morse_ui_text_arena_char, &gea_record_type_906::gea_attributes_morse_ui_text_arena_char},
+    {"morse_ui_poly_used", &gea_record_type_906::gea_present_morse_ui_poly_used, &gea_record_type_906::gea_attributes_morse_ui_poly_used},
+    {"morse_ui_poly_x", &gea_record_type_906::gea_present_morse_ui_poly_x, &gea_record_type_906::gea_attributes_morse_ui_poly_x},
+    {"morse_ui_poly_y", &gea_record_type_906::gea_present_morse_ui_poly_y, &gea_record_type_906::gea_attributes_morse_ui_poly_y},
+    {"morse_ui_get_knob", &gea_record_type_906::gea_present_morse_ui_get_knob, &gea_record_type_906::gea_attributes_morse_ui_get_knob},
+    {"morse_ui_get_bank", &gea_record_type_906::gea_present_morse_ui_get_bank, &gea_record_type_906::gea_attributes_morse_ui_get_bank},
+    {"morse_ui_get_chain", &gea_record_type_906::gea_present_morse_ui_get_chain, &gea_record_type_906::gea_attributes_morse_ui_get_chain},
+    {"morse_ui_get_division", &gea_record_type_906::gea_present_morse_ui_get_division, &gea_record_type_906::gea_attributes_morse_ui_get_division},
+    {"morse_ui_get_length", &gea_record_type_906::gea_present_morse_ui_get_length, &gea_record_type_906::gea_attributes_morse_ui_get_length},
+    {"morse_ui_get_bypass", &gea_record_type_906::gea_present_morse_ui_get_bypass, &gea_record_type_906::gea_attributes_morse_ui_get_bypass},
+    {"morse_ui_get_preset", &gea_record_type_906::gea_present_morse_ui_get_preset, &gea_record_type_906::gea_attributes_morse_ui_get_preset},
+    {"morse_ui_get_preset_modified", &gea_record_type_906::gea_present_morse_ui_get_preset_modified, &gea_record_type_906::gea_attributes_morse_ui_get_preset_modified},
+    {"morse_ui_get_overlay", &gea_record_type_906::gea_present_morse_ui_get_overlay, &gea_record_type_906::gea_attributes_morse_ui_get_overlay},
+    {"morse_ui_get_undo_depth", &gea_record_type_906::gea_present_morse_ui_get_undo_depth, &gea_record_type_906::gea_attributes_morse_ui_get_undo_depth},
+    {"morse_ui_get_redo_depth", &gea_record_type_906::gea_present_morse_ui_get_redo_depth, &gea_record_type_906::gea_attributes_morse_ui_get_redo_depth},
+    {"morse_ui_get_env_compute_count", &gea_record_type_906::gea_present_morse_ui_get_env_compute_count, &gea_record_type_906::gea_attributes_morse_ui_get_env_compute_count},
+    {"morse_ui_get_env_curve_l", &gea_record_type_906::gea_present_morse_ui_get_env_curve_l, &gea_record_type_906::gea_attributes_morse_ui_get_env_curve_l},
+    {"morse_ui_get_active_drag_knob", &gea_record_type_906::gea_present_morse_ui_get_active_drag_knob, &gea_record_type_906::gea_attributes_morse_ui_get_active_drag_knob},
+    {"morse_ui_get_follow_playback", &gea_record_type_906::gea_present_morse_ui_get_follow_playback, &gea_record_type_906::gea_attributes_morse_ui_get_follow_playback},
+    {"morse_ui_get_sel_start", &gea_record_type_906::gea_present_morse_ui_get_sel_start, &gea_record_type_906::gea_attributes_morse_ui_get_sel_start},
+    {"morse_ui_get_sel_end", &gea_record_type_906::gea_present_morse_ui_get_sel_end, &gea_record_type_906::gea_attributes_morse_ui_get_sel_end},
+    {"morse_ui_get_step_mode", &gea_record_type_906::gea_present_morse_ui_get_step_mode, &gea_record_type_906::gea_attributes_morse_ui_get_step_mode},
+    {"morse_ui_get_step_tie", &gea_record_type_906::gea_present_morse_ui_get_step_tie, &gea_record_type_906::gea_attributes_morse_ui_get_step_tie},
+    {"morse_ui_get_step_staccato", &gea_record_type_906::gea_present_morse_ui_get_step_staccato, &gea_record_type_906::gea_attributes_morse_ui_get_step_staccato},
+    {"morse_ui_get_step_enabled", &gea_record_type_906::gea_present_morse_ui_get_step_enabled, &gea_record_type_906::gea_attributes_morse_ui_get_step_enabled},
+    {"morse_ui_get_step_ratchet", &gea_record_type_906::gea_present_morse_ui_get_step_ratchet, &gea_record_type_906::gea_attributes_morse_ui_get_step_ratchet},
+    {"morse_ui_get_step_level", &gea_record_type_906::gea_present_morse_ui_get_step_level, &gea_record_type_906::gea_attributes_morse_ui_get_step_level},
+    {"morse_ui_get_step_gate_override", &gea_record_type_906::gea_present_morse_ui_get_step_gate_override, &gea_record_type_906::gea_attributes_morse_ui_get_step_gate_override},
+    {"morse_ui_layout_knob_cx", &gea_record_type_906::gea_present_morse_ui_layout_knob_cx, &gea_record_type_906::gea_attributes_morse_ui_layout_knob_cx},
+    {"morse_ui_layout_knob_cy", &gea_record_type_906::gea_present_morse_ui_layout_knob_cy, &gea_record_type_906::gea_attributes_morse_ui_layout_knob_cy},
+    {"morse_ui_layout_step_x", &gea_record_type_906::gea_present_morse_ui_layout_step_x, &gea_record_type_906::gea_attributes_morse_ui_layout_step_x},
+    {"morse_ui_layout_tie_gap_w", &gea_record_type_906::gea_present_morse_ui_layout_tie_gap_w, &gea_record_type_906::gea_attributes_morse_ui_layout_tie_gap_w},
+    {"morse_ui_sync_perf_lock", &gea_record_type_906::gea_present_morse_ui_sync_perf_lock, &gea_record_type_906::gea_attributes_morse_ui_sync_perf_lock},
+    {"morse_ui_sync_midi_header", &gea_record_type_906::gea_present_morse_ui_sync_midi_header, &gea_record_type_906::gea_attributes_morse_ui_sync_midi_header},
+    {"morse_ui_sync_midi_slot", &gea_record_type_906::gea_present_morse_ui_sync_midi_slot, &gea_record_type_906::gea_attributes_morse_ui_sync_midi_slot},
+    {"morse_ui_sync_midi_learn", &gea_record_type_906::gea_present_morse_ui_sync_midi_learn, &gea_record_type_906::gea_attributes_morse_ui_sync_midi_learn},
+    {"morse_ui_push_midi_monitor", &gea_record_type_906::gea_present_morse_ui_push_midi_monitor, &gea_record_type_906::gea_attributes_morse_ui_push_midi_monitor},
+    {"morse_ui_get_perf_mode", &gea_record_type_906::gea_present_morse_ui_get_perf_mode, &gea_record_type_906::gea_attributes_morse_ui_get_perf_mode},
+    {"morse_ui_get_perf_lock_mask", &gea_record_type_906::gea_present_morse_ui_get_perf_lock_mask, &gea_record_type_906::gea_attributes_morse_ui_get_perf_lock_mask},
+    {"morse_ui_get_ui_flags", &gea_record_type_906::gea_present_morse_ui_get_ui_flags, &gea_record_type_906::gea_attributes_morse_ui_get_ui_flags},
+    {"morse_ui_get_midi_enabled", &gea_record_type_906::gea_present_morse_ui_get_midi_enabled, &gea_record_type_906::gea_attributes_morse_ui_get_midi_enabled},
+    {"morse_ui_get_midi_pgm_enabled", &gea_record_type_906::gea_present_morse_ui_get_midi_pgm_enabled, &gea_record_type_906::gea_attributes_morse_ui_get_midi_pgm_enabled},
+    {"morse_ui_get_midi_ch_filter", &gea_record_type_906::gea_present_morse_ui_get_midi_ch_filter, &gea_record_type_906::gea_attributes_morse_ui_get_midi_ch_filter},
+    {"morse_ui_get_midi_profile_id", &gea_record_type_906::gea_present_morse_ui_get_midi_profile_id, &gea_record_type_906::gea_attributes_morse_ui_get_midi_profile_id},
+    {"morse_ui_get_midi_slot_packed", &gea_record_type_906::gea_present_morse_ui_get_midi_slot_packed, &gea_record_type_906::gea_attributes_morse_ui_get_midi_slot_packed},
+    {"morse_ui_get_midi_slot_target_id", &gea_record_type_906::gea_present_morse_ui_get_midi_slot_target_id, &gea_record_type_906::gea_attributes_morse_ui_get_midi_slot_target_id},
+    {"morse_ui_get_midi_slot_min", &gea_record_type_906::gea_present_morse_ui_get_midi_slot_min, &gea_record_type_906::gea_attributes_morse_ui_get_midi_slot_min},
+    {"morse_ui_get_midi_slot_max", &gea_record_type_906::gea_present_morse_ui_get_midi_slot_max, &gea_record_type_906::gea_attributes_morse_ui_get_midi_slot_max},
+    {"morse_ui_clear_user_presets", &gea_record_type_906::gea_present_morse_ui_clear_user_presets, &gea_record_type_906::gea_attributes_morse_ui_clear_user_presets},
+    {"morse_ui_begin_user_preset_name", &gea_record_type_906::gea_present_morse_ui_begin_user_preset_name, &gea_record_type_906::gea_attributes_morse_ui_begin_user_preset_name},
+    {"morse_ui_push_user_preset_name_char", &gea_record_type_906::gea_present_morse_ui_push_user_preset_name_char, &gea_record_type_906::gea_attributes_morse_ui_push_user_preset_name_char},
+    {"morse_ui_commit_user_preset_slot", &gea_record_type_906::gea_present_morse_ui_commit_user_preset_slot, &gea_record_type_906::gea_attributes_morse_ui_commit_user_preset_slot},
+    {"morse_ui_get_user_preset_count", &gea_record_type_906::gea_present_morse_ui_get_user_preset_count, &gea_record_type_906::gea_attributes_morse_ui_get_user_preset_count},
+    {"morse_ui_get_user_preset_name_len", &gea_record_type_906::gea_present_morse_ui_get_user_preset_name_len, &gea_record_type_906::gea_attributes_morse_ui_get_user_preset_name_len},
+    {"morse_ui_get_user_preset_name_char", &gea_record_type_906::gea_present_morse_ui_get_user_preset_name_char, &gea_record_type_906::gea_attributes_morse_ui_get_user_preset_name_char},
   };
   template <typename Self, typename F> static bool gea_eachOwnField(Self& self, F&& visit) {
     return visit("morse_ui_create", self.gea_present_morse_ui_create, self.gea_attributes_morse_ui_create)
@@ -2251,7 +2293,14 @@ struct gea_record_type_903 final {
       || visit("morse_ui_get_midi_slot_packed", self.gea_present_morse_ui_get_midi_slot_packed, self.gea_attributes_morse_ui_get_midi_slot_packed)
       || visit("morse_ui_get_midi_slot_target_id", self.gea_present_morse_ui_get_midi_slot_target_id, self.gea_attributes_morse_ui_get_midi_slot_target_id)
       || visit("morse_ui_get_midi_slot_min", self.gea_present_morse_ui_get_midi_slot_min, self.gea_attributes_morse_ui_get_midi_slot_min)
-      || visit("morse_ui_get_midi_slot_max", self.gea_present_morse_ui_get_midi_slot_max, self.gea_attributes_morse_ui_get_midi_slot_max);
+      || visit("morse_ui_get_midi_slot_max", self.gea_present_morse_ui_get_midi_slot_max, self.gea_attributes_morse_ui_get_midi_slot_max)
+      || visit("morse_ui_clear_user_presets", self.gea_present_morse_ui_clear_user_presets, self.gea_attributes_morse_ui_clear_user_presets)
+      || visit("morse_ui_begin_user_preset_name", self.gea_present_morse_ui_begin_user_preset_name, self.gea_attributes_morse_ui_begin_user_preset_name)
+      || visit("morse_ui_push_user_preset_name_char", self.gea_present_morse_ui_push_user_preset_name_char, self.gea_attributes_morse_ui_push_user_preset_name_char)
+      || visit("morse_ui_commit_user_preset_slot", self.gea_present_morse_ui_commit_user_preset_slot, self.gea_attributes_morse_ui_commit_user_preset_slot)
+      || visit("morse_ui_get_user_preset_count", self.gea_present_morse_ui_get_user_preset_count, self.gea_attributes_morse_ui_get_user_preset_count)
+      || visit("morse_ui_get_user_preset_name_len", self.gea_present_morse_ui_get_user_preset_name_len, self.gea_attributes_morse_ui_get_user_preset_name_len)
+      || visit("morse_ui_get_user_preset_name_char", self.gea_present_morse_ui_get_user_preset_name_char, self.gea_attributes_morse_ui_get_user_preset_name_char);
   }
   bool gea_ownFieldPresent(const gea::PropertyKey& gea_key, bool& gea_out) const {
     if (gea_key.isSymbol()) return false;
@@ -2926,107 +2975,122 @@ gea::CallableObject<double(double, double, double, double, double, double)> gea_
 gea::CallableObject<bool(gea::Ref<gea::TypedArray<uint8_t>>, gea::Ref<gea::TypedArray<uint8_t>>, gea::Ref<gea::TypedArray<uint8_t>>, double, double, double)> gea_global_decl_f2_736;
 gea::CallableObject<bool(gea::Ref<gea::TypedArray<uint8_t>>, gea::Ref<gea::TypedArray<uint8_t>>, gea::Ref<gea::TypedArray<uint8_t>>, double, double, double)> gea_global_decl_f2_844;
 gea::CallableObject<double(gea::Ref<gea::TypedArray<uint8_t>>, gea::Ref<gea::TypedArray<uint8_t>>, gea::Ref<gea::TypedArray<uint8_t>>, gea::Ref<gea::TypedArray<double>>, gea::Ref<gea::TypedArray<double>>, double, double, double, double, double, double, double, double, double)> gea_global_decl_f2_909;
-long long gea_global_decl_f20_102;
-long long gea_global_decl_f20_108;
-long long gea_global_decl_f20_114;
-long long gea_global_decl_f20_12;
-long long gea_global_decl_f20_120;
-gea::CallableObject<std::string(double)> gea_global_decl_f20_1222;
-gea::ConstructorObject<gea::Ref<gea_class_decl_f20_1281>()> gea_global_decl_f20_1281;
-long long gea_global_decl_f20_132;
-long long gea_global_decl_f20_138;
-long long gea_global_decl_f20_144;
-long long gea_global_decl_f20_150;
-long long gea_global_decl_f20_156;
-long long gea_global_decl_f20_162;
-long long gea_global_decl_f20_168;
-long long gea_global_decl_f20_174;
-long long gea_global_decl_f20_18;
-long long gea_global_decl_f20_180;
-long long gea_global_decl_f20_186;
-long long gea_global_decl_f20_192;
-long long gea_global_decl_f20_198;
-long long gea_global_decl_f20_210;
-long long gea_global_decl_f20_216;
-long long gea_global_decl_f20_222;
-long long gea_global_decl_f20_228;
-long long gea_global_decl_f20_234;
-long long gea_global_decl_f20_24;
-long long gea_global_decl_f20_240;
-long long gea_global_decl_f20_252;
-long long gea_global_decl_f20_258;
-long long gea_global_decl_f20_264;
-long long gea_global_decl_f20_270;
-long long gea_global_decl_f20_276;
-long long gea_global_decl_f20_282;
-long long gea_global_decl_f20_288;
-long long gea_global_decl_f20_294;
-long long gea_global_decl_f20_30;
-long long gea_global_decl_f20_300;
-long long gea_global_decl_f20_36;
-long long gea_global_decl_f20_378;
-long long gea_global_decl_f20_384;
-long long gea_global_decl_f20_393;
-long long gea_global_decl_f20_402;
-long long gea_global_decl_f20_408;
-long long gea_global_decl_f20_414;
-long long gea_global_decl_f20_42;
-long long gea_global_decl_f20_420;
-long long gea_global_decl_f20_426;
-long long gea_global_decl_f20_432;
-long long gea_global_decl_f20_438;
-long long gea_global_decl_f20_443;
-long long gea_global_decl_f20_448;
-long long gea_global_decl_f20_453;
-long long gea_global_decl_f20_458;
-long long gea_global_decl_f20_463;
-long long gea_global_decl_f20_468;
-long long gea_global_decl_f20_473;
-long long gea_global_decl_f20_478;
-long long gea_global_decl_f20_48;
-long long gea_global_decl_f20_483;
-long long gea_global_decl_f20_488;
-long long gea_global_decl_f20_493;
-long long gea_global_decl_f20_498;
-long long gea_global_decl_f20_503;
-long long gea_global_decl_f20_508;
-long long gea_global_decl_f20_513;
-long long gea_global_decl_f20_518;
-long long gea_global_decl_f20_523;
-long long gea_global_decl_f20_528;
-double gea_global_decl_f20_534;
-long long gea_global_decl_f20_54;
-double gea_global_decl_f20_543;
-gea::CallableObject<bool(double)> gea_global_decl_f20_568;
-gea::CallableObject<double(double, double)> gea_global_decl_f20_587;
-long long gea_global_decl_f20_60;
-long long gea_global_decl_f20_66;
-long long gea_global_decl_f20_72;
-gea::CallableObject<std::string(double)> gea_global_decl_f20_735;
-long long gea_global_decl_f20_78;
-gea::CallableObject<std::string(double)> gea_global_decl_f20_787;
-gea::CallableObject<std::string(double)> gea_global_decl_f20_839;
-long long gea_global_decl_f20_84;
-gea::CallableObject<std::string(double)> gea_global_decl_f20_891;
-long long gea_global_decl_f20_90;
-gea::CallableObject<std::string(double)> gea_global_decl_f20_929;
-long long gea_global_decl_f20_96;
-gea::CallableObject<std::string(double, double)> gea_global_decl_f20_974;
-gea::CallableObject<bool(gea::Ref<gea_class_decl_f3_1402>, double)> gea_global_decl_f21_2292;
-gea::Ref<gea::TypedArray<int32_t>> gea_global_decl_f21_395;
-gea::Ref<gea::TypedArray<int32_t>> gea_global_decl_f21_425;
-gea::CallableObject<double(double, double)> gea_global_decl_f21_453;
-gea::CallableObject<double(double, double, gea::Ref<gea_class_decl_f3_1402>)> gea_global_decl_f21_496;
-gea::CallableObject<double(double, double, gea::Ref<gea_class_decl_f3_1402>)> gea_global_decl_f21_796;
-gea::CallableObject<void(gea::Ref<gea_class_decl_f11_115>, double, double, std::string, std::string, bool, bool, bool, double, double)> gea_global_decl_f22_2295;
-gea::CallableObject<bool(gea::Ref<gea_class_decl_f3_1402>, gea::Ref<gea_class_decl_f11_115>)> gea_global_decl_f22_2485;
-gea::CallableObject<std::string(double)> gea_global_decl_f22_447;
-gea::CallableObject<void(gea::Ref<gea_class_decl_f3_1402>, gea::Ref<gea_class_decl_f11_115>)> gea_global_decl_f22_491;
-gea::Ref<gea_class_decl_f23_49> gea_global_decl_f23_4409;
-gea::Ref<gea_record_type_903> gea_global_decl_f23_4416;
-long long gea_global_decl_f23_46;
-gea::ConstructorObject<gea::Ref<gea_class_decl_f23_49>()> gea_global_decl_f23_49;
-gea::Ref<gea::TypedArray<uint8_t>> gea_global_decl_f23_6051;
+long long gea_global_decl_f20_10;
+long long gea_global_decl_f20_100;
+long long gea_global_decl_f20_106;
+long long gea_global_decl_f20_112;
+long long gea_global_decl_f20_118;
+long long gea_global_decl_f20_124;
+long long gea_global_decl_f20_130;
+long long gea_global_decl_f20_136;
+long long gea_global_decl_f20_142;
+long long gea_global_decl_f20_148;
+long long gea_global_decl_f20_154;
+long long gea_global_decl_f20_16;
+long long gea_global_decl_f20_160;
+long long gea_global_decl_f20_166;
+long long gea_global_decl_f20_172;
+long long gea_global_decl_f20_178;
+long long gea_global_decl_f20_184;
+long long gea_global_decl_f20_190;
+long long gea_global_decl_f20_196;
+long long gea_global_decl_f20_202;
+long long gea_global_decl_f20_208;
+long long gea_global_decl_f20_214;
+long long gea_global_decl_f20_22;
+long long gea_global_decl_f20_220;
+long long gea_global_decl_f20_226;
+long long gea_global_decl_f20_232;
+long long gea_global_decl_f20_238;
+long long gea_global_decl_f20_250;
+long long gea_global_decl_f20_256;
+long long gea_global_decl_f20_262;
+long long gea_global_decl_f20_268;
+long long gea_global_decl_f20_274;
+long long gea_global_decl_f20_28;
+long long gea_global_decl_f20_280;
+long long gea_global_decl_f20_286;
+long long gea_global_decl_f20_292;
+long long gea_global_decl_f20_298;
+long long gea_global_decl_f20_304;
+long long gea_global_decl_f20_310;
+long long gea_global_decl_f20_316;
+long long gea_global_decl_f20_322;
+long long gea_global_decl_f20_328;
+long long gea_global_decl_f20_334;
+long long gea_global_decl_f20_340;
+long long gea_global_decl_f20_346;
+long long gea_global_decl_f20_352;
+long long gea_global_decl_f20_358;
+long long gea_global_decl_f20_364;
+long long gea_global_decl_f20_442;
+gea::CallableObject<std::string(double)> gea_global_decl_f20_445;
+gea::CallableObject<std::string(double)> gea_global_decl_f20_497;
+long long gea_global_decl_f20_52;
+gea::CallableObject<std::string(double)> gea_global_decl_f20_549;
+gea::CallableObject<std::string(double)> gea_global_decl_f20_594;
+gea::CallableObject<std::string(double)> gea_global_decl_f20_632;
+double gea_global_decl_f20_64;
+gea::CallableObject<std::string(double)> gea_global_decl_f20_684;
+double gea_global_decl_f20_70;
+long long gea_global_decl_f20_76;
+gea::CallableObject<std::string(double)> gea_global_decl_f20_792;
+long long gea_global_decl_f20_82;
+long long gea_global_decl_f20_88;
+long long gea_global_decl_f20_94;
+gea::CallableObject<void(double, gea::Ref<gea_class_decl_f21_887>)> gea_global_decl_f20_952;
+long long gea_global_decl_f21_314;
+long long gea_global_decl_f21_323;
+long long gea_global_decl_f21_332;
+long long gea_global_decl_f21_338;
+long long gea_global_decl_f21_344;
+long long gea_global_decl_f21_350;
+long long gea_global_decl_f21_356;
+long long gea_global_decl_f21_362;
+long long gea_global_decl_f21_368;
+long long gea_global_decl_f21_373;
+long long gea_global_decl_f21_378;
+long long gea_global_decl_f21_383;
+long long gea_global_decl_f21_388;
+long long gea_global_decl_f21_393;
+long long gea_global_decl_f21_398;
+long long gea_global_decl_f21_403;
+long long gea_global_decl_f21_408;
+long long gea_global_decl_f21_413;
+long long gea_global_decl_f21_418;
+long long gea_global_decl_f21_423;
+long long gea_global_decl_f21_428;
+long long gea_global_decl_f21_433;
+long long gea_global_decl_f21_438;
+long long gea_global_decl_f21_443;
+long long gea_global_decl_f21_448;
+long long gea_global_decl_f21_453;
+long long gea_global_decl_f21_458;
+gea::CallableObject<bool(double)> gea_global_decl_f21_480;
+gea::CallableObject<double(double, double)> gea_global_decl_f21_499;
+gea::CallableObject<std::string(double)> gea_global_decl_f21_647;
+gea::CallableObject<std::string(double)> gea_global_decl_f21_659;
+gea::CallableObject<std::string(double)> gea_global_decl_f21_671;
+gea::CallableObject<std::string(double)> gea_global_decl_f21_683;
+gea::CallableObject<std::string(double)> gea_global_decl_f21_695;
+gea::CallableObject<std::string(double, double)> gea_global_decl_f21_707;
+gea::CallableObject<std::string(double)> gea_global_decl_f21_875;
+gea::ConstructorObject<gea::Ref<gea_class_decl_f21_887>()> gea_global_decl_f21_887;
+gea::CallableObject<bool(gea::Ref<gea_class_decl_f3_1402>, double)> gea_global_decl_f22_2298;
+gea::Ref<gea::TypedArray<int32_t>> gea_global_decl_f22_399;
+gea::Ref<gea::TypedArray<int32_t>> gea_global_decl_f22_430;
+gea::CallableObject<double(double, double)> gea_global_decl_f22_459;
+gea::CallableObject<double(double, double, gea::Ref<gea_class_decl_f3_1402>)> gea_global_decl_f22_502;
+gea::CallableObject<double(double, double, gea::Ref<gea_class_decl_f3_1402>)> gea_global_decl_f22_802;
+gea::CallableObject<void(gea::Ref<gea_class_decl_f11_115>, double, double, std::string, std::string, bool, bool, bool, double, double)> gea_global_decl_f23_2496;
+gea::CallableObject<bool(gea::Ref<gea_class_decl_f3_1402>, gea::Ref<gea_class_decl_f11_115>)> gea_global_decl_f23_2686;
+gea::CallableObject<std::string(double)> gea_global_decl_f23_463;
+gea::CallableObject<void(gea::Ref<gea_class_decl_f3_1402>, gea::Ref<gea_class_decl_f11_115>)> gea_global_decl_f23_507;
+long long gea_global_decl_f24_46;
+gea::Ref<gea_class_decl_f24_49> gea_global_decl_f24_4713;
+gea::Ref<gea_record_type_906> gea_global_decl_f24_4720;
+gea::ConstructorObject<gea::Ref<gea_class_decl_f24_49>()> gea_global_decl_f24_49;
+gea::Ref<gea::TypedArray<uint8_t>> gea_global_decl_f24_6486;
 gea::CallableObject<std::string(double)> gea_global_decl_f3_1007;
 long long gea_global_decl_f3_102;
 gea::CallableObject<std::string(double)> gea_global_decl_f3_1045;
@@ -3236,37 +3300,50 @@ void gea_body_fn_decl_f4_1691(gea::Ref<gea::TypedArray<uint8_t>> gea_arg_0, gea:
 void gea_body_fn_decl_f4_1691_stable_borrow(const gea::Ref<gea::TypedArray<uint8_t>>& gea_arg_0, const gea::Ref<gea::TypedArray<uint8_t>>& gea_arg_1, const gea::Ref<gea::TypedArray<uint8_t>>& gea_arg_2, const gea::Ref<gea::TypedArray<double>>& gea_arg_3, const gea::Ref<gea::TypedArray<double>>& gea_arg_4, const gea::Ref<gea::TypedArray<uint8_t>>& gea_arg_5, const gea::Ref<gea::TypedArray<uint8_t>>& gea_arg_6, const gea::Ref<gea::TypedArray<uint8_t>>& gea_arg_7, const gea::Ref<gea::TypedArray<double>>& gea_arg_8, const gea::Ref<gea::TypedArray<double>>& gea_arg_9, long long gea_arg_10, double gea_arg_11, double gea_arg_12, double gea_arg_13, double gea_arg_14);
 long long gea_body_fn_decl_f4_3266(const gea::Ref<gea::TypedArray<uint8_t>>& gea_arg_0, const gea::Ref<gea::TypedArray<uint8_t>>& gea_arg_1, const gea::Ref<gea::TypedArray<uint8_t>>& gea_arg_2, const gea::Ref<gea::TypedArray<double>>& gea_arg_3, const gea::Ref<gea::TypedArray<double>>& gea_arg_4, long long gea_arg_5, double gea_arg_6, double gea_arg_7);
 bool gea_body_fn_decl_f4_3517(gea::Ref<gea::TypedArray<uint8_t>> gea_arg_0, gea::Ref<gea::TypedArray<uint8_t>> gea_arg_1, gea::Ref<gea::TypedArray<uint8_t>> gea_arg_2, gea::Ref<gea::TypedArray<double>> gea_arg_3, gea::Ref<gea::TypedArray<double>> gea_arg_4, long long gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8, double gea_arg_9);
-double gea_body_fn_decl_f20_587(double gea_arg_0, long long gea_arg_1);
-gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f20_1329(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f20_1337(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f20_1345(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f20_1353(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f20_1361(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f20_1369(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f20_1377(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f20_1385(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f20_1393(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-gea::Ref<gea::TypedArray<double>> gea_body_fn_decl_f20_1401(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-gea::Ref<gea::TypedArray<double>> gea_body_fn_decl_f20_1409(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f20_1472(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f20_1480(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f20_1488(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f20_1496(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f20_1504(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f20_1512(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-gea::Ref<gea::TypedArray<double>> gea_body_fn_decl_f20_1520(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f20_1528(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f20_1576(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f20_1584(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-gea::Ref<gea::TypedArray<double>> gea_body_fn_decl_f20_1592(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f20_1600(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f20_1608(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-void gea_body_fn_decl_f20_1616(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-void gea_body_fn_decl_f20_1865(const gea::Ref<gea_class_decl_f20_1281>& gea_this, long long gea_arg_0, long long gea_arg_1, long long gea_arg_2, double gea_arg_3, long long gea_arg_4, long long gea_arg_5, long long gea_arg_6, long long gea_arg_7, long long gea_arg_8, long long gea_arg_9, double gea_arg_10, double gea_arg_11);
-void gea_body_fn_decl_f20_2097(const gea::Ref<gea_class_decl_f20_1281>& gea_this, double gea_arg_0);
-void gea_body_fn_decl_f20_2953(const gea::Ref<gea_class_decl_f20_1281>& gea_this, long long gea_arg_0, long long gea_arg_1, long long gea_arg_2, long long gea_arg_3, long long gea_arg_4, long long gea_arg_5, double gea_arg_6, long long gea_arg_7);
-void gea_body_fn_decl_f20_3310(const gea::Ref<gea_class_decl_f20_1281>& gea_this, long long gea_arg_0, long long gea_arg_1, long long gea_arg_2);
-long long gea_body_fn_decl_f20_3893(const gea::Ref<gea_class_decl_f20_1281>& gea_this, double gea_arg_0);
+void gea_body_fn_decl_f20_952(double gea_arg_0, gea::Ref<gea_class_decl_f21_887> gea_arg_1);
+void gea_body_fn_decl_f20_952_stable_borrow(double gea_arg_0, const gea::Ref<gea_class_decl_f21_887>& gea_arg_1);
+double gea_body_fn_decl_f21_499(double gea_arg_0, long long gea_arg_1);
+std::string gea_body_fn_decl_f21_647(double gea_arg_0);
+std::string gea_body_fn_decl_f21_659(long long gea_arg_0);
+std::string gea_body_fn_decl_f21_671(long long gea_arg_0);
+std::string gea_body_fn_decl_f21_683(long long gea_arg_0);
+std::string gea_body_fn_decl_f21_695(long long gea_arg_0);
+std::string gea_body_fn_decl_f21_707(long long gea_arg_0, long long gea_arg_1);
+std::string gea_body_fn_decl_f21_875(long long gea_arg_0);
+gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f21_935(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f21_943(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f21_951(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f21_959(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f21_967(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f21_975(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f21_983(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f21_991(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f21_999(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+gea::Ref<gea::TypedArray<double>> gea_body_fn_decl_f21_1007(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+gea::Ref<gea::TypedArray<double>> gea_body_fn_decl_f21_1015(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f21_1078(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f21_1086(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f21_1094(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f21_1102(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f21_1110(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f21_1118(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+gea::Ref<gea::TypedArray<double>> gea_body_fn_decl_f21_1126(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f21_1134(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f21_1182(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f21_1190(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+gea::Ref<gea::TypedArray<double>> gea_body_fn_decl_f21_1198(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f21_1206(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f21_1214(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+void gea_body_fn_decl_f21_1227(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+void gea_body_fn_decl_f21_1473(const gea::Ref<gea_class_decl_f21_887>& gea_this, long long gea_arg_0);
+void gea_body_fn_decl_f21_1531(const gea::Ref<gea_class_decl_f21_887>& gea_this, long long gea_arg_0, long long gea_arg_1, long long gea_arg_2, double gea_arg_3, long long gea_arg_4, long long gea_arg_5);
+double gea_body_fn_decl_f21_1749(const gea::Ref<gea_class_decl_f21_887>& gea_this, long long gea_arg_0, long long gea_arg_1);
+void gea_body_fn_decl_f21_1937(const gea::Ref<gea_class_decl_f21_887>& gea_this, long long gea_arg_0, long long gea_arg_1, long long gea_arg_2, double gea_arg_3, long long gea_arg_4, long long gea_arg_5, long long gea_arg_6, long long gea_arg_7, long long gea_arg_8, long long gea_arg_9, double gea_arg_10, double gea_arg_11);
+void gea_body_fn_decl_f21_2180(const gea::Ref<gea_class_decl_f21_887>& gea_this, double gea_arg_0);
+long long gea_body_fn_decl_f21_2280(const gea::Ref<gea_class_decl_f21_887>& gea_this, double gea_arg_0);
+void gea_body_fn_decl_f21_2411(const gea::Ref<gea_class_decl_f21_887>& gea_this, long long gea_arg_0, long long gea_arg_1, long long gea_arg_2, long long gea_arg_3, long long gea_arg_4, long long gea_arg_5, double gea_arg_6, long long gea_arg_7);
+void gea_body_fn_decl_f21_2768(const gea::Ref<gea_class_decl_f21_887>& gea_this, long long gea_arg_0, long long gea_arg_1, long long gea_arg_2);
+long long gea_body_fn_decl_f21_3358(const gea::Ref<gea_class_decl_f21_887>& gea_this, double gea_arg_0);
 long long gea_body_fn_decl_f19_3256(double gea_arg_0);
 long long gea_body_fn_decl_f19_3279(double gea_arg_0);
 long long gea_body_fn_decl_f19_3312(double gea_arg_0);
@@ -3313,7 +3390,7 @@ gea::Ref<gea::TypedArray<double>> gea_body_fn_decl_f3_1898(const gea::Ref<gea_cl
 gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f3_1909(const gea::Ref<gea_class_decl_f3_1402>& gea_this);
 gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f3_2020(const gea::Ref<gea_class_decl_f3_1402>& gea_this);
 gea::Ref<gea_class_decl_f2_1858> gea_body_fn_decl_f3_2038(const gea::Ref<gea_class_decl_f3_1402>& gea_this);
-gea::Ref<gea_class_decl_f20_1281> gea_body_fn_decl_f3_2051(const gea::Ref<gea_class_decl_f3_1402>& gea_this);
+gea::Ref<gea_class_decl_f21_887> gea_body_fn_decl_f3_2051(const gea::Ref<gea_class_decl_f3_1402>& gea_this);
 gea::Ref<gea_class_decl_f16_85> gea_body_fn_decl_f3_2059(const gea::Ref<gea_class_decl_f3_1402>& gea_this);
 gea::Ref<gea_class_decl_f7_175> gea_body_fn_decl_f3_2067(const gea::Ref<gea_class_decl_f3_1402>& gea_this);
 void gea_body_fn_decl_f3_2085(const gea::Ref<gea_class_decl_f3_1402>& gea_this);
@@ -3375,12 +3452,12 @@ void gea_body_fn_decl_f3_8326(const gea::Ref<gea_class_decl_f3_1402>& gea_this, 
 bool gea_body_fn_decl_f10_81(double gea_arg_0, double gea_arg_1);
 double gea_body_fn_decl_f10_147(double gea_arg_0, long long gea_arg_1, bool gea_arg_2);
 double gea_body_fn_decl_f10_217(double gea_arg_0, double gea_arg_1, long long gea_arg_2, bool gea_arg_3, double gea_arg_4, double gea_arg_5);
-[[maybe_unused]] void gea_body_region_node_f21_SourceFile_0_module_body();
-double gea_body_fn_decl_f21_496(double gea_arg_0, double gea_arg_1, gea::Ref<gea_class_decl_f3_1402> gea_arg_2);
-double gea_body_fn_decl_f21_496_stable_borrow(double gea_arg_0, double gea_arg_1, const gea::Ref<gea_class_decl_f3_1402>& gea_arg_2);
-long long gea_body_fn_decl_f21_796(double gea_arg_0, double gea_arg_1, const gea::Ref<gea_class_decl_f3_1402>& gea_arg_2);
-bool gea_body_fn_decl_f21_2292(gea::Ref<gea_class_decl_f3_1402> gea_arg_0, double gea_arg_1);
-bool gea_body_fn_decl_f21_2292_stable_borrow(const gea::Ref<gea_class_decl_f3_1402>& gea_arg_0, double gea_arg_1);
+[[maybe_unused]] void gea_body_region_node_f22_SourceFile_0_module_body();
+double gea_body_fn_decl_f22_502(double gea_arg_0, double gea_arg_1, gea::Ref<gea_class_decl_f3_1402> gea_arg_2);
+double gea_body_fn_decl_f22_502_stable_borrow(double gea_arg_0, double gea_arg_1, const gea::Ref<gea_class_decl_f3_1402>& gea_arg_2);
+long long gea_body_fn_decl_f22_802(double gea_arg_0, double gea_arg_1, const gea::Ref<gea_class_decl_f3_1402>& gea_arg_2);
+bool gea_body_fn_decl_f22_2298(gea::Ref<gea_class_decl_f3_1402> gea_arg_0, double gea_arg_1);
+bool gea_body_fn_decl_f22_2298_stable_borrow(const gea::Ref<gea_class_decl_f3_1402>& gea_arg_0, double gea_arg_1);
 double gea_body_fn_decl_f18_925(std::string gea_arg_0);
 double gea_body_fn_decl_f18_925_stable_borrow(const std::string& gea_arg_0);
 gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f18_1343(const gea::Ref<gea_class_decl_f18_1340>& gea_this);
@@ -3493,12 +3570,12 @@ void gea_body_fn_decl_f6_39(gea::Ref<gea_class_decl_f11_115> gea_arg_0, long lon
 void gea_body_fn_decl_f6_39_stable_borrow(const gea::Ref<gea_class_decl_f11_115>& gea_arg_0, long long gea_arg_1, long long gea_arg_2, long long gea_arg_3, long long gea_arg_4, const gea::Ref<gea::TypedArray<double>>& gea_arg_5, const gea::Ref<gea::TypedArray<double>>& gea_arg_6, long long gea_arg_7, bool gea_arg_8, const gea::Ref<gea::TypedArray<double>>& gea_arg_9, double gea_arg_10, double gea_arg_11, bool gea_arg_12, const std::string& gea_arg_13, const std::string& gea_arg_14, bool gea_arg_15, gea::Optional<double> gea_arg_16, gea::Optional<double> gea_arg_17);
 void gea_body_fn_decl_f17_47(gea::Ref<gea_class_decl_f11_115> gea_arg_0, long long gea_arg_1, long long gea_arg_2, long long gea_arg_3, long long gea_arg_4, long long gea_arg_5, long long gea_arg_6, long long gea_arg_7);
 void gea_body_fn_decl_f17_47_stable_borrow(const gea::Ref<gea_class_decl_f11_115>& gea_arg_0, long long gea_arg_1, long long gea_arg_2, long long gea_arg_3, long long gea_arg_4, long long gea_arg_5, long long gea_arg_6, long long gea_arg_7);
-void gea_body_fn_decl_f22_491(gea::Ref<gea_class_decl_f3_1402> gea_arg_0, gea::Ref<gea_class_decl_f11_115> gea_arg_1);
-void gea_body_fn_decl_f22_491_stable_borrow(const gea::Ref<gea_class_decl_f3_1402>& gea_arg_0, const gea::Ref<gea_class_decl_f11_115>& gea_arg_1);
-void gea_body_fn_decl_f22_2295(gea::Ref<gea_class_decl_f11_115> gea_arg_0, long long gea_arg_1, long long gea_arg_2, std::string gea_arg_3, std::string gea_arg_4, bool gea_arg_5, bool gea_arg_6, bool gea_arg_7, long long gea_arg_8, long long gea_arg_9);
-void gea_body_fn_decl_f22_2295_stable_borrow(const gea::Ref<gea_class_decl_f11_115>& gea_arg_0, long long gea_arg_1, long long gea_arg_2, const std::string& gea_arg_3, const std::string& gea_arg_4, bool gea_arg_5, bool gea_arg_6, bool gea_arg_7, long long gea_arg_8, long long gea_arg_9);
-bool gea_body_fn_decl_f22_2485(gea::Ref<gea_class_decl_f3_1402> gea_arg_0, gea::Ref<gea_class_decl_f11_115> gea_arg_1);
-bool gea_body_fn_decl_f22_2485_stable_borrow(const gea::Ref<gea_class_decl_f3_1402>& gea_arg_0, const gea::Ref<gea_class_decl_f11_115>& gea_arg_1);
+void gea_body_fn_decl_f23_507(gea::Ref<gea_class_decl_f3_1402> gea_arg_0, gea::Ref<gea_class_decl_f11_115> gea_arg_1);
+void gea_body_fn_decl_f23_507_stable_borrow(const gea::Ref<gea_class_decl_f3_1402>& gea_arg_0, const gea::Ref<gea_class_decl_f11_115>& gea_arg_1);
+void gea_body_fn_decl_f23_2496(gea::Ref<gea_class_decl_f11_115> gea_arg_0, long long gea_arg_1, long long gea_arg_2, std::string gea_arg_3, std::string gea_arg_4, bool gea_arg_5, bool gea_arg_6, bool gea_arg_7, long long gea_arg_8, long long gea_arg_9);
+void gea_body_fn_decl_f23_2496_stable_borrow(const gea::Ref<gea_class_decl_f11_115>& gea_arg_0, long long gea_arg_1, long long gea_arg_2, const std::string& gea_arg_3, const std::string& gea_arg_4, bool gea_arg_5, bool gea_arg_6, bool gea_arg_7, long long gea_arg_8, long long gea_arg_9);
+bool gea_body_fn_decl_f23_2686(gea::Ref<gea_class_decl_f3_1402> gea_arg_0, gea::Ref<gea_class_decl_f11_115> gea_arg_1);
+bool gea_body_fn_decl_f23_2686_stable_borrow(const gea::Ref<gea_class_decl_f3_1402>& gea_arg_0, const gea::Ref<gea_class_decl_f11_115>& gea_arg_1);
 std::string gea_body_fn_decl_f0_1122(const gea::Ref<gea_class_decl_f0_1119>& gea_this, gea::Ref<gea_class_decl_f3_1402> gea_arg_0);
 std::string gea_body_fn_decl_f0_1122_stable_borrow(const gea::Ref<gea_class_decl_f0_1119>& gea_this, const gea::Ref<gea_class_decl_f3_1402>& gea_arg_0);
 void gea_body_fn_decl_f0_1921(const gea::Ref<gea_class_decl_f0_1119>& gea_this, gea::Ref<gea_class_decl_f11_115> gea_arg_0, long long gea_arg_1, long long gea_arg_2);
@@ -3507,197 +3584,211 @@ void gea_body_fn_decl_f0_2085(const gea::Ref<gea_class_decl_f0_1119>& gea_this, 
 void gea_body_fn_decl_f0_2085_stable_borrow(const gea::Ref<gea_class_decl_f0_1119>& gea_this, const gea::Ref<gea_class_decl_f3_1402>& gea_arg_0, const gea::Ref<gea_class_decl_f11_115>& gea_arg_1);
 void gea_body_fn_decl_f0_5389(const gea::Ref<gea_class_decl_f0_1119>& gea_this, gea::Ref<gea_class_decl_f3_1402> gea_arg_0, gea::Ref<gea_class_decl_f11_115> gea_arg_1);
 void gea_body_fn_decl_f0_5389_stable_borrow(const gea::Ref<gea_class_decl_f0_1119>& gea_this, const gea::Ref<gea_class_decl_f3_1402>& gea_arg_0, const gea::Ref<gea_class_decl_f11_115>& gea_arg_1);
-gea::Ref<gea_class_decl_f18_1340> gea_body_fn_decl_f23_74(const gea::Ref<gea_class_decl_f23_49>& gea_this);
-gea::Ref<gea_class_decl_f0_1119> gea_body_fn_decl_f23_81(const gea::Ref<gea_class_decl_f23_49>& gea_this);
-void gea_body_fn_decl_f23_88(const gea::Ref<gea_class_decl_f23_49>& gea_this);
-long long gea_body_fn_decl_f23_196(const gea::Ref<gea_class_decl_f23_49>& gea_this);
-long long gea_body_fn_decl_f23_297(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_332(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3);
-double gea_body_fn_decl_f23_383(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3);
-double gea_body_fn_decl_f23_434(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-double gea_body_fn_decl_f23_470(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-double gea_body_fn_decl_f23_506(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-double gea_body_fn_decl_f23_542(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2);
-double gea_body_fn_decl_f23_586(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-long long gea_body_fn_decl_f23_622(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2);
-double gea_body_fn_decl_f23_668(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3);
-long long gea_body_fn_decl_f23_716(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2);
-long long gea_body_fn_decl_f23_758(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2);
-long long gea_body_fn_decl_f23_800(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8);
-long long gea_body_fn_decl_f23_881(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1);
-long long gea_body_fn_decl_f23_972(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8, double gea_arg_9, double gea_arg_10);
-double gea_body_fn_decl_f23_1058(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-double gea_body_fn_decl_f23_1110(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-long long gea_body_fn_decl_f23_1139(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-long long gea_body_fn_decl_f23_1170(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-long long gea_body_fn_decl_f23_1201(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-long long gea_body_fn_decl_f23_1232(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-long long gea_body_fn_decl_f23_1264(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-long long gea_body_fn_decl_f23_1296(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-long long gea_body_fn_decl_f23_1327(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1);
-long long gea_body_fn_decl_f23_1386(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1);
-long long gea_body_fn_decl_f23_1445(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1);
-long long gea_body_fn_decl_f23_1504(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_1563(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_1622(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1);
-long long gea_body_fn_decl_f23_1681(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-double gea_body_fn_decl_f23_1714(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-double gea_body_fn_decl_f23_1743(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-long long gea_body_fn_decl_f23_1782(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_1838(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_1894(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_1950(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_2006(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_2062(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_2118(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1);
-long long gea_body_fn_decl_f23_2174(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1);
-long long gea_body_fn_decl_f23_2230(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1);
-long long gea_body_fn_decl_f23_2286(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1);
-long long gea_body_fn_decl_f23_2342(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_2398(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-long long gea_body_fn_decl_f23_2427(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_2483(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-double gea_body_fn_decl_f23_2512(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_2568(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_2624(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_2661(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-double gea_body_fn_decl_f23_2690(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-double gea_body_fn_decl_f23_2719(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-double gea_body_fn_decl_f23_2748(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-double gea_body_fn_decl_f23_2777(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-double gea_body_fn_decl_f23_2806(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-double gea_body_fn_decl_f23_2835(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-double gea_body_fn_decl_f23_2864(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-double gea_body_fn_decl_f23_2893(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-double gea_body_fn_decl_f23_2923(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-long long gea_body_fn_decl_f23_2953(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-double gea_body_fn_decl_f23_2984(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_3040(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-double gea_body_fn_decl_f23_3070(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-double gea_body_fn_decl_f23_3099(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-double gea_body_fn_decl_f23_3129(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-long long gea_body_fn_decl_f23_3159(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1);
-long long gea_body_fn_decl_f23_3196(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1);
-long long gea_body_fn_decl_f23_3233(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1);
-long long gea_body_fn_decl_f23_3270(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1);
-long long gea_body_fn_decl_f23_3307(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_3344(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_3381(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1);
-long long gea_body_fn_decl_f23_3419(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-long long gea_body_fn_decl_f23_3434(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-double gea_body_fn_decl_f23_3449(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-long long gea_body_fn_decl_f23_3464(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-long long gea_body_fn_decl_f23_3479(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2);
-long long gea_body_fn_decl_f23_3524(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4);
-long long gea_body_fn_decl_f23_3583(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8, double gea_arg_9, double gea_arg_10, double gea_arg_11, double gea_arg_12);
-long long gea_body_fn_decl_f23_3692(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7);
-long long gea_body_fn_decl_f23_3772(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8);
-long long gea_body_fn_decl_f23_3856(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-long long gea_body_fn_decl_f23_3887(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-long long gea_body_fn_decl_f23_3918(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-long long gea_body_fn_decl_f23_3948(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-long long gea_body_fn_decl_f23_3979(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-double gea_body_fn_decl_f23_4010(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-double gea_body_fn_decl_f23_4041(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-long long gea_body_fn_decl_f23_4072(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1);
-long long gea_body_fn_decl_f23_4242(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_4297(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_4352(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1);
-[[maybe_unused]] void gea_body_region_node_f23_SourceFile_0_module_body();
-double gea_body_fn_decl_f23_4421();
-double gea_body_fn_decl_f23_4430(double gea_arg_0);
-double gea_body_fn_decl_f23_4443(double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_4460(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3);
-double gea_body_fn_decl_f23_4485(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3);
-double gea_body_fn_decl_f23_4510(double gea_arg_0);
-double gea_body_fn_decl_f23_4523(double gea_arg_0);
-double gea_body_fn_decl_f23_4536(double gea_arg_0);
-double gea_body_fn_decl_f23_4549(double gea_arg_0, double gea_arg_1, double gea_arg_2);
-double gea_body_fn_decl_f23_4570(double gea_arg_0);
-double gea_body_fn_decl_f23_4583(double gea_arg_0, double gea_arg_1, double gea_arg_2);
-double gea_body_fn_decl_f23_4604(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3);
-double gea_body_fn_decl_f23_4629(double gea_arg_0, double gea_arg_1, double gea_arg_2);
-double gea_body_fn_decl_f23_4650(double gea_arg_0, double gea_arg_1, double gea_arg_2);
-double gea_body_fn_decl_f23_4671(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8);
-double gea_body_fn_decl_f23_4716(double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_4733(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8, double gea_arg_9, double gea_arg_10);
-double gea_body_fn_decl_f23_4786(double gea_arg_0);
-double gea_body_fn_decl_f23_4799(double gea_arg_0);
-double gea_body_fn_decl_f23_4812(double gea_arg_0);
-double gea_body_fn_decl_f23_4825(double gea_arg_0);
-double gea_body_fn_decl_f23_4838(double gea_arg_0);
-double gea_body_fn_decl_f23_4851(double gea_arg_0);
-double gea_body_fn_decl_f23_4864(double gea_arg_0);
-double gea_body_fn_decl_f23_4877(double gea_arg_0);
-double gea_body_fn_decl_f23_4890(double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_4907(double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_4924(double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_4941(double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_4958(double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_4975(double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_4992(double gea_arg_0);
-double gea_body_fn_decl_f23_5005(double gea_arg_0);
-double gea_body_fn_decl_f23_5018(double gea_arg_0);
-double gea_body_fn_decl_f23_5031(double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_5048(double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_5065(double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_5082(double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_5099(double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_5116(double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_5133(double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_5150(double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_5167(double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_5184(double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_5201(double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_5218(double gea_arg_0);
-double gea_body_fn_decl_f23_5231(double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_5248(double gea_arg_0);
-double gea_body_fn_decl_f23_5261(double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_5278(double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_5295(double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_5312(double gea_arg_0);
-double gea_body_fn_decl_f23_5325(double gea_arg_0);
-double gea_body_fn_decl_f23_5338(double gea_arg_0);
-double gea_body_fn_decl_f23_5351(double gea_arg_0);
-double gea_body_fn_decl_f23_5364(double gea_arg_0);
-double gea_body_fn_decl_f23_5377(double gea_arg_0);
-double gea_body_fn_decl_f23_5390(double gea_arg_0);
-double gea_body_fn_decl_f23_5403(double gea_arg_0);
-double gea_body_fn_decl_f23_5416(double gea_arg_0);
-double gea_body_fn_decl_f23_5429(double gea_arg_0);
-double gea_body_fn_decl_f23_5442(double gea_arg_0);
-double gea_body_fn_decl_f23_5455(double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_5472(double gea_arg_0);
-double gea_body_fn_decl_f23_5485(double gea_arg_0);
-double gea_body_fn_decl_f23_5498(double gea_arg_0);
-double gea_body_fn_decl_f23_5511(double gea_arg_0);
-double gea_body_fn_decl_f23_5524(double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_5541(double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_5558(double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_5575(double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_5592(double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_5609(double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_5626(double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_5643(double gea_arg_0);
-double gea_body_fn_decl_f23_5656(double gea_arg_0);
-double gea_body_fn_decl_f23_5669(double gea_arg_0);
-double gea_body_fn_decl_f23_5682(double gea_arg_0);
-double gea_body_fn_decl_f23_5695(double gea_arg_0, double gea_arg_1, double gea_arg_2);
-double gea_body_fn_decl_f23_5716(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4);
-double gea_body_fn_decl_f23_5745(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8, double gea_arg_9, double gea_arg_10, double gea_arg_11, double gea_arg_12);
-double gea_body_fn_decl_f23_5806(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7);
-double gea_body_fn_decl_f23_5847(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8);
-double gea_body_fn_decl_f23_5892(double gea_arg_0);
-double gea_body_fn_decl_f23_5905(double gea_arg_0);
-double gea_body_fn_decl_f23_5918(double gea_arg_0);
-double gea_body_fn_decl_f23_5931(double gea_arg_0);
-double gea_body_fn_decl_f23_5944(double gea_arg_0);
-double gea_body_fn_decl_f23_5957(double gea_arg_0);
-double gea_body_fn_decl_f23_5970(double gea_arg_0);
-double gea_body_fn_decl_f23_5983(double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_6000(double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_6017(double gea_arg_0, double gea_arg_1);
-double gea_body_fn_decl_f23_6034(double gea_arg_0, double gea_arg_1);
+gea::Ref<gea_class_decl_f18_1340> gea_body_fn_decl_f24_74(const gea::Ref<gea_class_decl_f24_49>& gea_this);
+gea::Ref<gea_class_decl_f0_1119> gea_body_fn_decl_f24_81(const gea::Ref<gea_class_decl_f24_49>& gea_this);
+void gea_body_fn_decl_f24_88(const gea::Ref<gea_class_decl_f24_49>& gea_this);
+long long gea_body_fn_decl_f24_196(const gea::Ref<gea_class_decl_f24_49>& gea_this);
+long long gea_body_fn_decl_f24_297(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_332(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3);
+double gea_body_fn_decl_f24_383(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3);
+double gea_body_fn_decl_f24_434(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+double gea_body_fn_decl_f24_470(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+double gea_body_fn_decl_f24_506(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+double gea_body_fn_decl_f24_542(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2);
+double gea_body_fn_decl_f24_586(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+long long gea_body_fn_decl_f24_622(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2);
+double gea_body_fn_decl_f24_668(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3);
+long long gea_body_fn_decl_f24_716(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2);
+long long gea_body_fn_decl_f24_758(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2);
+long long gea_body_fn_decl_f24_800(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8);
+long long gea_body_fn_decl_f24_881(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1);
+long long gea_body_fn_decl_f24_972(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8, double gea_arg_9, double gea_arg_10);
+double gea_body_fn_decl_f24_1058(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+double gea_body_fn_decl_f24_1110(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+long long gea_body_fn_decl_f24_1139(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+long long gea_body_fn_decl_f24_1170(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+long long gea_body_fn_decl_f24_1201(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+long long gea_body_fn_decl_f24_1232(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+long long gea_body_fn_decl_f24_1264(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+long long gea_body_fn_decl_f24_1296(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+long long gea_body_fn_decl_f24_1327(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1);
+long long gea_body_fn_decl_f24_1386(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1);
+long long gea_body_fn_decl_f24_1445(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1);
+long long gea_body_fn_decl_f24_1504(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_1563(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_1622(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1);
+long long gea_body_fn_decl_f24_1681(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+double gea_body_fn_decl_f24_1714(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+double gea_body_fn_decl_f24_1743(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+long long gea_body_fn_decl_f24_1782(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_1838(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_1894(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_1950(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_2006(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_2062(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_2118(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1);
+long long gea_body_fn_decl_f24_2174(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1);
+long long gea_body_fn_decl_f24_2230(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1);
+long long gea_body_fn_decl_f24_2286(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1);
+long long gea_body_fn_decl_f24_2342(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_2398(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+long long gea_body_fn_decl_f24_2427(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_2483(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+double gea_body_fn_decl_f24_2512(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_2568(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_2624(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_2661(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+double gea_body_fn_decl_f24_2690(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+double gea_body_fn_decl_f24_2719(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+double gea_body_fn_decl_f24_2748(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+double gea_body_fn_decl_f24_2777(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+double gea_body_fn_decl_f24_2806(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+double gea_body_fn_decl_f24_2835(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+double gea_body_fn_decl_f24_2864(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+double gea_body_fn_decl_f24_2893(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+double gea_body_fn_decl_f24_2923(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+long long gea_body_fn_decl_f24_2953(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+double gea_body_fn_decl_f24_2984(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_3040(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+double gea_body_fn_decl_f24_3070(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+double gea_body_fn_decl_f24_3099(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+double gea_body_fn_decl_f24_3129(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+long long gea_body_fn_decl_f24_3159(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1);
+long long gea_body_fn_decl_f24_3196(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1);
+long long gea_body_fn_decl_f24_3233(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1);
+long long gea_body_fn_decl_f24_3270(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1);
+long long gea_body_fn_decl_f24_3307(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_3344(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_3381(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1);
+long long gea_body_fn_decl_f24_3419(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+long long gea_body_fn_decl_f24_3434(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+double gea_body_fn_decl_f24_3449(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+long long gea_body_fn_decl_f24_3464(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+long long gea_body_fn_decl_f24_3479(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2);
+long long gea_body_fn_decl_f24_3524(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4);
+long long gea_body_fn_decl_f24_3583(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8, double gea_arg_9, double gea_arg_10, double gea_arg_11, double gea_arg_12);
+long long gea_body_fn_decl_f24_3692(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7);
+long long gea_body_fn_decl_f24_3772(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8);
+long long gea_body_fn_decl_f24_3856(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+long long gea_body_fn_decl_f24_3887(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+long long gea_body_fn_decl_f24_3918(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+long long gea_body_fn_decl_f24_3948(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+long long gea_body_fn_decl_f24_3979(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+double gea_body_fn_decl_f24_4010(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+double gea_body_fn_decl_f24_4041(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+long long gea_body_fn_decl_f24_4072(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1);
+long long gea_body_fn_decl_f24_4242(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_4297(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_4352(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1);
+long long gea_body_fn_decl_f24_4407(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+long long gea_body_fn_decl_f24_4445(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+long long gea_body_fn_decl_f24_4478(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1);
+long long gea_body_fn_decl_f24_4518(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6);
+long long gea_body_fn_decl_f24_4595(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+long long gea_body_fn_decl_f24_4626(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_4665(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2);
+[[maybe_unused]] void gea_body_region_node_f24_SourceFile_0_module_body();
+double gea_body_fn_decl_f24_4725();
+double gea_body_fn_decl_f24_4734(double gea_arg_0);
+double gea_body_fn_decl_f24_4747(double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_4764(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3);
+double gea_body_fn_decl_f24_4789(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3);
+double gea_body_fn_decl_f24_4814(double gea_arg_0);
+double gea_body_fn_decl_f24_4827(double gea_arg_0);
+double gea_body_fn_decl_f24_4840(double gea_arg_0);
+double gea_body_fn_decl_f24_4853(double gea_arg_0, double gea_arg_1, double gea_arg_2);
+double gea_body_fn_decl_f24_4874(double gea_arg_0);
+double gea_body_fn_decl_f24_4887(double gea_arg_0, double gea_arg_1, double gea_arg_2);
+double gea_body_fn_decl_f24_4908(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3);
+double gea_body_fn_decl_f24_4933(double gea_arg_0, double gea_arg_1, double gea_arg_2);
+double gea_body_fn_decl_f24_4954(double gea_arg_0, double gea_arg_1, double gea_arg_2);
+double gea_body_fn_decl_f24_4975(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8);
+double gea_body_fn_decl_f24_5020(double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_5037(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8, double gea_arg_9, double gea_arg_10);
+double gea_body_fn_decl_f24_5090(double gea_arg_0);
+double gea_body_fn_decl_f24_5103(double gea_arg_0);
+double gea_body_fn_decl_f24_5116(double gea_arg_0);
+double gea_body_fn_decl_f24_5129(double gea_arg_0);
+double gea_body_fn_decl_f24_5142(double gea_arg_0);
+double gea_body_fn_decl_f24_5155(double gea_arg_0);
+double gea_body_fn_decl_f24_5168(double gea_arg_0);
+double gea_body_fn_decl_f24_5181(double gea_arg_0);
+double gea_body_fn_decl_f24_5194(double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_5211(double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_5228(double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_5245(double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_5262(double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_5279(double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_5296(double gea_arg_0);
+double gea_body_fn_decl_f24_5309(double gea_arg_0);
+double gea_body_fn_decl_f24_5322(double gea_arg_0);
+double gea_body_fn_decl_f24_5335(double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_5352(double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_5369(double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_5386(double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_5403(double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_5420(double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_5437(double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_5454(double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_5471(double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_5488(double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_5505(double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_5522(double gea_arg_0);
+double gea_body_fn_decl_f24_5535(double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_5552(double gea_arg_0);
+double gea_body_fn_decl_f24_5565(double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_5582(double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_5599(double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_5616(double gea_arg_0);
+double gea_body_fn_decl_f24_5629(double gea_arg_0);
+double gea_body_fn_decl_f24_5642(double gea_arg_0);
+double gea_body_fn_decl_f24_5655(double gea_arg_0);
+double gea_body_fn_decl_f24_5668(double gea_arg_0);
+double gea_body_fn_decl_f24_5681(double gea_arg_0);
+double gea_body_fn_decl_f24_5694(double gea_arg_0);
+double gea_body_fn_decl_f24_5707(double gea_arg_0);
+double gea_body_fn_decl_f24_5720(double gea_arg_0);
+double gea_body_fn_decl_f24_5733(double gea_arg_0);
+double gea_body_fn_decl_f24_5746(double gea_arg_0);
+double gea_body_fn_decl_f24_5759(double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_5776(double gea_arg_0);
+double gea_body_fn_decl_f24_5789(double gea_arg_0);
+double gea_body_fn_decl_f24_5802(double gea_arg_0);
+double gea_body_fn_decl_f24_5815(double gea_arg_0);
+double gea_body_fn_decl_f24_5828(double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_5845(double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_5862(double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_5879(double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_5896(double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_5913(double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_5930(double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_5947(double gea_arg_0);
+double gea_body_fn_decl_f24_5960(double gea_arg_0);
+double gea_body_fn_decl_f24_5973(double gea_arg_0);
+double gea_body_fn_decl_f24_5986(double gea_arg_0);
+double gea_body_fn_decl_f24_5999(double gea_arg_0, double gea_arg_1, double gea_arg_2);
+double gea_body_fn_decl_f24_6020(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4);
+double gea_body_fn_decl_f24_6049(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8, double gea_arg_9, double gea_arg_10, double gea_arg_11, double gea_arg_12);
+double gea_body_fn_decl_f24_6110(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7);
+double gea_body_fn_decl_f24_6151(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8);
+double gea_body_fn_decl_f24_6196(double gea_arg_0);
+double gea_body_fn_decl_f24_6209(double gea_arg_0);
+double gea_body_fn_decl_f24_6222(double gea_arg_0);
+double gea_body_fn_decl_f24_6235(double gea_arg_0);
+double gea_body_fn_decl_f24_6248(double gea_arg_0);
+double gea_body_fn_decl_f24_6261(double gea_arg_0);
+double gea_body_fn_decl_f24_6274(double gea_arg_0);
+double gea_body_fn_decl_f24_6287(double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_6304(double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_6321(double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_6338(double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_6355(double gea_arg_0);
+double gea_body_fn_decl_f24_6368(double gea_arg_0);
+double gea_body_fn_decl_f24_6381(double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_6398(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6);
+double gea_body_fn_decl_f24_6435(double gea_arg_0);
+double gea_body_fn_decl_f24_6448(double gea_arg_0, double gea_arg_1);
+double gea_body_fn_decl_f24_6465(double gea_arg_0, double gea_arg_1, double gea_arg_2);
 void gea_body_fn_decl_f7_208(const gea::Ref<gea_class_decl_f7_175>& gea_this, long long gea_arg_0, long long gea_arg_1);
 void gea_body_fn_decl_f7_261(const gea::Ref<gea_class_decl_f7_175>& gea_this, long long gea_arg_0, long long gea_arg_1, long long gea_arg_2, long long gea_arg_3);
 void gea_body_fn_decl_f7_427(const gea::Ref<gea_class_decl_f7_175>& gea_this);
@@ -3709,15 +3800,18 @@ bool gea_body_fn_decl_f2_736(const gea::Ref<gea::TypedArray<uint8_t>>& gea_arg_0
 double gea_body_fn_decl_f1_72(const gea::Ref<gea::TypedArray<int32_t>>& gea_arg_0, double gea_arg_1, double gea_arg_2);
 void gea_body_fn_decl_f4_4726(const gea::Ref<gea::TypedArray<uint8_t>>& gea_arg_0, const gea::Ref<gea::TypedArray<uint8_t>>& gea_arg_1, const gea::Ref<gea::TypedArray<uint8_t>>& gea_arg_2, const gea::Ref<gea::TypedArray<double>>& gea_arg_3, const gea::Ref<gea::TypedArray<double>>& gea_arg_4, long long gea_arg_5, long long gea_arg_6);
 void gea_body_fn_decl_f4_4830(const gea::Ref<gea::TypedArray<uint8_t>>& gea_arg_0, const gea::Ref<gea::TypedArray<uint8_t>>& gea_arg_1, const gea::Ref<gea::TypedArray<uint8_t>>& gea_arg_2, const gea::Ref<gea::TypedArray<double>>& gea_arg_3, const gea::Ref<gea::TypedArray<double>>& gea_arg_4, long long gea_arg_5, long long gea_arg_6);
-void gea_body_fn_decl_f20_1629(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-void gea_body_fn_decl_f20_1749(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-long long gea_body_fn_decl_f20_2802(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-long long gea_body_fn_decl_f20_2840(const gea::Ref<gea_class_decl_f20_1281>& gea_this, double gea_arg_0);
-long long gea_body_fn_decl_f20_2909(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-void gea_body_fn_decl_f20_3291(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-void gea_body_fn_decl_f20_3368(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-long long gea_body_fn_decl_f20_3769(const gea::Ref<gea_class_decl_f20_1281>& gea_this, std::string gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4);
-bool gea_body_fn_decl_f20_3989(const gea::Ref<gea_class_decl_f20_1281>& gea_this, double gea_arg_0);
+void gea_body_fn_decl_f21_1240(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+void gea_body_fn_decl_f21_1360(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+void gea_body_fn_decl_f21_1461(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+long long gea_body_fn_decl_f21_1710(const gea::Ref<gea_class_decl_f21_887>& gea_this, long long gea_arg_0);
+void gea_body_fn_decl_f21_1821(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+long long gea_body_fn_decl_f21_2242(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+long long gea_body_fn_decl_f21_2295(const gea::Ref<gea_class_decl_f21_887>& gea_this, long long gea_arg_0, double gea_arg_1);
+long long gea_body_fn_decl_f21_2367(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+void gea_body_fn_decl_f21_2749(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+void gea_body_fn_decl_f21_2826(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+long long gea_body_fn_decl_f21_3234(const gea::Ref<gea_class_decl_f21_887>& gea_this, std::string gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4);
+bool gea_body_fn_decl_f21_3454(const gea::Ref<gea_class_decl_f21_887>& gea_this, double gea_arg_0);
 double gea_body_fn_decl_f3_2098(const gea::Ref<gea_class_decl_f3_1402>& gea_this);
 bool gea_body_fn_decl_f3_2292(const gea::Ref<gea_class_decl_f3_1402>& gea_this);
 void gea_body_fn_decl_f3_2371(const gea::Ref<gea_class_decl_f3_1402>& gea_this);
@@ -3731,15 +3825,15 @@ long long gea_body_fn_decl_f3_5088(const gea::Ref<gea_class_decl_f3_1402>& gea_t
 double gea_body_fn_decl_f3_5105(const gea::Ref<gea_class_decl_f3_1402>& gea_this);
 double gea_body_fn_decl_f3_5918(const gea::Ref<gea_class_decl_f3_1402>& gea_this, double gea_arg_0);
 long long gea_body_fn_decl_f3_7898(const gea::Ref<gea_class_decl_f3_1402>& gea_this);
-long long gea_body_fn_decl_f21_453(long long gea_arg_0, long long gea_arg_1);
+long long gea_body_fn_decl_f22_459(long long gea_arg_0, long long gea_arg_1);
 void gea_body_fn_decl_f11_273(const gea::Ref<gea_class_decl_f11_115>& gea_this);
 void gea_body_fn_decl_f11_320(const gea::Ref<gea_class_decl_f11_115>& gea_this, long long gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, long long gea_arg_7, double gea_arg_8, long long gea_arg_9, double gea_arg_10, long long gea_arg_11);
 double gea_body_fn_decl_f11_920(const gea::Ref<gea_class_decl_f11_115>& gea_this);
 void gea_body_fn_decl_f11_929(const gea::Ref<gea_class_decl_f11_115>& gea_this, double gea_arg_0, double gea_arg_1);
 [[maybe_unused]] void gea_body_region_node_f12_SourceFile_0_module_body();
-gea::Ref<gea_class_decl_f3_1402> gea_body_fn_decl_f23_118(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-gea::Ref<gea_class_decl_f11_115> gea_body_fn_decl_f23_157(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
-long long gea_body_fn_decl_f23_248(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0);
+gea::Ref<gea_class_decl_f3_1402> gea_body_fn_decl_f24_118(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+gea::Ref<gea_class_decl_f11_115> gea_body_fn_decl_f24_157(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
+long long gea_body_fn_decl_f24_248(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0);
 double gea_body_fn_decl_f7_16(double gea_arg_0);
 double gea_body_fn_decl_f7_40(double gea_arg_0, double gea_arg_1, double gea_arg_2);
 bool gea_body_fn_decl_f7_70(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, long long gea_arg_5);
@@ -3752,14 +3846,15 @@ std::string gea_body_fn_decl_f4_246(long long gea_arg_0);
 std::string gea_body_fn_decl_f4_340(long long gea_arg_0);
 long long gea_body_fn_decl_f4_485(long long gea_arg_0);
 [[maybe_unused]] void gea_body_region_node_f20_SourceFile_0_module_body();
-bool gea_body_fn_decl_f20_568(double gea_arg_0);
-std::string gea_body_fn_decl_f20_735(double gea_arg_0);
-std::string gea_body_fn_decl_f20_787(long long gea_arg_0);
-std::string gea_body_fn_decl_f20_839(long long gea_arg_0);
-std::string gea_body_fn_decl_f20_891(long long gea_arg_0);
-std::string gea_body_fn_decl_f20_929(long long gea_arg_0);
-std::string gea_body_fn_decl_f20_974(long long gea_arg_0, long long gea_arg_1);
-std::string gea_body_fn_decl_f20_1222(long long gea_arg_0);
+std::string gea_body_fn_decl_f20_445(double gea_arg_0);
+std::string gea_body_fn_decl_f20_497(long long gea_arg_0);
+std::string gea_body_fn_decl_f20_549(long long gea_arg_0);
+std::string gea_body_fn_decl_f20_594(long long gea_arg_0);
+std::string gea_body_fn_decl_f20_632(long long gea_arg_0);
+std::string gea_body_fn_decl_f20_684(long long gea_arg_0);
+std::string gea_body_fn_decl_f20_792(long long gea_arg_0);
+[[maybe_unused]] void gea_body_region_node_f21_SourceFile_0_module_body();
+bool gea_body_fn_decl_f21_480(double gea_arg_0);
 [[maybe_unused]] void gea_body_region_node_f19_SourceFile_0_module_body();
 long long gea_body_fn_decl_f19_2514(long long gea_arg_0);
 long long gea_body_fn_decl_f19_3055(double gea_arg_0);
@@ -3784,12 +3879,12 @@ long long gea_body_fn_decl_f18_1203(double gea_arg_0);
 std::string gea_body_fn_decl_f18_1261(long long gea_arg_0);
 [[maybe_unused]] void gea_body_region_node_f11_SourceFile_0_module_body();
 [[maybe_unused]] void gea_body_region_node_f14_SourceFile_0_module_body();
-std::string gea_body_fn_decl_f22_447(long long gea_arg_0);
+std::string gea_body_fn_decl_f23_463(long long gea_arg_0);
 std::string gea_body_fn_decl_f0_863(double gea_arg_0);
 std::string gea_body_fn_decl_f0_935(double gea_arg_0);
 std::string gea_body_fn_decl_f0_1005(long long gea_arg_0);
 [[maybe_unused]] void gea_body_region_node_f7_SourceFile_0_module_body();
-gea::Ref<gea::ArrayObject<std::string>> gea_body_fn_decl_f20_1558(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
+gea::Ref<gea::ArrayObject<std::string>> gea_body_fn_decl_f21_1164(const gea::Ref<gea_class_decl_f21_887>& gea_this);
 [[maybe_unused]] void gea_body_region_node_f18_SourceFile_0_module_body();
 [[maybe_unused]] void gea_body_region_node_f15_SourceFile_0_module_body();
 [[maybe_unused]] void gea_body_region_node_f13_SourceFile_0_module_body();
@@ -3797,13 +3892,13 @@ gea::Ref<gea::ArrayObject<std::string>> gea_body_fn_decl_f20_1558(const gea::Ref
 [[maybe_unused]] void gea_body_region_node_f8_SourceFile_0_module_body();
 [[maybe_unused]] void gea_body_region_node_f6_SourceFile_0_module_body();
 [[maybe_unused]] void gea_body_region_node_f17_SourceFile_0_module_body();
-[[maybe_unused]] void gea_body_region_node_f22_SourceFile_0_module_body();
+[[maybe_unused]] void gea_body_region_node_f23_SourceFile_0_module_body();
 [[maybe_unused]] void gea_body_region_node_f0_SourceFile_0_module_body();
-gea::Ref<gea::ArrayObject<gea::Ref<gea_class_decl_f3_1402>>> gea_body_fn_decl_f23_52(const gea::Ref<gea_class_decl_f23_49>& gea_this);
-gea::Ref<gea::ArrayObject<gea::Ref<gea_class_decl_f11_115>>> gea_body_fn_decl_f23_63(const gea::Ref<gea_class_decl_f23_49>& gea_this);
+gea::Ref<gea::ArrayObject<gea::Ref<gea_class_decl_f3_1402>>> gea_body_fn_decl_f24_52(const gea::Ref<gea_class_decl_f24_49>& gea_this);
+gea::Ref<gea::ArrayObject<gea::Ref<gea_class_decl_f11_115>>> gea_body_fn_decl_f24_63(const gea::Ref<gea_class_decl_f24_49>& gea_this);
 long long gea_body_fn_decl_f2_1930(const gea::Ref<gea_class_decl_f2_1858>& gea_this);
-long long gea_body_fn_decl_f20_1541(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-long long gea_body_fn_decl_f20_1552(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
+long long gea_body_fn_decl_f21_1147(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+long long gea_body_fn_decl_f21_1158(const gea::Ref<gea_class_decl_f21_887>& gea_this);
 long long gea_body_fn_decl_f19_3484();
 long long gea_body_fn_decl_f3_1533(const gea::Ref<gea_class_decl_f3_1402>& gea_this);
 long long gea_body_fn_decl_f3_1544(const gea::Ref<gea_class_decl_f3_1402>& gea_this);
@@ -3825,28 +3920,29 @@ long long gea_body_fn_decl_f7_203(const gea::Ref<gea_class_decl_f7_175>& gea_thi
 long long gea_body_fn_decl_f16_88(const gea::Ref<gea_class_decl_f16_85>& gea_this);
 long long gea_body_fn_decl_f2_1936(const gea::Ref<gea_class_decl_f2_1858>& gea_this);
 long long gea_body_fn_decl_f2_1941(const gea::Ref<gea_class_decl_f2_1858>& gea_this);
-long long gea_body_fn_decl_f20_1284(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-long long gea_body_fn_decl_f20_1289(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-long long gea_body_fn_decl_f20_1294(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-long long gea_body_fn_decl_f20_1299(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-long long gea_body_fn_decl_f20_1304(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-long long gea_body_fn_decl_f20_1309(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-long long gea_body_fn_decl_f20_1314(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-long long gea_body_fn_decl_f20_1319(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-long long gea_body_fn_decl_f20_1324(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-long long gea_body_fn_decl_f20_1417(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-long long gea_body_fn_decl_f20_1422(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-long long gea_body_fn_decl_f20_1427(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-long long gea_body_fn_decl_f20_1432(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-long long gea_body_fn_decl_f20_1437(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-long long gea_body_fn_decl_f20_1442(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-long long gea_body_fn_decl_f20_1447(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-long long gea_body_fn_decl_f20_1452(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-long long gea_body_fn_decl_f20_1457(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-long long gea_body_fn_decl_f20_1462(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-long long gea_body_fn_decl_f20_1467(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-long long gea_body_fn_decl_f20_1536(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
-long long gea_body_fn_decl_f20_1547(const gea::Ref<gea_class_decl_f20_1281>& gea_this);
+long long gea_body_fn_decl_f21_890(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+long long gea_body_fn_decl_f21_895(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+long long gea_body_fn_decl_f21_900(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+long long gea_body_fn_decl_f21_905(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+long long gea_body_fn_decl_f21_910(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+long long gea_body_fn_decl_f21_915(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+long long gea_body_fn_decl_f21_920(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+long long gea_body_fn_decl_f21_925(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+long long gea_body_fn_decl_f21_930(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+long long gea_body_fn_decl_f21_1023(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+long long gea_body_fn_decl_f21_1028(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+long long gea_body_fn_decl_f21_1033(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+long long gea_body_fn_decl_f21_1038(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+long long gea_body_fn_decl_f21_1043(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+long long gea_body_fn_decl_f21_1048(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+long long gea_body_fn_decl_f21_1053(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+long long gea_body_fn_decl_f21_1058(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+long long gea_body_fn_decl_f21_1063(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+long long gea_body_fn_decl_f21_1068(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+long long gea_body_fn_decl_f21_1073(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+long long gea_body_fn_decl_f21_1142(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+long long gea_body_fn_decl_f21_1153(const gea::Ref<gea_class_decl_f21_887>& gea_this);
+std::string gea_body_fn_decl_f21_1222(const gea::Ref<gea_class_decl_f21_887>& gea_this);
 long long gea_body_fn_decl_f19_3329();
 long long gea_body_fn_decl_f3_1405(const gea::Ref<gea_class_decl_f3_1402>& gea_this);
 long long gea_body_fn_decl_f3_1417(const gea::Ref<gea_class_decl_f3_1402>& gea_this);
@@ -3926,33 +4022,33 @@ long long gea_body_fn_decl_f11_133(const gea::Ref<gea_class_decl_f11_115>& gea_t
 long long gea_body_fn_decl_f11_138(const gea::Ref<gea_class_decl_f11_115>& gea_this);
 long long gea_body_fn_decl_f11_247(const gea::Ref<gea_class_decl_f11_115>& gea_this);
 long long gea_body_fn_decl_f11_268(const gea::Ref<gea_class_decl_f11_115>& gea_this);
-bool gea_class_decl_f23_49::gea_ownFieldPresent(const gea::PropertyKey& gea_key, bool& gea_out) const {
+bool gea_class_decl_f24_49::gea_ownFieldPresent(const gea::PropertyKey& gea_key, bool& gea_out) const {
     if (gea_key.isSymbol()) return false;
     const std::string_view gea_name = gea_key.text();
     if (gea::detail::nativeOwnFieldPresent(*this, gea_name, gea_out)) return true;
     return false;
 }
-bool gea_class_decl_f23_49::gea_ownFieldEnumerable(const gea::PropertyKey& gea_key, bool& gea_out) const {
+bool gea_class_decl_f24_49::gea_ownFieldEnumerable(const gea::PropertyKey& gea_key, bool& gea_out) const {
     if (gea_key.isSymbol()) return false;
     const std::string_view gea_name = gea_key.text();
     if (gea::detail::nativeOwnFieldEnumerable(*this, gea_name, gea_out)) return true;
     return false;
 }
-void gea_class_decl_f23_49::gea_freezeOwnFields() {
+void gea_class_decl_f24_49::gea_freezeOwnFields() {
     gea::detail::nativeFreezeOwnFields(*this);
 }
-void gea_class_decl_f23_49::gea_sealOwnFields() {
+void gea_class_decl_f24_49::gea_sealOwnFields() {
     gea::detail::nativeSealOwnFields(*this);
 }
-bool gea_class_decl_f23_49::gea_ownFieldsFrozen() const {
+bool gea_class_decl_f24_49::gea_ownFieldsFrozen() const {
     if (!gea::detail::nativeOwnFieldsFrozen(*this)) return false;
     return true;
 }
-bool gea_class_decl_f23_49::gea_ownFieldsSealed() const {
+bool gea_class_decl_f24_49::gea_ownFieldsSealed() const {
     if (!gea::detail::nativeOwnFieldsSealed(*this)) return false;
     return true;
 }
-void gea_class_decl_f23_49::gea_ownFieldKeys(std::vector<gea::PropertyKey>& gea_out) const {
+void gea_class_decl_f24_49::gea_ownFieldKeys(std::vector<gea::PropertyKey>& gea_out) const {
     const std::size_t gea_start = gea_out.size();
     std::vector<gea::PropertyKey>& gea_declared = gea_out;
     if (gea_present_states) gea_declared.push_back(gea::PropertyKey::string("states"));
@@ -3961,7 +4057,7 @@ void gea_class_decl_f23_49::gea_ownFieldKeys(std::vector<gea::PropertyKey>& gea_
     if (gea_present_renderer) gea_declared.push_back(gea::PropertyKey::string("renderer"));
     gea::detail::orderOwnPropertyKeysFrom(gea_out, gea_start);
 }
-bool gea_class_decl_f23_49::gea_ownEnumerableStringKeys(std::vector<std::string>& gea_out) const {
+bool gea_class_decl_f24_49::gea_ownEnumerableStringKeys(std::vector<std::string>& gea_out) const {
     if (gea_present_states && gea_attributes_states.enumerable) gea_out.push_back("states");
     if (gea_present_buffers && gea_attributes_buffers.enumerable) gea_out.push_back("buffers");
     if (gea_present_controller && gea_attributes_controller.enumerable) gea_out.push_back("controller");
@@ -4056,37 +4152,49 @@ inline constexpr char gea_decl_tag_fn_decl_f4_1644 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f4_1691 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f4_3266 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f4_3517 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_587 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1329 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1337 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1345 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1353 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1361 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1369 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1377 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1385 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1393 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1401 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1409 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1472 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1480 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1488 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1496 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1504 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1512 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1520 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1528 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1576 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1584 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1592 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1600 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1608 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1616 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1865 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_2097 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_2953 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_3310 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_3893 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f20_952 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_499 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_647 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_659 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_671 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_683 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_695 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_707 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_875 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_935 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_943 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_951 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_959 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_967 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_975 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_983 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_991 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_999 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1007 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1015 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1078 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1086 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1094 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1102 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1110 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1118 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1126 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1134 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1182 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1190 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1198 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1206 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1214 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1227 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1473 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1531 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1749 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1937 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_2180 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_2280 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_2411 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_2768 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_3358 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f19_3256 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f19_3279 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f19_3312 = 0;
@@ -4195,10 +4303,10 @@ inline constexpr char gea_decl_tag_fn_decl_f3_8326 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f10_81 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f10_147 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f10_217 = 0;
-inline constexpr char gea_decl_tag_region_node_f21_SourceFile_0_module_body = 0;
-inline constexpr char gea_decl_tag_fn_decl_f21_496 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f21_796 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f21_2292 = 0;
+inline constexpr char gea_decl_tag_region_node_f22_SourceFile_0_module_body = 0;
+inline constexpr char gea_decl_tag_fn_decl_f22_502 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f22_802 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f22_2298 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f18_925 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f18_1343 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f18_1351 = 0;
@@ -4269,204 +4377,218 @@ inline constexpr char gea_decl_tag_fn_decl_f9_27 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f8_21 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f6_39 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f17_47 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f22_491 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f22_2295 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f22_2485 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f23_507 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f23_2496 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f23_2686 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f0_1122 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f0_1921 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f0_2085 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f0_5389 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_74 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_81 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_88 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_196 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_297 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_332 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_383 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_434 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_470 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_506 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_542 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_586 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_622 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_668 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_716 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_758 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_800 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_881 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_972 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_1058 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_1110 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_1139 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_1170 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_1201 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_1232 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_1264 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_1296 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_1327 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_1386 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_1445 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_1504 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_1563 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_1622 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_1681 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_1714 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_1743 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_1782 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_1838 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_1894 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_1950 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_2006 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_2062 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_2118 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_2174 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_2230 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_2286 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_2342 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_2398 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_2427 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_2483 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_2512 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_2568 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_2624 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_2661 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_2690 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_2719 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_2748 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_2777 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_2806 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_2835 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_2864 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_2893 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_2923 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_2953 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_2984 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_3040 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_3070 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_3099 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_3129 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_3159 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_3196 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_3233 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_3270 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_3307 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_3344 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_3381 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_3419 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_3434 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_3449 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_3464 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_3479 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_3524 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_3583 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_3692 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_3772 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_3856 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_3887 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_3918 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_3948 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_3979 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4010 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4041 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4072 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4242 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4297 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4352 = 0;
-inline constexpr char gea_decl_tag_region_node_f23_SourceFile_0_module_body = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4421 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4430 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4443 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4460 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4485 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4510 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4523 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4536 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4549 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4570 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4583 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4604 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4629 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4650 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4671 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4716 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4733 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4786 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4799 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4812 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4825 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4838 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4851 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4864 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4877 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4890 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4907 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4924 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4941 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4958 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4975 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_4992 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5005 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5018 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5031 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5048 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5065 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5082 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5099 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5116 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5133 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5150 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5167 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5184 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5201 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5218 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5231 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5248 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5261 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5278 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5295 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5312 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5325 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5338 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5351 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5364 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5377 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5390 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5403 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5416 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5429 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5442 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5455 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5472 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5485 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5498 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5511 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5524 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5541 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5558 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5575 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5592 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5609 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5626 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5643 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5656 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5669 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5682 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5695 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5716 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5745 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5806 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5847 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5892 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5905 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5918 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5931 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5944 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5957 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5970 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_5983 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_6000 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_6017 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_6034 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_74 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_81 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_88 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_196 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_297 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_332 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_383 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_434 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_470 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_506 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_542 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_586 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_622 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_668 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_716 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_758 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_800 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_881 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_972 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_1058 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_1110 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_1139 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_1170 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_1201 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_1232 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_1264 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_1296 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_1327 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_1386 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_1445 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_1504 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_1563 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_1622 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_1681 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_1714 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_1743 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_1782 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_1838 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_1894 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_1950 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_2006 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_2062 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_2118 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_2174 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_2230 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_2286 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_2342 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_2398 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_2427 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_2483 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_2512 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_2568 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_2624 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_2661 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_2690 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_2719 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_2748 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_2777 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_2806 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_2835 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_2864 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_2893 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_2923 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_2953 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_2984 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_3040 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_3070 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_3099 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_3129 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_3159 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_3196 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_3233 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_3270 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_3307 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_3344 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_3381 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_3419 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_3434 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_3449 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_3464 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_3479 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_3524 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_3583 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_3692 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_3772 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_3856 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_3887 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_3918 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_3948 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_3979 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_4010 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_4041 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_4072 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_4242 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_4297 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_4352 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_4407 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_4445 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_4478 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_4518 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_4595 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_4626 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_4665 = 0;
+inline constexpr char gea_decl_tag_region_node_f24_SourceFile_0_module_body = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_4725 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_4734 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_4747 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_4764 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_4789 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_4814 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_4827 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_4840 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_4853 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_4874 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_4887 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_4908 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_4933 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_4954 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_4975 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5020 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5037 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5090 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5103 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5116 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5129 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5142 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5155 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5168 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5181 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5194 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5211 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5228 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5245 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5262 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5279 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5296 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5309 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5322 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5335 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5352 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5369 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5386 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5403 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5420 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5437 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5454 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5471 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5488 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5505 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5522 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5535 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5552 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5565 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5582 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5599 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5616 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5629 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5642 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5655 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5668 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5681 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5694 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5707 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5720 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5733 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5746 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5759 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5776 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5789 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5802 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5815 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5828 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5845 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5862 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5879 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5896 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5913 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5930 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5947 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5960 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5973 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5986 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_5999 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_6020 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_6049 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_6110 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_6151 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_6196 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_6209 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_6222 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_6235 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_6248 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_6261 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_6274 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_6287 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_6304 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_6321 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_6338 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_6355 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_6368 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_6381 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_6398 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_6435 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_6448 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_6465 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f7_208 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f7_261 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f7_427 = 0;
@@ -4478,15 +4600,18 @@ inline constexpr char gea_decl_tag_fn_decl_f2_736 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f1_72 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f4_4726 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f4_4830 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1629 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1749 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_2802 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_2840 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_2909 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_3291 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_3368 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_3769 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_3989 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1240 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1360 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1461 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1710 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1821 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_2242 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_2295 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_2367 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_2749 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_2826 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_3234 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_3454 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f3_2098 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f3_2292 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f3_2371 = 0;
@@ -4500,15 +4625,15 @@ inline constexpr char gea_decl_tag_fn_decl_f3_5088 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f3_5105 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f3_5918 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f3_7898 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f21_453 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f22_459 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f11_273 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f11_320 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f11_920 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f11_929 = 0;
 inline constexpr char gea_decl_tag_region_node_f12_SourceFile_0_module_body = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_118 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_157 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_248 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_118 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_157 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_248 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f7_16 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f7_40 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f7_70 = 0;
@@ -4521,14 +4646,15 @@ inline constexpr char gea_decl_tag_fn_decl_f4_246 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f4_340 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f4_485 = 0;
 inline constexpr char gea_decl_tag_region_node_f20_SourceFile_0_module_body = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_568 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_735 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_787 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_839 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_891 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_929 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_974 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1222 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f20_445 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f20_497 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f20_549 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f20_594 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f20_632 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f20_684 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f20_792 = 0;
+inline constexpr char gea_decl_tag_region_node_f21_SourceFile_0_module_body = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_480 = 0;
 inline constexpr char gea_decl_tag_region_node_f19_SourceFile_0_module_body = 0;
 inline constexpr char gea_decl_tag_fn_decl_f19_2514 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f19_3055 = 0;
@@ -4553,12 +4679,12 @@ inline constexpr char gea_decl_tag_fn_decl_f18_1203 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f18_1261 = 0;
 inline constexpr char gea_decl_tag_region_node_f11_SourceFile_0_module_body = 0;
 inline constexpr char gea_decl_tag_region_node_f14_SourceFile_0_module_body = 0;
-inline constexpr char gea_decl_tag_fn_decl_f22_447 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f23_463 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f0_863 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f0_935 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f0_1005 = 0;
 inline constexpr char gea_decl_tag_region_node_f7_SourceFile_0_module_body = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1558 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1164 = 0;
 inline constexpr char gea_decl_tag_region_node_f18_SourceFile_0_module_body = 0;
 inline constexpr char gea_decl_tag_region_node_f15_SourceFile_0_module_body = 0;
 inline constexpr char gea_decl_tag_region_node_f13_SourceFile_0_module_body = 0;
@@ -4566,13 +4692,13 @@ inline constexpr char gea_decl_tag_region_node_f9_SourceFile_0_module_body = 0;
 inline constexpr char gea_decl_tag_region_node_f8_SourceFile_0_module_body = 0;
 inline constexpr char gea_decl_tag_region_node_f6_SourceFile_0_module_body = 0;
 inline constexpr char gea_decl_tag_region_node_f17_SourceFile_0_module_body = 0;
-inline constexpr char gea_decl_tag_region_node_f22_SourceFile_0_module_body = 0;
+inline constexpr char gea_decl_tag_region_node_f23_SourceFile_0_module_body = 0;
 inline constexpr char gea_decl_tag_region_node_f0_SourceFile_0_module_body = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_52 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f23_63 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_52 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f24_63 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f2_1930 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1541 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1552 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1147 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1158 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f19_3484 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f3_1533 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f3_1544 = 0;
@@ -4594,28 +4720,29 @@ inline constexpr char gea_decl_tag_fn_decl_f7_203 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f16_88 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f2_1936 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f2_1941 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1284 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1289 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1294 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1299 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1304 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1309 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1314 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1319 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1324 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1417 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1422 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1427 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1432 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1437 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1442 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1447 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1452 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1457 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1462 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1467 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1536 = 0;
-inline constexpr char gea_decl_tag_fn_decl_f20_1547 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_890 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_895 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_900 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_905 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_910 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_915 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_920 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_925 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_930 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1023 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1028 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1033 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1038 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1043 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1048 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1053 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1058 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1063 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1068 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1073 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1142 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1153 = 0;
+inline constexpr char gea_decl_tag_fn_decl_f21_1222 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f19_3329 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f3_1405 = 0;
 inline constexpr char gea_decl_tag_fn_decl_f3_1417 = 0;
@@ -4746,37 +4873,49 @@ inline constexpr char gea_decl_tag_fn_decl_f11_268 = 0;
 [[maybe_unused]] static void gea_body_fn_decl_f4_1691_thunk(void*, gea::Ref<gea::TypedArray<uint8_t>> gea_arg_0, gea::Ref<gea::TypedArray<uint8_t>> gea_arg_1, gea::Ref<gea::TypedArray<uint8_t>> gea_arg_2, gea::Ref<gea::TypedArray<double>> gea_arg_3, gea::Ref<gea::TypedArray<double>> gea_arg_4, gea::Ref<gea::TypedArray<uint8_t>> gea_arg_5, gea::Ref<gea::TypedArray<uint8_t>> gea_arg_6, gea::Ref<gea::TypedArray<uint8_t>> gea_arg_7, gea::Ref<gea::TypedArray<double>> gea_arg_8, gea::Ref<gea::TypedArray<double>> gea_arg_9, double gea_arg_10, double gea_arg_11, double gea_arg_12, double gea_arg_13, double gea_arg_14) { gea_body_fn_decl_f4_1691_stable_borrow(gea_arg_0, gea_arg_1, gea_arg_2, gea_arg_3, gea_arg_4, gea_arg_5, gea_arg_6, gea_arg_7, gea_arg_8, gea_arg_9, static_cast<long long>(gea_arg_10), std::forward<double>(gea_arg_11), std::forward<double>(gea_arg_12), std::forward<double>(gea_arg_13), std::forward<double>(gea_arg_14)); }
 [[maybe_unused]] static double gea_body_fn_decl_f4_3266_thunk(void*, gea::Ref<gea::TypedArray<uint8_t>> gea_arg_0, gea::Ref<gea::TypedArray<uint8_t>> gea_arg_1, gea::Ref<gea::TypedArray<uint8_t>> gea_arg_2, gea::Ref<gea::TypedArray<double>> gea_arg_3, gea::Ref<gea::TypedArray<double>> gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7) { return static_cast<double>(gea_body_fn_decl_f4_3266(std::forward<gea::Ref<gea::TypedArray<uint8_t>>>(gea_arg_0), std::forward<gea::Ref<gea::TypedArray<uint8_t>>>(gea_arg_1), std::forward<gea::Ref<gea::TypedArray<uint8_t>>>(gea_arg_2), std::forward<gea::Ref<gea::TypedArray<double>>>(gea_arg_3), std::forward<gea::Ref<gea::TypedArray<double>>>(gea_arg_4), static_cast<long long>(gea_arg_5), std::forward<double>(gea_arg_6), std::forward<double>(gea_arg_7))); }
 [[maybe_unused]] static bool gea_body_fn_decl_f4_3517_thunk(void*, gea::Ref<gea::TypedArray<uint8_t>> gea_arg_0, gea::Ref<gea::TypedArray<uint8_t>> gea_arg_1, gea::Ref<gea::TypedArray<uint8_t>> gea_arg_2, gea::Ref<gea::TypedArray<double>> gea_arg_3, gea::Ref<gea::TypedArray<double>> gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8, double gea_arg_9) { return gea_body_fn_decl_f4_3517(std::forward<gea::Ref<gea::TypedArray<uint8_t>>>(gea_arg_0), std::forward<gea::Ref<gea::TypedArray<uint8_t>>>(gea_arg_1), std::forward<gea::Ref<gea::TypedArray<uint8_t>>>(gea_arg_2), std::forward<gea::Ref<gea::TypedArray<double>>>(gea_arg_3), std::forward<gea::Ref<gea::TypedArray<double>>>(gea_arg_4), static_cast<long long>(gea_arg_5), std::forward<double>(gea_arg_6), std::forward<double>(gea_arg_7), std::forward<double>(gea_arg_8), std::forward<double>(gea_arg_9)); }
-[[maybe_unused]] static double gea_body_fn_decl_f20_587_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f20_587(std::forward<double>(gea_arg_0), static_cast<long long>(gea_arg_1)); }
-[[maybe_unused]] static gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f20_1329_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return gea_body_fn_decl_f20_1329(gea_this); }
-[[maybe_unused]] static gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f20_1337_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return gea_body_fn_decl_f20_1337(gea_this); }
-[[maybe_unused]] static gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f20_1345_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return gea_body_fn_decl_f20_1345(gea_this); }
-[[maybe_unused]] static gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f20_1353_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return gea_body_fn_decl_f20_1353(gea_this); }
-[[maybe_unused]] static gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f20_1361_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return gea_body_fn_decl_f20_1361(gea_this); }
-[[maybe_unused]] static gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f20_1369_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return gea_body_fn_decl_f20_1369(gea_this); }
-[[maybe_unused]] static gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f20_1377_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return gea_body_fn_decl_f20_1377(gea_this); }
-[[maybe_unused]] static gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f20_1385_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return gea_body_fn_decl_f20_1385(gea_this); }
-[[maybe_unused]] static gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f20_1393_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return gea_body_fn_decl_f20_1393(gea_this); }
-[[maybe_unused]] static gea::Ref<gea::TypedArray<double>> gea_body_fn_decl_f20_1401_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return gea_body_fn_decl_f20_1401(gea_this); }
-[[maybe_unused]] static gea::Ref<gea::TypedArray<double>> gea_body_fn_decl_f20_1409_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return gea_body_fn_decl_f20_1409(gea_this); }
-[[maybe_unused]] static gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f20_1472_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return gea_body_fn_decl_f20_1472(gea_this); }
-[[maybe_unused]] static gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f20_1480_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return gea_body_fn_decl_f20_1480(gea_this); }
-[[maybe_unused]] static gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f20_1488_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return gea_body_fn_decl_f20_1488(gea_this); }
-[[maybe_unused]] static gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f20_1496_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return gea_body_fn_decl_f20_1496(gea_this); }
-[[maybe_unused]] static gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f20_1504_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return gea_body_fn_decl_f20_1504(gea_this); }
-[[maybe_unused]] static gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f20_1512_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return gea_body_fn_decl_f20_1512(gea_this); }
-[[maybe_unused]] static gea::Ref<gea::TypedArray<double>> gea_body_fn_decl_f20_1520_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return gea_body_fn_decl_f20_1520(gea_this); }
-[[maybe_unused]] static gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f20_1528_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return gea_body_fn_decl_f20_1528(gea_this); }
-[[maybe_unused]] static gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f20_1576_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return gea_body_fn_decl_f20_1576(gea_this); }
-[[maybe_unused]] static gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f20_1584_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return gea_body_fn_decl_f20_1584(gea_this); }
-[[maybe_unused]] static gea::Ref<gea::TypedArray<double>> gea_body_fn_decl_f20_1592_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return gea_body_fn_decl_f20_1592(gea_this); }
-[[maybe_unused]] static gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f20_1600_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return gea_body_fn_decl_f20_1600(gea_this); }
-[[maybe_unused]] static gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f20_1608_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return gea_body_fn_decl_f20_1608(gea_this); }
-[[maybe_unused]] static void gea_body_fn_decl_f20_1616_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { gea_body_fn_decl_f20_1616(gea_this); }
-[[maybe_unused]] static void gea_body_fn_decl_f20_1865_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8, double gea_arg_9, double gea_arg_10, double gea_arg_11) { gea_body_fn_decl_f20_1865(gea_this, static_cast<long long>(gea_arg_0), static_cast<long long>(gea_arg_1), static_cast<long long>(gea_arg_2), std::forward<double>(gea_arg_3), static_cast<long long>(gea_arg_4), static_cast<long long>(gea_arg_5), static_cast<long long>(gea_arg_6), static_cast<long long>(gea_arg_7), static_cast<long long>(gea_arg_8), static_cast<long long>(gea_arg_9), std::forward<double>(gea_arg_10), std::forward<double>(gea_arg_11)); }
-[[maybe_unused]] static void gea_body_fn_decl_f20_2097_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this, double gea_arg_0) { gea_body_fn_decl_f20_2097(gea_this, std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static void gea_body_fn_decl_f20_2953_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7) { gea_body_fn_decl_f20_2953(gea_this, static_cast<long long>(gea_arg_0), static_cast<long long>(gea_arg_1), static_cast<long long>(gea_arg_2), static_cast<long long>(gea_arg_3), static_cast<long long>(gea_arg_4), static_cast<long long>(gea_arg_5), std::forward<double>(gea_arg_6), static_cast<long long>(gea_arg_7)); }
-[[maybe_unused]] static void gea_body_fn_decl_f20_3310_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2) { gea_body_fn_decl_f20_3310(gea_this, static_cast<long long>(gea_arg_0), static_cast<long long>(gea_arg_1), static_cast<long long>(gea_arg_2)); }
-[[maybe_unused]] static double gea_body_fn_decl_f20_3893_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f20_3893(gea_this, std::forward<double>(gea_arg_0))); }
+[[maybe_unused]] static void gea_body_fn_decl_f20_952_thunk(void*, double gea_arg_0, gea::Ref<gea_class_decl_f21_887> gea_arg_1) { gea_body_fn_decl_f20_952_stable_borrow(std::forward<double>(gea_arg_0), gea_arg_1); }
+[[maybe_unused]] static double gea_body_fn_decl_f21_499_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f21_499(std::forward<double>(gea_arg_0), static_cast<long long>(gea_arg_1)); }
+[[maybe_unused]] static std::string gea_body_fn_decl_f21_647_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f21_647(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static std::string gea_body_fn_decl_f21_659_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f21_659(static_cast<long long>(gea_arg_0)); }
+[[maybe_unused]] static std::string gea_body_fn_decl_f21_671_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f21_671(static_cast<long long>(gea_arg_0)); }
+[[maybe_unused]] static std::string gea_body_fn_decl_f21_683_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f21_683(static_cast<long long>(gea_arg_0)); }
+[[maybe_unused]] static std::string gea_body_fn_decl_f21_695_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f21_695(static_cast<long long>(gea_arg_0)); }
+[[maybe_unused]] static std::string gea_body_fn_decl_f21_707_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f21_707(static_cast<long long>(gea_arg_0), static_cast<long long>(gea_arg_1)); }
+[[maybe_unused]] static std::string gea_body_fn_decl_f21_875_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f21_875(static_cast<long long>(gea_arg_0)); }
+[[maybe_unused]] static gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f21_935_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return gea_body_fn_decl_f21_935(gea_this); }
+[[maybe_unused]] static gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f21_943_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return gea_body_fn_decl_f21_943(gea_this); }
+[[maybe_unused]] static gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f21_951_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return gea_body_fn_decl_f21_951(gea_this); }
+[[maybe_unused]] static gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f21_959_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return gea_body_fn_decl_f21_959(gea_this); }
+[[maybe_unused]] static gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f21_967_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return gea_body_fn_decl_f21_967(gea_this); }
+[[maybe_unused]] static gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f21_975_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return gea_body_fn_decl_f21_975(gea_this); }
+[[maybe_unused]] static gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f21_983_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return gea_body_fn_decl_f21_983(gea_this); }
+[[maybe_unused]] static gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f21_991_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return gea_body_fn_decl_f21_991(gea_this); }
+[[maybe_unused]] static gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f21_999_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return gea_body_fn_decl_f21_999(gea_this); }
+[[maybe_unused]] static gea::Ref<gea::TypedArray<double>> gea_body_fn_decl_f21_1007_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return gea_body_fn_decl_f21_1007(gea_this); }
+[[maybe_unused]] static gea::Ref<gea::TypedArray<double>> gea_body_fn_decl_f21_1015_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return gea_body_fn_decl_f21_1015(gea_this); }
+[[maybe_unused]] static gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f21_1078_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return gea_body_fn_decl_f21_1078(gea_this); }
+[[maybe_unused]] static gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f21_1086_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return gea_body_fn_decl_f21_1086(gea_this); }
+[[maybe_unused]] static gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f21_1094_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return gea_body_fn_decl_f21_1094(gea_this); }
+[[maybe_unused]] static gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f21_1102_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return gea_body_fn_decl_f21_1102(gea_this); }
+[[maybe_unused]] static gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f21_1110_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return gea_body_fn_decl_f21_1110(gea_this); }
+[[maybe_unused]] static gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f21_1118_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return gea_body_fn_decl_f21_1118(gea_this); }
+[[maybe_unused]] static gea::Ref<gea::TypedArray<double>> gea_body_fn_decl_f21_1126_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return gea_body_fn_decl_f21_1126(gea_this); }
+[[maybe_unused]] static gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f21_1134_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return gea_body_fn_decl_f21_1134(gea_this); }
+[[maybe_unused]] static gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f21_1182_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return gea_body_fn_decl_f21_1182(gea_this); }
+[[maybe_unused]] static gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f21_1190_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return gea_body_fn_decl_f21_1190(gea_this); }
+[[maybe_unused]] static gea::Ref<gea::TypedArray<double>> gea_body_fn_decl_f21_1198_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return gea_body_fn_decl_f21_1198(gea_this); }
+[[maybe_unused]] static gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f21_1206_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return gea_body_fn_decl_f21_1206(gea_this); }
+[[maybe_unused]] static gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f21_1214_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return gea_body_fn_decl_f21_1214(gea_this); }
+[[maybe_unused]] static void gea_body_fn_decl_f21_1227_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { gea_body_fn_decl_f21_1227(gea_this); }
+[[maybe_unused]] static void gea_body_fn_decl_f21_1473_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this, double gea_arg_0) { gea_body_fn_decl_f21_1473(gea_this, static_cast<long long>(gea_arg_0)); }
+[[maybe_unused]] static void gea_body_fn_decl_f21_1531_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5) { gea_body_fn_decl_f21_1531(gea_this, static_cast<long long>(gea_arg_0), static_cast<long long>(gea_arg_1), static_cast<long long>(gea_arg_2), std::forward<double>(gea_arg_3), static_cast<long long>(gea_arg_4), static_cast<long long>(gea_arg_5)); }
+[[maybe_unused]] static double gea_body_fn_decl_f21_1749_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f21_1749(gea_this, static_cast<long long>(gea_arg_0), static_cast<long long>(gea_arg_1)); }
+[[maybe_unused]] static void gea_body_fn_decl_f21_1937_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8, double gea_arg_9, double gea_arg_10, double gea_arg_11) { gea_body_fn_decl_f21_1937(gea_this, static_cast<long long>(gea_arg_0), static_cast<long long>(gea_arg_1), static_cast<long long>(gea_arg_2), std::forward<double>(gea_arg_3), static_cast<long long>(gea_arg_4), static_cast<long long>(gea_arg_5), static_cast<long long>(gea_arg_6), static_cast<long long>(gea_arg_7), static_cast<long long>(gea_arg_8), static_cast<long long>(gea_arg_9), std::forward<double>(gea_arg_10), std::forward<double>(gea_arg_11)); }
+[[maybe_unused]] static void gea_body_fn_decl_f21_2180_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this, double gea_arg_0) { gea_body_fn_decl_f21_2180(gea_this, std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f21_2280_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f21_2280(gea_this, std::forward<double>(gea_arg_0))); }
+[[maybe_unused]] static void gea_body_fn_decl_f21_2411_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7) { gea_body_fn_decl_f21_2411(gea_this, static_cast<long long>(gea_arg_0), static_cast<long long>(gea_arg_1), static_cast<long long>(gea_arg_2), static_cast<long long>(gea_arg_3), static_cast<long long>(gea_arg_4), static_cast<long long>(gea_arg_5), std::forward<double>(gea_arg_6), static_cast<long long>(gea_arg_7)); }
+[[maybe_unused]] static void gea_body_fn_decl_f21_2768_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2) { gea_body_fn_decl_f21_2768(gea_this, static_cast<long long>(gea_arg_0), static_cast<long long>(gea_arg_1), static_cast<long long>(gea_arg_2)); }
+[[maybe_unused]] static double gea_body_fn_decl_f21_3358_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f21_3358(gea_this, std::forward<double>(gea_arg_0))); }
 [[maybe_unused]] static double gea_body_fn_decl_f19_3256_thunk(void*, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f19_3256(std::forward<double>(gea_arg_0))); }
 [[maybe_unused]] static double gea_body_fn_decl_f19_3279_thunk(void*, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f19_3279(std::forward<double>(gea_arg_0))); }
 [[maybe_unused]] static double gea_body_fn_decl_f19_3312_thunk(void*, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f19_3312(std::forward<double>(gea_arg_0))); }
@@ -4822,7 +4961,7 @@ inline constexpr char gea_decl_tag_fn_decl_f11_268 = 0;
 [[maybe_unused]] static gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f3_1909_thunk(void*, gea::Ref<gea_class_decl_f3_1402> gea_this) { return gea_body_fn_decl_f3_1909(gea_this); }
 [[maybe_unused]] static gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f3_2020_thunk(void*, gea::Ref<gea_class_decl_f3_1402> gea_this) { return gea_body_fn_decl_f3_2020(gea_this); }
 [[maybe_unused]] static gea::Ref<gea_class_decl_f2_1858> gea_body_fn_decl_f3_2038_thunk(void*, gea::Ref<gea_class_decl_f3_1402> gea_this) { return gea_body_fn_decl_f3_2038(gea_this); }
-[[maybe_unused]] static gea::Ref<gea_class_decl_f20_1281> gea_body_fn_decl_f3_2051_thunk(void*, gea::Ref<gea_class_decl_f3_1402> gea_this) { return gea_body_fn_decl_f3_2051(gea_this); }
+[[maybe_unused]] static gea::Ref<gea_class_decl_f21_887> gea_body_fn_decl_f3_2051_thunk(void*, gea::Ref<gea_class_decl_f3_1402> gea_this) { return gea_body_fn_decl_f3_2051(gea_this); }
 [[maybe_unused]] static gea::Ref<gea_class_decl_f16_85> gea_body_fn_decl_f3_2059_thunk(void*, gea::Ref<gea_class_decl_f3_1402> gea_this) { return gea_body_fn_decl_f3_2059(gea_this); }
 [[maybe_unused]] static gea::Ref<gea_class_decl_f7_175> gea_body_fn_decl_f3_2067_thunk(void*, gea::Ref<gea_class_decl_f3_1402> gea_this) { return gea_body_fn_decl_f3_2067(gea_this); }
 [[maybe_unused]] static void gea_body_fn_decl_f3_2085_thunk(void*, gea::Ref<gea_class_decl_f3_1402> gea_this) { gea_body_fn_decl_f3_2085(gea_this); }
@@ -4884,9 +5023,9 @@ inline constexpr char gea_decl_tag_fn_decl_f11_268 = 0;
 [[maybe_unused]] static bool gea_body_fn_decl_f10_81_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f10_81(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
 [[maybe_unused]] static double gea_body_fn_decl_f10_147_thunk(void*, double gea_arg_0, double gea_arg_1, bool gea_arg_2) { return gea_body_fn_decl_f10_147(std::forward<double>(gea_arg_0), static_cast<long long>(gea_arg_1), std::forward<bool>(gea_arg_2)); }
 [[maybe_unused]] static double gea_body_fn_decl_f10_217_thunk(void*, double gea_arg_0, double gea_arg_1, double gea_arg_2, bool gea_arg_3, double gea_arg_4, double gea_arg_5) { return gea_body_fn_decl_f10_217(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), static_cast<long long>(gea_arg_2), std::forward<bool>(gea_arg_3), std::forward<double>(gea_arg_4), std::forward<double>(gea_arg_5)); }
-[[maybe_unused]] static double gea_body_fn_decl_f21_496_thunk(void*, double gea_arg_0, double gea_arg_1, gea::Ref<gea_class_decl_f3_1402> gea_arg_2) { return gea_body_fn_decl_f21_496_stable_borrow(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), gea_arg_2); }
-[[maybe_unused]] static double gea_body_fn_decl_f21_796_thunk(void*, double gea_arg_0, double gea_arg_1, gea::Ref<gea_class_decl_f3_1402> gea_arg_2) { return static_cast<double>(gea_body_fn_decl_f21_796(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<gea::Ref<gea_class_decl_f3_1402>>(gea_arg_2))); }
-[[maybe_unused]] static bool gea_body_fn_decl_f21_2292_thunk(void*, gea::Ref<gea_class_decl_f3_1402> gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f21_2292_stable_borrow(gea_arg_0, std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f22_502_thunk(void*, double gea_arg_0, double gea_arg_1, gea::Ref<gea_class_decl_f3_1402> gea_arg_2) { return gea_body_fn_decl_f22_502_stable_borrow(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), gea_arg_2); }
+[[maybe_unused]] static double gea_body_fn_decl_f22_802_thunk(void*, double gea_arg_0, double gea_arg_1, gea::Ref<gea_class_decl_f3_1402> gea_arg_2) { return static_cast<double>(gea_body_fn_decl_f22_802(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<gea::Ref<gea_class_decl_f3_1402>>(gea_arg_2))); }
+[[maybe_unused]] static bool gea_body_fn_decl_f22_2298_thunk(void*, gea::Ref<gea_class_decl_f3_1402> gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f22_2298_stable_borrow(gea_arg_0, std::forward<double>(gea_arg_1)); }
 [[maybe_unused]] static double gea_body_fn_decl_f18_925_thunk(void*, std::string gea_arg_0) { return gea_body_fn_decl_f18_925_stable_borrow(gea_arg_0); }
 [[maybe_unused]] static gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f18_1343_thunk(void*, gea::Ref<gea_class_decl_f18_1340> gea_this) { return gea_body_fn_decl_f18_1343(gea_this); }
 [[maybe_unused]] static void gea_body_fn_decl_f18_1351_thunk(void*, gea::Ref<gea_class_decl_f18_1340> gea_this, gea::Ref<gea_class_decl_f3_1402> gea_arg_0) { gea_body_fn_decl_f18_1351_stable_borrow(gea_this, gea_arg_0); }
@@ -4957,203 +5096,217 @@ inline constexpr char gea_decl_tag_fn_decl_f11_268 = 0;
 [[maybe_unused]] static void gea_body_fn_decl_f8_21_thunk(void*, gea::Ref<gea_class_decl_f11_115> gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, gea::Optional<double> gea_arg_6) { gea_body_fn_decl_f8_21_stable_borrow(gea_arg_0, static_cast<long long>(gea_arg_1), static_cast<long long>(gea_arg_2), static_cast<long long>(gea_arg_3), static_cast<long long>(gea_arg_4), std::forward<double>(gea_arg_5), std::forward<gea::Optional<double>>(gea_arg_6)); }
 [[maybe_unused]] static void gea_body_fn_decl_f6_39_thunk(void*, gea::Ref<gea_class_decl_f11_115> gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, gea::Ref<gea::TypedArray<double>> gea_arg_5, gea::Ref<gea::TypedArray<double>> gea_arg_6, double gea_arg_7, bool gea_arg_8, gea::Ref<gea::TypedArray<double>> gea_arg_9, double gea_arg_10, double gea_arg_11, bool gea_arg_12, std::string gea_arg_13, std::string gea_arg_14, bool gea_arg_15, gea::Optional<double> gea_arg_16, gea::Optional<double> gea_arg_17) { gea_body_fn_decl_f6_39_stable_borrow(gea_arg_0, static_cast<long long>(gea_arg_1), static_cast<long long>(gea_arg_2), static_cast<long long>(gea_arg_3), static_cast<long long>(gea_arg_4), gea_arg_5, gea_arg_6, static_cast<long long>(gea_arg_7), std::forward<bool>(gea_arg_8), gea_arg_9, std::forward<double>(gea_arg_10), std::forward<double>(gea_arg_11), std::forward<bool>(gea_arg_12), gea_arg_13, gea_arg_14, std::forward<bool>(gea_arg_15), std::forward<gea::Optional<double>>(gea_arg_16), std::forward<gea::Optional<double>>(gea_arg_17)); }
 [[maybe_unused]] static void gea_body_fn_decl_f17_47_thunk(void*, gea::Ref<gea_class_decl_f11_115> gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7) { gea_body_fn_decl_f17_47_stable_borrow(gea_arg_0, static_cast<long long>(gea_arg_1), static_cast<long long>(gea_arg_2), static_cast<long long>(gea_arg_3), static_cast<long long>(gea_arg_4), static_cast<long long>(gea_arg_5), static_cast<long long>(gea_arg_6), static_cast<long long>(gea_arg_7)); }
-[[maybe_unused]] static void gea_body_fn_decl_f22_491_thunk(void*, gea::Ref<gea_class_decl_f3_1402> gea_arg_0, gea::Ref<gea_class_decl_f11_115> gea_arg_1) { gea_body_fn_decl_f22_491_stable_borrow(gea_arg_0, gea_arg_1); }
-[[maybe_unused]] static void gea_body_fn_decl_f22_2295_thunk(void*, gea::Ref<gea_class_decl_f11_115> gea_arg_0, double gea_arg_1, double gea_arg_2, std::string gea_arg_3, std::string gea_arg_4, bool gea_arg_5, bool gea_arg_6, bool gea_arg_7, double gea_arg_8, double gea_arg_9) { gea_body_fn_decl_f22_2295_stable_borrow(gea_arg_0, static_cast<long long>(gea_arg_1), static_cast<long long>(gea_arg_2), gea_arg_3, gea_arg_4, std::forward<bool>(gea_arg_5), std::forward<bool>(gea_arg_6), std::forward<bool>(gea_arg_7), static_cast<long long>(gea_arg_8), static_cast<long long>(gea_arg_9)); }
-[[maybe_unused]] static bool gea_body_fn_decl_f22_2485_thunk(void*, gea::Ref<gea_class_decl_f3_1402> gea_arg_0, gea::Ref<gea_class_decl_f11_115> gea_arg_1) { return gea_body_fn_decl_f22_2485_stable_borrow(gea_arg_0, gea_arg_1); }
+[[maybe_unused]] static void gea_body_fn_decl_f23_507_thunk(void*, gea::Ref<gea_class_decl_f3_1402> gea_arg_0, gea::Ref<gea_class_decl_f11_115> gea_arg_1) { gea_body_fn_decl_f23_507_stable_borrow(gea_arg_0, gea_arg_1); }
+[[maybe_unused]] static void gea_body_fn_decl_f23_2496_thunk(void*, gea::Ref<gea_class_decl_f11_115> gea_arg_0, double gea_arg_1, double gea_arg_2, std::string gea_arg_3, std::string gea_arg_4, bool gea_arg_5, bool gea_arg_6, bool gea_arg_7, double gea_arg_8, double gea_arg_9) { gea_body_fn_decl_f23_2496_stable_borrow(gea_arg_0, static_cast<long long>(gea_arg_1), static_cast<long long>(gea_arg_2), gea_arg_3, gea_arg_4, std::forward<bool>(gea_arg_5), std::forward<bool>(gea_arg_6), std::forward<bool>(gea_arg_7), static_cast<long long>(gea_arg_8), static_cast<long long>(gea_arg_9)); }
+[[maybe_unused]] static bool gea_body_fn_decl_f23_2686_thunk(void*, gea::Ref<gea_class_decl_f3_1402> gea_arg_0, gea::Ref<gea_class_decl_f11_115> gea_arg_1) { return gea_body_fn_decl_f23_2686_stable_borrow(gea_arg_0, gea_arg_1); }
 [[maybe_unused]] static std::string gea_body_fn_decl_f0_1122_thunk(void*, gea::Ref<gea_class_decl_f0_1119> gea_this, gea::Ref<gea_class_decl_f3_1402> gea_arg_0) { return gea_body_fn_decl_f0_1122_stable_borrow(gea_this, gea_arg_0); }
 [[maybe_unused]] static void gea_body_fn_decl_f0_1921_thunk(void*, gea::Ref<gea_class_decl_f0_1119> gea_this, gea::Ref<gea_class_decl_f11_115> gea_arg_0, double gea_arg_1, double gea_arg_2) { gea_body_fn_decl_f0_1921_stable_borrow(gea_this, gea_arg_0, static_cast<long long>(gea_arg_1), static_cast<long long>(gea_arg_2)); }
 [[maybe_unused]] static void gea_body_fn_decl_f0_2085_thunk(void*, gea::Ref<gea_class_decl_f0_1119> gea_this, gea::Ref<gea_class_decl_f3_1402> gea_arg_0, gea::Ref<gea_class_decl_f11_115> gea_arg_1) { gea_body_fn_decl_f0_2085_stable_borrow(gea_this, gea_arg_0, gea_arg_1); }
 [[maybe_unused]] static void gea_body_fn_decl_f0_5389_thunk(void*, gea::Ref<gea_class_decl_f0_1119> gea_this, gea::Ref<gea_class_decl_f3_1402> gea_arg_0, gea::Ref<gea_class_decl_f11_115> gea_arg_1) { gea_body_fn_decl_f0_5389_stable_borrow(gea_this, gea_arg_0, gea_arg_1); }
-[[maybe_unused]] static gea::Ref<gea_class_decl_f18_1340> gea_body_fn_decl_f23_74_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this) { return gea_body_fn_decl_f23_74(gea_this); }
-[[maybe_unused]] static gea::Ref<gea_class_decl_f0_1119> gea_body_fn_decl_f23_81_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this) { return gea_body_fn_decl_f23_81(gea_this); }
-[[maybe_unused]] static void gea_body_fn_decl_f23_88_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this) { gea_body_fn_decl_f23_88(gea_this); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_196_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this) { return static_cast<double>(gea_body_fn_decl_f23_196(gea_this)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_297_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f23_297(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_332_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3) { return gea_body_fn_decl_f23_332(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_383_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3) { return gea_body_fn_decl_f23_383(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_434_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f23_434(gea_this, std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_470_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f23_470(gea_this, std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_506_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f23_506(gea_this, std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_542_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2) { return gea_body_fn_decl_f23_542(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_586_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f23_586(gea_this, std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_622_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2) { return static_cast<double>(gea_body_fn_decl_f23_622(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_668_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3) { return gea_body_fn_decl_f23_668(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_716_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2) { return static_cast<double>(gea_body_fn_decl_f23_716(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_758_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2) { return static_cast<double>(gea_body_fn_decl_f23_758(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_800_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8) { return static_cast<double>(gea_body_fn_decl_f23_800(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3), std::forward<double>(gea_arg_4), std::forward<double>(gea_arg_5), std::forward<double>(gea_arg_6), std::forward<double>(gea_arg_7), std::forward<double>(gea_arg_8))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_881_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f23_881(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_972_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8, double gea_arg_9, double gea_arg_10) { return static_cast<double>(gea_body_fn_decl_f23_972(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3), std::forward<double>(gea_arg_4), std::forward<double>(gea_arg_5), std::forward<double>(gea_arg_6), std::forward<double>(gea_arg_7), std::forward<double>(gea_arg_8), std::forward<double>(gea_arg_9), std::forward<double>(gea_arg_10))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_1058_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f23_1058(gea_this, std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_1110_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f23_1110(gea_this, std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_1139_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f23_1139(gea_this, std::forward<double>(gea_arg_0))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_1170_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f23_1170(gea_this, std::forward<double>(gea_arg_0))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_1201_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f23_1201(gea_this, std::forward<double>(gea_arg_0))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_1232_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f23_1232(gea_this, std::forward<double>(gea_arg_0))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_1264_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f23_1264(gea_this, std::forward<double>(gea_arg_0))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_1296_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f23_1296(gea_this, std::forward<double>(gea_arg_0))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_1327_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f23_1327(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_1386_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f23_1386(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_1445_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f23_1445(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_1504_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f23_1504(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_1563_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_1563(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_1622_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_1622(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_1681_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f23_1681(gea_this, std::forward<double>(gea_arg_0))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_1714_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f23_1714(gea_this, std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_1743_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f23_1743(gea_this, std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_1782_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f23_1782(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_1838_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_1838(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_1894_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_1894(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_1950_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_1950(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_2006_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_2006(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_2062_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_2062(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_2118_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_2118(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_2174_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f23_2174(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_2230_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f23_2230(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_2286_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f23_2286(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_2342_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f23_2342(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_2398_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f23_2398(gea_this, std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_2427_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f23_2427(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_2483_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f23_2483(gea_this, std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_2512_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_2512(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_2568_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_2568(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_2624_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_2624(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_2661_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f23_2661(gea_this, std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_2690_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f23_2690(gea_this, std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_2719_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f23_2719(gea_this, std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_2748_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f23_2748(gea_this, std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_2777_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f23_2777(gea_this, std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_2806_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f23_2806(gea_this, std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_2835_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f23_2835(gea_this, std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_2864_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f23_2864(gea_this, std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_2893_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f23_2893(gea_this, std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_2923_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f23_2923(gea_this, std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_2953_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f23_2953(gea_this, std::forward<double>(gea_arg_0))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_2984_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_2984(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_3040_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f23_3040(gea_this, std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_3070_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f23_3070(gea_this, std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_3099_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f23_3099(gea_this, std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_3129_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f23_3129(gea_this, std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_3159_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f23_3159(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_3196_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f23_3196(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_3233_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f23_3233(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_3270_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f23_3270(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_3307_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f23_3307(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_3344_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_3344(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_3381_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_3381(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_3419_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f23_3419(gea_this, std::forward<double>(gea_arg_0))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_3434_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f23_3434(gea_this, std::forward<double>(gea_arg_0))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_3449_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f23_3449(gea_this, std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_3464_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f23_3464(gea_this, std::forward<double>(gea_arg_0))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_3479_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2) { return static_cast<double>(gea_body_fn_decl_f23_3479(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_3524_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4) { return static_cast<double>(gea_body_fn_decl_f23_3524(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3), std::forward<double>(gea_arg_4))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_3583_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8, double gea_arg_9, double gea_arg_10, double gea_arg_11, double gea_arg_12) { return static_cast<double>(gea_body_fn_decl_f23_3583(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3), std::forward<double>(gea_arg_4), std::forward<double>(gea_arg_5), std::forward<double>(gea_arg_6), std::forward<double>(gea_arg_7), std::forward<double>(gea_arg_8), std::forward<double>(gea_arg_9), std::forward<double>(gea_arg_10), std::forward<double>(gea_arg_11), std::forward<double>(gea_arg_12))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_3692_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7) { return static_cast<double>(gea_body_fn_decl_f23_3692(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3), std::forward<double>(gea_arg_4), std::forward<double>(gea_arg_5), std::forward<double>(gea_arg_6), std::forward<double>(gea_arg_7))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_3772_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8) { return static_cast<double>(gea_body_fn_decl_f23_3772(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3), std::forward<double>(gea_arg_4), std::forward<double>(gea_arg_5), std::forward<double>(gea_arg_6), std::forward<double>(gea_arg_7), std::forward<double>(gea_arg_8))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_3856_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f23_3856(gea_this, std::forward<double>(gea_arg_0))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_3887_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f23_3887(gea_this, std::forward<double>(gea_arg_0))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_3918_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f23_3918(gea_this, std::forward<double>(gea_arg_0))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_3948_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f23_3948(gea_this, std::forward<double>(gea_arg_0))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_3979_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f23_3979(gea_this, std::forward<double>(gea_arg_0))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4010_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f23_4010(gea_this, std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4041_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f23_4041(gea_this, std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4072_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f23_4072(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4242_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f23_4242(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4297_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_4297(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4352_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_4352(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4421_thunk(void*) { return gea_body_fn_decl_f23_4421(); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4430_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_4430(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4443_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_4443(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4460_thunk(void*, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3) { return gea_body_fn_decl_f23_4460(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4485_thunk(void*, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3) { return gea_body_fn_decl_f23_4485(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4510_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_4510(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4523_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_4523(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4536_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_4536(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4549_thunk(void*, double gea_arg_0, double gea_arg_1, double gea_arg_2) { return gea_body_fn_decl_f23_4549(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4570_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_4570(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4583_thunk(void*, double gea_arg_0, double gea_arg_1, double gea_arg_2) { return gea_body_fn_decl_f23_4583(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4604_thunk(void*, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3) { return gea_body_fn_decl_f23_4604(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4629_thunk(void*, double gea_arg_0, double gea_arg_1, double gea_arg_2) { return gea_body_fn_decl_f23_4629(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4650_thunk(void*, double gea_arg_0, double gea_arg_1, double gea_arg_2) { return gea_body_fn_decl_f23_4650(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4671_thunk(void*, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8) { return gea_body_fn_decl_f23_4671(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3), std::forward<double>(gea_arg_4), std::forward<double>(gea_arg_5), std::forward<double>(gea_arg_6), std::forward<double>(gea_arg_7), std::forward<double>(gea_arg_8)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4716_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_4716(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4733_thunk(void*, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8, double gea_arg_9, double gea_arg_10) { return gea_body_fn_decl_f23_4733(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3), std::forward<double>(gea_arg_4), std::forward<double>(gea_arg_5), std::forward<double>(gea_arg_6), std::forward<double>(gea_arg_7), std::forward<double>(gea_arg_8), std::forward<double>(gea_arg_9), std::forward<double>(gea_arg_10)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4786_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_4786(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4799_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_4799(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4812_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_4812(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4825_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_4825(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4838_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_4838(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4851_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_4851(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4864_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_4864(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4877_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_4877(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4890_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_4890(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4907_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_4907(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4924_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_4924(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4941_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_4941(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4958_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_4958(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4975_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_4975(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_4992_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_4992(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5005_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_5005(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5018_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_5018(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5031_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_5031(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5048_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_5048(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5065_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_5065(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5082_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_5082(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5099_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_5099(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5116_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_5116(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5133_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_5133(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5150_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_5150(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5167_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_5167(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5184_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_5184(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5201_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_5201(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5218_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_5218(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5231_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_5231(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5248_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_5248(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5261_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_5261(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5278_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_5278(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5295_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_5295(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5312_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_5312(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5325_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_5325(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5338_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_5338(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5351_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_5351(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5364_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_5364(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5377_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_5377(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5390_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_5390(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5403_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_5403(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5416_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_5416(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5429_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_5429(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5442_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_5442(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5455_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_5455(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5472_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_5472(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5485_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_5485(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5498_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_5498(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5511_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_5511(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5524_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_5524(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5541_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_5541(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5558_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_5558(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5575_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_5575(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5592_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_5592(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5609_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_5609(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5626_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_5626(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5643_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_5643(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5656_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_5656(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5669_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_5669(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5682_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_5682(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5695_thunk(void*, double gea_arg_0, double gea_arg_1, double gea_arg_2) { return gea_body_fn_decl_f23_5695(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5716_thunk(void*, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4) { return gea_body_fn_decl_f23_5716(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3), std::forward<double>(gea_arg_4)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5745_thunk(void*, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8, double gea_arg_9, double gea_arg_10, double gea_arg_11, double gea_arg_12) { return gea_body_fn_decl_f23_5745(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3), std::forward<double>(gea_arg_4), std::forward<double>(gea_arg_5), std::forward<double>(gea_arg_6), std::forward<double>(gea_arg_7), std::forward<double>(gea_arg_8), std::forward<double>(gea_arg_9), std::forward<double>(gea_arg_10), std::forward<double>(gea_arg_11), std::forward<double>(gea_arg_12)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5806_thunk(void*, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7) { return gea_body_fn_decl_f23_5806(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3), std::forward<double>(gea_arg_4), std::forward<double>(gea_arg_5), std::forward<double>(gea_arg_6), std::forward<double>(gea_arg_7)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5847_thunk(void*, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8) { return gea_body_fn_decl_f23_5847(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3), std::forward<double>(gea_arg_4), std::forward<double>(gea_arg_5), std::forward<double>(gea_arg_6), std::forward<double>(gea_arg_7), std::forward<double>(gea_arg_8)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5892_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_5892(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5905_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_5905(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5918_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_5918(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5931_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_5931(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5944_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_5944(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5957_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_5957(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5970_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_5970(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_5983_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_5983(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_6000_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_6000(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_6017_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_6017(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_6034_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f23_6034(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static gea::Ref<gea_class_decl_f18_1340> gea_body_fn_decl_f24_74_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this) { return gea_body_fn_decl_f24_74(gea_this); }
+[[maybe_unused]] static gea::Ref<gea_class_decl_f0_1119> gea_body_fn_decl_f24_81_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this) { return gea_body_fn_decl_f24_81(gea_this); }
+[[maybe_unused]] static void gea_body_fn_decl_f24_88_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this) { gea_body_fn_decl_f24_88(gea_this); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_196_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this) { return static_cast<double>(gea_body_fn_decl_f24_196(gea_this)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_297_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f24_297(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_332_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3) { return gea_body_fn_decl_f24_332(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_383_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3) { return gea_body_fn_decl_f24_383(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_434_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f24_434(gea_this, std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_470_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f24_470(gea_this, std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_506_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f24_506(gea_this, std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_542_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2) { return gea_body_fn_decl_f24_542(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_586_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f24_586(gea_this, std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_622_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2) { return static_cast<double>(gea_body_fn_decl_f24_622(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_668_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3) { return gea_body_fn_decl_f24_668(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_716_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2) { return static_cast<double>(gea_body_fn_decl_f24_716(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_758_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2) { return static_cast<double>(gea_body_fn_decl_f24_758(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_800_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8) { return static_cast<double>(gea_body_fn_decl_f24_800(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3), std::forward<double>(gea_arg_4), std::forward<double>(gea_arg_5), std::forward<double>(gea_arg_6), std::forward<double>(gea_arg_7), std::forward<double>(gea_arg_8))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_881_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f24_881(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_972_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8, double gea_arg_9, double gea_arg_10) { return static_cast<double>(gea_body_fn_decl_f24_972(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3), std::forward<double>(gea_arg_4), std::forward<double>(gea_arg_5), std::forward<double>(gea_arg_6), std::forward<double>(gea_arg_7), std::forward<double>(gea_arg_8), std::forward<double>(gea_arg_9), std::forward<double>(gea_arg_10))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_1058_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f24_1058(gea_this, std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_1110_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f24_1110(gea_this, std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_1139_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f24_1139(gea_this, std::forward<double>(gea_arg_0))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_1170_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f24_1170(gea_this, std::forward<double>(gea_arg_0))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_1201_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f24_1201(gea_this, std::forward<double>(gea_arg_0))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_1232_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f24_1232(gea_this, std::forward<double>(gea_arg_0))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_1264_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f24_1264(gea_this, std::forward<double>(gea_arg_0))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_1296_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f24_1296(gea_this, std::forward<double>(gea_arg_0))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_1327_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f24_1327(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_1386_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f24_1386(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_1445_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f24_1445(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_1504_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f24_1504(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_1563_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_1563(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_1622_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_1622(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_1681_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f24_1681(gea_this, std::forward<double>(gea_arg_0))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_1714_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f24_1714(gea_this, std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_1743_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f24_1743(gea_this, std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_1782_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f24_1782(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_1838_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_1838(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_1894_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_1894(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_1950_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_1950(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_2006_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_2006(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_2062_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_2062(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_2118_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_2118(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_2174_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f24_2174(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_2230_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f24_2230(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_2286_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f24_2286(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_2342_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f24_2342(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_2398_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f24_2398(gea_this, std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_2427_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f24_2427(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_2483_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f24_2483(gea_this, std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_2512_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_2512(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_2568_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_2568(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_2624_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_2624(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_2661_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f24_2661(gea_this, std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_2690_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f24_2690(gea_this, std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_2719_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f24_2719(gea_this, std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_2748_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f24_2748(gea_this, std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_2777_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f24_2777(gea_this, std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_2806_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f24_2806(gea_this, std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_2835_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f24_2835(gea_this, std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_2864_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f24_2864(gea_this, std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_2893_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f24_2893(gea_this, std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_2923_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f24_2923(gea_this, std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_2953_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f24_2953(gea_this, std::forward<double>(gea_arg_0))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_2984_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_2984(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_3040_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f24_3040(gea_this, std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_3070_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f24_3070(gea_this, std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_3099_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f24_3099(gea_this, std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_3129_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f24_3129(gea_this, std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_3159_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f24_3159(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_3196_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f24_3196(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_3233_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f24_3233(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_3270_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f24_3270(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_3307_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f24_3307(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_3344_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_3344(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_3381_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_3381(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_3419_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f24_3419(gea_this, std::forward<double>(gea_arg_0))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_3434_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f24_3434(gea_this, std::forward<double>(gea_arg_0))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_3449_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f24_3449(gea_this, std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_3464_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f24_3464(gea_this, std::forward<double>(gea_arg_0))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_3479_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2) { return static_cast<double>(gea_body_fn_decl_f24_3479(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_3524_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4) { return static_cast<double>(gea_body_fn_decl_f24_3524(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3), std::forward<double>(gea_arg_4))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_3583_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8, double gea_arg_9, double gea_arg_10, double gea_arg_11, double gea_arg_12) { return static_cast<double>(gea_body_fn_decl_f24_3583(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3), std::forward<double>(gea_arg_4), std::forward<double>(gea_arg_5), std::forward<double>(gea_arg_6), std::forward<double>(gea_arg_7), std::forward<double>(gea_arg_8), std::forward<double>(gea_arg_9), std::forward<double>(gea_arg_10), std::forward<double>(gea_arg_11), std::forward<double>(gea_arg_12))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_3692_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7) { return static_cast<double>(gea_body_fn_decl_f24_3692(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3), std::forward<double>(gea_arg_4), std::forward<double>(gea_arg_5), std::forward<double>(gea_arg_6), std::forward<double>(gea_arg_7))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_3772_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8) { return static_cast<double>(gea_body_fn_decl_f24_3772(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3), std::forward<double>(gea_arg_4), std::forward<double>(gea_arg_5), std::forward<double>(gea_arg_6), std::forward<double>(gea_arg_7), std::forward<double>(gea_arg_8))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_3856_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f24_3856(gea_this, std::forward<double>(gea_arg_0))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_3887_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f24_3887(gea_this, std::forward<double>(gea_arg_0))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_3918_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f24_3918(gea_this, std::forward<double>(gea_arg_0))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_3948_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f24_3948(gea_this, std::forward<double>(gea_arg_0))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_3979_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f24_3979(gea_this, std::forward<double>(gea_arg_0))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_4010_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f24_4010(gea_this, std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_4041_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f24_4041(gea_this, std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_4072_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f24_4072(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_4242_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f24_4242(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_4297_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_4297(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_4352_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_4352(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_4407_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f24_4407(gea_this, std::forward<double>(gea_arg_0))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_4445_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f24_4445(gea_this, std::forward<double>(gea_arg_0))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_4478_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f24_4478(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_4518_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6) { return static_cast<double>(gea_body_fn_decl_f24_4518(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3), std::forward<double>(gea_arg_4), std::forward<double>(gea_arg_5), std::forward<double>(gea_arg_6))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_4595_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f24_4595(gea_this, std::forward<double>(gea_arg_0))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_4626_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f24_4626(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1))); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_4665_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2) { return gea_body_fn_decl_f24_4665(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_4725_thunk(void*) { return gea_body_fn_decl_f24_4725(); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_4734_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_4734(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_4747_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_4747(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_4764_thunk(void*, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3) { return gea_body_fn_decl_f24_4764(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_4789_thunk(void*, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3) { return gea_body_fn_decl_f24_4789(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_4814_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_4814(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_4827_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_4827(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_4840_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_4840(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_4853_thunk(void*, double gea_arg_0, double gea_arg_1, double gea_arg_2) { return gea_body_fn_decl_f24_4853(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_4874_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_4874(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_4887_thunk(void*, double gea_arg_0, double gea_arg_1, double gea_arg_2) { return gea_body_fn_decl_f24_4887(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_4908_thunk(void*, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3) { return gea_body_fn_decl_f24_4908(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_4933_thunk(void*, double gea_arg_0, double gea_arg_1, double gea_arg_2) { return gea_body_fn_decl_f24_4933(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_4954_thunk(void*, double gea_arg_0, double gea_arg_1, double gea_arg_2) { return gea_body_fn_decl_f24_4954(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_4975_thunk(void*, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8) { return gea_body_fn_decl_f24_4975(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3), std::forward<double>(gea_arg_4), std::forward<double>(gea_arg_5), std::forward<double>(gea_arg_6), std::forward<double>(gea_arg_7), std::forward<double>(gea_arg_8)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5020_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_5020(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5037_thunk(void*, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8, double gea_arg_9, double gea_arg_10) { return gea_body_fn_decl_f24_5037(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3), std::forward<double>(gea_arg_4), std::forward<double>(gea_arg_5), std::forward<double>(gea_arg_6), std::forward<double>(gea_arg_7), std::forward<double>(gea_arg_8), std::forward<double>(gea_arg_9), std::forward<double>(gea_arg_10)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5090_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_5090(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5103_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_5103(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5116_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_5116(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5129_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_5129(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5142_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_5142(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5155_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_5155(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5168_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_5168(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5181_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_5181(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5194_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_5194(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5211_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_5211(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5228_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_5228(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5245_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_5245(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5262_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_5262(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5279_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_5279(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5296_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_5296(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5309_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_5309(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5322_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_5322(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5335_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_5335(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5352_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_5352(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5369_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_5369(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5386_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_5386(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5403_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_5403(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5420_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_5420(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5437_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_5437(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5454_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_5454(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5471_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_5471(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5488_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_5488(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5505_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_5505(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5522_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_5522(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5535_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_5535(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5552_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_5552(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5565_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_5565(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5582_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_5582(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5599_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_5599(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5616_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_5616(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5629_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_5629(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5642_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_5642(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5655_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_5655(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5668_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_5668(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5681_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_5681(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5694_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_5694(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5707_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_5707(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5720_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_5720(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5733_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_5733(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5746_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_5746(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5759_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_5759(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5776_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_5776(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5789_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_5789(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5802_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_5802(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5815_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_5815(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5828_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_5828(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5845_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_5845(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5862_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_5862(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5879_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_5879(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5896_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_5896(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5913_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_5913(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5930_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_5930(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5947_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_5947(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5960_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_5960(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5973_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_5973(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5986_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_5986(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_5999_thunk(void*, double gea_arg_0, double gea_arg_1, double gea_arg_2) { return gea_body_fn_decl_f24_5999(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_6020_thunk(void*, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4) { return gea_body_fn_decl_f24_6020(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3), std::forward<double>(gea_arg_4)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_6049_thunk(void*, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8, double gea_arg_9, double gea_arg_10, double gea_arg_11, double gea_arg_12) { return gea_body_fn_decl_f24_6049(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3), std::forward<double>(gea_arg_4), std::forward<double>(gea_arg_5), std::forward<double>(gea_arg_6), std::forward<double>(gea_arg_7), std::forward<double>(gea_arg_8), std::forward<double>(gea_arg_9), std::forward<double>(gea_arg_10), std::forward<double>(gea_arg_11), std::forward<double>(gea_arg_12)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_6110_thunk(void*, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7) { return gea_body_fn_decl_f24_6110(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3), std::forward<double>(gea_arg_4), std::forward<double>(gea_arg_5), std::forward<double>(gea_arg_6), std::forward<double>(gea_arg_7)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_6151_thunk(void*, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8) { return gea_body_fn_decl_f24_6151(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3), std::forward<double>(gea_arg_4), std::forward<double>(gea_arg_5), std::forward<double>(gea_arg_6), std::forward<double>(gea_arg_7), std::forward<double>(gea_arg_8)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_6196_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_6196(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_6209_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_6209(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_6222_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_6222(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_6235_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_6235(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_6248_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_6248(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_6261_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_6261(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_6274_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_6274(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_6287_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_6287(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_6304_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_6304(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_6321_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_6321(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_6338_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_6338(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_6355_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_6355(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_6368_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_6368(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_6381_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_6381(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_6398_thunk(void*, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6) { return gea_body_fn_decl_f24_6398(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3), std::forward<double>(gea_arg_4), std::forward<double>(gea_arg_5), std::forward<double>(gea_arg_6)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_6435_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f24_6435(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_6448_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f24_6448(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_6465_thunk(void*, double gea_arg_0, double gea_arg_1, double gea_arg_2) { return gea_body_fn_decl_f24_6465(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2)); }
 [[maybe_unused]] static void gea_body_fn_decl_f7_208_thunk(void*, gea::Ref<gea_class_decl_f7_175> gea_this, double gea_arg_0, double gea_arg_1) { gea_body_fn_decl_f7_208(gea_this, static_cast<long long>(gea_arg_0), static_cast<long long>(gea_arg_1)); }
 [[maybe_unused]] static void gea_body_fn_decl_f7_261_thunk(void*, gea::Ref<gea_class_decl_f7_175> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3) { gea_body_fn_decl_f7_261(gea_this, static_cast<long long>(gea_arg_0), static_cast<long long>(gea_arg_1), static_cast<long long>(gea_arg_2), static_cast<long long>(gea_arg_3)); }
 [[maybe_unused]] static void gea_body_fn_decl_f7_427_thunk(void*, gea::Ref<gea_class_decl_f7_175> gea_this) { gea_body_fn_decl_f7_427(gea_this); }
@@ -5165,15 +5318,18 @@ inline constexpr char gea_decl_tag_fn_decl_f11_268 = 0;
 [[maybe_unused]] static double gea_body_fn_decl_f1_72_thunk(void*, gea::Ref<gea::TypedArray<int32_t>> gea_arg_0, double gea_arg_1, double gea_arg_2) { return gea_body_fn_decl_f1_72(std::forward<gea::Ref<gea::TypedArray<int32_t>>>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2)); }
 [[maybe_unused]] static void gea_body_fn_decl_f4_4726_thunk(void*, gea::Ref<gea::TypedArray<uint8_t>> gea_arg_0, gea::Ref<gea::TypedArray<uint8_t>> gea_arg_1, gea::Ref<gea::TypedArray<uint8_t>> gea_arg_2, gea::Ref<gea::TypedArray<double>> gea_arg_3, gea::Ref<gea::TypedArray<double>> gea_arg_4, double gea_arg_5, double gea_arg_6) { gea_body_fn_decl_f4_4726(std::forward<gea::Ref<gea::TypedArray<uint8_t>>>(gea_arg_0), std::forward<gea::Ref<gea::TypedArray<uint8_t>>>(gea_arg_1), std::forward<gea::Ref<gea::TypedArray<uint8_t>>>(gea_arg_2), std::forward<gea::Ref<gea::TypedArray<double>>>(gea_arg_3), std::forward<gea::Ref<gea::TypedArray<double>>>(gea_arg_4), static_cast<long long>(gea_arg_5), static_cast<long long>(gea_arg_6)); }
 [[maybe_unused]] static void gea_body_fn_decl_f4_4830_thunk(void*, gea::Ref<gea::TypedArray<uint8_t>> gea_arg_0, gea::Ref<gea::TypedArray<uint8_t>> gea_arg_1, gea::Ref<gea::TypedArray<uint8_t>> gea_arg_2, gea::Ref<gea::TypedArray<double>> gea_arg_3, gea::Ref<gea::TypedArray<double>> gea_arg_4, double gea_arg_5, double gea_arg_6) { gea_body_fn_decl_f4_4830(std::forward<gea::Ref<gea::TypedArray<uint8_t>>>(gea_arg_0), std::forward<gea::Ref<gea::TypedArray<uint8_t>>>(gea_arg_1), std::forward<gea::Ref<gea::TypedArray<uint8_t>>>(gea_arg_2), std::forward<gea::Ref<gea::TypedArray<double>>>(gea_arg_3), std::forward<gea::Ref<gea::TypedArray<double>>>(gea_arg_4), static_cast<long long>(gea_arg_5), static_cast<long long>(gea_arg_6)); }
-[[maybe_unused]] static void gea_body_fn_decl_f20_1629_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { gea_body_fn_decl_f20_1629(gea_this); }
-[[maybe_unused]] static void gea_body_fn_decl_f20_1749_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { gea_body_fn_decl_f20_1749(gea_this); }
-[[maybe_unused]] static double gea_body_fn_decl_f20_2802_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return static_cast<double>(gea_body_fn_decl_f20_2802(gea_this)); }
-[[maybe_unused]] static double gea_body_fn_decl_f20_2840_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f20_2840(gea_this, std::forward<double>(gea_arg_0))); }
-[[maybe_unused]] static double gea_body_fn_decl_f20_2909_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return static_cast<double>(gea_body_fn_decl_f20_2909(gea_this)); }
-[[maybe_unused]] static void gea_body_fn_decl_f20_3291_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { gea_body_fn_decl_f20_3291(gea_this); }
-[[maybe_unused]] static void gea_body_fn_decl_f20_3368_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { gea_body_fn_decl_f20_3368(gea_this); }
-[[maybe_unused]] static double gea_body_fn_decl_f20_3769_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this, std::string gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4) { return static_cast<double>(gea_body_fn_decl_f20_3769(gea_this, std::forward<std::string>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3), std::forward<double>(gea_arg_4))); }
-[[maybe_unused]] static bool gea_body_fn_decl_f20_3989_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this, double gea_arg_0) { return gea_body_fn_decl_f20_3989(gea_this, std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static void gea_body_fn_decl_f21_1240_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { gea_body_fn_decl_f21_1240(gea_this); }
+[[maybe_unused]] static void gea_body_fn_decl_f21_1360_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { gea_body_fn_decl_f21_1360(gea_this); }
+[[maybe_unused]] static void gea_body_fn_decl_f21_1461_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { gea_body_fn_decl_f21_1461(gea_this); }
+[[maybe_unused]] static double gea_body_fn_decl_f21_1710_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f21_1710(gea_this, static_cast<long long>(gea_arg_0))); }
+[[maybe_unused]] static void gea_body_fn_decl_f21_1821_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { gea_body_fn_decl_f21_1821(gea_this); }
+[[maybe_unused]] static double gea_body_fn_decl_f21_2242_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return static_cast<double>(gea_body_fn_decl_f21_2242(gea_this)); }
+[[maybe_unused]] static double gea_body_fn_decl_f21_2295_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f21_2295(gea_this, static_cast<long long>(gea_arg_0), std::forward<double>(gea_arg_1))); }
+[[maybe_unused]] static double gea_body_fn_decl_f21_2367_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return static_cast<double>(gea_body_fn_decl_f21_2367(gea_this)); }
+[[maybe_unused]] static void gea_body_fn_decl_f21_2749_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { gea_body_fn_decl_f21_2749(gea_this); }
+[[maybe_unused]] static void gea_body_fn_decl_f21_2826_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { gea_body_fn_decl_f21_2826(gea_this); }
+[[maybe_unused]] static double gea_body_fn_decl_f21_3234_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this, std::string gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4) { return static_cast<double>(gea_body_fn_decl_f21_3234(gea_this, std::forward<std::string>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3), std::forward<double>(gea_arg_4))); }
+[[maybe_unused]] static bool gea_body_fn_decl_f21_3454_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this, double gea_arg_0) { return gea_body_fn_decl_f21_3454(gea_this, std::forward<double>(gea_arg_0)); }
 [[maybe_unused]] static double gea_body_fn_decl_f3_2098_thunk(void*, gea::Ref<gea_class_decl_f3_1402> gea_this) { return gea_body_fn_decl_f3_2098(gea_this); }
 [[maybe_unused]] static bool gea_body_fn_decl_f3_2292_thunk(void*, gea::Ref<gea_class_decl_f3_1402> gea_this) { return gea_body_fn_decl_f3_2292(gea_this); }
 [[maybe_unused]] static void gea_body_fn_decl_f3_2371_thunk(void*, gea::Ref<gea_class_decl_f3_1402> gea_this) { gea_body_fn_decl_f3_2371(gea_this); }
@@ -5187,14 +5343,14 @@ inline constexpr char gea_decl_tag_fn_decl_f11_268 = 0;
 [[maybe_unused]] static double gea_body_fn_decl_f3_5105_thunk(void*, gea::Ref<gea_class_decl_f3_1402> gea_this) { return gea_body_fn_decl_f3_5105(gea_this); }
 [[maybe_unused]] static double gea_body_fn_decl_f3_5918_thunk(void*, gea::Ref<gea_class_decl_f3_1402> gea_this, double gea_arg_0) { return gea_body_fn_decl_f3_5918(gea_this, std::forward<double>(gea_arg_0)); }
 [[maybe_unused]] static double gea_body_fn_decl_f3_7898_thunk(void*, gea::Ref<gea_class_decl_f3_1402> gea_this) { return static_cast<double>(gea_body_fn_decl_f3_7898(gea_this)); }
-[[maybe_unused]] static double gea_body_fn_decl_f21_453_thunk(void*, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f21_453(static_cast<long long>(gea_arg_0), static_cast<long long>(gea_arg_1))); }
+[[maybe_unused]] static double gea_body_fn_decl_f22_459_thunk(void*, double gea_arg_0, double gea_arg_1) { return static_cast<double>(gea_body_fn_decl_f22_459(static_cast<long long>(gea_arg_0), static_cast<long long>(gea_arg_1))); }
 [[maybe_unused]] static void gea_body_fn_decl_f11_273_thunk(void*, gea::Ref<gea_class_decl_f11_115> gea_this) { gea_body_fn_decl_f11_273(gea_this); }
 [[maybe_unused]] static void gea_body_fn_decl_f11_320_thunk(void*, gea::Ref<gea_class_decl_f11_115> gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8, double gea_arg_9, double gea_arg_10, double gea_arg_11) { gea_body_fn_decl_f11_320(gea_this, static_cast<long long>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3), std::forward<double>(gea_arg_4), std::forward<double>(gea_arg_5), std::forward<double>(gea_arg_6), static_cast<long long>(gea_arg_7), std::forward<double>(gea_arg_8), static_cast<long long>(gea_arg_9), std::forward<double>(gea_arg_10), static_cast<long long>(gea_arg_11)); }
 [[maybe_unused]] static double gea_body_fn_decl_f11_920_thunk(void*, gea::Ref<gea_class_decl_f11_115> gea_this) { return gea_body_fn_decl_f11_920(gea_this); }
 [[maybe_unused]] static void gea_body_fn_decl_f11_929_thunk(void*, gea::Ref<gea_class_decl_f11_115> gea_this, double gea_arg_0, double gea_arg_1) { gea_body_fn_decl_f11_929(gea_this, std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1)); }
-[[maybe_unused]] static gea::Ref<gea_class_decl_f3_1402> gea_body_fn_decl_f23_118_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f23_118(gea_this, std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static gea::Ref<gea_class_decl_f11_115> gea_body_fn_decl_f23_157_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f23_157(gea_this, std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static double gea_body_fn_decl_f23_248_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f23_248(gea_this, std::forward<double>(gea_arg_0))); }
+[[maybe_unused]] static gea::Ref<gea_class_decl_f3_1402> gea_body_fn_decl_f24_118_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f24_118(gea_this, std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static gea::Ref<gea_class_decl_f11_115> gea_body_fn_decl_f24_157_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return gea_body_fn_decl_f24_157(gea_this, std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static double gea_body_fn_decl_f24_248_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f24_248(gea_this, std::forward<double>(gea_arg_0))); }
 [[maybe_unused]] static double gea_body_fn_decl_f7_16_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f7_16(std::forward<double>(gea_arg_0)); }
 [[maybe_unused]] static double gea_body_fn_decl_f7_40_thunk(void*, double gea_arg_0, double gea_arg_1, double gea_arg_2) { return gea_body_fn_decl_f7_40(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2)); }
 [[maybe_unused]] static bool gea_body_fn_decl_f7_70_thunk(void*, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5) { return gea_body_fn_decl_f7_70(std::forward<double>(gea_arg_0), std::forward<double>(gea_arg_1), std::forward<double>(gea_arg_2), std::forward<double>(gea_arg_3), std::forward<double>(gea_arg_4), static_cast<long long>(gea_arg_5)); }
@@ -5203,14 +5359,14 @@ inline constexpr char gea_decl_tag_fn_decl_f11_268 = 0;
 [[maybe_unused]] static std::string gea_body_fn_decl_f4_246_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f4_246(static_cast<long long>(gea_arg_0)); }
 [[maybe_unused]] static std::string gea_body_fn_decl_f4_340_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f4_340(static_cast<long long>(gea_arg_0)); }
 [[maybe_unused]] static double gea_body_fn_decl_f4_485_thunk(void*, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f4_485(static_cast<long long>(gea_arg_0))); }
-[[maybe_unused]] static bool gea_body_fn_decl_f20_568_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f20_568(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static std::string gea_body_fn_decl_f20_735_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f20_735(std::forward<double>(gea_arg_0)); }
-[[maybe_unused]] static std::string gea_body_fn_decl_f20_787_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f20_787(static_cast<long long>(gea_arg_0)); }
-[[maybe_unused]] static std::string gea_body_fn_decl_f20_839_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f20_839(static_cast<long long>(gea_arg_0)); }
-[[maybe_unused]] static std::string gea_body_fn_decl_f20_891_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f20_891(static_cast<long long>(gea_arg_0)); }
-[[maybe_unused]] static std::string gea_body_fn_decl_f20_929_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f20_929(static_cast<long long>(gea_arg_0)); }
-[[maybe_unused]] static std::string gea_body_fn_decl_f20_974_thunk(void*, double gea_arg_0, double gea_arg_1) { return gea_body_fn_decl_f20_974(static_cast<long long>(gea_arg_0), static_cast<long long>(gea_arg_1)); }
-[[maybe_unused]] static std::string gea_body_fn_decl_f20_1222_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f20_1222(static_cast<long long>(gea_arg_0)); }
+[[maybe_unused]] static std::string gea_body_fn_decl_f20_445_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f20_445(std::forward<double>(gea_arg_0)); }
+[[maybe_unused]] static std::string gea_body_fn_decl_f20_497_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f20_497(static_cast<long long>(gea_arg_0)); }
+[[maybe_unused]] static std::string gea_body_fn_decl_f20_549_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f20_549(static_cast<long long>(gea_arg_0)); }
+[[maybe_unused]] static std::string gea_body_fn_decl_f20_594_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f20_594(static_cast<long long>(gea_arg_0)); }
+[[maybe_unused]] static std::string gea_body_fn_decl_f20_632_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f20_632(static_cast<long long>(gea_arg_0)); }
+[[maybe_unused]] static std::string gea_body_fn_decl_f20_684_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f20_684(static_cast<long long>(gea_arg_0)); }
+[[maybe_unused]] static std::string gea_body_fn_decl_f20_792_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f20_792(static_cast<long long>(gea_arg_0)); }
+[[maybe_unused]] static bool gea_body_fn_decl_f21_480_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f21_480(std::forward<double>(gea_arg_0)); }
 [[maybe_unused]] static double gea_body_fn_decl_f19_2514_thunk(void*, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f19_2514(static_cast<long long>(gea_arg_0))); }
 [[maybe_unused]] static double gea_body_fn_decl_f19_3055_thunk(void*, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f19_3055(std::forward<double>(gea_arg_0))); }
 [[maybe_unused]] static double gea_body_fn_decl_f19_3107_thunk(void*, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f19_3107(std::forward<double>(gea_arg_0))); }
@@ -5231,16 +5387,16 @@ inline constexpr char gea_decl_tag_fn_decl_f11_268 = 0;
 [[maybe_unused]] static double gea_body_fn_decl_f18_867_thunk(void*, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f18_867(std::forward<double>(gea_arg_0))); }
 [[maybe_unused]] static double gea_body_fn_decl_f18_1203_thunk(void*, double gea_arg_0) { return static_cast<double>(gea_body_fn_decl_f18_1203(std::forward<double>(gea_arg_0))); }
 [[maybe_unused]] static std::string gea_body_fn_decl_f18_1261_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f18_1261(static_cast<long long>(gea_arg_0)); }
-[[maybe_unused]] static std::string gea_body_fn_decl_f22_447_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f22_447(static_cast<long long>(gea_arg_0)); }
+[[maybe_unused]] static std::string gea_body_fn_decl_f23_463_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f23_463(static_cast<long long>(gea_arg_0)); }
 [[maybe_unused]] static std::string gea_body_fn_decl_f0_863_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f0_863(std::forward<double>(gea_arg_0)); }
 [[maybe_unused]] static std::string gea_body_fn_decl_f0_935_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f0_935(std::forward<double>(gea_arg_0)); }
 [[maybe_unused]] static std::string gea_body_fn_decl_f0_1005_thunk(void*, double gea_arg_0) { return gea_body_fn_decl_f0_1005(static_cast<long long>(gea_arg_0)); }
-[[maybe_unused]] static gea::Ref<gea::ArrayObject<std::string>> gea_body_fn_decl_f20_1558_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return gea_body_fn_decl_f20_1558(gea_this); }
-[[maybe_unused]] static gea::Ref<gea::ArrayObject<gea::Ref<gea_class_decl_f3_1402>>> gea_body_fn_decl_f23_52_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this) { return gea_body_fn_decl_f23_52(gea_this); }
-[[maybe_unused]] static gea::Ref<gea::ArrayObject<gea::Ref<gea_class_decl_f11_115>>> gea_body_fn_decl_f23_63_thunk(void*, gea::Ref<gea_class_decl_f23_49> gea_this) { return gea_body_fn_decl_f23_63(gea_this); }
+[[maybe_unused]] static gea::Ref<gea::ArrayObject<std::string>> gea_body_fn_decl_f21_1164_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return gea_body_fn_decl_f21_1164(gea_this); }
+[[maybe_unused]] static gea::Ref<gea::ArrayObject<gea::Ref<gea_class_decl_f3_1402>>> gea_body_fn_decl_f24_52_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this) { return gea_body_fn_decl_f24_52(gea_this); }
+[[maybe_unused]] static gea::Ref<gea::ArrayObject<gea::Ref<gea_class_decl_f11_115>>> gea_body_fn_decl_f24_63_thunk(void*, gea::Ref<gea_class_decl_f24_49> gea_this) { return gea_body_fn_decl_f24_63(gea_this); }
 [[maybe_unused]] static double gea_body_fn_decl_f2_1930_thunk(void*, gea::Ref<gea_class_decl_f2_1858> gea_this) { return static_cast<double>(gea_body_fn_decl_f2_1930(gea_this)); }
-[[maybe_unused]] static double gea_body_fn_decl_f20_1541_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return static_cast<double>(gea_body_fn_decl_f20_1541(gea_this)); }
-[[maybe_unused]] static double gea_body_fn_decl_f20_1552_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return static_cast<double>(gea_body_fn_decl_f20_1552(gea_this)); }
+[[maybe_unused]] static double gea_body_fn_decl_f21_1147_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return static_cast<double>(gea_body_fn_decl_f21_1147(gea_this)); }
+[[maybe_unused]] static double gea_body_fn_decl_f21_1158_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return static_cast<double>(gea_body_fn_decl_f21_1158(gea_this)); }
 [[maybe_unused]] static double gea_body_fn_decl_f19_3484_thunk(void*) { return static_cast<double>(gea_body_fn_decl_f19_3484()); }
 [[maybe_unused]] static double gea_body_fn_decl_f3_1533_thunk(void*, gea::Ref<gea_class_decl_f3_1402> gea_this) { return static_cast<double>(gea_body_fn_decl_f3_1533(gea_this)); }
 [[maybe_unused]] static double gea_body_fn_decl_f3_1544_thunk(void*, gea::Ref<gea_class_decl_f3_1402> gea_this) { return static_cast<double>(gea_body_fn_decl_f3_1544(gea_this)); }
@@ -5262,28 +5418,29 @@ inline constexpr char gea_decl_tag_fn_decl_f11_268 = 0;
 [[maybe_unused]] static double gea_body_fn_decl_f16_88_thunk(void*, gea::Ref<gea_class_decl_f16_85> gea_this) { return static_cast<double>(gea_body_fn_decl_f16_88(gea_this)); }
 [[maybe_unused]] static double gea_body_fn_decl_f2_1936_thunk(void*, gea::Ref<gea_class_decl_f2_1858> gea_this) { return static_cast<double>(gea_body_fn_decl_f2_1936(gea_this)); }
 [[maybe_unused]] static double gea_body_fn_decl_f2_1941_thunk(void*, gea::Ref<gea_class_decl_f2_1858> gea_this) { return static_cast<double>(gea_body_fn_decl_f2_1941(gea_this)); }
-[[maybe_unused]] static double gea_body_fn_decl_f20_1284_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return static_cast<double>(gea_body_fn_decl_f20_1284(gea_this)); }
-[[maybe_unused]] static double gea_body_fn_decl_f20_1289_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return static_cast<double>(gea_body_fn_decl_f20_1289(gea_this)); }
-[[maybe_unused]] static double gea_body_fn_decl_f20_1294_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return static_cast<double>(gea_body_fn_decl_f20_1294(gea_this)); }
-[[maybe_unused]] static double gea_body_fn_decl_f20_1299_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return static_cast<double>(gea_body_fn_decl_f20_1299(gea_this)); }
-[[maybe_unused]] static double gea_body_fn_decl_f20_1304_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return static_cast<double>(gea_body_fn_decl_f20_1304(gea_this)); }
-[[maybe_unused]] static double gea_body_fn_decl_f20_1309_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return static_cast<double>(gea_body_fn_decl_f20_1309(gea_this)); }
-[[maybe_unused]] static double gea_body_fn_decl_f20_1314_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return static_cast<double>(gea_body_fn_decl_f20_1314(gea_this)); }
-[[maybe_unused]] static double gea_body_fn_decl_f20_1319_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return static_cast<double>(gea_body_fn_decl_f20_1319(gea_this)); }
-[[maybe_unused]] static double gea_body_fn_decl_f20_1324_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return static_cast<double>(gea_body_fn_decl_f20_1324(gea_this)); }
-[[maybe_unused]] static double gea_body_fn_decl_f20_1417_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return static_cast<double>(gea_body_fn_decl_f20_1417(gea_this)); }
-[[maybe_unused]] static double gea_body_fn_decl_f20_1422_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return static_cast<double>(gea_body_fn_decl_f20_1422(gea_this)); }
-[[maybe_unused]] static double gea_body_fn_decl_f20_1427_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return static_cast<double>(gea_body_fn_decl_f20_1427(gea_this)); }
-[[maybe_unused]] static double gea_body_fn_decl_f20_1432_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return static_cast<double>(gea_body_fn_decl_f20_1432(gea_this)); }
-[[maybe_unused]] static double gea_body_fn_decl_f20_1437_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return static_cast<double>(gea_body_fn_decl_f20_1437(gea_this)); }
-[[maybe_unused]] static double gea_body_fn_decl_f20_1442_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return static_cast<double>(gea_body_fn_decl_f20_1442(gea_this)); }
-[[maybe_unused]] static double gea_body_fn_decl_f20_1447_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return static_cast<double>(gea_body_fn_decl_f20_1447(gea_this)); }
-[[maybe_unused]] static double gea_body_fn_decl_f20_1452_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return static_cast<double>(gea_body_fn_decl_f20_1452(gea_this)); }
-[[maybe_unused]] static double gea_body_fn_decl_f20_1457_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return static_cast<double>(gea_body_fn_decl_f20_1457(gea_this)); }
-[[maybe_unused]] static double gea_body_fn_decl_f20_1462_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return static_cast<double>(gea_body_fn_decl_f20_1462(gea_this)); }
-[[maybe_unused]] static double gea_body_fn_decl_f20_1467_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return static_cast<double>(gea_body_fn_decl_f20_1467(gea_this)); }
-[[maybe_unused]] static double gea_body_fn_decl_f20_1536_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return static_cast<double>(gea_body_fn_decl_f20_1536(gea_this)); }
-[[maybe_unused]] static double gea_body_fn_decl_f20_1547_thunk(void*, gea::Ref<gea_class_decl_f20_1281> gea_this) { return static_cast<double>(gea_body_fn_decl_f20_1547(gea_this)); }
+[[maybe_unused]] static double gea_body_fn_decl_f21_890_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return static_cast<double>(gea_body_fn_decl_f21_890(gea_this)); }
+[[maybe_unused]] static double gea_body_fn_decl_f21_895_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return static_cast<double>(gea_body_fn_decl_f21_895(gea_this)); }
+[[maybe_unused]] static double gea_body_fn_decl_f21_900_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return static_cast<double>(gea_body_fn_decl_f21_900(gea_this)); }
+[[maybe_unused]] static double gea_body_fn_decl_f21_905_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return static_cast<double>(gea_body_fn_decl_f21_905(gea_this)); }
+[[maybe_unused]] static double gea_body_fn_decl_f21_910_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return static_cast<double>(gea_body_fn_decl_f21_910(gea_this)); }
+[[maybe_unused]] static double gea_body_fn_decl_f21_915_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return static_cast<double>(gea_body_fn_decl_f21_915(gea_this)); }
+[[maybe_unused]] static double gea_body_fn_decl_f21_920_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return static_cast<double>(gea_body_fn_decl_f21_920(gea_this)); }
+[[maybe_unused]] static double gea_body_fn_decl_f21_925_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return static_cast<double>(gea_body_fn_decl_f21_925(gea_this)); }
+[[maybe_unused]] static double gea_body_fn_decl_f21_930_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return static_cast<double>(gea_body_fn_decl_f21_930(gea_this)); }
+[[maybe_unused]] static double gea_body_fn_decl_f21_1023_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return static_cast<double>(gea_body_fn_decl_f21_1023(gea_this)); }
+[[maybe_unused]] static double gea_body_fn_decl_f21_1028_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return static_cast<double>(gea_body_fn_decl_f21_1028(gea_this)); }
+[[maybe_unused]] static double gea_body_fn_decl_f21_1033_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return static_cast<double>(gea_body_fn_decl_f21_1033(gea_this)); }
+[[maybe_unused]] static double gea_body_fn_decl_f21_1038_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return static_cast<double>(gea_body_fn_decl_f21_1038(gea_this)); }
+[[maybe_unused]] static double gea_body_fn_decl_f21_1043_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return static_cast<double>(gea_body_fn_decl_f21_1043(gea_this)); }
+[[maybe_unused]] static double gea_body_fn_decl_f21_1048_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return static_cast<double>(gea_body_fn_decl_f21_1048(gea_this)); }
+[[maybe_unused]] static double gea_body_fn_decl_f21_1053_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return static_cast<double>(gea_body_fn_decl_f21_1053(gea_this)); }
+[[maybe_unused]] static double gea_body_fn_decl_f21_1058_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return static_cast<double>(gea_body_fn_decl_f21_1058(gea_this)); }
+[[maybe_unused]] static double gea_body_fn_decl_f21_1063_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return static_cast<double>(gea_body_fn_decl_f21_1063(gea_this)); }
+[[maybe_unused]] static double gea_body_fn_decl_f21_1068_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return static_cast<double>(gea_body_fn_decl_f21_1068(gea_this)); }
+[[maybe_unused]] static double gea_body_fn_decl_f21_1073_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return static_cast<double>(gea_body_fn_decl_f21_1073(gea_this)); }
+[[maybe_unused]] static double gea_body_fn_decl_f21_1142_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return static_cast<double>(gea_body_fn_decl_f21_1142(gea_this)); }
+[[maybe_unused]] static double gea_body_fn_decl_f21_1153_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return static_cast<double>(gea_body_fn_decl_f21_1153(gea_this)); }
+[[maybe_unused]] static std::string gea_body_fn_decl_f21_1222_thunk(void*, gea::Ref<gea_class_decl_f21_887> gea_this) { return gea_body_fn_decl_f21_1222(gea_this); }
 [[maybe_unused]] static double gea_body_fn_decl_f19_3329_thunk(void*) { return static_cast<double>(gea_body_fn_decl_f19_3329()); }
 [[maybe_unused]] static double gea_body_fn_decl_f3_1405_thunk(void*, gea::Ref<gea_class_decl_f3_1402> gea_this) { return static_cast<double>(gea_body_fn_decl_f3_1405(gea_this)); }
 [[maybe_unused]] static double gea_body_fn_decl_f3_1417_thunk(void*, gea::Ref<gea_class_decl_f3_1402> gea_this) { return static_cast<double>(gea_body_fn_decl_f3_1417(gea_this)); }
@@ -5425,59 +5582,60 @@ gea::Ref<gea_class_decl_f2_1858> gea_this = gea::makeRef<gea_class_decl_f2_1858>
 return gea_this;
 }
 [[maybe_unused]] static gea::Ref<gea_class_decl_f2_1858> gea_construct_decl_f2_1858_thunk(void* gea_environment) { return gea_construct_decl_f2_1858(static_cast<gea::NativeClassMethodState*>(gea_environment)); }
-[[maybe_unused]] static gea::Ref<gea_class_decl_f20_1281> gea_construct_decl_f20_1281(gea::NativeClassMethodState* gea_method_state) {
-if (gea_class_decl_f20_1281::gea_method_state.get() != gea_method_state) gea_class_decl_f20_1281::gea_method_state = gea::Ref<gea::NativeClassMethodState>::adopt(gea_method_state, true);
-gea::Ref<gea_class_decl_f20_1281> gea_this = gea::makeRef<gea_class_decl_f20_1281>();
-{ auto gea_field_initializer_value = gea_body_fn_decl_f20_1284(gea_this); gea_this->midiEnabled = gea_field_initializer_value; }
-{ auto gea_field_initializer_value = gea_body_fn_decl_f20_1289(gea_this); gea_this->programChangeEnabled = gea_field_initializer_value; }
-{ auto gea_field_initializer_value = gea_body_fn_decl_f20_1299(gea_this); gea_this->activeProfileId = gea_field_initializer_value; }
-{ auto gea_field_initializer_value = gea_body_fn_decl_f20_1314(gea_this); gea_this->lockGrid = gea_field_initializer_value; }
-{ auto gea_field_initializer_value = gea_body_fn_decl_f20_1319(gea_this); gea_this->activeMidiTab = gea_field_initializer_value; }
-{ auto gea_field_initializer_value = gea_body_fn_decl_f20_1329(gea_this); gea_this->slotEnabled = gea_field_initializer_value; }
-{ auto gea_field_initializer_value = gea_body_fn_decl_f20_1337(gea_this); gea_this->slotChannel = gea_field_initializer_value; }
-{ auto gea_field_initializer_value = gea_body_fn_decl_f20_1345(gea_this); gea_this->slotCc = gea_field_initializer_value; }
-{ auto gea_field_initializer_value = gea_body_fn_decl_f20_1353(gea_this); gea_this->slotTargetKind = gea_field_initializer_value; }
-{ auto gea_field_initializer_value = gea_body_fn_decl_f20_1361(gea_this); gea_this->slotTargetId = gea_field_initializer_value; }
-{ auto gea_field_initializer_value = gea_body_fn_decl_f20_1369(gea_this); gea_this->slotMode = gea_field_initializer_value; }
-{ auto gea_field_initializer_value = gea_body_fn_decl_f20_1377(gea_this); gea_this->slotCurve = gea_field_initializer_value; }
-{ auto gea_field_initializer_value = gea_body_fn_decl_f20_1385(gea_this); gea_this->slotInvert = gea_field_initializer_value; }
-{ auto gea_field_initializer_value = gea_body_fn_decl_f20_1393(gea_this); gea_this->slotPickup = gea_field_initializer_value; }
-{ auto gea_field_initializer_value = gea_body_fn_decl_f20_1401(gea_this); gea_this->slotMinNorm = gea_field_initializer_value; }
-{ auto gea_field_initializer_value = gea_body_fn_decl_f20_1409(gea_this); gea_this->slotMaxNorm = gea_field_initializer_value; }
-{ auto gea_field_initializer_value = gea_body_fn_decl_f20_1417(gea_this); gea_this->learnStatus = gea_field_initializer_value; }
-{ auto gea_field_initializer_value = gea_body_fn_decl_f20_1422(gea_this); gea_this->learnTargetKind = gea_field_initializer_value; }
-{ auto gea_field_initializer_value = gea_body_fn_decl_f20_1432(gea_this); gea_this->learnMode = gea_field_initializer_value; }
-{ auto gea_field_initializer_value = gea_body_fn_decl_f20_1472(gea_this); gea_this->monSource = gea_field_initializer_value; }
-{ auto gea_field_initializer_value = gea_body_fn_decl_f20_1480(gea_this); gea_this->monChannel = gea_field_initializer_value; }
-{ auto gea_field_initializer_value = gea_body_fn_decl_f20_1488(gea_this); gea_this->monCc = gea_field_initializer_value; }
-{ auto gea_field_initializer_value = gea_body_fn_decl_f20_1496(gea_this); gea_this->monValue = gea_field_initializer_value; }
-{ auto gea_field_initializer_value = gea_body_fn_decl_f20_1504(gea_this); gea_this->monTargetKind = gea_field_initializer_value; }
-{ auto gea_field_initializer_value = gea_body_fn_decl_f20_1512(gea_this); gea_this->monTargetId = gea_field_initializer_value; }
-{ auto gea_field_initializer_value = gea_body_fn_decl_f20_1520(gea_this); gea_this->monNorm = gea_field_initializer_value; }
-{ auto gea_field_initializer_value = gea_body_fn_decl_f20_1528(gea_this); gea_this->monPickupWait = gea_field_initializer_value; }
-{ auto gea_field_initializer_value = gea_body_fn_decl_f20_1541(gea_this); gea_this->userPresetSelected = gea_field_initializer_value; }
-{ auto gea_field_initializer_value = gea_body_fn_decl_f20_1552(gea_this); gea_this->userPresetConfirmDeleteIdx = gea_field_initializer_value; }
-{ auto gea_field_initializer_value = gea_body_fn_decl_f20_1558(gea_this); gea_this->userPresetNames = gea_field_initializer_value; }
-{ auto gea_field_initializer_value = gea_body_fn_decl_f20_1576(gea_this); gea_this->userPresetFav = gea_field_initializer_value; }
-{ auto gea_field_initializer_value = gea_body_fn_decl_f20_1584(gea_this); gea_this->userPresetSteps = gea_field_initializer_value; }
-{ auto gea_field_initializer_value = gea_body_fn_decl_f20_1592(gea_this); gea_this->userPresetBpm = gea_field_initializer_value; }
-{ auto gea_field_initializer_value = gea_body_fn_decl_f20_1600(gea_this); gea_this->userPresetDiv = gea_field_initializer_value; }
-{ auto gea_field_initializer_value = gea_body_fn_decl_f20_1608(gea_this); gea_this->userPresetBaseFactory = gea_field_initializer_value; }
-gea_body_fn_decl_f20_1616(gea_this);
+[[maybe_unused]] static gea::Ref<gea_class_decl_f21_887> gea_construct_decl_f21_887(gea::NativeClassMethodState* gea_method_state) {
+if (gea_class_decl_f21_887::gea_method_state.get() != gea_method_state) gea_class_decl_f21_887::gea_method_state = gea::Ref<gea::NativeClassMethodState>::adopt(gea_method_state, true);
+gea::Ref<gea_class_decl_f21_887> gea_this = gea::makeRef<gea_class_decl_f21_887>();
+{ auto gea_field_initializer_value = gea_body_fn_decl_f21_890(gea_this); gea_this->midiEnabled = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f21_895(gea_this); gea_this->programChangeEnabled = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f21_900(gea_this); gea_this->channelFilter = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f21_905(gea_this); gea_this->activeProfileId = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f21_920(gea_this); gea_this->lockGrid = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f21_925(gea_this); gea_this->activeMidiTab = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f21_935(gea_this); gea_this->slotEnabled = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f21_943(gea_this); gea_this->slotChannel = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f21_951(gea_this); gea_this->slotCc = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f21_959(gea_this); gea_this->slotTargetKind = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f21_967(gea_this); gea_this->slotTargetId = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f21_975(gea_this); gea_this->slotMode = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f21_983(gea_this); gea_this->slotCurve = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f21_991(gea_this); gea_this->slotInvert = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f21_999(gea_this); gea_this->slotPickup = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f21_1007(gea_this); gea_this->slotMinNorm = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f21_1015(gea_this); gea_this->slotMaxNorm = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f21_1023(gea_this); gea_this->learnStatus = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f21_1028(gea_this); gea_this->learnTargetKind = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f21_1038(gea_this); gea_this->learnMode = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f21_1078(gea_this); gea_this->monSource = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f21_1086(gea_this); gea_this->monChannel = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f21_1094(gea_this); gea_this->monCc = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f21_1102(gea_this); gea_this->monValue = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f21_1110(gea_this); gea_this->monTargetKind = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f21_1118(gea_this); gea_this->monTargetId = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f21_1126(gea_this); gea_this->monNorm = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f21_1134(gea_this); gea_this->monPickupWait = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f21_1147(gea_this); gea_this->userPresetSelected = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f21_1158(gea_this); gea_this->userPresetConfirmDeleteIdx = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f21_1164(gea_this); gea_this->userPresetNames = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f21_1182(gea_this); gea_this->userPresetFav = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f21_1190(gea_this); gea_this->userPresetSteps = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f21_1198(gea_this); gea_this->userPresetBpm = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f21_1206(gea_this); gea_this->userPresetDiv = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f21_1214(gea_this); gea_this->userPresetBaseFactory = gea_field_initializer_value; }
+gea_body_fn_decl_f21_1227(gea_this);
 return gea_this;
 }
-[[maybe_unused]] static gea::Ref<gea_class_decl_f20_1281> gea_construct_decl_f20_1281_thunk(void* gea_environment) { return gea_construct_decl_f20_1281(static_cast<gea::NativeClassMethodState*>(gea_environment)); }
-[[maybe_unused]] static gea::Ref<gea_class_decl_f23_49> gea_construct_decl_f23_49(gea::NativeClassMethodState* gea_method_state) {
-if (gea_class_decl_f23_49::gea_method_state.get() != gea_method_state) gea_class_decl_f23_49::gea_method_state = gea::Ref<gea::NativeClassMethodState>::adopt(gea_method_state, true);
-gea::Ref<gea_class_decl_f23_49> gea_this = gea::makeRef<gea_class_decl_f23_49>();
-{ auto gea_field_initializer_value = gea_body_fn_decl_f23_52(gea_this); gea_this->states = gea_field_initializer_value; }
-{ auto gea_field_initializer_value = gea_body_fn_decl_f23_63(gea_this); gea_this->buffers = gea_field_initializer_value; }
-{ auto gea_field_initializer_value = gea_body_fn_decl_f23_74(gea_this); gea_this->controller = gea_field_initializer_value; }
-{ auto gea_field_initializer_value = gea_body_fn_decl_f23_81(gea_this); gea_this->renderer = gea_field_initializer_value; }
-gea_body_fn_decl_f23_88(gea_this);
+[[maybe_unused]] static gea::Ref<gea_class_decl_f21_887> gea_construct_decl_f21_887_thunk(void* gea_environment) { return gea_construct_decl_f21_887(static_cast<gea::NativeClassMethodState*>(gea_environment)); }
+[[maybe_unused]] static gea::Ref<gea_class_decl_f24_49> gea_construct_decl_f24_49(gea::NativeClassMethodState* gea_method_state) {
+if (gea_class_decl_f24_49::gea_method_state.get() != gea_method_state) gea_class_decl_f24_49::gea_method_state = gea::Ref<gea::NativeClassMethodState>::adopt(gea_method_state, true);
+gea::Ref<gea_class_decl_f24_49> gea_this = gea::makeRef<gea_class_decl_f24_49>();
+{ auto gea_field_initializer_value = gea_body_fn_decl_f24_52(gea_this); gea_this->states = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f24_63(gea_this); gea_this->buffers = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f24_74(gea_this); gea_this->controller = gea_field_initializer_value; }
+{ auto gea_field_initializer_value = gea_body_fn_decl_f24_81(gea_this); gea_this->renderer = gea_field_initializer_value; }
+gea_body_fn_decl_f24_88(gea_this);
 return gea_this;
 }
-[[maybe_unused]] static gea::Ref<gea_class_decl_f23_49> gea_construct_decl_f23_49_thunk(void* gea_environment) { return gea_construct_decl_f23_49(static_cast<gea::NativeClassMethodState*>(gea_environment)); }
+[[maybe_unused]] static gea::Ref<gea_class_decl_f24_49> gea_construct_decl_f24_49_thunk(void* gea_environment) { return gea_construct_decl_f24_49(static_cast<gea::NativeClassMethodState*>(gea_environment)); }
 [[maybe_unused]] static gea::Ref<gea_class_decl_f3_1402> gea_construct_decl_f3_1402(gea::NativeClassMethodState* gea_method_state) {
 if (gea_class_decl_f3_1402::gea_method_state.get() != gea_method_state) gea_class_decl_f3_1402::gea_method_state = gea::Ref<gea::NativeClassMethodState>::adopt(gea_method_state, true);
 gea::Ref<gea_class_decl_f3_1402> gea_this = gea::makeRef<gea_class_decl_f3_1402>();
@@ -9415,7 +9573,103 @@ return (true);
 }
 }
 }
-double gea_body_fn_decl_f20_587(double gea_arg_0, long long gea_arg_1) {
+void gea_body_fn_decl_f20_952_stable_borrow(double gea_arg_0, const gea::Ref<gea_class_decl_f21_887>& gea_arg_1) {
+
+if (!((gea_arg_0) == (1))) goto block3;
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+(gea::nativeClassAdaptedMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937, gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>>(gea_arg_1->gea_method_state, [&]() { return gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>::unboundMethod(gea::nativeClassMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937>(gea_arg_1->gea_method_state, gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>{gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>::entryWithArgumentFrame<&gea_body_fn_decl_f21_1937_thunk, -1, false, true>(&gea_body_fn_decl_f21_1937_thunk), nullptr})); })).callWithLazyReceiver([&]() -> gea::NativeCallReceiver { return gea::NativeCallReceiver::object(gea_arg_1); }, (0), (1), (0), (11), (0), (108), (0), (0), (0), (0), (0), (1));
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+(gea::nativeClassAdaptedMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937, gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>>(gea_arg_1->gea_method_state, [&]() { return gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>::unboundMethod(gea::nativeClassMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937>(gea_arg_1->gea_method_state, gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>{gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>::entryWithArgumentFrame<&gea_body_fn_decl_f21_1937_thunk, -1, false, true>(&gea_body_fn_decl_f21_1937_thunk), nullptr})); })).callWithLazyReceiver([&]() -> gea::NativeCallReceiver { return gea::NativeCallReceiver::object(gea_arg_1); }, (1), (1), (0), (20), (0), (111), (0), (0), (0), (0), (0), (1));
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+(gea::nativeClassAdaptedMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937, gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>>(gea_arg_1->gea_method_state, [&]() { return gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>::unboundMethod(gea::nativeClassMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937>(gea_arg_1->gea_method_state, gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>{gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>::entryWithArgumentFrame<&gea_body_fn_decl_f21_1937_thunk, -1, false, true>(&gea_body_fn_decl_f21_1937_thunk), nullptr})); })).callWithLazyReceiver([&]() -> gea::NativeCallReceiver { return gea::NativeCallReceiver::object(gea_arg_1); }, (2), (1), (0), (21), (0), (105), (0), (0), (0), (0), (0), (1));
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+(gea::nativeClassAdaptedMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937, gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>>(gea_arg_1->gea_method_state, [&]() { return gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>::unboundMethod(gea::nativeClassMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937>(gea_arg_1->gea_method_state, gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>{gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>::entryWithArgumentFrame<&gea_body_fn_decl_f21_1937_thunk, -1, false, true>(&gea_body_fn_decl_f21_1937_thunk), nullptr})); })).callWithLazyReceiver([&]() -> gea::NativeCallReceiver { return gea::NativeCallReceiver::object(gea_arg_1); }, (3), (1), (0), (22), (0), (106), (0), (0), (0), (0), (0), (1));
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+(gea::nativeClassAdaptedMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937, gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>>(gea_arg_1->gea_method_state, [&]() { return gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>::unboundMethod(gea::nativeClassMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937>(gea_arg_1->gea_method_state, gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>{gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>::entryWithArgumentFrame<&gea_body_fn_decl_f21_1937_thunk, -1, false, true>(&gea_body_fn_decl_f21_1937_thunk), nullptr})); })).callWithLazyReceiver([&]() -> gea::NativeCallReceiver { return gea::NativeCallReceiver::object(gea_arg_1); }, (4), (1), (0), (23), (0), (107), (0), (0), (0), (0), (0), (1));
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+(gea::nativeClassAdaptedMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937, gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>>(gea_arg_1->gea_method_state, [&]() { return gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>::unboundMethod(gea::nativeClassMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937>(gea_arg_1->gea_method_state, gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>{gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>::entryWithArgumentFrame<&gea_body_fn_decl_f21_1937_thunk, -1, false, true>(&gea_body_fn_decl_f21_1937_thunk), nullptr})); })).callWithLazyReceiver([&]() -> gea::NativeCallReceiver { return gea::NativeCallReceiver::object(gea_arg_1); }, (5), (1), (0), (24), (0), (110), (0), (0), (0), (0), (0), (1));
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+(gea::nativeClassAdaptedMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937, gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>>(gea_arg_1->gea_method_state, [&]() { return gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>::unboundMethod(gea::nativeClassMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937>(gea_arg_1->gea_method_state, gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>{gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>::entryWithArgumentFrame<&gea_body_fn_decl_f21_1937_thunk, -1, false, true>(&gea_body_fn_decl_f21_1937_thunk), nullptr})); })).callWithLazyReceiver([&]() -> gea::NativeCallReceiver { return gea::NativeCallReceiver::object(gea_arg_1); }, (6), (1), (0), (25), (0), (104), (0), (0), (0), (0), (0), (1));
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+(gea::nativeClassAdaptedMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937, gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>>(gea_arg_1->gea_method_state, [&]() { return gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>::unboundMethod(gea::nativeClassMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937>(gea_arg_1->gea_method_state, gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>{gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>::entryWithArgumentFrame<&gea_body_fn_decl_f21_1937_thunk, -1, false, true>(&gea_body_fn_decl_f21_1937_thunk), nullptr})); })).callWithLazyReceiver([&]() -> gea::NativeCallReceiver { return gea::NativeCallReceiver::object(gea_arg_1); }, (7), (1), (0), (26), (0), (103), (0), (0), (0), (0), (0), (1));
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+(gea::nativeClassAdaptedMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937, gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>>(gea_arg_1->gea_method_state, [&]() { return gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>::unboundMethod(gea::nativeClassMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937>(gea_arg_1->gea_method_state, gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>{gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>::entryWithArgumentFrame<&gea_body_fn_decl_f21_1937_thunk, -1, false, true>(&gea_body_fn_decl_f21_1937_thunk), nullptr})); })).callWithLazyReceiver([&]() -> gea::NativeCallReceiver { return gea::NativeCallReceiver::object(gea_arg_1); }, (8), (1), (0), (27), (0), (109), (0), (0), (0), (0), (0), (1));
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+(gea::nativeClassAdaptedMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937, gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>>(gea_arg_1->gea_method_state, [&]() { return gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>::unboundMethod(gea::nativeClassMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937>(gea_arg_1->gea_method_state, gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>{gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>::entryWithArgumentFrame<&gea_body_fn_decl_f21_1937_thunk, -1, false, true>(&gea_body_fn_decl_f21_1937_thunk), nullptr})); })).callWithLazyReceiver([&]() -> gea::NativeCallReceiver { return gea::NativeCallReceiver::object(gea_arg_1); }, (9), (1), (0), (28), (0), (112), (0), (0), (0), (0), (0.16666666666666666), (0.6666666666666666));
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+(gea::nativeClassAdaptedMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937, gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>>(gea_arg_1->gea_method_state, [&]() { return gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>::unboundMethod(gea::nativeClassMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937>(gea_arg_1->gea_method_state, gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>{gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>::entryWithArgumentFrame<&gea_body_fn_decl_f21_1937_thunk, -1, false, true>(&gea_body_fn_decl_f21_1937_thunk), nullptr})); })).callWithLazyReceiver([&]() -> gea::NativeCallReceiver { return gea::NativeCallReceiver::object(gea_arg_1); }, (10), (1), (0), (29), (0), (114), (0), (0), (0), (0), (0), (1));
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+(gea::nativeClassAdaptedMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937, gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>>(gea_arg_1->gea_method_state, [&]() { return gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>::unboundMethod(gea::nativeClassMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937>(gea_arg_1->gea_method_state, gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>{gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>::entryWithArgumentFrame<&gea_body_fn_decl_f21_1937_thunk, -1, false, true>(&gea_body_fn_decl_f21_1937_thunk), nullptr})); })).callWithLazyReceiver([&]() -> gea::NativeCallReceiver { return gea::NativeCallReceiver::object(gea_arg_1); }, (11), (1), (0), (80), (0), (100), (3), (0), (0), (0), (0), (1));
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+(gea::nativeClassAdaptedMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937, gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>>(gea_arg_1->gea_method_state, [&]() { return gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>::unboundMethod(gea::nativeClassMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937>(gea_arg_1->gea_method_state, gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>{gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>::entryWithArgumentFrame<&gea_body_fn_decl_f21_1937_thunk, -1, false, true>(&gea_body_fn_decl_f21_1937_thunk), nullptr})); })).callWithLazyReceiver([&]() -> gea::NativeCallReceiver { return gea::NativeCallReceiver::object(gea_arg_1); }, (12), (1), (0), (81), (0), (115), (3), (0), (0), (0), (0), (1));
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+(gea::nativeClassAdaptedMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937, gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>>(gea_arg_1->gea_method_state, [&]() { return gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>::unboundMethod(gea::nativeClassMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937>(gea_arg_1->gea_method_state, gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>{gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>::entryWithArgumentFrame<&gea_body_fn_decl_f21_1937_thunk, -1, false, true>(&gea_body_fn_decl_f21_1937_thunk), nullptr})); })).callWithLazyReceiver([&]() -> gea::NativeCallReceiver { return gea::NativeCallReceiver::object(gea_arg_1); }, (13), (1), (0), (82), (0), (116), (0), (0), (0), (0), (0), (1));
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+(gea::nativeClassAdaptedMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937, gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>>(gea_arg_1->gea_method_state, [&]() { return gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>::unboundMethod(gea::nativeClassMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937>(gea_arg_1->gea_method_state, gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>{gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>::entryWithArgumentFrame<&gea_body_fn_decl_f21_1937_thunk, -1, false, true>(&gea_body_fn_decl_f21_1937_thunk), nullptr})); })).callWithLazyReceiver([&]() -> gea::NativeCallReceiver { return gea::NativeCallReceiver::object(gea_arg_1); }, (14), (1), (0), (83), (0), (117), (3), (0), (0), (0), (0), (1));
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+(gea::nativeClassAdaptedMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937, gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>>(gea_arg_1->gea_method_state, [&]() { return gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>::unboundMethod(gea::nativeClassMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937>(gea_arg_1->gea_method_state, gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>{gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>::entryWithArgumentFrame<&gea_body_fn_decl_f21_1937_thunk, -1, false, true>(&gea_body_fn_decl_f21_1937_thunk), nullptr})); })).callWithLazyReceiver([&]() -> gea::NativeCallReceiver { return gea::NativeCallReceiver::object(gea_arg_1); }, (15), (1), (0), (85), (1), (1), (4), (0), (0), (0), (0), (1));
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+(gea::nativeClassAdaptedMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937, gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>>(gea_arg_1->gea_method_state, [&]() { return gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>::unboundMethod(gea::nativeClassMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937>(gea_arg_1->gea_method_state, gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>{gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>::entryWithArgumentFrame<&gea_body_fn_decl_f21_1937_thunk, -1, false, true>(&gea_body_fn_decl_f21_1937_thunk), nullptr})); })).callWithLazyReceiver([&]() -> gea::NativeCallReceiver { return gea::NativeCallReceiver::object(gea_arg_1); }, (16), (1), (0), (86), (1), (2), (4), (0), (0), (0), (0), (1));
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+(gea::nativeClassAdaptedMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937, gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>>(gea_arg_1->gea_method_state, [&]() { return gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>::unboundMethod(gea::nativeClassMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937>(gea_arg_1->gea_method_state, gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>{gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>::entryWithArgumentFrame<&gea_body_fn_decl_f21_1937_thunk, -1, false, true>(&gea_body_fn_decl_f21_1937_thunk), nullptr})); })).callWithLazyReceiver([&]() -> gea::NativeCallReceiver { return gea::NativeCallReceiver::object(gea_arg_1); }, (17), (1), (0), (87), (1), (3), (4), (0), (0), (0), (0), (1));
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+(gea::nativeClassAdaptedMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937, gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>>(gea_arg_1->gea_method_state, [&]() { return gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>::unboundMethod(gea::nativeClassMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937>(gea_arg_1->gea_method_state, gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>{gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>::entryWithArgumentFrame<&gea_body_fn_decl_f21_1937_thunk, -1, false, true>(&gea_body_fn_decl_f21_1937_thunk), nullptr})); })).callWithLazyReceiver([&]() -> gea::NativeCallReceiver { return gea::NativeCallReceiver::object(gea_arg_1); }, (18), (1), (0), (88), (1), (4), (4), (0), (0), (0), (0), (1));
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+(gea::nativeClassAdaptedMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937, gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>>(gea_arg_1->gea_method_state, [&]() { return gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>::unboundMethod(gea::nativeClassMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937>(gea_arg_1->gea_method_state, gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>{gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>::entryWithArgumentFrame<&gea_body_fn_decl_f21_1937_thunk, -1, false, true>(&gea_body_fn_decl_f21_1937_thunk), nullptr})); })).callWithLazyReceiver([&]() -> gea::NativeCallReceiver { return gea::NativeCallReceiver::object(gea_arg_1); }, (19), (1), (0), (89), (1), (5), (4), (0), (0), (0), (0), (1));
+return;
+block3:
+if (!((gea_arg_0) == (2))) goto block6;
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+(gea::nativeClassAdaptedMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937, gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>>(gea_arg_1->gea_method_state, [&]() { return gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>::unboundMethod(gea::nativeClassMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937>(gea_arg_1->gea_method_state, gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>{gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>::entryWithArgumentFrame<&gea_body_fn_decl_f21_1937_thunk, -1, false, true>(&gea_body_fn_decl_f21_1937_thunk), nullptr})); })).callWithLazyReceiver([&]() -> gea::NativeCallReceiver { return gea::NativeCallReceiver::object(gea_arg_1); }, (0), (1), (0), (80), (0), (100), (3), (0), (0), (0), (0), (1));
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+(gea::nativeClassAdaptedMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937, gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>>(gea_arg_1->gea_method_state, [&]() { return gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>::unboundMethod(gea::nativeClassMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937>(gea_arg_1->gea_method_state, gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>{gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>::entryWithArgumentFrame<&gea_body_fn_decl_f21_1937_thunk, -1, false, true>(&gea_body_fn_decl_f21_1937_thunk), nullptr})); })).callWithLazyReceiver([&]() -> gea::NativeCallReceiver { return gea::NativeCallReceiver::object(gea_arg_1); }, (1), (1), (0), (81), (0), (115), (3), (0), (0), (0), (0), (1));
+return;
+block6:
+if (!((gea_arg_0) == (3))) goto block9;
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+(gea::nativeClassAdaptedMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937, gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>>(gea_arg_1->gea_method_state, [&]() { return gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>::unboundMethod(gea::nativeClassMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937>(gea_arg_1->gea_method_state, gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>{gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>::entryWithArgumentFrame<&gea_body_fn_decl_f21_1937_thunk, -1, false, true>(&gea_body_fn_decl_f21_1937_thunk), nullptr})); })).callWithLazyReceiver([&]() -> gea::NativeCallReceiver { return gea::NativeCallReceiver::object(gea_arg_1); }, (0), (1), (0), (80), (0), (100), (3), (0), (0), (0), (0), (1));
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+(gea::nativeClassAdaptedMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937, gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>>(gea_arg_1->gea_method_state, [&]() { return gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>::unboundMethod(gea::nativeClassMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937>(gea_arg_1->gea_method_state, gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>{gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>::entryWithArgumentFrame<&gea_body_fn_decl_f21_1937_thunk, -1, false, true>(&gea_body_fn_decl_f21_1937_thunk), nullptr})); })).callWithLazyReceiver([&]() -> gea::NativeCallReceiver { return gea::NativeCallReceiver::object(gea_arg_1); }, (1), (1), (0), (81), (0), (115), (3), (0), (0), (0), (0), (1));
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+(gea::nativeClassAdaptedMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937, gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>>(gea_arg_1->gea_method_state, [&]() { return gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>::unboundMethod(gea::nativeClassMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937>(gea_arg_1->gea_method_state, gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>{gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>::entryWithArgumentFrame<&gea_body_fn_decl_f21_1937_thunk, -1, false, true>(&gea_body_fn_decl_f21_1937_thunk), nullptr})); })).callWithLazyReceiver([&]() -> gea::NativeCallReceiver { return gea::NativeCallReceiver::object(gea_arg_1); }, (2), (1), (0), (85), (1), (1), (4), (0), (0), (0), (0), (1));
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+(gea::nativeClassAdaptedMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937, gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>>(gea_arg_1->gea_method_state, [&]() { return gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>::unboundMethod(gea::nativeClassMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937>(gea_arg_1->gea_method_state, gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>{gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>::entryWithArgumentFrame<&gea_body_fn_decl_f21_1937_thunk, -1, false, true>(&gea_body_fn_decl_f21_1937_thunk), nullptr})); })).callWithLazyReceiver([&]() -> gea::NativeCallReceiver { return gea::NativeCallReceiver::object(gea_arg_1); }, (3), (1), (0), (87), (1), (3), (4), (0), (0), (0), (0), (1));
+return;
+block9:
+if (!((gea_arg_0) == (4))) goto block12;
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+(gea::nativeClassAdaptedMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937, gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>>(gea_arg_1->gea_method_state, [&]() { return gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>::unboundMethod(gea::nativeClassMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937>(gea_arg_1->gea_method_state, gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>{gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>::entryWithArgumentFrame<&gea_body_fn_decl_f21_1937_thunk, -1, false, true>(&gea_body_fn_decl_f21_1937_thunk), nullptr})); })).callWithLazyReceiver([&]() -> gea::NativeCallReceiver { return gea::NativeCallReceiver::object(gea_arg_1); }, (0), (1), (0), (11), (0), (108), (0), (3), (0), (1), (0), (1));
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+(gea::nativeClassAdaptedMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937, gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>>(gea_arg_1->gea_method_state, [&]() { return gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>::unboundMethod(gea::nativeClassMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937>(gea_arg_1->gea_method_state, gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>{gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>::entryWithArgumentFrame<&gea_body_fn_decl_f21_1937_thunk, -1, false, true>(&gea_body_fn_decl_f21_1937_thunk), nullptr})); })).callWithLazyReceiver([&]() -> gea::NativeCallReceiver { return gea::NativeCallReceiver::object(gea_arg_1); }, (1), (1), (0), (1), (0), (111), (0), (0), (0), (1), (0), (1));
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+(gea::nativeClassAdaptedMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937, gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>>(gea_arg_1->gea_method_state, [&]() { return gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>::unboundMethod(gea::nativeClassMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937>(gea_arg_1->gea_method_state, gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>{gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>::entryWithArgumentFrame<&gea_body_fn_decl_f21_1937_thunk, -1, false, true>(&gea_body_fn_decl_f21_1937_thunk), nullptr})); })).callWithLazyReceiver([&]() -> gea::NativeCallReceiver { return gea::NativeCallReceiver::object(gea_arg_1); }, (2), (1), (0), (7), (0), (112), (0), (2), (0), (1), (0.16666666666666666), (0.6666666666666666));
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+(gea::nativeClassAdaptedMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937, gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>>(gea_arg_1->gea_method_state, [&]() { return gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>::unboundMethod(gea::nativeClassMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937>(gea_arg_1->gea_method_state, gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>{gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>::entryWithArgumentFrame<&gea_body_fn_decl_f21_1937_thunk, -1, false, true>(&gea_body_fn_decl_f21_1937_thunk), nullptr})); })).callWithLazyReceiver([&]() -> gea::NativeCallReceiver { return gea::NativeCallReceiver::object(gea_arg_1); }, (3), (1), (0), (80), (0), (100), (3), (0), (0), (0), (0), (1));
+return;
+block12:
+if (!((gea_arg_0) == (5))) goto block15;
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+(gea::nativeClassAdaptedMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937, gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>>(gea_arg_1->gea_method_state, [&]() { return gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>::unboundMethod(gea::nativeClassMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937>(gea_arg_1->gea_method_state, gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>{gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>::entryWithArgumentFrame<&gea_body_fn_decl_f21_1937_thunk, -1, false, true>(&gea_body_fn_decl_f21_1937_thunk), nullptr})); })).callWithLazyReceiver([&]() -> gea::NativeCallReceiver { return gea::NativeCallReceiver::object(gea_arg_1); }, (0), (1), (0), (1), (0), (108), (0), (0), (0), (0), (0), (1));
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+(gea::nativeClassAdaptedMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937, gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>>(gea_arg_1->gea_method_state, [&]() { return gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>::unboundMethod(gea::nativeClassMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937>(gea_arg_1->gea_method_state, gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>{gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>::entryWithArgumentFrame<&gea_body_fn_decl_f21_1937_thunk, -1, false, true>(&gea_body_fn_decl_f21_1937_thunk), nullptr})); })).callWithLazyReceiver([&]() -> gea::NativeCallReceiver { return gea::NativeCallReceiver::object(gea_arg_1); }, (1), (1), (0), (74), (0), (105), (0), (0), (0), (0), (0), (1));
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+(gea::nativeClassAdaptedMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937, gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>>(gea_arg_1->gea_method_state, [&]() { return gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>::unboundMethod(gea::nativeClassMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937>(gea_arg_1->gea_method_state, gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>{gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>::entryWithArgumentFrame<&gea_body_fn_decl_f21_1937_thunk, -1, false, true>(&gea_body_fn_decl_f21_1937_thunk), nullptr})); })).callWithLazyReceiver([&]() -> gea::NativeCallReceiver { return gea::NativeCallReceiver::object(gea_arg_1); }, (2), (1), (0), (71), (0), (110), (0), (0), (0), (0), (0), (1));
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+(gea::nativeClassAdaptedMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937, gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>>(gea_arg_1->gea_method_state, [&]() { return gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>::unboundMethod(gea::nativeClassMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937>(gea_arg_1->gea_method_state, gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>{gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>::entryWithArgumentFrame<&gea_body_fn_decl_f21_1937_thunk, -1, false, true>(&gea_body_fn_decl_f21_1937_thunk), nullptr})); })).callWithLazyReceiver([&]() -> gea::NativeCallReceiver { return gea::NativeCallReceiver::object(gea_arg_1); }, (3), (1), (0), (73), (0), (106), (0), (0), (0), (0), (0), (1));
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+(gea::nativeClassAdaptedMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937, gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>>(gea_arg_1->gea_method_state, [&]() { return gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>::unboundMethod(gea::nativeClassMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937>(gea_arg_1->gea_method_state, gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>{gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>::entryWithArgumentFrame<&gea_body_fn_decl_f21_1937_thunk, -1, false, true>(&gea_body_fn_decl_f21_1937_thunk), nullptr})); })).callWithLazyReceiver([&]() -> gea::NativeCallReceiver { return gea::NativeCallReceiver::object(gea_arg_1); }, (4), (1), (0), (72), (0), (107), (0), (0), (0), (0), (0), (1));
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+(gea::nativeClassAdaptedMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937, gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>>(gea_arg_1->gea_method_state, [&]() { return gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>::unboundMethod(gea::nativeClassMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937>(gea_arg_1->gea_method_state, gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>{gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>::entryWithArgumentFrame<&gea_body_fn_decl_f21_1937_thunk, -1, false, true>(&gea_body_fn_decl_f21_1937_thunk), nullptr})); })).callWithLazyReceiver([&]() -> gea::NativeCallReceiver { return gea::NativeCallReceiver::object(gea_arg_1); }, (5), (1), (0), (64), (0), (100), (2), (0), (0), (0), (0), (1));
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+(gea::nativeClassAdaptedMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937, gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>>(gea_arg_1->gea_method_state, [&]() { return gea::CallableObject<void(double, double, double, double, double, double, double, double, double, double, double, double)>::unboundMethod(gea::nativeClassMethodValue<gea_class_decl_f21_887, &gea_decl_tag_fn_decl_f21_1937>(gea_arg_1->gea_method_state, gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>{gea::CallableObject<void(gea::Ref<gea_class_decl_f21_887>, double, double, double, double, double, double, double, double, double, double, double, double)>::entryWithArgumentFrame<&gea_body_fn_decl_f21_1937_thunk, -1, false, true>(&gea_body_fn_decl_f21_1937_thunk), nullptr})); })).callWithLazyReceiver([&]() -> gea::NativeCallReceiver { return gea::NativeCallReceiver::object(gea_arg_1); }, (6), (1), (0), (81), (0), (115), (3), (0), (0), (0), (0), (1));
+return;
+block15:
+return;
+}
+void gea_body_fn_decl_f20_952(double gea_arg_0, gea::Ref<gea_class_decl_f21_887> gea_arg_1) {
+return gea_body_fn_decl_f20_952_stable_borrow(std::move(gea_arg_0), gea_arg_1);
+}
+double gea_body_fn_decl_f21_499(double gea_arg_0, long long gea_arg_1) {
 long long b0;
 double b1;
 b0 = gea_arg_1;
@@ -9435,111 +9689,357 @@ return (gea::float64Product((gea::float64Product((b1) * (b1))) * ((3) - (gea::fl
 block9:
 return (b1);
 }
-gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f20_1329(const gea::Ref<gea_class_decl_f20_1281>& ) {
+std::string gea_body_fn_decl_f21_647(double gea_arg_0) {
+
+return (gea_body_fn_decl_f20_445((gea_arg_0)));
+}
+std::string gea_body_fn_decl_f21_659(long long gea_arg_0) {
+long long b0;
+b0 = gea_arg_0;
+return (gea_body_fn_decl_f20_497((b0)));
+}
+std::string gea_body_fn_decl_f21_671(long long gea_arg_0) {
+long long b0;
+b0 = gea_arg_0;
+return (gea_body_fn_decl_f20_549((b0)));
+}
+std::string gea_body_fn_decl_f21_683(long long gea_arg_0) {
+long long b0;
+b0 = gea_arg_0;
+return (gea_body_fn_decl_f20_594((b0)));
+}
+std::string gea_body_fn_decl_f21_695(long long gea_arg_0) {
+long long b0;
+b0 = gea_arg_0;
+return (gea_body_fn_decl_f20_632((b0)));
+}
+std::string gea_body_fn_decl_f21_707(long long gea_arg_0, long long gea_arg_1) {
+long long b0;
+long long b1;
+b0 = gea_arg_0;
+b1 = gea_arg_1;
+if (!(((b0)) == 0LL)) goto block3;
+if (!(((b1)) == 100LL)) goto block6;
+return ("BYPASS");
+block6:
+if (!(((b1)) == 101LL)) goto block9;
+return ("SYNC");
+block9:
+if (!(((b1)) == 102LL)) goto block12;
+return ("BPM");
+block12:
+if (!(((b1)) == 103LL)) goto block15;
+return ("DIVISION");
+block15:
+if (!(((b1)) == 104LL)) goto block18;
+return ("STEPS");
+block18:
+if (!(((b1)) == 105LL)) goto block21;
+return ("GATE");
+block21:
+if (!(((b1)) == 106LL)) goto block24;
+return ("ATTACK");
+block24:
+if (!(((b1)) == 107LL)) goto block27;
+return ("RELEASE");
+block27:
+if (!(((b1)) == 108LL)) goto block30;
+return ("DEPTH");
+block30:
+if (!(((b1)) == 109LL)) goto block33;
+return ("SHAPE");
+block33:
+if (!(((b1)) == 110LL)) goto block36;
+return ("SWING");
+block36:
+if (!(((b1)) == 111LL)) goto block39;
+return ("MIX");
+block39:
+if (!(((b1)) == 112LL)) goto block42;
+return ("OUTPUT");
+block42:
+if (!(((b1)) == 113LL)) goto block45;
+return ("STEREO");
+block45:
+if (!(((b1)) == 114LL)) goto block48;
+return ("OFFSET");
+block48:
+if (!(((b1)) == 115LL)) goto block51;
+return ("BANK A/B");
+block51:
+if (!(((b1)) == 116LL)) goto block54;
+return ("CHAIN");
+block54:
+if (!(((b1)) == 117LL)) goto block57;
+return ("QUANTIZE");
+block57:
+if (!(((b1)) == 118LL)) goto block60;
+return ("PRESET");
+block60:
+return (gea::concatStrings({("PRM "), gea::host::detail::NumberText(static_cast<long long>((b1)))}));
+block3:
+if (!(((b0)) == 1LL)) goto block63;
+return (gea_body_fn_decl_f20_684((b1)));
+block63:
+return ("UNASSIGNED");
+}
+std::string gea_body_fn_decl_f21_875(long long gea_arg_0) {
+long long b0;
+b0 = gea_arg_0;
+return (gea_body_fn_decl_f20_792((b0)));
+}
+gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f21_935(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (gea::makeRef<gea::TypedArray<uint8_t>>(gea::detail::typedArrayLengthIndex(gea::detail::toIntegerOrInfinity((24)))));
 }
-gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f20_1337(const gea::Ref<gea_class_decl_f20_1281>& ) {
+gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f21_943(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (gea::makeRef<gea::TypedArray<uint8_t>>(gea::detail::typedArrayLengthIndex(gea::detail::toIntegerOrInfinity((24)))));
 }
-gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f20_1345(const gea::Ref<gea_class_decl_f20_1281>& ) {
+gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f21_951(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (gea::makeRef<gea::TypedArray<uint8_t>>(gea::detail::typedArrayLengthIndex(gea::detail::toIntegerOrInfinity((24)))));
 }
-gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f20_1353(const gea::Ref<gea_class_decl_f20_1281>& ) {
+gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f21_959(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (gea::makeRef<gea::TypedArray<uint8_t>>(gea::detail::typedArrayLengthIndex(gea::detail::toIntegerOrInfinity((24)))));
 }
-gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f20_1361(const gea::Ref<gea_class_decl_f20_1281>& ) {
+gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f21_967(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (gea::makeRef<gea::TypedArray<int32_t>>(gea::detail::typedArrayLengthIndex(gea::detail::toIntegerOrInfinity((24)))));
 }
-gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f20_1369(const gea::Ref<gea_class_decl_f20_1281>& ) {
+gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f21_975(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (gea::makeRef<gea::TypedArray<uint8_t>>(gea::detail::typedArrayLengthIndex(gea::detail::toIntegerOrInfinity((24)))));
 }
-gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f20_1377(const gea::Ref<gea_class_decl_f20_1281>& ) {
+gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f21_983(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (gea::makeRef<gea::TypedArray<uint8_t>>(gea::detail::typedArrayLengthIndex(gea::detail::toIntegerOrInfinity((24)))));
 }
-gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f20_1385(const gea::Ref<gea_class_decl_f20_1281>& ) {
+gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f21_991(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (gea::makeRef<gea::TypedArray<uint8_t>>(gea::detail::typedArrayLengthIndex(gea::detail::toIntegerOrInfinity((24)))));
 }
-gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f20_1393(const gea::Ref<gea_class_decl_f20_1281>& ) {
+gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f21_999(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (gea::makeRef<gea::TypedArray<uint8_t>>(gea::detail::typedArrayLengthIndex(gea::detail::toIntegerOrInfinity((24)))));
 }
-gea::Ref<gea::TypedArray<double>> gea_body_fn_decl_f20_1401(const gea::Ref<gea_class_decl_f20_1281>& ) {
+gea::Ref<gea::TypedArray<double>> gea_body_fn_decl_f21_1007(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (gea::makeRef<gea::TypedArray<double>>(gea::detail::typedArrayLengthIndex(gea::detail::toIntegerOrInfinity((24)))));
 }
-gea::Ref<gea::TypedArray<double>> gea_body_fn_decl_f20_1409(const gea::Ref<gea_class_decl_f20_1281>& ) {
+gea::Ref<gea::TypedArray<double>> gea_body_fn_decl_f21_1015(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (gea::makeRef<gea::TypedArray<double>>(gea::detail::typedArrayLengthIndex(gea::detail::toIntegerOrInfinity((24)))));
 }
-gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f20_1472(const gea::Ref<gea_class_decl_f20_1281>& ) {
+gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f21_1078(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (gea::makeRef<gea::TypedArray<uint8_t>>(gea::detail::typedArrayLengthIndex(gea::detail::toIntegerOrInfinity((8)))));
 }
-gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f20_1480(const gea::Ref<gea_class_decl_f20_1281>& ) {
+gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f21_1086(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (gea::makeRef<gea::TypedArray<int32_t>>(gea::detail::typedArrayLengthIndex(gea::detail::toIntegerOrInfinity((8)))));
 }
-gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f20_1488(const gea::Ref<gea_class_decl_f20_1281>& ) {
+gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f21_1094(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (gea::makeRef<gea::TypedArray<int32_t>>(gea::detail::typedArrayLengthIndex(gea::detail::toIntegerOrInfinity((8)))));
 }
-gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f20_1496(const gea::Ref<gea_class_decl_f20_1281>& ) {
+gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f21_1102(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (gea::makeRef<gea::TypedArray<int32_t>>(gea::detail::typedArrayLengthIndex(gea::detail::toIntegerOrInfinity((8)))));
 }
-gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f20_1504(const gea::Ref<gea_class_decl_f20_1281>& ) {
+gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f21_1110(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (gea::makeRef<gea::TypedArray<uint8_t>>(gea::detail::typedArrayLengthIndex(gea::detail::toIntegerOrInfinity((8)))));
 }
-gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f20_1512(const gea::Ref<gea_class_decl_f20_1281>& ) {
+gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f21_1118(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (gea::makeRef<gea::TypedArray<int32_t>>(gea::detail::typedArrayLengthIndex(gea::detail::toIntegerOrInfinity((8)))));
 }
-gea::Ref<gea::TypedArray<double>> gea_body_fn_decl_f20_1520(const gea::Ref<gea_class_decl_f20_1281>& ) {
+gea::Ref<gea::TypedArray<double>> gea_body_fn_decl_f21_1126(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (gea::makeRef<gea::TypedArray<double>>(gea::detail::typedArrayLengthIndex(gea::detail::toIntegerOrInfinity((8)))));
 }
-gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f20_1528(const gea::Ref<gea_class_decl_f20_1281>& ) {
+gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f21_1134(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (gea::makeRef<gea::TypedArray<uint8_t>>(gea::detail::typedArrayLengthIndex(gea::detail::toIntegerOrInfinity((8)))));
 }
-gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f20_1576(const gea::Ref<gea_class_decl_f20_1281>& ) {
+gea::Ref<gea::TypedArray<uint8_t>> gea_body_fn_decl_f21_1182(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (gea::makeRef<gea::TypedArray<uint8_t>>(gea::detail::typedArrayLengthIndex(gea::detail::toIntegerOrInfinity((12)))));
 }
-gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f20_1584(const gea::Ref<gea_class_decl_f20_1281>& ) {
+gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f21_1190(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (gea::makeRef<gea::TypedArray<int32_t>>(gea::detail::typedArrayLengthIndex(gea::detail::toIntegerOrInfinity((12)))));
 }
-gea::Ref<gea::TypedArray<double>> gea_body_fn_decl_f20_1592(const gea::Ref<gea_class_decl_f20_1281>& ) {
+gea::Ref<gea::TypedArray<double>> gea_body_fn_decl_f21_1198(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (gea::makeRef<gea::TypedArray<double>>(gea::detail::typedArrayLengthIndex(gea::detail::toIntegerOrInfinity((12)))));
 }
-gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f20_1600(const gea::Ref<gea_class_decl_f20_1281>& ) {
+gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f21_1206(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (gea::makeRef<gea::TypedArray<int32_t>>(gea::detail::typedArrayLengthIndex(gea::detail::toIntegerOrInfinity((12)))));
 }
-gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f20_1608(const gea::Ref<gea_class_decl_f20_1281>& ) {
+gea::Ref<gea::TypedArray<int32_t>> gea_body_fn_decl_f21_1214(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (gea::makeRef<gea::TypedArray<int32_t>>(gea::detail::typedArrayLengthIndex(gea::detail::toIntegerOrInfinity((12)))));
 }
-void gea_body_fn_decl_f20_1616(const gea::Ref<gea_class_decl_f20_1281>& gea_this) {
+void gea_body_fn_decl_f21_1227(const gea::Ref<gea_class_decl_f21_887>& gea_this) {
 
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_2097(gea_this, (1));
+gea_body_fn_decl_f21_2180(gea_this, (1));
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1629(gea_this);
+gea_body_fn_decl_f21_1240(gea_this);
 return;
 }
-void gea_body_fn_decl_f20_1865(const gea::Ref<gea_class_decl_f20_1281>& gea_this, long long gea_arg_0, long long gea_arg_1, long long gea_arg_2, double gea_arg_3, long long gea_arg_4, long long gea_arg_5, long long gea_arg_6, long long gea_arg_7, long long gea_arg_8, long long gea_arg_9, double gea_arg_10, double gea_arg_11) {
+void gea_body_fn_decl_f21_1473(const gea::Ref<gea_class_decl_f21_887>& gea_this, long long gea_arg_0) {
+bool v0;
+long long b0;
+long long b1;
+bool v5;
+b0 = gea_arg_0;
+b1 = (gea::integerBitwiseOr((b0), (0)));
+v5 = ((b1)) >= 32LL;
+if (!(v5)) goto block2;
+v0 = (((b1)) <= 126LL);
+goto block3;
+block2:
+v0 = v5;
+block3:
+if (!(v0)) goto block9;
+{
+bool v1;
+v1 = (((static_cast<double>(gea::runtime::string::utf16Length(gea_this->stagingNameBuf)))) < 40LL);
+if (!(v1)) goto block9;
+{
+std::string v11;
+v11 = gea::host::StringConstructor::fromCharCodeDirect({static_cast<double>((b1))});
+gea_this->stagingNameBuf = (gea::concatStrings({gea_this->stagingNameBuf, v11}));
+}
+}
+block9:
+return;
+}
+void gea_body_fn_decl_f21_1531(const gea::Ref<gea_class_decl_f21_887>& gea_this, long long gea_arg_0, long long gea_arg_1, long long gea_arg_2, double gea_arg_3, long long gea_arg_4, long long gea_arg_5) {
+long long b0;
+long long b1;
+long long b2;
+long long b3;
+long long b4;
+long long b5;
+b0 = gea_arg_0;
+b1 = gea_arg_1;
+b2 = gea_arg_2;
+b3 = gea_arg_4;
+b4 = gea_arg_5;
+b5 = (gea::integerBitwiseOr((b0), (0)));
+if (((b5)) < 0LL) goto block4;
+{
+bool v0;
+v0 = (((b5)) >= 12LL);
+if (v0) goto block4;
+{
+std::string v1;
+long long v9;
+v9 = b5;
+if (!(((static_cast<double>(gea::runtime::string::utf16Length(gea_this->stagingNameBuf)))) > 0LL)) goto block8;
+gea::detail::assignString(v1, gea_this->stagingNameBuf);
+goto block9;
+block8:
+gea::detail::assignString(v1, (gea::concatStrings({("USER PRESET "), gea::host::detail::NumberText(static_cast<long long>(((b5) + (1))))})));
+block9:
+{
+long long v2;
+long long v15;
+gea_this->userPresetNames->setElementAtIndex(v9, v1);
+v15 = b5;
+if (!(((b1)) != 0LL)) goto block11;
+v2 = (1);
+goto block12;
+block11:
+v2 = (0);
+block12:
+{
+long long v18;
+double v21;
+long long v22;
+double v24;
+long long v25;
+double v28;
+long long v29;
+double v32;
+gea_this->userPresetFav->setElementIntegerAtIndex(v15, v2);
+v18 = b5;
+v21 = gea_body_fn_decl_f7_40((gea::integerBitwiseOr((b2), (0))), (1), (32));
+gea_this->userPresetSteps->setElementAtIndex(v18, v21);
+v22 = b5;
+v24 = gea_body_fn_decl_f7_40((gea_arg_3), (30), (300));
+gea_this->userPresetBpm->setElementAtIndex(v22, v24);
+v25 = b5;
+v28 = gea_body_fn_decl_f7_40((gea::integerBitwiseOr((b3), (0))), (0), (13));
+gea_this->userPresetDiv->setElementAtIndex(v25, v28);
+v29 = b5;
+v32 = gea_body_fn_decl_f7_40((gea::integerBitwiseOr((b4), (0))), (0), (15));
+gea_this->userPresetBaseFactory->setElementAtIndex(v29, v32);
+if (!(((b5) + (1)) > (gea_this->userPresetCount))) goto block15;
+gea_this->userPresetCount = ((b5) + (1));
+block15:
+gea_this->stagingNameBuf = ("");
+return;
+}
+}
+}
+}
+block4:
+return;
+}
+double gea_body_fn_decl_f21_1749(const gea::Ref<gea_class_decl_f21_887>& gea_this, long long gea_arg_0, long long gea_arg_1) {
+long long b0;
+long long b1;
+long long b2;
+long long b3;
+b0 = gea_arg_0;
+b1 = gea_arg_1;
+b2 = (gea::integerBitwiseOr((b0), (0)));
+b3 = (gea::integerBitwiseOr((b1), (0)));
+if (((b2)) < 0LL) goto block4;
+{
+bool v0;
+v0 = ((b2) >= (gea_this->userPresetCount));
+if (v0) goto block4;
+{
+std::string b4;
+gea::detail::assignString(b4, (gea_this->userPresetNames->readElementAtIndex((b2))));
+if (((b3)) < 0LL) goto block10;
+{
+bool v1;
+gea::runtime::string::Utf16Metadata gea_shared_string_layout_0;
+std::size_t gea_shared_string_layout_0_units;
+bool gea_shared_string_layout_0_basic_latin;
+long long v16;
+gea_shared_string_layout_0 = gea::runtime::string::utf16Metadata(b4);
+gea_shared_string_layout_0_units = gea_shared_string_layout_0.units;
+gea_shared_string_layout_0_basic_latin = gea_shared_string_layout_0.basicLatin;
+v16 = static_cast<long long>(gea_shared_string_layout_0.units);
+v1 = ((b3) >= v16);
+if (v1) goto block10;
+{
+gea::runtime::string::Utf16Metadata gea_string_metadata_0;
+std::size_t gea_string_metadata_0_units;
+bool gea_string_metadata_0_basic_latin;
+gea_string_metadata_0_units = gea_shared_string_layout_0_units;
+gea_string_metadata_0_basic_latin = gea_shared_string_layout_0_basic_latin;
+return (gea::runtime::string::charCodeAtWithMetadata(b4, (b3), gea_string_metadata_0_units, gea_string_metadata_0_basic_latin, gea_string_metadata_0.cursor));
+}
+}
+block10:
+return (0);
+}
+}
+block4:
+return (0);
+}
+void gea_body_fn_decl_f21_1937(const gea::Ref<gea_class_decl_f21_887>& gea_this, long long gea_arg_0, long long gea_arg_1, long long gea_arg_2, double gea_arg_3, long long gea_arg_4, long long gea_arg_5, long long gea_arg_6, long long gea_arg_7, long long gea_arg_8, long long gea_arg_9, double gea_arg_10, double gea_arg_11) {
 long long b0;
 long long b1;
 long long b2;
@@ -9566,17 +10066,17 @@ if (v0) goto block4;
 if (!(((b1)) != 0LL)) goto block12;
 {
 bool v1;
-bool v12;
-v12 = gea_body_fn_decl_f20_568((gea_arg_3));
-v1 = (!v12);
+bool v13;
+v13 = gea_body_fn_decl_f21_480((gea_arg_3));
+v1 = (!v13);
 if (!(v1)) goto block12;
 return;
 }
 block12:
 {
 long long v2;
-long long v14;
-v14 = b0;
+long long v15;
+v15 = b0;
 if (!(((b1)) != 0LL)) goto block14;
 v2 = (1);
 goto block15;
@@ -9585,61 +10085,74 @@ v2 = (0);
 block15:
 {
 long long v3;
-long long v17;
-double v20;
-long long v21;
-double v24;
-long long v31;
-double v35;
-long long v36;
-double v40;
-long long v41;
-gea_this->slotEnabled->setElementIntegerAtIndex(v14, v2);
-v17 = b0;
-v20 = gea_body_fn_decl_f7_40((gea::integerBitwiseOr((b2), (0))), (0), (16));
-gea_this->slotChannel->setElementAtIndex(v17, v20);
-v21 = b0;
-v24 = gea_body_fn_decl_f7_40((gea::bitwiseOr((gea_arg_3), (0))), (0), (119));
-gea_this->slotCc->setElementAtIndex(v21, v24);
-gea_this->slotTargetKind->setElementIntegerAtIndex((b0), (gea::integerBitwiseOr((b3), (0))));
-gea_this->slotTargetId->setElementIntegerAtIndex((b0), (gea::integerBitwiseOr((b4), (0))));
-v31 = b0;
-v35 = gea_body_fn_decl_f7_40((gea::integerBitwiseOr((b5), (0))), (0), (static_cast<long long>((6)) - (1)));
-gea_this->slotMode->setElementAtIndex(v31, v35);
-v36 = b0;
-v40 = gea_body_fn_decl_f7_40((gea::integerBitwiseOr((b6), (0))), (0), (static_cast<long long>((4)) - (1)));
-gea_this->slotCurve->setElementAtIndex(v36, v40);
-v41 = b0;
-if (!(((b7)) != 0LL)) goto block17;
-v3 = (1);
+long long v18;
+double v21;
+long long v22;
+bool v25;
+gea_this->slotEnabled->setElementIntegerAtIndex(v15, v2);
+v18 = b0;
+v21 = gea_body_fn_decl_f7_40((gea::integerBitwiseOr((b2), (0))), (0), (16));
+gea_this->slotChannel->setElementAtIndex(v18, v21);
+v22 = b0;
+v25 = gea_body_fn_decl_f21_480((gea::bitwiseOr((gea_arg_3), (0))));
+if (!(v25)) goto block17;
+v3 = (gea::bitwiseOr((gea_arg_3), (0)));
 goto block18;
 block17:
 v3 = (0);
 block18:
 {
 long long v4;
-long long v44;
-gea_this->slotInvert->setElementIntegerAtIndex(v41, v3);
-v44 = b0;
-if (!(((b8)) != 0LL)) goto block20;
+long long v28;
+double v31;
+long long v35;
+double v39;
+long long v40;
+double v44;
+long long v45;
+gea_this->slotCc->setElementIntegerAtIndex(v22, v3);
+v28 = b0;
+v31 = gea_body_fn_decl_f7_40((gea::integerBitwiseOr((b3), (0))), (0), (2));
+gea_this->slotTargetKind->setElementAtIndex(v28, v31);
+gea_this->slotTargetId->setElementIntegerAtIndex((b0), (gea::integerBitwiseOr((b4), (0))));
+v35 = b0;
+v39 = gea_body_fn_decl_f7_40((gea::integerBitwiseOr((b5), (0))), (0), (static_cast<long long>((5)) - (1)));
+gea_this->slotMode->setElementAtIndex(v35, v39);
+v40 = b0;
+v44 = gea_body_fn_decl_f7_40((gea::integerBitwiseOr((b6), (0))), (0), (static_cast<long long>((4)) - (1)));
+gea_this->slotCurve->setElementAtIndex(v40, v44);
+v45 = b0;
+if (!(((b7)) != 0LL)) goto block20;
 v4 = (1);
 goto block21;
 block20:
 v4 = (0);
 block21:
 {
-long long v47;
-double v49;
-long long v50;
-double v52;
-gea_this->slotPickup->setElementIntegerAtIndex(v44, v4);
-v47 = b0;
-v49 = gea_body_fn_decl_f7_16((gea_arg_10));
-gea_this->slotMinNorm->setElementAtIndex(v47, v49);
-v50 = b0;
-v52 = gea_body_fn_decl_f7_16((gea_arg_11));
-gea_this->slotMaxNorm->setElementAtIndex(v50, v52);
+long long v5;
+long long v48;
+gea_this->slotInvert->setElementIntegerAtIndex(v45, v4);
+v48 = b0;
+if (!(((b8)) != 0LL)) goto block23;
+v5 = (1);
+goto block24;
+block23:
+v5 = (0);
+block24:
+{
+long long v51;
+double v53;
+long long v54;
+double v56;
+gea_this->slotPickup->setElementIntegerAtIndex(v48, v5);
+v51 = b0;
+v53 = gea_body_fn_decl_f7_16((gea_arg_10));
+gea_this->slotMinNorm->setElementAtIndex(v51, v53);
+v54 = b0;
+v56 = gea_body_fn_decl_f7_16((gea_arg_11));
+gea_this->slotMaxNorm->setElementAtIndex(v54, v56);
 return;
+}
 }
 }
 }
@@ -9648,106 +10161,25 @@ return;
 block4:
 return;
 }
-void gea_body_fn_decl_f20_2097(const gea::Ref<gea_class_decl_f20_1281>& gea_this, double gea_arg_0) {
-double v3;
+void gea_body_fn_decl_f21_2180(const gea::Ref<gea_class_decl_f21_887>& gea_this, double gea_arg_0) {
+double v2;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1749(gea_this);
+gea_body_fn_decl_f21_1821(gea_this);
 gea_this->midiEnabled = (1);
 gea_this->programChangeEnabled = (1);
 gea_this->channelFilter = (0);
-v3 = gea_body_fn_decl_f7_40((gea::bitwiseOr((gea_arg_0), (0))), (0), (static_cast<long long>((6)) - (1)));
-gea_this->activeProfileId = v3;
+v2 = gea_body_fn_decl_f7_40((gea::bitwiseOr((gea_arg_0), (0))), (0), (6));
+gea_this->activeProfileId = v2;
 gea_this->selectedSlotIndex = (0);
-if (!((gea_arg_0) == (0))) goto block3;
-return;
-block3:
-if (!((gea_arg_0) == (1))) goto block6;
-if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1865(gea_this, (0), (1), (0), (11), (1), (108), (0), (0), (0), (0), (0), (1));
-if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1865(gea_this, (1), (1), (0), (20), (1), (111), (0), (0), (0), (0), (0), (1));
-if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1865(gea_this, (2), (1), (0), (21), (1), (105), (0), (0), (0), (0), (0), (1));
-if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1865(gea_this, (3), (1), (0), (22), (1), (110), (0), (0), (0), (0), (0), (1));
-if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1865(gea_this, (4), (1), (0), (23), (1), (106), (0), (0), (0), (0), (0), (1));
-if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1865(gea_this, (5), (1), (0), (24), (1), (107), (0), (0), (0), (0), (0), (1));
-if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1865(gea_this, (6), (1), (0), (25), (1), (112), (0), (0), (0), (1), (0.16666666666666666), (0.6666666666666666));
-if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1865(gea_this, (7), (1), (0), (26), (1), (103), (0), (0), (0), (0), (0), (1));
-if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1865(gea_this, (8), (1), (0), (27), (1), (109), (0), (0), (0), (0), (0), (1));
-if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1865(gea_this, (9), (1), (0), (28), (1), (113), (0), (0), (0), (0), (0), (1));
-if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1865(gea_this, (10), (1), (0), (29), (1), (114), (0), (0), (0), (0), (0), (1));
-if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1865(gea_this, (11), (1), (0), (80), (2), (1), (4), (0), (0), (0), (0), (1));
-if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1865(gea_this, (12), (1), (0), (81), (2), (6), (4), (0), (0), (0), (0), (1));
-if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1865(gea_this, (13), (1), (0), (82), (2), (8), (5), (0), (0), (0), (0), (1));
-if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1865(gea_this, (14), (1), (0), (83), (2), (7), (5), (0), (0), (0), (0), (1));
-if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1865(gea_this, (15), (1), (0), (85), (2), (4), (5), (0), (0), (0), (0), (1));
-if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1865(gea_this, (16), (1), (0), (86), (2), (5), (5), (0), (0), (0), (0), (1));
-if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1865(gea_this, (17), (1), (0), (87), (2), (12), (4), (0), (0), (0), (0), (1));
-if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1865(gea_this, (18), (1), (0), (88), (2), (9), (5), (0), (0), (0), (0), (1));
-if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1865(gea_this, (19), (1), (0), (89), (2), (10), (5), (0), (0), (0), (0), (1));
-return;
-block6:
-if (!((gea_arg_0) == (2))) goto block9;
-if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1865(gea_this, (0), (1), (0), (80), (2), (1), (4), (0), (0), (0), (0), (1));
-if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1865(gea_this, (1), (1), (0), (81), (2), (6), (4), (0), (0), (0), (0), (1));
-return;
-block9:
-if (!((gea_arg_0) == (3))) goto block12;
-if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1865(gea_this, (0), (1), (0), (80), (2), (1), (4), (0), (0), (0), (0), (1));
-if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1865(gea_this, (1), (1), (0), (81), (2), (6), (4), (0), (0), (0), (0), (1));
-if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1865(gea_this, (2), (1), (0), (82), (2), (8), (5), (0), (0), (0), (0), (1));
-if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1865(gea_this, (3), (1), (0), (83), (2), (7), (5), (0), (0), (0), (0), (1));
-if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1865(gea_this, (4), (1), (0), (88), (2), (9), (5), (0), (0), (0), (0), (1));
-return;
-block12:
-if (!((gea_arg_0) == (4))) goto block15;
-if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1865(gea_this, (0), (1), (0), (11), (1), (108), (0), (3), (0), (1), (0), (1));
-if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1865(gea_this, (1), (1), (0), (20), (1), (111), (0), (2), (0), (1), (0), (1));
-if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1865(gea_this, (2), (1), (0), (21), (1), (105), (0), (0), (0), (0), (0.15), (0.95));
-return;
-block15:
-if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1865(gea_this, (0), (1), (0), (1), (1), (108), (0), (0), (0), (0), (0), (1));
-if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1865(gea_this, (1), (1), (0), (74), (1), (105), (0), (0), (0), (0), (0), (1));
-if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1865(gea_this, (2), (1), (0), (71), (1), (111), (0), (0), (0), (0), (0), (1));
-if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1865(gea_this, (3), (1), (0), (73), (1), (106), (0), (0), (0), (0), (0), (1));
-if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1865(gea_this, (4), (1), (0), (72), (1), (107), (0), (0), (0), (0), (0), (1));
-if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1865(gea_this, (5), (1), (0), (64), (2), (1), (3), (0), (0), (0), (0), (1));
+gea_body_fn_decl_f20_952_stable_borrow((gea_this->activeProfileId), gea_this);
 return;
 }
-void gea_body_fn_decl_f20_2953(const gea::Ref<gea_class_decl_f20_1281>& gea_this, long long gea_arg_0, long long gea_arg_1, long long gea_arg_2, long long gea_arg_3, long long gea_arg_4, long long gea_arg_5, double gea_arg_6, long long gea_arg_7) {
+long long gea_body_fn_decl_f21_2280(const gea::Ref<gea_class_decl_f21_887>& gea_this, double gea_arg_0) {
+
+if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
+return (gea_body_fn_decl_f21_2295(gea_this, (0), (gea_arg_0)));
+}
+void gea_body_fn_decl_f21_2411(const gea::Ref<gea_class_decl_f21_887>& gea_this, long long gea_arg_0, long long gea_arg_1, long long gea_arg_2, long long gea_arg_3, long long gea_arg_4, long long gea_arg_5, double gea_arg_6, long long gea_arg_7) {
 long long b0;
 long long b1;
 long long b2;
@@ -9831,7 +10263,7 @@ return;
 }
 }
 }
-void gea_body_fn_decl_f20_3310(const gea::Ref<gea_class_decl_f20_1281>& gea_this, long long gea_arg_0, long long gea_arg_1, long long gea_arg_2) {
+void gea_body_fn_decl_f21_2768(const gea::Ref<gea_class_decl_f21_887>& gea_this, long long gea_arg_0, long long gea_arg_1, long long gea_arg_2) {
 long long b0;
 long long b1;
 long long b2;
@@ -9842,11 +10274,11 @@ b2 = gea_arg_2;
 gea_this->learnStatus = (1);
 gea_this->learnTargetKind = (gea::integerBitwiseOr((b0), (0)));
 gea_this->learnTargetId = (gea::integerBitwiseOr((b1), (0)));
-v7 = gea_body_fn_decl_f7_40((gea::integerBitwiseOr((b2), (0))), (0), (static_cast<long long>((6)) - (1)));
+v7 = gea_body_fn_decl_f7_40((gea::integerBitwiseOr((b2), (0))), (0), (static_cast<long long>((5)) - (1)));
 gea_this->learnMode = v7;
 return;
 }
-long long gea_body_fn_decl_f20_3893(const gea::Ref<gea_class_decl_f20_1281>& gea_this, double gea_arg_0) {
+long long gea_body_fn_decl_f21_3358(const gea::Ref<gea_class_decl_f21_887>& gea_this, double gea_arg_0) {
 bool v0;
 bool v4;
 v4 = (gea_arg_0) < (0);
@@ -9879,7 +10311,7 @@ block12:
 std::string b1;
 gea::detail::assignString(b1, std::move(v2));
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f20_3769(gea_this, std::move(b1), (gea_this->userPresetSteps->elementAt((gea_arg_0))), (gea_this->userPresetBpm->elementAtIndex((gea_arg_0))), (gea_this->userPresetDiv->elementIntegerAtIndex((gea_arg_0))), (gea_this->userPresetBaseFactory->elementIntegerAtIndex((gea_arg_0)))));
+return (gea_body_fn_decl_f21_3234(gea_this, std::move(b1), (gea_this->userPresetSteps->elementAt((gea_arg_0))), (gea_this->userPresetBpm->elementAtIndex((gea_arg_0))), (gea_this->userPresetDiv->elementIntegerAtIndex((gea_arg_0))), (gea_this->userPresetBaseFactory->elementIntegerAtIndex((gea_arg_0)))));
 }
 }
 }
@@ -10270,9 +10702,9 @@ gea::Ref<gea_class_decl_f2_1858> gea_body_fn_decl_f3_2038(const gea::Ref<gea_cla
 
 return (gea_global_decl_f2_1858.construct());
 }
-gea::Ref<gea_class_decl_f20_1281> gea_body_fn_decl_f3_2051(const gea::Ref<gea_class_decl_f3_1402>& ) {
+gea::Ref<gea_class_decl_f21_887> gea_body_fn_decl_f3_2051(const gea::Ref<gea_class_decl_f3_1402>& ) {
 
-return (gea_global_decl_f20_1281.construct());
+return (gea_global_decl_f21_887.construct());
 }
 gea::Ref<gea_class_decl_f16_85> gea_body_fn_decl_f3_2059(const gea::Ref<gea_class_decl_f3_1402>& ) {
 
@@ -12364,7 +12796,7 @@ double v11;
 gea_this->midi->programChangeEnabled = v1;
 v8 = gea_body_fn_decl_f7_40((gea::integerBitwiseOr((b2), (0))), (0), (16));
 gea_this->midi->channelFilter = v8;
-v11 = gea_body_fn_decl_f7_40((gea::integerBitwiseOr((b3), (0))), (0), (5));
+v11 = gea_body_fn_decl_f7_40((gea::integerBitwiseOr((b3), (0))), (0), (6));
 gea_this->midi->activeProfileId = v11;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f3_4464(gea_this);
@@ -12394,7 +12826,7 @@ b7 = gea_arg_7;
 b8 = gea_arg_8;
 b9 = gea_arg_9;
 if (!(static_cast<bool>(gea_this->midi))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_1865(gea_this->midi, (b0), (b1), (b2), (b3), (b4), (b5), (b6), (b7), (b8), (b9), (gea_arg_10), (gea_arg_11));
+gea_body_fn_decl_f21_1937(gea_this->midi, (b0), (b1), (b2), (b3), (b4), (b5), (b6), (b7), (b8), (b9), (gea_arg_10), (gea_arg_11));
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f3_4464(gea_this);
 return;
@@ -12448,7 +12880,7 @@ b4 = gea_arg_4;
 b5 = gea_arg_5;
 b6 = gea_arg_7;
 if (!(static_cast<bool>(gea_this->midi))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_2953(gea_this->midi, (b0), (b1), (b2), (b3), (b4), (b5), (gea_arg_6), (b6));
+gea_body_fn_decl_f21_2411(gea_this->midi, (b0), (b1), (b2), (b3), (b4), (b5), (gea_arg_6), (b6));
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f3_4492(gea_this);
 if (!((gea_this->openOverlay) == (9))) goto block3;
@@ -12567,17 +12999,17 @@ block6:
 return (b1);
 }
 }
-[[maybe_unused]] void gea_body_region_node_f21_SourceFile_0_module_body() {
+[[maybe_unused]] void gea_body_region_node_f22_SourceFile_0_module_body() {
 
-gea_global_decl_f21_453 = (gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f21_453_thunk, nullptr});
-gea_global_decl_f21_496 = (gea::CallableObject<double(double, double, gea::Ref<gea_class_decl_f3_1402>)>{&gea_body_fn_decl_f21_496_thunk, nullptr});
-gea_global_decl_f21_796 = (gea::CallableObject<double(double, double, gea::Ref<gea_class_decl_f3_1402>)>{&gea_body_fn_decl_f21_796_thunk, nullptr});
-gea_global_decl_f21_2292 = (gea::CallableObject<bool(gea::Ref<gea_class_decl_f3_1402>, double)>{&gea_body_fn_decl_f21_2292_thunk, nullptr});
-gea_global_decl_f21_395 = (gea::makeRef<gea::TypedArray<int32_t>>(gea::TypedArray<int32_t>::fromValues(gea::arrayOf<double>({static_cast<double>((1)), static_cast<double>((1)), static_cast<double>((1)), static_cast<double>((1)), static_cast<double>((1)), static_cast<double>((1)), static_cast<double>((1)), static_cast<double>((1)), static_cast<double>((1)), static_cast<double>((1)), static_cast<double>((1)), static_cast<double>((2)), static_cast<double>((2)), static_cast<double>((2)), static_cast<double>((2)), static_cast<double>((2)), static_cast<double>((2)), static_cast<double>((2)), static_cast<double>((2)), static_cast<double>((2)), static_cast<double>((2))}))));
-gea_global_decl_f21_425 = (gea::makeRef<gea::TypedArray<int32_t>>(gea::TypedArray<int32_t>::fromValues(gea::arrayOf<double>({static_cast<double>((108)), static_cast<double>((111)), static_cast<double>((105)), static_cast<double>((110)), static_cast<double>((106)), static_cast<double>((107)), static_cast<double>((112)), static_cast<double>((103)), static_cast<double>((109)), static_cast<double>((113)), static_cast<double>((114)), static_cast<double>((1)), static_cast<double>((6)), static_cast<double>((4)), static_cast<double>((5)), static_cast<double>((8)), static_cast<double>((7)), static_cast<double>((9)), static_cast<double>((10)), static_cast<double>((11)), static_cast<double>((12))}))));
+gea_global_decl_f22_459 = (gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f22_459_thunk, nullptr});
+gea_global_decl_f22_502 = (gea::CallableObject<double(double, double, gea::Ref<gea_class_decl_f3_1402>)>{&gea_body_fn_decl_f22_502_thunk, nullptr});
+gea_global_decl_f22_802 = (gea::CallableObject<double(double, double, gea::Ref<gea_class_decl_f3_1402>)>{&gea_body_fn_decl_f22_802_thunk, nullptr});
+gea_global_decl_f22_2298 = (gea::CallableObject<bool(gea::Ref<gea_class_decl_f3_1402>, double)>{&gea_body_fn_decl_f22_2298_thunk, nullptr});
+gea_global_decl_f22_399 = (gea::makeRef<gea::TypedArray<int32_t>>(gea::TypedArray<int32_t>::fromValues(gea::arrayOf<double>({static_cast<double>((0)), static_cast<double>((0)), static_cast<double>((0)), static_cast<double>((0)), static_cast<double>((0)), static_cast<double>((0)), static_cast<double>((0)), static_cast<double>((0)), static_cast<double>((0)), static_cast<double>((0)), static_cast<double>((0)), static_cast<double>((1)), static_cast<double>((1)), static_cast<double>((1)), static_cast<double>((1)), static_cast<double>((1)), static_cast<double>((1)), static_cast<double>((1)), static_cast<double>((1)), static_cast<double>((1)), static_cast<double>((1)), static_cast<double>((1))}))));
+gea_global_decl_f22_430 = (gea::makeRef<gea::TypedArray<int32_t>>(gea::TypedArray<int32_t>::fromValues(gea::arrayOf<double>({static_cast<double>((108)), static_cast<double>((111)), static_cast<double>((105)), static_cast<double>((110)), static_cast<double>((106)), static_cast<double>((107)), static_cast<double>((112)), static_cast<double>((103)), static_cast<double>((109)), static_cast<double>((113)), static_cast<double>((114)), static_cast<double>((9)), static_cast<double>((8)), static_cast<double>((6)), static_cast<double>((7)), static_cast<double>((2)), static_cast<double>((3)), static_cast<double>((1)), static_cast<double>((4)), static_cast<double>((5)), static_cast<double>((12)), static_cast<double>((13))}))));
 return;
 }
-double gea_body_fn_decl_f21_496_stable_borrow(double gea_arg_0, double gea_arg_1, const gea::Ref<gea_class_decl_f3_1402>& gea_arg_2) {
+double gea_body_fn_decl_f22_502_stable_borrow(double gea_arg_0, double gea_arg_1, const gea::Ref<gea_class_decl_f3_1402>& gea_arg_2) {
 bool v3;
 v3 = gea_body_fn_decl_f7_70((gea_arg_0), (gea_arg_1), (164), (12), (72), (48));
 if (!(v3)) goto block3;
@@ -12745,10 +13177,10 @@ return (0);
 }
 }
 }
-double gea_body_fn_decl_f21_496(double gea_arg_0, double gea_arg_1, gea::Ref<gea_class_decl_f3_1402> gea_arg_2) {
-return gea_body_fn_decl_f21_496_stable_borrow(std::move(gea_arg_0), std::move(gea_arg_1), gea_arg_2);
+double gea_body_fn_decl_f22_502(double gea_arg_0, double gea_arg_1, gea::Ref<gea_class_decl_f3_1402> gea_arg_2) {
+return gea_body_fn_decl_f22_502_stable_borrow(std::move(gea_arg_0), std::move(gea_arg_1), gea_arg_2);
 }
-long long gea_body_fn_decl_f21_796(double gea_arg_0, double gea_arg_1, const gea::Ref<gea_class_decl_f3_1402>& gea_arg_2) {
+long long gea_body_fn_decl_f22_802(double gea_arg_0, double gea_arg_1, const gea::Ref<gea_class_decl_f3_1402>& gea_arg_2) {
 double v5;
 v5 = gea_arg_2->openOverlay;
 if (!(v5 == (9))) goto block3;
@@ -13003,7 +13435,7 @@ v201 = v200 + (16);
 v202 = b24;
 v203 = v202 + (132);
 block67:
-if (!(((b15)) < 6LL)) goto block71;
+if (!(((b15)) < 5LL)) goto block71;
 {
 long long b16;
 double b17;
@@ -13158,7 +13590,7 @@ v336 = v335 + (16);
 v337 = b24;
 v338 = v337 + (132);
 block129:
-if (!(((b10)) < 6LL)) goto block133;
+if (!(((b10)) < 5LL)) goto block133;
 {
 long long b11;
 long long b12;
@@ -13410,10 +13842,10 @@ return (580);
 block200:
 return (0);
 }
-bool gea_body_fn_decl_f21_2292_stable_borrow(const gea::Ref<gea_class_decl_f3_1402>& gea_arg_0, double gea_arg_1) {
-double v35;
-v35 = gea_arg_0->openOverlay;
-if (!(v35 == (9))) goto block3;
+bool gea_body_fn_decl_f22_2298_stable_borrow(const gea::Ref<gea_class_decl_f3_1402>& gea_arg_0, double gea_arg_1) {
+double v36;
+v36 = gea_arg_0->openOverlay;
+if (!(v36 == (9))) goto block3;
 if (!((gea_arg_1) == (800))) goto block6;
 gea_arg_0->openOverlay = (0);
 if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
@@ -13487,22 +13919,22 @@ b1 = (gea_body_fn_decl_f7_40((std::as_const(gea_arg_0->midi)->selectedSlotIndex)
 if (!((gea_arg_1) == (874))) goto block42;
 {
 long long b0;
-gea::Ref<gea::TypedArray<uint8_t>> v74;
+gea::Ref<gea::TypedArray<uint8_t>> v75;
 b0 = (0);
-v74 = std::as_const(gea_arg_0->midi)->slotEnabled;
+v75 = std::as_const(gea_arg_0->midi)->slotEnabled;
 block43:
 if (!(((b0)) < 24LL)) goto block47;
-if (((v74->elementIntegerAtIndex((b0)))) == 0LL) goto block48;
+if (((v75->elementIntegerAtIndex((b0)))) == 0LL) goto block48;
 b0 = ((b0) + 1);
 goto block43;
 block48:
 {
-long long v82;
-double v85;
+long long v83;
+double v86;
 if (!(static_cast<bool>(std::as_const(gea_arg_0->midi)))) gea::host::throwGetPropertyOfNullish<void>();
-v82 = b0;
-v85 = gea_body_fn_decl_f7_40(((30) + (b0)), (0), (119));
-gea_body_fn_decl_f20_1865(std::as_const(gea_arg_0->midi), v82, (1), (0), v85, (1), (108), (0), (0), (0), (0), (0), (1));
+v83 = b0;
+v86 = gea_body_fn_decl_f7_40(((30) + (b0)), (0), (119));
+gea_body_fn_decl_f21_1937(std::as_const(gea_arg_0->midi), v83, (1), (0), v86, (0), (108), (0), (0), (0), (0), (0), (1));
 std::as_const(gea_arg_0->midi)->selectedSlotIndex = (b0);
 if (!(static_cast<bool>(gea_arg_0->events))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f16_488(gea_arg_0->events, (std::as_const(gea_arg_0->midi)->activeProfileId), (b0));
@@ -13532,7 +13964,7 @@ if (v12) goto block84;
 if (!((gea_arg_1) >= (850))) goto block95;
 {
 bool v14;
-v14 = (gea::integerBoundGreater((gea_arg_1)) < (static_cast<long long>((850)) + (6)));
+v14 = (gea::integerBoundGreater((gea_arg_1)) < (static_cast<long long>((850)) + (5)));
 if (!(v14)) goto block95;
 (std::as_const(gea_arg_0->midi)->slotEnabled)->setElement((b1), (1));
 (std::as_const(gea_arg_0->midi)->slotMode)->setElement((b1), ((gea_arg_1) - (850)));
@@ -13560,17 +13992,17 @@ block101:
 if (!((gea_arg_1) == (865))) goto block104;
 {
 long long v16;
-gea::Ref<gea::TypedArray<uint8_t>> v129;
-double v130;
-v129 = std::as_const(gea_arg_0->midi)->slotInvert;
-v130 = b1;
-if (!(((v129->elementAt((b1)))) != 0LL)) goto block106;
+gea::Ref<gea::TypedArray<uint8_t>> v130;
+double v131;
+v130 = std::as_const(gea_arg_0->midi)->slotInvert;
+v131 = b1;
+if (!(((v130->elementAt((b1)))) != 0LL)) goto block106;
 v16 = (0);
 goto block107;
 block106:
 v16 = (1);
 block107:
-v129->setElement(v130, v16);
+v130->setElement(v131, v16);
 if (!(static_cast<bool>(gea_arg_0->events))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f16_488(gea_arg_0->events, (std::as_const(gea_arg_0->midi)->activeProfileId), (b1));
 if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
@@ -13581,17 +14013,17 @@ block104:
 if (!((gea_arg_1) == (866))) goto block110;
 {
 long long v17;
-gea::Ref<gea::TypedArray<uint8_t>> v138;
-double v139;
-v138 = std::as_const(gea_arg_0->midi)->slotPickup;
-v139 = b1;
-if (!(((v138->elementAt((b1)))) != 0LL)) goto block112;
+gea::Ref<gea::TypedArray<uint8_t>> v139;
+double v140;
+v139 = std::as_const(gea_arg_0->midi)->slotPickup;
+v140 = b1;
+if (!(((v139->elementAt((b1)))) != 0LL)) goto block112;
 v17 = (0);
 goto block113;
 block112:
 v17 = (1);
 block113:
-v138->setElement(v139, v17);
+v139->setElement(v140, v17);
 if (!(static_cast<bool>(gea_arg_0->events))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f16_488(gea_arg_0->events, (std::as_const(gea_arg_0->midi)->activeProfileId), (b1));
 if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
@@ -13611,85 +14043,96 @@ v20 = ((gea_arg_1) == (870));
 if (v20) goto block126;
 if (!((gea_arg_1) == (871))) goto block134;
 {
-long long v22;
-gea::Ref<gea::TypedArray<uint8_t>> v155;
-v155 = std::as_const(gea_arg_0->midi)->slotTargetKind;
-if (!(((v155->elementAt((b1)))) != 0LL)) goto block136;
-v22 = (v155->elementIntegerAtIndex((b1)));
+bool v22;
+gea::Ref<gea::TypedArray<uint8_t>> v156;
+bool v159;
+v156 = std::as_const(gea_arg_0->midi)->slotTargetKind;
+v159 = ((v156->elementAt((b1)))) != 2LL;
+if (!(v159)) goto block136;
+v22 = ((((std::as_const(gea_arg_0->midi)->slotTargetId)->elementIntegerAtIndex((b1)))) != 0LL);
 goto block137;
 block136:
-v22 = (1);
+v22 = v159;
 block137:
 {
 long long v23;
-long long b2;
-gea::Ref<gea::TypedArray<int32_t>> v161;
+bool b2;
 b2 = v22;
-v161 = std::as_const(gea_arg_0->midi)->slotTargetId;
-if (!(((v161->elementIntegerAtIndex((b1)))) != 0LL)) goto block139;
-v23 = (v161->elementIntegerAtIndex((b1)));
+if (!(b2)) goto block139;
+v23 = (v156->elementIntegerAtIndex((b1)));
 goto block140;
 block139:
-v23 = (108);
+v23 = (0);
 block140:
 {
+long long v24;
 long long b3;
-long long b4;
 b3 = v23;
-b4 = ((std::as_const(gea_arg_0->midi)->slotMode)->elementIntegerAtIndex((b1)));
+if (!(b2)) goto block142;
+v24 = ((std::as_const(gea_arg_0->midi)->slotTargetId)->elementIntegerAtIndex((b1)));
+goto block143;
+block142:
+v24 = (108);
+block143:
+{
+long long b4;
+long long b5;
+b4 = v24;
+b5 = ((std::as_const(gea_arg_0->midi)->slotMode)->elementIntegerAtIndex((b1)));
 if (!(static_cast<bool>(std::as_const(gea_arg_0->midi)))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_3310(std::as_const(gea_arg_0->midi), (b2), (b3), (b4));
+gea_body_fn_decl_f21_2768(std::as_const(gea_arg_0->midi), (b3), (b4), (b5));
 if (!(static_cast<bool>(gea_arg_0->events))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f16_510(gea_arg_0->events, (1), (b2), (b3), (b4));
+gea_body_fn_decl_f16_510(gea_arg_0->events, (1), (b3), (b4), (b5));
 if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f3_4464(gea_arg_0);
 return (true);
 }
 }
 }
+}
 block134:
-if (!((gea_arg_1) == (872))) goto block143;
+if (!((gea_arg_1) == (872))) goto block146;
 if (!(static_cast<bool>(std::as_const(gea_arg_0->midi)))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_3368(std::as_const(gea_arg_0->midi));
+gea_body_fn_decl_f21_2826(std::as_const(gea_arg_0->midi));
 if (!(static_cast<bool>(gea_arg_0->events))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f16_510(gea_arg_0->events, (0), (0), (0), (0));
 if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f3_4464(gea_arg_0);
 return (true);
-block143:
-if (!((gea_arg_1) == (873))) goto block146;
+block146:
+if (!((gea_arg_1) == (873))) goto block149;
 (std::as_const(gea_arg_0->midi)->slotEnabled)->setElement((b1), (0));
 if (!(static_cast<bool>(gea_arg_0->events))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f16_488(gea_arg_0->events, (std::as_const(gea_arg_0->midi)->activeProfileId), (b1));
 if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f3_4464(gea_arg_0);
 return (true);
-block146:
-if (!((gea_arg_1) == (875))) goto block149;
-if (!(static_cast<bool>(std::as_const(gea_arg_0->midi)))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_3291(std::as_const(gea_arg_0->midi));
-if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f3_4464(gea_arg_0);
-return (true);
 block149:
-if (!((gea_arg_1) >= (880))) goto block155;
-{
-bool v24;
-v24 = (gea::integerBoundGreater((gea_arg_1)) < (static_cast<long long>((880)) + (6)));
-if (!(v24)) goto block155;
-{
-double b5;
-b5 = ((gea_arg_1) - (880));
+if (!((gea_arg_1) == (875))) goto block152;
 if (!(static_cast<bool>(std::as_const(gea_arg_0->midi)))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_2097(std::as_const(gea_arg_0->midi), (b5));
+gea_body_fn_decl_f21_2749(std::as_const(gea_arg_0->midi));
+if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
+gea_body_fn_decl_f3_4464(gea_arg_0);
+return (true);
+block152:
+if (!((gea_arg_1) >= (880))) goto block158;
+{
+bool v25;
+v25 = (gea::integerBoundGreater((gea_arg_1)) < (static_cast<long long>((880)) + (6)));
+if (!(v25)) goto block158;
+{
+double b6;
+b6 = ((gea_arg_1) - (880));
+if (!(static_cast<bool>(std::as_const(gea_arg_0->midi)))) gea::host::throwGetPropertyOfNullish<void>();
+gea_body_fn_decl_f21_2180(std::as_const(gea_arg_0->midi), (b6));
 if (!(static_cast<bool>(gea_arg_0->events))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f16_488(gea_arg_0->events, (b5), (-(1)));
+gea_body_fn_decl_f16_488(gea_arg_0->events, (b6), (-(1)));
 if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f3_4464(gea_arg_0);
 return (true);
 }
 }
-block155:
+block158:
 return (true);
 }
 block126:
@@ -13702,17 +14145,17 @@ block130:
 v21 = (-(0.05));
 block131:
 {
-double b6;
-gea::Ref<gea::TypedArray<double>> v199;
-double v200;
-double v206;
-double v208;
-b6 = v21;
-v199 = std::as_const(gea_arg_0->midi)->slotMaxNorm;
-v200 = b1;
-v206 = gea::host::Math::detail::round_invoke(nullptr, static_cast<double>((gea::float64Product(((v199->elementAt((b1))) + (b6)) * (20)))));
-v208 = gea_body_fn_decl_f7_40((v206 / (20)), (0), (1));
-v199->setElement(v200, v208);
+double b7;
+gea::Ref<gea::TypedArray<double>> v203;
+double v204;
+double v210;
+double v212;
+b7 = v21;
+v203 = std::as_const(gea_arg_0->midi)->slotMaxNorm;
+v204 = b1;
+v210 = gea::host::Math::detail::round_invoke(nullptr, static_cast<double>((gea::float64Product(((v203->elementAt((b1))) + (b7)) * (20)))));
+v212 = gea_body_fn_decl_f7_40((v210 / (20)), (0), (1));
+v203->setElement(v204, v212);
 if (!(static_cast<bool>(gea_arg_0->events))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f16_488(gea_arg_0->events, (std::as_const(gea_arg_0->midi)->activeProfileId), (b1));
 if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
@@ -13731,17 +14174,17 @@ block121:
 v19 = (-(0.05));
 block122:
 {
-double b7;
-gea::Ref<gea::TypedArray<double>> v214;
-double v215;
-double v221;
-double v223;
-b7 = v19;
-v214 = std::as_const(gea_arg_0->midi)->slotMinNorm;
-v215 = b1;
-v221 = gea::host::Math::detail::round_invoke(nullptr, static_cast<double>((gea::float64Product(((v214->elementAt((b1))) + (b7)) * (20)))));
-v223 = gea_body_fn_decl_f7_40((v221 / (20)), (0), (1));
-v214->setElement(v215, v223);
+double b8;
+gea::Ref<gea::TypedArray<double>> v218;
+double v219;
+double v225;
+double v227;
+b8 = v19;
+v218 = std::as_const(gea_arg_0->midi)->slotMinNorm;
+v219 = b1;
+v225 = gea::host::Math::detail::round_invoke(nullptr, static_cast<double>((gea::float64Product(((v218->elementAt((b1))) + (b8)) * (20)))));
+v227 = gea_body_fn_decl_f7_40((v225 / (20)), (0), (1));
+v218->setElement(v219, v227);
 if (!(static_cast<bool>(gea_arg_0->events))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f16_488(gea_arg_0->events, (std::as_const(gea_arg_0->midi)->activeProfileId), (b1));
 if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
@@ -13760,12 +14203,12 @@ block88:
 v13 = (-(1));
 block89:
 {
-long long b8;
-gea::Ref<gea::TypedArray<uint8_t>> v231;
-b8 = v13;
+long long b9;
+gea::Ref<gea::TypedArray<uint8_t>> v235;
+b9 = v13;
 (std::as_const(gea_arg_0->midi)->slotEnabled)->setElement((b1), (1));
-v231 = std::as_const(gea_arg_0->midi)->slotChannel;
-v231->setElement((b1), (gea::integerRemainder((((v231->elementAt((b1))) + (b8)) + (17)), (17))));
+v235 = std::as_const(gea_arg_0->midi)->slotChannel;
+v235->setElement((b1), (gea::integerRemainder((((v235->elementAt((b1))) + (b9)) + (17)), (17))));
 if (!(static_cast<bool>(gea_arg_0->events))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f16_488(gea_arg_0->events, (std::as_const(gea_arg_0->midi)->activeProfileId), (b1));
 if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
@@ -13784,12 +14227,12 @@ block79:
 v11 = (-(1));
 block80:
 {
-long long b9;
-gea::Ref<gea::TypedArray<uint8_t>> v246;
-b9 = v11;
+long long b10;
+gea::Ref<gea::TypedArray<uint8_t>> v250;
+b10 = v11;
 (std::as_const(gea_arg_0->midi)->slotEnabled)->setElement((b1), (1));
-v246 = std::as_const(gea_arg_0->midi)->slotCc;
-v246->setElement((b1), (gea::integerRemainder((((v246->elementAt((b1))) + (b9)) + (120)), (120))));
+v250 = std::as_const(gea_arg_0->midi)->slotCc;
+v250->setElement((b1), (gea::integerRemainder((((v250->elementAt((b1))) + (b10)) + (120)), (120))));
 if (!(static_cast<bool>(gea_arg_0->events))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f16_488(gea_arg_0->events, (std::as_const(gea_arg_0->midi)->activeProfileId), (b1));
 if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
@@ -13801,8 +14244,8 @@ return (true);
 block54:
 {
 long long v7;
-long long b10;
-b10 = (gea_body_fn_decl_f21_453(((std::as_const(gea_arg_0->midi)->slotTargetKind)->elementAt((b1))), ((std::as_const(gea_arg_0->midi)->slotTargetId)->elementIntegerAtIndex((b1)))));
+long long b11;
+b11 = (gea_body_fn_decl_f22_459(((std::as_const(gea_arg_0->midi)->slotTargetKind)->elementAt((b1))), ((std::as_const(gea_arg_0->midi)->slotTargetId)->elementIntegerAtIndex((b1)))));
 if (!((gea_arg_1) == (845))) goto block58;
 v7 = (1);
 goto block59;
@@ -13810,37 +14253,37 @@ block58:
 v7 = (-(1));
 block59:
 {
-long long b11;
-double v272;
-gea::Divisor gea_divisor_68;
-double b12;
-long long b13;
+long long b12;
+double v276;
+gea::Divisor gea_divisor_70;
+double b13;
 long long b14;
-b11 = v7;
-{ auto&& v271 = (gea_global_decl_f21_425->length());
-v272 = gea::remainderBy((((b10) + (b11)) + v271), gea::preparedDivisor(gea_divisor_68, v271));
+long long b15;
+b12 = v7;
+{ auto&& v275 = (gea_global_decl_f22_430->length());
+v276 = gea::remainderBy((((b11) + (b12)) + v275), gea::preparedDivisor(gea_divisor_70, v275));
 }
-b12 = v272;
-b13 = (gea_global_decl_f21_395->elementAt((b12)));
-b14 = (gea_global_decl_f21_425->elementIntegerAtIndex((b12)));
+b13 = v276;
+b14 = (gea_global_decl_f22_399->elementAt((b13)));
+b15 = (gea_global_decl_f22_430->elementIntegerAtIndex((b13)));
 (std::as_const(gea_arg_0->midi)->slotEnabled)->setElementIntegerAtIndex((b1), (1));
-(std::as_const(gea_arg_0->midi)->slotTargetKind)->setElementIntegerAtIndex((b1), (b13));
-(std::as_const(gea_arg_0->midi)->slotTargetId)->setElementIntegerAtIndex((b1), (b14));
-if (!(((b13)) == 2LL)) goto block64;
+(std::as_const(gea_arg_0->midi)->slotTargetKind)->setElementIntegerAtIndex((b1), (b14));
+(std::as_const(gea_arg_0->midi)->slotTargetId)->setElementIntegerAtIndex((b1), (b15));
+if (!(((b14)) == 1LL)) goto block64;
 {
 bool v8;
-gea::Ref<gea::TypedArray<uint8_t>> v287;
-v287 = std::as_const(gea_arg_0->midi)->slotMode;
-v8 = (((v287->elementIntegerAtIndex((b1)))) == 0LL);
+gea::Ref<gea::TypedArray<uint8_t>> v291;
+v291 = std::as_const(gea_arg_0->midi)->slotMode;
+v8 = (((v291->elementIntegerAtIndex((b1)))) == 0LL);
 if (!(v8)) goto block64;
-v287->setElementIntegerAtIndex((b1), (4));
+v291->setElementIntegerAtIndex((b1), (4));
 goto block65;
 }
 block64:
-if (!(((b13)) == 1LL)) goto block65;
+if (!(((b14)) == 0LL)) goto block65;
 {
 bool v9;
-v9 = (((b14)) == 112LL);
+v9 = (((b15)) == 112LL);
 if (!(v9)) goto block65;
 (std::as_const(gea_arg_0->midi)->slotMinNorm)->setElementAtIndex((b1), (0.16666666666666666));
 (std::as_const(gea_arg_0->midi)->slotMaxNorm)->setElementAtIndex((b1), (0.6666666666666666));
@@ -13866,9 +14309,9 @@ block26:
 v3 = (-(1));
 block27:
 {
-long long b15;
-b15 = v3;
-std::as_const(gea_arg_0->midi)->channelFilter = (gea::remainder((((std::as_const(gea_arg_0->midi)->channelFilter) + (b15)) + (17)), (17)));
+long long b16;
+b16 = v3;
+std::as_const(gea_arg_0->midi)->channelFilter = (gea::remainder((((std::as_const(gea_arg_0->midi)->channelFilter) + (b16)) + (17)), (17)));
 if (!(static_cast<bool>(gea_arg_0->events))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f16_488(gea_arg_0->events, (std::as_const(gea_arg_0->midi)->activeProfileId), (-(1)));
 if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
@@ -13877,37 +14320,23 @@ return (true);
 }
 }
 block3:
-if (!(v35 == (11))) goto block158;
-if (!((gea_arg_1) == (900))) goto block161;
+if (!(v36 == (11))) goto block161;
+if (!((gea_arg_1) == (900))) goto block164;
 gea_arg_0->openOverlay = (0);
 if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f3_4464(gea_arg_0);
 return (true);
-block161:
-if (!((gea_arg_1) >= (910))) goto block167;
+block164:
+if (!((gea_arg_1) >= (910))) goto block170;
 {
-bool v25;
-v25 = (gea::integerBoundGreater((gea_arg_1)) < (static_cast<long long>((910)) + (8)));
-if (!(v25)) goto block167;
+bool v26;
+v26 = (gea::integerBoundGreater((gea_arg_1)) < (static_cast<long long>((910)) + (8)));
+if (!(v26)) goto block170;
 {
-long long b16;
-long long v328;
-b16 = (gea::leftShift((1), ((gea_arg_1) - (910))));
-std::as_const(gea_arg_0->midi)->perfLockMask = (gea::integerBitwiseXor((std::as_const(gea_arg_0->midi)->perfLockMask), (b16)));
-if (!(static_cast<bool>(gea_arg_0->events))) gea::host::throwGetPropertyOfNullish<void>();
-v328 = std::as_const(gea_arg_0->midi)->perfLockMask;
-if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f16_574(gea_arg_0->events, v328, (gea_body_fn_decl_f3_7898(gea_arg_0)));
-if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f3_4464(gea_arg_0);
-return (true);
-}
-}
-block167:
-if (!((gea_arg_1) == (920))) goto block170;
-{
+long long b17;
 long long v332;
-std::as_const(gea_arg_0->midi)->perfLockMask = (255);
+b17 = (gea::leftShift((1), ((gea_arg_1) - (910))));
+std::as_const(gea_arg_0->midi)->perfLockMask = (gea::integerBitwiseXor((std::as_const(gea_arg_0->midi)->perfLockMask), (b17)));
 if (!(static_cast<bool>(gea_arg_0->events))) gea::host::throwGetPropertyOfNullish<void>();
 v332 = std::as_const(gea_arg_0->midi)->perfLockMask;
 if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
@@ -13916,11 +14345,12 @@ if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>(
 gea_body_fn_decl_f3_4464(gea_arg_0);
 return (true);
 }
+}
 block170:
-if (!((gea_arg_1) == (921))) goto block173;
+if (!((gea_arg_1) == (920))) goto block173;
 {
 long long v336;
-std::as_const(gea_arg_0->midi)->perfLockMask = (0);
+std::as_const(gea_arg_0->midi)->perfLockMask = (255);
 if (!(static_cast<bool>(gea_arg_0->events))) gea::host::throwGetPropertyOfNullish<void>();
 v336 = std::as_const(gea_arg_0->midi)->perfLockMask;
 if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
@@ -13930,222 +14360,235 @@ gea_body_fn_decl_f3_4464(gea_arg_0);
 return (true);
 }
 block173:
+if (!((gea_arg_1) == (921))) goto block176;
+{
+long long v340;
+std::as_const(gea_arg_0->midi)->perfLockMask = (0);
+if (!(static_cast<bool>(gea_arg_0->events))) gea::host::throwGetPropertyOfNullish<void>();
+v340 = std::as_const(gea_arg_0->midi)->perfLockMask;
+if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
+gea_body_fn_decl_f16_574(gea_arg_0->events, v340, (gea_body_fn_decl_f3_7898(gea_arg_0)));
+if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
+gea_body_fn_decl_f3_4464(gea_arg_0);
 return (true);
-block158:
-if (!(v35 == (10))) goto block176;
-if (!((gea_arg_1) == (940))) goto block179;
+}
+block176:
+return (true);
+block161:
+if (!(v36 == (10))) goto block179;
+if (!((gea_arg_1) == (940))) goto block182;
 std::as_const(gea_arg_0->midi)->userPresetConfirmDeleteIdx = (-(1));
 gea_arg_0->openOverlay = (0);
 if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f3_4464(gea_arg_0);
 return (true);
-block179:
-if (!((gea_arg_1) == (941))) goto block182;
-{
-long long b17;
-std::string b18;
-double v348;
-double v349;
-long long b19;
-b17 = ((std::as_const(gea_arg_0->midi)->userPresetCount) + (1));
-gea::concatStringsInto(b18, ("USER PATTERN "), gea::host::detail::NumberText(static_cast<long long>((b17))));
-if (!(static_cast<bool>(std::as_const(gea_arg_0->midi)))) gea::host::throwGetPropertyOfNullish<void>();
-v348 = gea_arg_0->activeLength;
-v349 = gea_body_fn_decl_f3_2098(gea_arg_0);
-b19 = (gea_body_fn_decl_f20_3769(std::as_const(gea_arg_0->midi), std::move(b18), v348, v349, (gea_arg_0->divisionIndex), (gea_arg_0->presetIndex)));
-if (!(((b19)) >= 0LL)) goto block185;
-if (!(static_cast<bool>(gea_arg_0->events))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f16_615(gea_arg_0->events, (1), (b19));
-block185:
-if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f3_4464(gea_arg_0);
-return (true);
-}
 block182:
-if (!((gea_arg_1) == (942))) goto block188;
+if (!((gea_arg_1) == (941))) goto block185;
 {
-long long v26;
-if (!(((std::as_const(gea_arg_0->midi)->userPresetFavoritesOnly)) != 0LL)) goto block190;
-v26 = (0);
-goto block191;
-block190:
-v26 = (1);
-block191:
-std::as_const(gea_arg_0->midi)->userPresetFavoritesOnly = v26;
-if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f3_4464(gea_arg_0);
-return (true);
-}
-block188:
-if (!((gea_arg_1) == (943))) goto block197;
-{
-bool v27;
-double v362;
-v362 = std::as_const(gea_arg_0->midi)->userPresetConfirmDeleteIdx;
-v27 = (v362 >= (0));
-if (!(v27)) goto block197;
-{
-double b20;
-b20 = v362;
+long long b18;
+std::string b19;
+double v352;
+double v353;
+long long b20;
+b18 = ((std::as_const(gea_arg_0->midi)->userPresetCount) + (1));
+gea::concatStringsInto(b19, ("USER PATTERN "), gea::host::detail::NumberText(static_cast<long long>((b18))));
 if (!(static_cast<bool>(std::as_const(gea_arg_0->midi)))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f20_3989(std::as_const(gea_arg_0->midi), (b20));
+v352 = gea_arg_0->activeLength;
+v353 = gea_body_fn_decl_f3_2098(gea_arg_0);
+b20 = (gea_body_fn_decl_f21_3234(std::as_const(gea_arg_0->midi), std::move(b19), v352, v353, (gea_arg_0->divisionIndex), (gea_arg_0->presetIndex)));
+if (!(((b20)) >= 0LL)) goto block188;
 if (!(static_cast<bool>(gea_arg_0->events))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f16_615(gea_arg_0->events, (4), (b20));
+gea_body_fn_decl_f16_615(gea_arg_0->events, (1), (b20));
+block188:
 if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f3_4464(gea_arg_0);
 return (true);
 }
-}
-block197:
-if (!((gea_arg_1) == (944))) goto block200;
-std::as_const(gea_arg_0->midi)->userPresetConfirmDeleteIdx = (-(1));
+block185:
+if (!((gea_arg_1) == (942))) goto block191;
+{
+long long v27;
+if (!(((std::as_const(gea_arg_0->midi)->userPresetFavoritesOnly)) != 0LL)) goto block193;
+v27 = (0);
+goto block194;
+block193:
+v27 = (1);
+block194:
+std::as_const(gea_arg_0->midi)->userPresetFavoritesOnly = v27;
 if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f3_4464(gea_arg_0);
 return (true);
-block200:
-if (!((gea_arg_1) >= (970))) goto block206;
+}
+block191:
+if (!((gea_arg_1) == (943))) goto block200;
 {
 bool v28;
-v28 = (gea::integerBoundGreater((gea_arg_1)) < (static_cast<long long>((970)) + (12)));
-if (!(v28)) goto block206;
+double v366;
+v366 = std::as_const(gea_arg_0->midi)->userPresetConfirmDeleteIdx;
+v28 = (v366 >= (0));
+if (!(v28)) goto block200;
 {
 double b21;
-b21 = ((gea_arg_1) - (970));
-if (!(gea::integerBoundGreater((b21)) < (std::as_const(gea_arg_0->midi)->userPresetCount))) goto block209;
-{
-long long v29;
-gea::Ref<gea::TypedArray<uint8_t>> v379;
-double v380;
-v379 = std::as_const(gea_arg_0->midi)->userPresetFav;
-v380 = b21;
-if (!(((v379->elementAt((b21)))) != 0LL)) goto block211;
-v29 = (0);
-goto block212;
-block211:
-v29 = (1);
-block212:
-v379->setElement(v380, v29);
+b21 = v366;
+if (!(static_cast<bool>(std::as_const(gea_arg_0->midi)))) gea::host::throwGetPropertyOfNullish<void>();
+gea_body_fn_decl_f21_3454(std::as_const(gea_arg_0->midi), (b21));
 if (!(static_cast<bool>(gea_arg_0->events))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f16_615(gea_arg_0->events, (5), (b21));
+gea_body_fn_decl_f16_615(gea_arg_0->events, (4), (b21));
 if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f3_4464(gea_arg_0);
-}
-block209:
 return (true);
 }
 }
-block206:
-if (!((gea_arg_1) >= (950))) goto block218;
+block200:
+if (!((gea_arg_1) == (944))) goto block203;
+std::as_const(gea_arg_0->midi)->userPresetConfirmDeleteIdx = (-(1));
+if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
+gea_body_fn_decl_f3_4464(gea_arg_0);
+return (true);
+block203:
+if (!((gea_arg_1) >= (970))) goto block209;
 {
-bool v30;
-v30 = (gea::integerBoundGreater((gea_arg_1)) < (static_cast<long long>((950)) + (12)));
-if (!(v30)) goto block218;
+bool v29;
+v29 = (gea::integerBoundGreater((gea_arg_1)) < (static_cast<long long>((970)) + (12)));
+if (!(v29)) goto block209;
 {
 double b22;
-b22 = ((gea_arg_1) - (950));
-if (!(gea::integerBoundGreater((b22)) < (std::as_const(gea_arg_0->midi)->userPresetCount))) goto block221;
+b22 = ((gea_arg_1) - (970));
+if (!(gea::integerBoundGreater((b22)) < (std::as_const(gea_arg_0->midi)->userPresetCount))) goto block212;
+{
+long long v30;
+gea::Ref<gea::TypedArray<uint8_t>> v383;
+double v384;
+v383 = std::as_const(gea_arg_0->midi)->userPresetFav;
+v384 = b22;
+if (!(((v383->elementAt((b22)))) != 0LL)) goto block214;
+v30 = (0);
+goto block215;
+block214:
+v30 = (1);
+block215:
+v383->setElement(v384, v30);
+if (!(static_cast<bool>(gea_arg_0->events))) gea::host::throwGetPropertyOfNullish<void>();
+gea_body_fn_decl_f16_615(gea_arg_0->events, (5), (b22));
+if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
+gea_body_fn_decl_f3_4464(gea_arg_0);
+}
+block212:
+return (true);
+}
+}
+block209:
+if (!((gea_arg_1) >= (950))) goto block221;
+{
+bool v31;
+v31 = (gea::integerBoundGreater((gea_arg_1)) < (static_cast<long long>((950)) + (12)));
+if (!(v31)) goto block221;
 {
 double b23;
-std::as_const(gea_arg_0->midi)->userPresetSelected = (b22);
+b23 = ((gea_arg_1) - (950));
+if (!(gea::integerBoundGreater((b23)) < (std::as_const(gea_arg_0->midi)->userPresetCount))) goto block224;
+{
+double b24;
+std::as_const(gea_arg_0->midi)->userPresetSelected = (b23);
 std::as_const(gea_arg_0->midi)->userPresetConfirmDeleteIdx = (-(1));
-b23 = (gea_body_fn_decl_f7_40(((std::as_const(gea_arg_0->midi)->userPresetBaseFactory)->elementAt((b22))), (0), (static_cast<long long>((16)) - (1))));
-gea_arg_0->presetIndex = (b23);
+b24 = (gea_body_fn_decl_f7_40(((std::as_const(gea_arg_0->midi)->userPresetBaseFactory)->elementAt((b23))), (0), (static_cast<long long>((16)) - (1))));
+gea_arg_0->presetIndex = (b24);
 gea_arg_0->presetModified = (0);
 if (!(static_cast<bool>(gea_arg_0->events))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f16_615(gea_arg_0->events, (2), (b22));
+gea_body_fn_decl_f16_615(gea_arg_0->events, (2), (b23));
 gea_arg_0->openOverlay = (0);
 if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f3_4464(gea_arg_0);
 }
+block224:
+return (true);
+}
+}
 block221:
-return (true);
-}
-}
-block218:
-if (!((gea_arg_1) >= (990))) goto block227;
-{
-bool v31;
-v31 = (gea::integerBoundGreater((gea_arg_1)) < (static_cast<long long>((990)) + (12)));
-if (!(v31)) goto block227;
-{
-double b24;
-long long b25;
-b24 = ((gea_arg_1) - (990));
-if (!(static_cast<bool>(std::as_const(gea_arg_0->midi)))) gea::host::throwGetPropertyOfNullish<void>();
-b25 = (gea_body_fn_decl_f20_3893(std::as_const(gea_arg_0->midi), (b24)));
-if (!(((b25)) >= 0LL)) goto block230;
-if (!(static_cast<bool>(gea_arg_0->events))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f16_615(gea_arg_0->events, (3), (b25));
-block230:
-if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f3_4464(gea_arg_0);
-return (true);
-}
-}
-block227:
-if (!((gea_arg_1) >= (1030))) goto block236;
+if (!((gea_arg_1) >= (990))) goto block230;
 {
 bool v32;
-v32 = (gea::integerBoundGreater((gea_arg_1)) < (static_cast<long long>((1030)) + (12)));
-if (!(v32)) goto block236;
+v32 = (gea::integerBoundGreater((gea_arg_1)) < (static_cast<long long>((990)) + (12)));
+if (!(v32)) goto block230;
 {
-double b26;
-b26 = ((gea_arg_1) - (1030));
-if (!(gea::integerBoundGreater((b26)) < (std::as_const(gea_arg_0->midi)->userPresetCount))) goto block239;
+double b25;
+long long b26;
+b25 = ((gea_arg_1) - (990));
+if (!(static_cast<bool>(std::as_const(gea_arg_0->midi)))) gea::host::throwGetPropertyOfNullish<void>();
+b26 = (gea_body_fn_decl_f21_3358(std::as_const(gea_arg_0->midi), (b25)));
+if (!(((b26)) >= 0LL)) goto block233;
+if (!(static_cast<bool>(gea_arg_0->events))) gea::host::throwGetPropertyOfNullish<void>();
+gea_body_fn_decl_f16_615(gea_arg_0->events, (3), (b25));
+block233:
+if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
+gea_body_fn_decl_f3_4464(gea_arg_0);
+return (true);
+}
+}
+block230:
+if (!((gea_arg_1) >= (1030))) goto block239;
 {
-std::string v33;
-gea::Ref<gea::ArrayObject<std::string>> v426;
-std::string b27;
-double v429;
-double v430;
-v426 = std::as_const(gea_arg_0->midi)->userPresetNames;
-gea::detail::assignString(b27, (v426->readElementAt((b26))));
-v429 = b26;
-v430 = gea::runtime::string::indexOf(b27, ("LIVE"));
-if (!(v430 >= (0))) goto block241;
-gea::detail::assignString(v33, (gea::concatStrings({("STAGE PRESET "), gea::host::detail::NumberText(static_cast<double>(((b26) + (1))))})));
-goto block242;
-block241:
+bool v33;
+v33 = (gea::integerBoundGreater((gea_arg_1)) < (static_cast<long long>((1030)) + (12)));
+if (!(v33)) goto block239;
 {
-std::string v435;
-v435 = gea::runtime::string::slice(b27, (0), (14));
-gea::detail::assignString(v33, (gea::appendedStrings(std::move(v435), {(" LIVE")})));
+double b27;
+b27 = ((gea_arg_1) - (1030));
+if (!(gea::integerBoundGreater((b27)) < (std::as_const(gea_arg_0->midi)->userPresetCount))) goto block242;
+{
+std::string v34;
+gea::Ref<gea::ArrayObject<std::string>> v430;
+std::string b28;
+double v433;
+double v434;
+v430 = std::as_const(gea_arg_0->midi)->userPresetNames;
+gea::detail::assignString(b28, (v430->readElementAt((b27))));
+v433 = b27;
+v434 = gea::runtime::string::indexOf(b28, ("LIVE"));
+if (!(v434 >= (0))) goto block244;
+gea::detail::assignString(v34, (gea::concatStrings({("STAGE PRESET "), gea::host::detail::NumberText(static_cast<double>(((b27) + (1))))})));
+goto block245;
+block244:
+{
+std::string v439;
+v439 = gea::runtime::string::slice(b28, (0), (14));
+gea::detail::assignString(v34, (gea::appendedStrings(std::move(v439), {(" LIVE")})));
+}
+block245:
+v430->setElement(v433, v34);
+if (!(static_cast<bool>(gea_arg_0->events))) gea::host::throwGetPropertyOfNullish<void>();
+gea_body_fn_decl_f16_615(gea_arg_0->events, (6), (b27));
+if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
+gea_body_fn_decl_f3_4464(gea_arg_0);
 }
 block242:
-v426->setElement(v429, v33);
-if (!(static_cast<bool>(gea_arg_0->events))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f16_615(gea_arg_0->events, (6), (b26));
-if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f3_4464(gea_arg_0);
+return (true);
+}
 }
 block239:
-return (true);
-}
-}
-block236:
-if (!((gea_arg_1) >= (1010))) goto block248;
+if (!((gea_arg_1) >= (1010))) goto block251;
 {
-bool v34;
-v34 = (gea::integerBoundGreater((gea_arg_1)) < (static_cast<long long>((1010)) + (12)));
-if (!(v34)) goto block248;
+bool v35;
+v35 = (gea::integerBoundGreater((gea_arg_1)) < (static_cast<long long>((1010)) + (12)));
+if (!(v35)) goto block251;
 {
-double b28;
-b28 = ((gea_arg_1) - (1010));
-if (!(gea::integerBoundGreater((b28)) < (std::as_const(gea_arg_0->midi)->userPresetCount))) goto block251;
-std::as_const(gea_arg_0->midi)->userPresetConfirmDeleteIdx = (b28);
+double b29;
+b29 = ((gea_arg_1) - (1010));
+if (!(gea::integerBoundGreater((b29)) < (std::as_const(gea_arg_0->midi)->userPresetCount))) goto block254;
+std::as_const(gea_arg_0->midi)->userPresetConfirmDeleteIdx = (b29);
 if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f3_4464(gea_arg_0);
+block254:
+return (true);
+}
+}
 block251:
 return (true);
-}
-}
-block248:
-return (true);
-block176:
+block179:
 return (false);
 }
-bool gea_body_fn_decl_f21_2292(gea::Ref<gea_class_decl_f3_1402> gea_arg_0, double gea_arg_1) {
-return gea_body_fn_decl_f21_2292_stable_borrow(gea_arg_0, std::move(gea_arg_1));
+bool gea_body_fn_decl_f22_2298(gea::Ref<gea_class_decl_f3_1402> gea_arg_0, double gea_arg_1) {
+return gea_body_fn_decl_f22_2298_stable_borrow(gea_arg_0, std::move(gea_arg_1));
 }
 double gea_body_fn_decl_f18_925_stable_borrow(const std::string& gea_arg_0) {
 gea::runtime::string::Utf16Metadata gea_shared_string_layout_0;
@@ -15526,7 +15969,7 @@ if (v3) goto block221;
 return (0);
 }
 block221:
-return (gea_body_fn_decl_f21_796((gea_arg_0), (gea_arg_1), std::move(gea_arg_2)));
+return (gea_body_fn_decl_f22_802((gea_arg_0), (gea_arg_1), std::move(gea_arg_2)));
 }
 }
 double gea_body_fn_decl_f18_4375_stable_borrow(const gea::Ref<gea_class_decl_f18_1340>& gea_this, double gea_arg_0, double gea_arg_1, const gea::Ref<gea_class_decl_f3_1402>& gea_arg_2) {
@@ -15540,7 +15983,7 @@ if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>()
 return (gea_body_fn_decl_f18_2956(gea_this, (gea_arg_0), (gea_arg_1), gea_arg_2));
 block6:
 if (!(((gea_arg_2->midi->performanceMode)) != 0LL)) goto block9;
-return (gea_body_fn_decl_f21_496_stable_borrow((gea_arg_0), (gea_arg_1), gea_arg_2));
+return (gea_body_fn_decl_f22_502_stable_borrow((gea_arg_0), (gea_arg_1), gea_arg_2));
 block9:
 {
 bool v23;
@@ -17982,7 +18425,7 @@ if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>()
 gea_body_fn_decl_f18_2132_stable_borrow(gea_this, gea_arg_0);
 return;
 block21:
-gea_body_fn_decl_f21_2292_stable_borrow(gea_arg_0, (b2));
+gea_body_fn_decl_f22_2298_stable_borrow(gea_arg_0, (b2));
 return;
 }
 block9:
@@ -21924,7 +22367,7 @@ return;
 void gea_body_fn_decl_f17_47(gea::Ref<gea_class_decl_f11_115> gea_arg_0, long long gea_arg_1, long long gea_arg_2, long long gea_arg_3, long long gea_arg_4, long long gea_arg_5, long long gea_arg_6, long long gea_arg_7) {
 return gea_body_fn_decl_f17_47_stable_borrow(gea_arg_0, std::move(gea_arg_1), std::move(gea_arg_2), std::move(gea_arg_3), std::move(gea_arg_4), std::move(gea_arg_5), std::move(gea_arg_6), std::move(gea_arg_7));
 }
-void gea_body_fn_decl_f22_491_stable_borrow(const gea::Ref<gea_class_decl_f3_1402>& gea_arg_0, const gea::Ref<gea_class_decl_f11_115>& gea_arg_1) {
+void gea_body_fn_decl_f23_507_stable_borrow(const gea::Ref<gea_class_decl_f3_1402>& gea_arg_0, const gea::Ref<gea_class_decl_f11_115>& gea_arg_1) {
 long long v0;
 bool b17;
 bool b18;
@@ -21932,7 +22375,7 @@ long long b19;
 b17 = ((gea_arg_0->bypass) != (0));
 b18 = ((gea_arg_0->isPlaying) != (0));
 if (!(static_cast<bool>(std::as_const(gea_arg_0->midi)))) gea::host::throwGetPropertyOfNullish<void>();
-b19 = (gea_body_fn_decl_f20_2909(std::as_const(gea_arg_0->midi)));
+b19 = (gea_body_fn_decl_f21_2367(std::as_const(gea_arg_0->midi)));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_508(gea_arg_1, (336992511), (1080), (620));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
@@ -21974,27 +22417,27 @@ std::string v1;
 gea_body_fn_decl_f11_656(gea_arg_1, (242), (12), (318), (48), (4), (1.4), v0);
 if (!((gea_arg_0->presetModified) != (0))) goto block5;
 {
-std::string v78;
-v78 = gea_body_fn_decl_f3_1083((gea_arg_0->presetIndex));
-gea::detail::assignString(v1, (gea::appendedStrings(std::move(v78), {(" *")})));
+std::string v87;
+v87 = gea_body_fn_decl_f3_1083((gea_arg_0->presetIndex));
+gea::detail::assignString(v1, (gea::appendedStrings(std::move(v87), {(" *")})));
 goto block6;
 }
 block5:
 {
-std::string v81;
-v81 = gea_body_fn_decl_f3_1083((gea_arg_0->presetIndex));
-gea::detail::assignString(v1, std::move(v81));
+std::string v90;
+v90 = gea_body_fn_decl_f3_1083((gea_arg_0->presetIndex));
+gea::detail::assignString(v1, std::move(v90));
 }
 block6:
 {
 long long v2;
 std::string b20;
-double v83;
-long long v84;
+double v92;
+long long v93;
 gea::detail::assignString(b20, std::move(v1));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-v83 = (242) + (gea::float64Product((318) * (0.5)));
-v84 = static_cast<long long>((12)) + (25);
+v92 = (242) + (gea::float64Product((318) * (0.5)));
+v93 = static_cast<long long>((12)) + (25);
 if (!((gea_arg_0->presetModified) != (0))) goto block8;
 v2 = (4071441151);
 goto block9;
@@ -22003,16 +22446,16 @@ v2 = (4059031807);
 block9:
 {
 std::string v3;
-double v90;
-std::string v92;
-{ auto&& v87 = (gea::Optional<double>{(1)});
-gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, b20, v83, v84, (14), v2, v87, v87);
+double v99;
+std::string v101;
+{ auto&& v96 = (gea::Optional<double>{(1)});
+gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, b20, v92, v93, (14), v2, v96, v96);
 }
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-v90 = (gea_arg_0->presetIndex) + (1);
-v92 = gea_body_fn_decl_f20_735((std::as_const(gea_arg_0->midi)->activeProfileId));
-{ auto&& v97 = (gea::Optional<double>{(1)});
-gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, static_cast<std::string>((gea::concatStrings({("PRESET "), gea::host::detail::NumberText(static_cast<double>(v90)), ("/16  |  "), v92}))), ((242) + (gea::float64Product((318) * (0.5)))), (static_cast<long long>((12)) + (41)), (8.2), (2762384895), v97, v97);
+v99 = (gea_arg_0->presetIndex) + (1);
+v101 = gea_body_fn_decl_f21_647((std::as_const(gea_arg_0->midi)->activeProfileId));
+{ auto&& v106 = (gea::Optional<double>{(1)});
+gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, static_cast<std::string>((gea::concatStrings({("PRESET "), gea::host::detail::NumberText(static_cast<double>(v99)), ("/16  |  "), v101}))), ((242) + (gea::float64Product((318) * (0.5)))), (static_cast<long long>((12)) + (41)), (8.2), (2762384895), v106, v106);
 }
 gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, (566), (12), (72), (48), ("NEXT >"), (false), ((gea_arg_0->hoverTarget) == (2)), (false), (gea::Optional<double>{(4083819007)}), (gea::Optional<double>{(11)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
 gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, (654), (12), (68), (48), ("USER"), (false), ((gea_arg_0->hoverTarget) == (753)), (false), (gea::Optional<double>{(4083819007)}), (gea::Optional<double>{(10.5)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
@@ -22024,10 +22467,10 @@ gea::detail::assignString(v3, ("LOCK"));
 block12:
 {
 long long v4;
-bool v118;
-bool v120;
-v118 = ((b19)) > 0LL;
-v120 = (gea_arg_0->hoverTarget) == (752);
+bool v127;
+bool v129;
+v127 = ((b19)) > 0LL;
+v129 = (gea_arg_0->hoverTarget) == (752);
 if (!(((b19)) > 0LL)) goto block14;
 v4 = (623323647);
 goto block15;
@@ -22037,7 +22480,7 @@ block15:
 {
 std::string v5;
 bool b21;
-gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, (728), (12), (86), (48), std::move(v3), v118, v120, (false), (gea::Optional<double>{(4071441151)}), (gea::Optional<double>{(10.5)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{v4}));
+gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, (728), (12), (86), (48), std::move(v3), v127, v129, (false), (gea::Optional<double>{(4071441151)}), (gea::Optional<double>{(10.5)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{v4}));
 b21 = (((std::as_const(gea_arg_0->midi)->learnStatus)) == 1LL);
 if (!(b21)) goto block17;
 gea::detail::assignString(v5, ("LEARN..."));
@@ -22056,18 +22499,18 @@ gea::detail::assignString(v5, std::move(v6));
 block18:
 {
 bool v7;
-bool v133;
-v133 = b21;
-if (!(v133)) goto block23;
-v7 = v133;
+bool v142;
+v142 = b21;
+if (!(v142)) goto block23;
+v7 = v142;
 goto block24;
 block23:
 v7 = (((std::as_const(gea_arg_0->midi)->midiEnabled)) != 0LL);
 block24:
 {
 long long v8;
-bool v137;
-v137 = (gea_arg_0->hoverTarget) == (751);
+bool v146;
+v146 = (gea_arg_0->hoverTarget) == (751);
 if (!(b21)) goto block26;
 v8 = (4071441151);
 goto block27;
@@ -22093,16 +22536,16 @@ v9 = v10;
 block30:
 {
 long long v11;
-long long v159;
-double v160;
-gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, (820), (12), (116), (48), std::move(v5), v7, v137, (false), (gea::Optional<double>{v8}), (gea::Optional<double>{(10.5)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{v9}));
+long long v168;
+double v169;
+gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, (820), (12), (116), (48), std::move(v5), v7, v146, (false), (gea::Optional<double>{v8}), (gea::Optional<double>{(10.5)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{v9}));
 gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, (942), (12), (122), (48), ("EDIT MODE"), (true), ((gea_arg_0->hoverTarget) == (750)), (false), (gea::Optional<double>{(4083819007)}), (gea::Optional<double>{(11)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
 gea_body_fn_decl_f17_47_stable_borrow(gea_arg_1, (16), (82), (276), (198), (7), (623389439), (909786623));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("TEMPO & SYNC"), (static_cast<long long>((16)) + (14)), (static_cast<long long>((82)) + (18)), (9.5), (2762384895), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-v159 = (static_cast<long long>((16)) + (276)) - (48);
-v160 = (82) + (14.5);
+v168 = (static_cast<long long>((16)) + (276)) - (48);
+v169 = (82) + (14.5);
 if (!(b18)) goto block35;
 v11 = (1923642879);
 goto block36;
@@ -22111,7 +22554,7 @@ v11 = (909786623);
 block36:
 {
 std::string v12;
-gea_body_fn_decl_f11_699(gea_arg_1, v159, v160, (3.5), v11);
+gea_body_fn_decl_f11_699(gea_arg_1, v168, v169, (3.5), v11);
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 if (!(b18)) goto block38;
 gea::detail::assignString(v12, ("RUN"));
@@ -22121,10 +22564,10 @@ gea::detail::assignString(v12, ("IDLE"));
 block39:
 {
 long long v13;
-long long v164;
-long long v165;
-v164 = (static_cast<long long>((16)) + (276)) - (14);
-v165 = static_cast<long long>((82)) + (18);
+long long v173;
+long long v174;
+v173 = (static_cast<long long>((16)) + (276)) - (14);
+v174 = static_cast<long long>((82)) + (18);
 if (!(b18)) goto block41;
 v13 = (1923642879);
 goto block42;
@@ -22134,14 +22577,14 @@ block42:
 {
 std::string v14;
 bool b22;
-double v171;
-std::string v172;
-std::string v173;
-gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, std::move(v12), v164, v165, (9), v13, (gea::Optional<double>{(2)}), (gea::Optional<double>{(1)}));
+double v180;
+std::string v181;
+std::string v182;
+gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, std::move(v12), v173, v174, (9), v13, (gea::Optional<double>{(2)}), (gea::Optional<double>{(1)}));
 b22 = ((gea_arg_0->hostSyncActive) != (0));
-v171 = gea_body_fn_decl_f3_2098(gea_arg_0);
-v172 = gea_body_fn_decl_f3_1205(v171);
-gea::detail::adoptString(v173, std::move(v172)); gea::appendStrings(v173, (" BPM"));
+v180 = gea_body_fn_decl_f3_2098(gea_arg_0);
+v181 = gea_body_fn_decl_f3_1205(v180);
+gea::detail::adoptString(v182, std::move(v181)); gea::appendStrings(v182, (" BPM"));
 if (!(b22)) goto block44;
 gea::detail::assignString(v14, ("DAW HOST SYNC LOCKED"));
 goto block45;
@@ -22158,20 +22601,20 @@ v15 = (4287249919);
 block48:
 {
 bool v16;
-bool v177;
-v177 = (gea_arg_0->hoverTarget) == (12);
-if (!(v177)) goto block50;
-v16 = v177;
+bool v186;
+v186 = (gea_arg_0->hoverTarget) == (12);
+if (!(v186)) goto block50;
+v16 = v186;
 goto block51;
 block50:
 v16 = ((gea_arg_0->activeDragKnob) == (100));
 block51:
 {
 std::string v17;
-double v185;
-gea_body_fn_decl_f9_27_stable_borrow(gea_arg_1, (28), (104), (252), (62), std::move(v173), std::move(v14), (gea::Optional<double>{v15}), (gea::Optional<bool>{v16}), (gea::Optional<bool>{(b22)}), (gea::Optional<double>{(24)}));
-v185 = gea_arg_0->syncEnabled;
-if (!(v185 != (0))) goto block53;
+double v194;
+gea_body_fn_decl_f9_27_stable_borrow(gea_arg_1, (28), (104), (252), (62), std::move(v182), std::move(v14), (gea::Optional<double>{v15}), (gea::Optional<bool>{v16}), (gea::Optional<bool>{(b22)}), (gea::Optional<double>{(24)}));
+v194 = gea_arg_0->syncEnabled;
+if (!(v194 != (0))) goto block53;
 gea::detail::assignString(v17, ("SYNC ON"));
 goto block54;
 block53:
@@ -22179,10 +22622,10 @@ gea::detail::assignString(v17, ("INT CLK"));
 block54:
 {
 long long v18;
-bool v187;
-bool v189;
-v187 = v185 != (0);
-v189 = (gea_arg_0->hoverTarget) == (11);
+bool v196;
+bool v198;
+v196 = v194 != (0);
+v198 = (gea_arg_0->hoverTarget) == (11);
 if (!(b22)) goto block56;
 v18 = (1923642879);
 goto block57;
@@ -22191,75 +22634,75 @@ v18 = (4083819007);
 block57:
 {
 std::string v19;
-std::string v204;
-std::string v219;
-double v220;
-std::string v222;
-long long v233;
-gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, (28), (176), (92), (38), std::move(v17), v187, v189, (false), (gea::Optional<double>{v18}), (gea::Optional<double>{(10)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
+std::string v213;
+std::string v228;
+double v229;
+std::string v231;
+long long v242;
+gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, (28), (176), (92), (38), std::move(v17), v196, v198, (false), (gea::Optional<double>{v18}), (gea::Optional<double>{(10)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
 gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, (128), (176), (30), (38), ("<"), (false), ((gea_arg_0->hoverTarget) == (14)), (false), (gea::Optional<double>{(4083819007)}), (gea::Optional<double>{(14)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
-v204 = gea_body_fn_decl_f3_771((gea_arg_0->divisionIndex));
-gea_body_fn_decl_f9_27_stable_borrow(gea_arg_1, (162), (176), (84), (38), std::move(v204), ("DIV"), (gea::Optional<double>{(4059031807)}), (gea::Optional<bool>{((gea_arg_0->hoverTarget) == (15))}), (gea::Optional<bool>{(false)}), (gea::Optional<double>{(15)}));
+v213 = gea_body_fn_decl_f3_771((gea_arg_0->divisionIndex));
+gea_body_fn_decl_f9_27_stable_borrow(gea_arg_1, (162), (176), (84), (38), std::move(v213), ("DIV"), (gea::Optional<double>{(4059031807)}), (gea::Optional<bool>{((gea_arg_0->hoverTarget) == (15))}), (gea::Optional<bool>{(false)}), (gea::Optional<double>{(15)}));
 gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, (250), (176), (30), (38), (">"), (false), ((gea_arg_0->hoverTarget) == (16)), (false), (gea::Optional<double>{(4083819007)}), (gea::Optional<double>{(14)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-v219 = gea_body_fn_decl_f3_879((gea_arg_0->chainMode));
-v220 = gea_arg_0->activeLength;
-v222 = gea_body_fn_decl_f3_1007((gea_arg_0->stereoMode));
-{ auto&& v227 = (gea::Optional<double>{(1)});
-gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, static_cast<std::string>((gea::concatStrings({("CHAIN "), v219, ("  |  "), gea::host::detail::NumberText(static_cast<double>(v220)), (" STEPS  |  "), v222}))), ((16) + (gea::float64Product((276) * (0.5)))), (static_cast<long long>((82)) + (184)), (8.8), (2762384895), v227, v227);
+v228 = gea_body_fn_decl_f3_879((gea_arg_0->chainMode));
+v229 = gea_arg_0->activeLength;
+v231 = gea_body_fn_decl_f3_1007((gea_arg_0->stereoMode));
+{ auto&& v236 = (gea::Optional<double>{(1)});
+gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, static_cast<std::string>((gea::concatStrings({("CHAIN "), v228, ("  |  "), gea::host::detail::NumberText(static_cast<double>(v229)), (" STEPS  |  "), v231}))), ((16) + (gea::float64Product((276) * (0.5)))), (static_cast<long long>((82)) + (184)), (8.8), (2762384895), v236, v236);
 }
 gea_body_fn_decl_f17_47_stable_borrow(gea_arg_1, (304), (82), (760), (198), (7), (4075874815), (3402021887));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("LIVE PERFORMANCE CONTROLS"), (static_cast<long long>((304)) + (16)), (static_cast<long long>((82)) + (18)), (9.5), (1549755391), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-v233 = std::as_const(gea_arg_0->midi)->monTotalMidiEvents;
-if (!((v233) > 0LL)) goto block59;
-gea::detail::assignString(v19, (gea::concatStrings({("MIDI EVENTS: "), gea::host::detail::NumberText(static_cast<long long>(v233)), ("  |  HOST PARAMS: "), gea::host::detail::NumberText(static_cast<long long>((std::as_const(gea_arg_0->midi)->monTotalHostParamEvents)))})));
+v242 = std::as_const(gea_arg_0->midi)->monTotalMidiEvents;
+if (!((v242) > 0LL)) goto block59;
+gea::detail::assignString(v19, (gea::concatStrings({("MIDI EVENTS: "), gea::host::detail::NumberText(static_cast<long long>(v242)), ("  |  HOST PARAMS: "), gea::host::detail::NumberText(static_cast<long long>((std::as_const(gea_arg_0->midi)->monTotalHostParamEvents)))})));
 goto block60;
 block59:
 gea::detail::assignString(v19, ("MIDI READY  |  CLICK MIDI TO CONFIGURE CC / EXPRESSION / FOOTSWITCHES"));
 block60:
 {
 bool v21;
-gea::Ref<gea::ArrayObject<double>> v242;
+gea::Ref<gea::ArrayObject<double>> v251;
 gea::Ref<gea::ArrayObject<double>> b15;
-gea::Ref<gea::ArrayObject<double>> v243;
+gea::Ref<gea::ArrayObject<double>> v252;
 gea::Ref<gea::ArrayObject<double>> b16;
 bool b23;
 long long b0;
-long long v246;
-bool v247;
+long long v255;
+bool v256;
 gea::ArrayObject<double>::Cell* gea_dense_0;
 gea::ArrayObject<double>::Cell* gea_dense_1;
 bool gea_dense_ok_0;
 double b3;
 long long b4;
 long long b5;
-bool v255;
+bool v264;
 bool b2;
-long long v266;
-long long v267;
-double v269;
-std::string v271;
-std::string v273;
+long long v275;
+long long v276;
+double v278;
+std::string v280;
+std::string v282;
 long long b1;
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, std::move(v19), ((static_cast<long long>((304)) + (760)) - (16)), (static_cast<long long>((82)) + (18)), (8.5), (1549755391), (gea::Optional<double>{(2)}), (gea::Optional<double>{(1)}));
-v242 = gea::makeRef<gea::ArrayObject<double>>();
-v242->push((0));
-v242->push((1));
-v242->push((2));
-v242->push((3));
-b15 = std::move(v242);
-v243 = gea::makeRef<gea::ArrayObject<double>>();
-v243->push((108));
-v243->push((105));
-v243->push((111));
-v243->push((110));
-b16 = std::move(v243);
+v251 = gea::makeRef<gea::ArrayObject<double>>();
+v251->push((0));
+v251->push((1));
+v251->push((2));
+v251->push((3));
+b15 = std::move(v251);
+v252 = gea::makeRef<gea::ArrayObject<double>>();
+v252->push((108));
+v252->push((105));
+v252->push((111));
+v252->push((110));
+b16 = std::move(v252);
 b23 = ((gea_arg_0->dragFineActive) != (0));
 b0 = (0);
-v246 = -(1);
-v247 = b23;
+v255 = -(1);
+v256 = b23;
 gea_dense_0 = b15->cells.data();
 gea_dense_1 = b16->cells.data();
 gea_dense_ok_0 = b15->hasOrdinaryDenseStorage() && b15->holes.empty() && gea::denseIndexWindow(b15->cells.size(), b0, 0, (4), 1, false, false) && b16->hasOrdinaryDenseStorage() && b16->holes.empty() && gea::denseIndexWindow(b16->cells.size(), b0, 0, (4), 1, false, false);
@@ -22270,12 +22713,12 @@ bool v20;
 b3 = ((GEA_LIKELY(gea_dense_ok_0) ? gea_dense_0[static_cast<std::size_t>((b0))].value : b15->readElementAtIndex((b0))));
 b4 = (gea_body_fn_decl_f19_2514((b0)));
 b5 = (176);
-v255 = ((std::as_const(gea_arg_0->midi)->learnStatus)) == 1LL;
-if (!(v255)) goto block67;
-v20 = (((std::as_const(gea_arg_0->midi)->learnTargetKind)) == 1LL);
+v264 = ((std::as_const(gea_arg_0->midi)->learnStatus)) == 1LL;
+if (!(v264)) goto block67;
+v20 = (((std::as_const(gea_arg_0->midi)->learnTargetKind)) == 0LL);
 goto block68;
 block67:
-v20 = v255;
+v20 = v264;
 block68:
 if (!(v20)) goto block70;
 v21 = ((std::as_const(gea_arg_0->midi)->learnTargetId) == ((GEA_LIKELY(gea_dense_ok_0) ? gea_dense_1[static_cast<std::size_t>((b0))].value : b16->readElementAtIndex((b0)))));
@@ -22288,19 +22731,19 @@ if (!(b2)) goto block74;
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_733(gea_arg_1, (b4), (b5), (static_cast<long long>((36)) + (10)), (3), (4071441151));
 block74:
-v266 = b4;
-v267 = b5;
+v275 = b4;
+v276 = b5;
 if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
-v269 = gea_body_fn_decl_f3_5918(gea_arg_0, (b3));
+v278 = gea_body_fn_decl_f3_5918(gea_arg_0, (b3));
 if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
-v271 = gea_body_fn_decl_f3_6496(gea_arg_0, (b3));
+v280 = gea_body_fn_decl_f3_6496(gea_arg_0, (b3));
 if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
-v273 = gea_body_fn_decl_f3_6369(gea_arg_0, (b3));
-{ auto&& v281 = (gea::Optional<bool>{(false)});
-gea_body_fn_decl_f12_65_stable_borrow(gea_arg_1, v266, v267, (36), v269, std::move(v271), std::move(v273), (true), ((gea_arg_0->hoverTarget) == ((100) + (b3))), ((gea_arg_0->activeDragKnob) == (b3)), v281, v281, (gea::Optional<double>{v246}), (gea::Optional<bool>{v247}), (gea::Optional<double>{(0)}));
+v282 = gea_body_fn_decl_f3_6369(gea_arg_0, (b3));
+{ auto&& v290 = (gea::Optional<bool>{(false)});
+gea_body_fn_decl_f12_65_stable_borrow(gea_arg_1, v275, v276, (36), v278, std::move(v280), std::move(v282), (true), ((gea_arg_0->hoverTarget) == ((100) + (b3))), ((gea_arg_0->activeDragKnob) == (b3)), v290, v290, (gea::Optional<double>{v255}), (gea::Optional<bool>{v256}), (gea::Optional<double>{(0)}));
 }
 if (!(static_cast<bool>(std::as_const(gea_arg_0->midi)))) gea::host::throwGetPropertyOfNullish<void>();
-b1 = (gea_body_fn_decl_f20_2840(std::as_const(gea_arg_0->midi), ((GEA_LIKELY(gea_dense_ok_0) ? gea_dense_1[static_cast<std::size_t>((b0))].value : b16->readElementAtIndex((b0))))));
+b1 = (gea_body_fn_decl_f21_2280(std::as_const(gea_arg_0->midi), ((GEA_LIKELY(gea_dense_ok_0) ? gea_dense_1[static_cast<std::size_t>((b0))].value : b16->readElementAtIndex((b0))))));
 if (b2) goto block75;
 goto block76;
 block62:
@@ -22310,8 +22753,8 @@ block75:
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_616(gea_arg_1, ((b4) - (34)), (static_cast<long long>((82)) + (174)), (68), (16), (3), (4071441151));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-{ auto&& v297 = (gea::Optional<double>{(1)});
-gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("LEARNING"), (b4), (static_cast<long long>((82)) + (185)), (8), (623323647), v297, v297);
+{ auto&& v306 = (gea::Optional<double>{(1)});
+gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("LEARNING"), (b4), (static_cast<long long>((82)) + (185)), (8), (623323647), v306, v306);
 }
 goto block62;
 block76:
@@ -22319,18 +22762,18 @@ if (!(((b1)) >= 0LL)) goto block62;
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_616(gea_arg_1, ((b4) - (26)), (static_cast<long long>((82)) + (174)), (52), (16), (3), (438116351));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-{ auto&& v308 = (gea::Optional<double>{(1)});
-gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, static_cast<std::string>((gea::concatStrings({("CC "), gea::host::detail::NumberText(static_cast<long long>((b1)))}))), (b4), (static_cast<long long>((82)) + (185)), (8), (4287249919), v308, v308);
+{ auto&& v317 = (gea::Optional<double>{(1)});
+gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, static_cast<std::string>((gea::concatStrings({("CC "), gea::host::detail::NumberText(static_cast<long long>((b1)))}))), (b4), (static_cast<long long>((82)) + (185)), (8), (4287249919), v317, v317);
 }
 goto block62;
 }
 block65:
 {
 std::string v22;
-double v310;
+double v319;
 gea_body_fn_decl_f17_47_stable_borrow(gea_arg_1, (16), (290), (1048), (178), (7), (623389439), (909786623));
-v310 = gea_arg_0->playingBank;
-if (!(v310 == (0))) goto block82;
+v319 = gea_arg_0->playingBank;
+if (!(v319 == (0))) goto block82;
 gea::detail::assignString(v22, ("PLAYING BANK A"));
 goto block83;
 block82:
@@ -22339,17 +22782,17 @@ block83:
 {
 std::string v24;
 std::string b24;
-double v312;
+double v321;
 gea::detail::assignString(b24, std::move(v22));
-v312 = gea_arg_0->pendingBank;
-if (!(v312 >= (0))) goto block88;
+v321 = gea_arg_0->pendingBank;
+if (!(v321 >= (0))) goto block88;
 {
 bool v23;
-v23 = (v312 != v310);
+v23 = (v321 != v319);
 if (!(v23)) goto block88;
 {
 std::string v25;
-if (!(v312 == (0))) goto block91;
+if (!(v321 == (0))) goto block91;
 gea::detail::assignString(v25, ("A"));
 goto block92;
 block91:
@@ -22365,14 +22808,14 @@ block89:
 {
 long long v26;
 std::string b25;
-std::string v317;
-long long v318;
-long long v319;
+std::string v326;
+long long v327;
+long long v328;
 gea::detail::assignString(b25, std::move(v24));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-gea::concatStringsInto(v317, b24, b25);
-v318 = static_cast<long long>((16)) + (16);
-v319 = static_cast<long long>((290)) + (21);
+gea::concatStringsInto(v326, b24, b25);
+v327 = static_cast<long long>((16)) + (16);
+v328 = static_cast<long long>((290)) + (21);
 if (!((gea_arg_0->pendingBank) >= (0))) goto block94;
 v26 = (4071441151);
 goto block95;
@@ -22381,10 +22824,10 @@ v26 = (1923642879);
 block95:
 {
 std::string v27;
-long long v324;
-gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, std::move(v317), v318, v319, (10.5), v26, (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
-v324 = std::as_const(gea_arg_0->midi)->lockGrid;
-if (!((v324) != 0LL)) goto block97;
+long long v333;
+gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, std::move(v326), v327, v328, (10.5), v26, (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
+v333 = std::as_const(gea_arg_0->midi)->lockGrid;
+if (!((v333) != 0LL)) goto block97;
 gea::detail::assignString(v27, ("GRID LOCKED"));
 goto block98;
 block97:
@@ -22392,11 +22835,11 @@ gea::detail::assignString(v27, ("GRID UNLOCKED"));
 block98:
 {
 long long v28;
-bool v326;
-bool v328;
-v326 = (v324) != 0LL;
-v328 = (gea_arg_0->hoverTarget) == (754);
-if (!((v324) != 0LL)) goto block100;
+bool v335;
+bool v337;
+v335 = (v333) != 0LL;
+v337 = (gea_arg_0->hoverTarget) == (754);
+if (!((v333) != 0LL)) goto block100;
 v28 = (4071441151);
 goto block101;
 block100:
@@ -22404,54 +22847,54 @@ v28 = (1923642879);
 block101:
 {
 std::string v29;
-gea::Ref<gea::TypedArray<double>> v335;
-gea::Ref<gea::TypedArray<double>> v336;
-bool v338;
-gea::Ref<gea::TypedArray<double>> v339;
-double v340;
-double v341;
-bool v342;
-gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, (918), (296), (134), (26), std::move(v27), v326, v328, (false), (gea::Optional<double>{v28}), (gea::Optional<double>{(8.8)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
-v335 = gea_arg_0->envelopeCache->curveL;
-v336 = gea_arg_0->envelopeCache->curveR;
-v338 = (gea_arg_0->stereoMode) != (0);
-v339 = gea_arg_0->envelopeCache->stepGridFractions;
-v340 = gea_arg_0->activeLength;
-v341 = gea_arg_0->cycleProgress;
-v342 = b18;
+gea::Ref<gea::TypedArray<double>> v344;
+gea::Ref<gea::TypedArray<double>> v345;
+bool v347;
+gea::Ref<gea::TypedArray<double>> v348;
+double v349;
+double v350;
+bool v351;
+gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, (918), (296), (134), (26), std::move(v27), v335, v337, (false), (gea::Optional<double>{v28}), (gea::Optional<double>{(8.8)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
+v344 = gea_arg_0->envelopeCache->curveL;
+v345 = gea_arg_0->envelopeCache->curveR;
+v347 = (gea_arg_0->stereoMode) != (0);
+v348 = gea_arg_0->envelopeCache->stepGridFractions;
+v349 = gea_arg_0->activeLength;
+v350 = gea_arg_0->cycleProgress;
+v351 = b18;
 if (!(b17)) goto block103;
 gea::detail::assignString(v29, ("BYPASSED"));
 goto block104;
 block103:
-gea::detail::assignString(v29, (gea::concatStrings({gea::host::detail::NumberText(static_cast<double>(v340)), (" STEPS")})));
+gea::detail::assignString(v29, (gea::concatStrings({gea::host::detail::NumberText(static_cast<double>(v349)), (" STEPS")})));
 block104:
 {
 long long b26;
 double b27;
 long long b6;
-long long v355;
-double v356;
-double v357;
-double v358;
-double v359;
-double v360;
-double v361;
-double v362;
-{ auto&& v348 = (gea::Optional<double>{(-(1))});
-gea_body_fn_decl_f6_39_stable_borrow(gea_arg_1, (28), (328), (1024), (82), std::move(v335), std::move(v336), (512), v338, std::move(v339), v340, v341, v342, ("LIVE RHYTHM ENVELOPE"), std::move(v29), (b17), v348, v348);
+long long v364;
+double v365;
+double v366;
+double v367;
+double v368;
+double v369;
+double v370;
+double v371;
+{ auto&& v357 = (gea::Optional<double>{(-(1))});
+gea_body_fn_decl_f6_39_stable_borrow(gea_arg_1, (28), (328), (1024), (82), std::move(v344), std::move(v345), (512), v347, std::move(v348), v349, v350, v351, ("LIVE RHYTHM ENVELOPE"), std::move(v29), (b17), v357, v357);
 }
 if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
 b26 = (gea_body_fn_decl_f3_5088(gea_arg_0));
 b27 = (static_cast<double>(((1024) - ((static_cast<long long>((16)) - (1)) * (4)))) / static_cast<double>((16)));
 b6 = (0);
-v355 = b26;
-v356 = b27;
-v357 = v356 + (4);
-v358 = b27;
-v359 = b27;
-v360 = b27;
-v361 = v360 * (0.5);
-v362 = (416) + (11.5);
+v364 = b26;
+v365 = b27;
+v366 = v365 + (4);
+v367 = b27;
+v368 = b27;
+v369 = b27;
+v370 = v369 * (0.5);
+v371 = (416) + (11.5);
 block105:
 if (!(((b6)) < 16LL)) goto block109;
 {
@@ -22459,21 +22902,21 @@ bool v30;
 long long b12;
 double b13;
 bool b14;
-bool v373;
-b12 = (v355 + (b6));
-b13 = ((28) + (gea::float64Product((b6) * v357)));
+bool v382;
+b12 = (v364 + (b6));
+b13 = ((28) + (gea::float64Product((b6) * v366)));
 b14 = ((b12) < (gea_arg_0->activeLength));
-v373 = b14;
-if (!(v373)) goto block111;
+v382 = b14;
+if (!(v382)) goto block111;
 {
-long long v375;
+long long v384;
 if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
-v375 = gea_body_fn_decl_f3_5611(gea_arg_0, (b12));
-v30 = ((v375) != 0LL);
+v384 = gea_body_fn_decl_f3_5611(gea_arg_0, (b12));
+v30 = ((v384) != 0LL);
 goto block112;
 }
 block111:
-v30 = v373;
+v30 = v382;
 block112:
 {
 double v31;
@@ -22481,10 +22924,10 @@ bool b11;
 b11 = v30;
 if (!(b14)) goto block114;
 {
-double v379;
+double v388;
 if (!(static_cast<bool>(gea_arg_0))) gea::host::throwGetPropertyOfNullish<void>();
-v379 = gea_body_fn_decl_f3_5726(gea_arg_0, (b12));
-v31 = v379;
+v388 = gea_body_fn_decl_f3_5726(gea_arg_0, (b12));
+v31 = v388;
 goto block115;
 }
 block114:
@@ -22493,14 +22936,14 @@ block115:
 {
 bool v32;
 double b10;
-bool v380;
+bool v389;
 b10 = v31;
-v380 = b14;
-if (!(v380)) goto block117;
+v389 = b14;
+if (!(v389)) goto block117;
 v32 = ((gea_arg_0->playheadStep) == (b12));
 goto block118;
 block117:
-v32 = v380;
+v32 = v389;
 block118:
 {
 bool v33;
@@ -22533,35 +22976,35 @@ block124:
 long long b8;
 b8 = v34;
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f11_616(gea_arg_1, (b13), (416), v358, (42), (5), (b8));
+gea_body_fn_decl_f11_616(gea_arg_1, (b13), (416), v367, (42), (5), (b8));
 if (!(b11)) goto block130;
 {
 long long v36;
 double b7;
-double v398;
-double v402;
-double v404;
-double v405;
+double v407;
+double v411;
+double v413;
+double v414;
 b7 = (gea::host::Math::maxDirect({static_cast<double>((5)), static_cast<double>((gea::float64Product((b10) * (static_cast<long long>((42)) - (20)))))}));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-v398 = (b13) + (4);
-v402 = ((static_cast<long long>((416)) + (42)) - (3)) - (b7);
-v404 = (b27) - (8);
-v405 = b7;
+v407 = (b13) + (4);
+v411 = ((static_cast<long long>((416)) + (42)) - (3)) - (b7);
+v413 = (b27) - (8);
+v414 = b7;
 if (!((b10) >= (0.94))) goto block132;
 v36 = (4287249919);
 goto block133;
 block132:
 v36 = (4083819007);
 block133:
-gea_body_fn_decl_f11_616(gea_arg_1, v398, v402, v404, v405, (2), v36);
+gea_body_fn_decl_f11_616(gea_arg_1, v407, v411, v413, v414, (2), v36);
 }
 block130:
 {
 double v37;
-double v408;
+double v417;
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-v408 = b13;
+v417 = b13;
 if (!(b9)) goto block135;
 v37 = (2.4);
 goto block136;
@@ -22587,12 +23030,12 @@ v38 = v39;
 block139:
 {
 long long v40;
-std::string v414;
-double v416;
-gea_body_fn_decl_f11_656(gea_arg_1, v408, (416), v359, (42), (5), v37, v38);
+std::string v423;
+double v425;
+gea_body_fn_decl_f11_656(gea_arg_1, v417, (416), v368, (42), (5), v37, v38);
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-v414 = std::string(gea::host::detail::toString(static_cast<double>(((b12) + (1)))));
-v416 = (b13) + v361;
+v423 = std::string(gea::host::detail::toString(static_cast<double>(((b12) + (1)))));
+v425 = (b13) + v370;
 if (!(b9)) goto block144;
 v40 = (4059031807);
 goto block145;
@@ -22607,7 +23050,7 @@ goto block148;
 block147:
 v41 = (0);
 block148:
-gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, std::move(v414), v416, v362, (8.5), v40, (gea::Optional<double>{(1)}), (gea::Optional<double>{v41}));
+gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, std::move(v423), v425, v371, (8.5), v40, (gea::Optional<double>{(1)}), (gea::Optional<double>{v41}));
 b6 = ((b6) + 1);
 goto block105;
 }
@@ -22623,172 +23066,318 @@ goto block105;
 block109:
 {
 bool v42;
-double v423;
+double v432;
 bool b28;
 bool b29;
-double v426;
-bool v427;
-v423 = gea_arg_0->playingBank;
-b28 = (v423 == (0));
-b29 = (v423 == (1));
-v426 = gea_arg_0->pendingBank;
-v427 = v426 == (0);
-if (!(v427)) goto block150;
+double v435;
+bool v436;
+v432 = gea_arg_0->playingBank;
+b28 = (v432 == (0));
+b29 = (v432 == (1));
+v435 = gea_arg_0->pendingBank;
+v436 = v435 == (0);
+if (!(v436)) goto block150;
 v42 = (!(b28));
 goto block151;
 block150:
-v42 = v427;
+v42 = v436;
 block151:
 {
 bool v43;
 bool b30;
-bool v430;
+bool v439;
 b30 = v42;
-v430 = v426 == (1);
-if (!(v430)) goto block153;
+v439 = v435 == (1);
+if (!(v439)) goto block153;
 v43 = (!(b29));
 goto block154;
 block153:
-v43 = v430;
+v43 = v439;
 block154:
 {
-std::string v44;
+long long v44;
 bool b31;
+long long v442;
 b31 = v43;
-if (!(b28)) goto block156;
-gea::detail::assignString(v44, ("PLAYING NOW"));
+if (!(static_cast<bool>(std::as_const(gea_arg_0->midi)))) gea::host::throwGetPropertyOfNullish<void>();
+v442 = gea_body_fn_decl_f21_2295(std::as_const(gea_arg_0->midi), (1), (6));
+if (!((v442) >= 0LL)) goto block156;
+{
+long long v444;
+if (!(static_cast<bool>(std::as_const(gea_arg_0->midi)))) gea::host::throwGetPropertyOfNullish<void>();
+v444 = gea_body_fn_decl_f21_2295(std::as_const(gea_arg_0->midi), (1), (6));
+v44 = v444;
 goto block157;
+}
 block156:
 {
-std::string v45;
-if (!(b30)) goto block159;
-gea::detail::assignString(v45, ("QUEUED NEXT BAR"));
+long long v45;
+long long v445;
+if (!(static_cast<bool>(std::as_const(gea_arg_0->midi)))) gea::host::throwGetPropertyOfNullish<void>();
+v445 = gea_body_fn_decl_f21_2295(std::as_const(gea_arg_0->midi), (0), (115));
+if (!((v445) >= 0LL)) goto block159;
+{
+long long v447;
+if (!(static_cast<bool>(std::as_const(gea_arg_0->midi)))) gea::host::throwGetPropertyOfNullish<void>();
+v447 = gea_body_fn_decl_f21_2295(std::as_const(gea_arg_0->midi), (0), (115));
+v45 = v447;
 goto block160;
+}
 block159:
-gea::detail::assignString(v45, ("CLICK / MIDI CC85"));
+{
+long long v448;
+if (!(static_cast<bool>(std::as_const(gea_arg_0->midi)))) gea::host::throwGetPropertyOfNullish<void>();
+v448 = gea_body_fn_decl_f21_2295(std::as_const(gea_arg_0->midi), (1), (8));
+v45 = v448;
+}
 block160:
-gea::detail::assignString(v44, std::move(v45));
+v44 = v45;
 }
 block157:
 {
 long long v46;
-bool v436;
-bool v437;
-bool v439;
-v436 = (gea_arg_0->selectedBank) == (0);
-v437 = b30;
-v439 = (gea_arg_0->hoverTarget) == (5);
-if (!(b28)) goto block162;
-v46 = (1923642879);
+long long b32;
+long long v449;
+b32 = v44;
+if (!(static_cast<bool>(std::as_const(gea_arg_0->midi)))) gea::host::throwGetPropertyOfNullish<void>();
+v449 = gea_body_fn_decl_f21_2295(std::as_const(gea_arg_0->midi), (1), (7));
+if (!((v449) >= 0LL)) goto block162;
+{
+long long v451;
+if (!(static_cast<bool>(std::as_const(gea_arg_0->midi)))) gea::host::throwGetPropertyOfNullish<void>();
+v451 = gea_body_fn_decl_f21_2295(std::as_const(gea_arg_0->midi), (1), (7));
+v46 = v451;
 goto block163;
+}
 block162:
 {
 long long v47;
-if (!(b30)) goto block165;
-v47 = (4071441151);
+long long v452;
+if (!(static_cast<bool>(std::as_const(gea_arg_0->midi)))) gea::host::throwGetPropertyOfNullish<void>();
+v452 = gea_body_fn_decl_f21_2295(std::as_const(gea_arg_0->midi), (0), (115));
+if (!((v452) >= 0LL)) goto block165;
+{
+long long v454;
+if (!(static_cast<bool>(std::as_const(gea_arg_0->midi)))) gea::host::throwGetPropertyOfNullish<void>();
+v454 = gea_body_fn_decl_f21_2295(std::as_const(gea_arg_0->midi), (0), (115));
+v47 = v454;
 goto block166;
+}
 block165:
-v47 = (909786623);
+{
+long long v455;
+if (!(static_cast<bool>(std::as_const(gea_arg_0->midi)))) gea::host::throwGetPropertyOfNullish<void>();
+v455 = gea_body_fn_decl_f21_2295(std::as_const(gea_arg_0->midi), (1), (8));
+v47 = v455;
+}
 block166:
 v46 = v47;
 }
 block163:
 {
-std::string v48;
-gea_body_fn_decl_f22_2295_stable_borrow(gea_arg_1, (16), (252), ("BANK A"), std::move(v44), v436, v437, v439, (4083819007), v46);
-if (!(b29)) goto block168;
-gea::detail::assignString(v48, ("PLAYING NOW"));
+long long v48;
+long long b33;
+long long v456;
+b33 = v46;
+if (!(static_cast<bool>(std::as_const(gea_arg_0->midi)))) gea::host::throwGetPropertyOfNullish<void>();
+v456 = gea_body_fn_decl_f21_2295(std::as_const(gea_arg_0->midi), (0), (100));
+if (!((v456) >= 0LL)) goto block168;
+{
+long long v458;
+if (!(static_cast<bool>(std::as_const(gea_arg_0->midi)))) gea::host::throwGetPropertyOfNullish<void>();
+v458 = gea_body_fn_decl_f21_2295(std::as_const(gea_arg_0->midi), (0), (100));
+v48 = v458;
 goto block169;
+}
 block168:
 {
-std::string v49;
-if (!(b31)) goto block171;
-gea::detail::assignString(v49, ("QUEUED NEXT BAR"));
-goto block172;
-block171:
-gea::detail::assignString(v49, ("CLICK / MIDI CC86"));
-block172:
-gea::detail::assignString(v48, std::move(v49));
+long long v459;
+if (!(static_cast<bool>(std::as_const(gea_arg_0->midi)))) gea::host::throwGetPropertyOfNullish<void>();
+v459 = gea_body_fn_decl_f21_2295(std::as_const(gea_arg_0->midi), (1), (9));
+v48 = v459;
 }
 block169:
 {
-long long v50;
-bool v445;
-bool v446;
-bool v448;
-v445 = (gea_arg_0->selectedBank) == (1);
-v446 = b31;
-v448 = (gea_arg_0->hoverTarget) == (6);
-if (!(b29)) goto block174;
-v50 = (1923642879);
+std::string v49;
+long long b34;
+long long b35;
+b34 = v48;
+if (!(static_cast<bool>(std::as_const(gea_arg_0->midi)))) gea::host::throwGetPropertyOfNullish<void>();
+b35 = (gea_body_fn_decl_f21_2295(std::as_const(gea_arg_0->midi), (1), (1)));
+if (!(b28)) goto block171;
+gea::detail::assignString(v49, ("PLAYING NOW"));
+goto block172;
+block171:
+{
+std::string v50;
+if (!(b30)) goto block174;
+gea::detail::assignString(v50, ("QUEUED NEXT BAR"));
 goto block175;
 block174:
 {
-long long v51;
-if (!(b31)) goto block177;
-v51 = (4083819007);
+std::string v51;
+if (!(((b32)) >= 0LL)) goto block177;
+gea::detail::assignString(v51, (gea::concatStrings({("CLICK / MIDI CC"), gea::host::detail::NumberText(static_cast<long long>((b32)))})));
 goto block178;
 block177:
-v51 = (909786623);
+gea::detail::assignString(v51, ("CLICK TO SELECT"));
 block178:
-v50 = v51;
+gea::detail::assignString(v50, std::move(v51));
 }
 block175:
+gea::detail::assignString(v49, std::move(v50));
+}
+block172:
 {
-std::string v52;
-gea_body_fn_decl_f22_2295_stable_borrow(gea_arg_1, (282), (252), ("BANK B"), std::move(v48), v445, v446, v448, (4071441151), v50);
-if (!(b17)) goto block180;
-gea::detail::assignString(v52, ("BYPASSED"));
+long long v52;
+bool v468;
+bool v469;
+bool v471;
+v468 = (gea_arg_0->selectedBank) == (0);
+v469 = b30;
+v471 = (gea_arg_0->hoverTarget) == (5);
+if (!(b28)) goto block180;
+v52 = (1923642879);
 goto block181;
 block180:
-gea::detail::assignString(v52, ("ACTIVE"));
-block181:
 {
-std::string v53;
-if (!(b17)) goto block183;
-gea::detail::assignString(v53, ("DRY SIGNAL PASS-THROUGH"));
+long long v53;
+if (!(b30)) goto block183;
+v53 = (4071441151);
 goto block184;
 block183:
-gea::detail::assignString(v53, ("EFFECT ENGAGED (CC80)"));
+v53 = (909786623);
 block184:
+v52 = v53;
+}
+block181:
 {
-long long v54;
-bool v453;
-bool v455;
-v453 = b17;
-v455 = (gea_arg_0->hoverTarget) == (9);
-if (!(b17)) goto block186;
-v54 = (3596043775);
+std::string v54;
+gea_body_fn_decl_f23_2496_stable_borrow(gea_arg_1, (16), (252), ("BANK A"), std::move(v49), v468, v469, v471, (4083819007), v52);
+if (!(b29)) goto block186;
+gea::detail::assignString(v54, ("PLAYING NOW"));
 goto block187;
 block186:
-v54 = (1923642879);
-block187:
 {
 std::string v55;
-gea_body_fn_decl_f22_2295_stable_borrow(gea_arg_1, (548), (252), std::move(v52), std::move(v53), v453, (false), v455, (3596043775), v54);
-if (!((gea_arg_0->syncEnabled) != (0))) goto block189;
-gea::detail::assignString(v55, ("DISABLE SYNC FOR TAP"));
+if (!(b31)) goto block189;
+gea::detail::assignString(v55, ("QUEUED NEXT BAR"));
 goto block190;
 block189:
 {
-std::string v460;
-v460 = gea_body_fn_decl_f3_1205((gea_arg_0->internalBpm));
-gea::detail::assignString(v55, (gea::appendedStrings(std::move(v460), {(" BPM (CC88)")})));
-}
-block190:
-{
-long long v56;
-bool v463;
-bool v465;
-v463 = (gea_arg_0->pressedTarget) == (13);
-v465 = (gea_arg_0->hoverTarget) == (13);
-if (!((gea_arg_0->syncEnabled) == (0))) goto block192;
-v56 = (4287249919);
+std::string v56;
+if (!(((b33)) >= 0LL)) goto block192;
+gea::detail::assignString(v56, (gea::concatStrings({("CLICK / MIDI CC"), gea::host::detail::NumberText(static_cast<long long>((b33)))})));
 goto block193;
 block192:
-v56 = (909786623);
+gea::detail::assignString(v56, ("CLICK TO SELECT"));
 block193:
-gea_body_fn_decl_f22_2295_stable_borrow(gea_arg_1, (814), (250), ("TAP TEMPO"), std::move(v55), v463, (false), v465, (3410957055), v56);
+gea::detail::assignString(v55, std::move(v56));
+}
+block190:
+gea::detail::assignString(v54, std::move(v55));
+}
+block187:
+{
+long long v57;
+bool v481;
+bool v482;
+bool v484;
+v481 = (gea_arg_0->selectedBank) == (1);
+v482 = b31;
+v484 = (gea_arg_0->hoverTarget) == (6);
+if (!(b29)) goto block195;
+v57 = (1923642879);
+goto block196;
+block195:
+{
+long long v58;
+if (!(b31)) goto block198;
+v58 = (4083819007);
+goto block199;
+block198:
+v58 = (909786623);
+block199:
+v57 = v58;
+}
+block196:
+{
+std::string v59;
+gea_body_fn_decl_f23_2496_stable_borrow(gea_arg_1, (282), (252), ("BANK B"), std::move(v54), v481, v482, v484, (4071441151), v57);
+if (!(b17)) goto block201;
+gea::detail::assignString(v59, ("BYPASSED"));
+goto block202;
+block201:
+gea::detail::assignString(v59, ("ACTIVE"));
+block202:
+{
+std::string v60;
+if (!(b17)) goto block204;
+gea::detail::assignString(v60, ("DRY SIGNAL PASS-THROUGH"));
+goto block205;
+block204:
+{
+std::string v61;
+if (!(((b34)) >= 0LL)) goto block207;
+gea::detail::assignString(v61, (gea::concatStrings({("EFFECT ENGAGED (CC"), gea::host::detail::NumberText(static_cast<long long>((b34))), (")")})));
+goto block208;
+block207:
+gea::detail::assignString(v61, ("EFFECT ENGAGED"));
+block208:
+gea::detail::assignString(v60, std::move(v61));
+}
+block205:
+{
+long long v62;
+bool v493;
+bool v495;
+v493 = b17;
+v495 = (gea_arg_0->hoverTarget) == (9);
+if (!(b17)) goto block210;
+v62 = (3596043775);
+goto block211;
+block210:
+v62 = (1923642879);
+block211:
+{
+std::string v63;
+gea_body_fn_decl_f23_2496_stable_borrow(gea_arg_1, (548), (252), std::move(v59), std::move(v60), v493, (false), v495, (3596043775), v62);
+if (!((gea_arg_0->syncEnabled) != (0))) goto block213;
+gea::detail::assignString(v63, ("DISABLE SYNC FOR TAP"));
+goto block214;
+block213:
+{
+std::string v64;
+if (!(((b35)) >= 0LL)) goto block216;
+{
+std::string v502;
+v502 = gea_body_fn_decl_f3_1205((gea_arg_0->internalBpm));
+gea::detail::assignString(v64, (gea::appendedStrings(std::move(v502), {(" BPM (CC"), gea::host::detail::NumberText(static_cast<long long>((b35))), (")")})));
+goto block217;
+}
+block216:
+{
+std::string v506;
+v506 = gea_body_fn_decl_f3_1205((gea_arg_0->internalBpm));
+gea::detail::assignString(v64, (gea::appendedStrings(std::move(v506), {(" BPM")})));
+}
+block217:
+gea::detail::assignString(v63, std::move(v64));
+}
+block214:
+{
+long long v65;
+bool v509;
+bool v511;
+v509 = (gea_arg_0->pressedTarget) == (13);
+v511 = (gea_arg_0->hoverTarget) == (13);
+if (!((gea_arg_0->syncEnabled) == (0))) goto block219;
+v65 = (4287249919);
+goto block220;
+block219:
+v65 = (909786623);
+block220:
+gea_body_fn_decl_f23_2496_stable_borrow(gea_arg_1, (814), (250), ("TAP TEMPO"), std::move(v63), v509, (false), v511, (3410957055), v65);
 return;
 }
 }
@@ -22827,10 +23416,13 @@ return;
 }
 }
 }
-void gea_body_fn_decl_f22_491(gea::Ref<gea_class_decl_f3_1402> gea_arg_0, gea::Ref<gea_class_decl_f11_115> gea_arg_1) {
-return gea_body_fn_decl_f22_491_stable_borrow(gea_arg_0, gea_arg_1);
 }
-void gea_body_fn_decl_f22_2295_stable_borrow(const gea::Ref<gea_class_decl_f11_115>& gea_arg_0, long long gea_arg_1, long long gea_arg_2, const std::string& gea_arg_3, const std::string& gea_arg_4, bool gea_arg_5, bool gea_arg_6, bool gea_arg_7, long long gea_arg_8, long long gea_arg_9) {
+}
+}
+void gea_body_fn_decl_f23_507(gea::Ref<gea_class_decl_f3_1402> gea_arg_0, gea::Ref<gea_class_decl_f11_115> gea_arg_1) {
+return gea_body_fn_decl_f23_507_stable_borrow(gea_arg_0, gea_arg_1);
+}
+void gea_body_fn_decl_f23_2496_stable_borrow(const gea::Ref<gea_class_decl_f11_115>& gea_arg_0, long long gea_arg_1, long long gea_arg_2, const std::string& gea_arg_3, const std::string& gea_arg_4, bool gea_arg_5, bool gea_arg_6, bool gea_arg_7, long long gea_arg_8, long long gea_arg_9) {
 long long v0;
 long long b0;
 long long b1;
@@ -22944,10 +23536,10 @@ return;
 }
 }
 }
-void gea_body_fn_decl_f22_2295(gea::Ref<gea_class_decl_f11_115> gea_arg_0, long long gea_arg_1, long long gea_arg_2, std::string gea_arg_3, std::string gea_arg_4, bool gea_arg_5, bool gea_arg_6, bool gea_arg_7, long long gea_arg_8, long long gea_arg_9) {
-return gea_body_fn_decl_f22_2295_stable_borrow(gea_arg_0, std::move(gea_arg_1), std::move(gea_arg_2), gea_arg_3, gea_arg_4, std::move(gea_arg_5), std::move(gea_arg_6), std::move(gea_arg_7), std::move(gea_arg_8), std::move(gea_arg_9));
+void gea_body_fn_decl_f23_2496(gea::Ref<gea_class_decl_f11_115> gea_arg_0, long long gea_arg_1, long long gea_arg_2, std::string gea_arg_3, std::string gea_arg_4, bool gea_arg_5, bool gea_arg_6, bool gea_arg_7, long long gea_arg_8, long long gea_arg_9) {
+return gea_body_fn_decl_f23_2496_stable_borrow(gea_arg_0, std::move(gea_arg_1), std::move(gea_arg_2), gea_arg_3, gea_arg_4, std::move(gea_arg_5), std::move(gea_arg_6), std::move(gea_arg_7), std::move(gea_arg_8), std::move(gea_arg_9));
 }
-bool gea_body_fn_decl_f22_2485_stable_borrow(const gea::Ref<gea_class_decl_f3_1402>& gea_arg_0, const gea::Ref<gea_class_decl_f11_115>& gea_arg_1) {
+bool gea_body_fn_decl_f23_2686_stable_borrow(const gea::Ref<gea_class_decl_f3_1402>& gea_arg_0, const gea::Ref<gea_class_decl_f11_115>& gea_arg_1) {
 double v65;
 v65 = gea_arg_0->openOverlay;
 if (!(v65 == (9))) goto block3;
@@ -22985,9 +23577,9 @@ gea_body_fn_decl_f11_656(gea_arg_1, v73, v74, (900), (508), (8), (1.5), v0);
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("MIDI SETTINGS & PERFORMANCE ROUTING"), ((b38) + (16)), ((b39) + (29)), (12.5), (4059031807), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-v84 = gea_body_fn_decl_f20_735((std::as_const(gea_arg_0->midi)->activeProfileId));
+v84 = gea_body_fn_decl_f21_647((std::as_const(gea_arg_0->midi)->activeProfileId));
 if (!(static_cast<bool>(std::as_const(gea_arg_0->midi)))) gea::host::throwGetPropertyOfNullish<void>();
-v85 = gea_body_fn_decl_f20_2802(std::as_const(gea_arg_0->midi));
+v85 = gea_body_fn_decl_f21_2242(std::as_const(gea_arg_0->midi));
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, static_cast<std::string>((gea::concatStrings({("PROFILE: "), v84, ("  ("), gea::host::detail::NumberText(static_cast<long long>(v85)), (" SLOTS)")}))), ((b38) + (336)), ((b39) + (29)), (9.5), (4287249919), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 v95 = ((b38) + (900)) - (134);
 v97 = (b39) + (12);
@@ -23027,7 +23619,7 @@ long long v128;
 std::string v130;
 b9 = (v117 + ((b8) * v119));
 v128 = b9;
-v130 = gea_body_fn_decl_f22_447((b8));
+v130 = gea_body_fn_decl_f23_463((b8));
 gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, v128, v121, v122, (28), std::move(v130), ((std::as_const(gea_arg_0->midi)->activeMidiTab) == (b8)), ((gea_arg_0->hoverTarget) == ((810) + (b8))), (false), (gea::Optional<double>{(4083819007)}), (gea::Optional<double>{(9)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
 b8 = ((b8) + 1);
 goto block10;
@@ -23048,7 +23640,7 @@ if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>(
 gea_body_fn_decl_f11_616(gea_arg_1, ((b38) + (134)), (((b39) + (508)) - (40)), (static_cast<long long>((900)) - (148)), (26), (4), (942414079));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_656(gea_arg_1, ((b38) + (134)), (((b39) + (508)) - (40)), (static_cast<long long>((900)) - (148)), (26), (4), (1.3), (4071441151));
-gea::detail::assignString(b43, (gea_body_fn_decl_f20_974((std::as_const(gea_arg_0->midi)->learnTargetKind), (std::as_const(gea_arg_0->midi)->learnTargetId))));
+gea::detail::assignString(b43, (gea_body_fn_decl_f21_707((std::as_const(gea_arg_0->midi)->learnTargetKind), (std::as_const(gea_arg_0->midi)->learnTargetId))));
 if (!(((std::as_const(gea_arg_0->midi)->hostLiveLearnSeen)) == 0LL)) goto block18;
 gea::detail::assignString(v2, ("(HOST IMIDILEARN OR MANUAL CC)"));
 goto block19;
@@ -23088,7 +23680,7 @@ block25:
 long long v182;
 std::string v185;
 v182 = std::as_const(gea_arg_0->midi)->learnCapturedCc;
-v185 = gea_body_fn_decl_f20_974((std::as_const(gea_arg_0->midi)->learnTargetKind), (std::as_const(gea_arg_0->midi)->learnTargetId));
+v185 = gea_body_fn_decl_f21_707((std::as_const(gea_arg_0->midi)->learnTargetKind), (std::as_const(gea_arg_0->midi)->learnTargetId));
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, static_cast<std::string>((gea::concatStrings({("CAPTURED: CH "), (v3.is<0>() ? std::string(v3.get<0>()) : std::string(gea::host::detail::toString(static_cast<double>(v3.get<1>())))), ("  CC "), gea::host::detail::NumberText(static_cast<long long>(v182)), ("  ->  "), v185}))), ((b38) + (140)), (((b39) + (508)) - (21)), (9), (1923642879), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 goto block20;
 }
@@ -23099,86 +23691,96 @@ if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>(
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, static_cast<std::string>((gea::concatStrings({("REJECTED RESERVED CC "), gea::host::detail::NumberText(static_cast<long long>((std::as_const(gea_arg_0->midi)->learnCapturedCc))), (" (CC 120-127 ARE CHANNEL MODE MESSAGES)")}))), ((b38) + (140)), (((b39) + (508)) - (21)), (9), (3596043775), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 goto block20;
 block28:
+if (!((v150) == 4LL)) goto block31;
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("HOST DOES NOT DELIVER IMIDILEARN — USE MANUAL CC +/- OR REAPER PARAM LEARN"), ((b38) + (140)), (((b39) + (508)) - (21)), (8.8), (4071441151), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
+goto block20;
+block31:
+if (!((v150) == 5LL)) goto block34;
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("MIDI LEARN CANCELLED — SELECT A SLOT OR CLICK MIDI LEARN TO RE-ARM"), ((b38) + (140)), (((b39) + (508)) - (21)), (8.8), (2762384895), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
+goto block20;
+block34:
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("VST3 HOST-ROUTED MIDI (ZERO RAW PORTS)  |  MIDI PROFILE IS INDEPENDENT OF MUSICAL PRESETS"), ((b38) + (140)), (((b39) + (508)) - (21)), (8.5), (2762384895), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 block20:
 {
 bool v4;
-double v211;
-bool v212;
-v211 = std::as_const(gea_arg_0->midi)->activeMidiTab;
-v212 = v211 == (0);
-if (!(v212)) goto block31;
-v4 = v212;
-goto block32;
-block31:
-v4 = (v211 == (1));
-block32:
-if (v4) goto block36;
+double v227;
+bool v228;
+v227 = std::as_const(gea_arg_0->midi)->activeMidiTab;
+v228 = v227 == (0);
+if (!(v228)) goto block37;
+v4 = v228;
+goto block38;
+block37:
+v4 = (v227 == (1));
+block38:
+if (v4) goto block42;
 {
 bool v5;
-v5 = (v211 == (2));
-if (v5) goto block36;
-if (!(v211 == (3))) goto block126;
+v5 = (v227 == (2));
+if (v5) goto block42;
+if (!(v227 == (3))) goto block132;
 {
 std::string v22;
-long long v217;
-long long v219;
-long long v220;
-v217 = (b38) + (24);
-v219 = (b41) + (24);
-v220 = std::as_const(gea_arg_0->midi)->programChangeEnabled;
-if (!((v220) != 0LL)) goto block128;
+long long v233;
+long long v235;
+long long v236;
+v233 = (b38) + (24);
+v235 = (b41) + (24);
+v236 = std::as_const(gea_arg_0->midi)->programChangeEnabled;
+if (!((v236) != 0LL)) goto block134;
 gea::detail::assignString(v22, ("PROGRAM CHANGE: ENABLED"));
-goto block129;
-block128:
+goto block135;
+block134:
 gea::detail::assignString(v22, ("PROGRAM CHANGE: DISABLED"));
-block129:
+block135:
 {
 std::string v23;
-long long v244;
-long long v246;
-double v247;
-gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, v217, v219, (240), (32), std::move(v22), ((v220) != 0LL), (false), (false), (gea::Optional<double>{(1923642879)}), (gea::Optional<double>{(9.5)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
+long long v260;
+long long v262;
+double v263;
+gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, v233, v235, (240), (32), std::move(v22), ((v236) != 0LL), (false), (false), (gea::Optional<double>{(1923642879)}), (gea::Optional<double>{(9.5)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("MIDI CHANNEL FILTER"), ((b38) + (296)), ((b41) + (44)), (9), (2762384895), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, ((b38) + (420)), ((b41) + (24)), (32), (32), ("-"), (false), (false), (false), (gea::Optional<double>{(4083819007)}), (gea::Optional<double>{(13)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
-v244 = (b38) + (456);
-v246 = (b41) + (24);
-v247 = std::as_const(gea_arg_0->midi)->channelFilter;
-if (!(v247 == (0))) goto block131;
+v260 = (b38) + (456);
+v262 = (b41) + (24);
+v263 = std::as_const(gea_arg_0->midi)->channelFilter;
+if (!(v263 == (0))) goto block137;
 gea::detail::assignString(v23, ("OMNI"));
-goto block132;
-block131:
-gea::detail::assignString(v23, (gea::concatStrings({("CH "), gea::host::detail::NumberText(static_cast<double>(v247))})));
-block132:
+goto block138;
+block137:
+gea::detail::assignString(v23, (gea::concatStrings({("CH "), gea::host::detail::NumberText(static_cast<double>(v263))})));
+block138:
 {
 long long b17;
-long long v269;
-long long v270;
-long long v271;
-long long v272;
-{ auto&& v251 = (gea::Optional<bool>{(false)});
-gea_body_fn_decl_f9_27_stable_borrow(gea_arg_1, v244, v246, (88), (32), std::move(v23), (""), (gea::Optional<double>{(4071441151)}), v251, v251, (gea::Optional<double>{(12)}));
+long long v285;
+long long v286;
+long long v287;
+long long v288;
+{ auto&& v267 = (gea::Optional<bool>{(false)});
+gea_body_fn_decl_f9_27_stable_borrow(gea_arg_1, v260, v262, (88), (32), std::move(v23), (""), (gea::Optional<double>{(4071441151)}), v267, v267, (gea::Optional<double>{(12)}));
 }
 gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, ((b38) + (548)), ((b41) + (24)), (32), (32), ("+"), (false), (false), (false), (gea::Optional<double>{(4083819007)}), (gea::Optional<double>{(13)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("CANONICAL PROGRAM CHANGE TABLE (0..15 -> FACTORY PRESETS 01..16)"), ((b38) + (24)), ((b41) + (80)), (9.5), (4287249919), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 b17 = (0);
-v269 = b38;
-v270 = v269 + (24);
-v271 = b41;
-v272 = v271 + (92);
-block133:
-if (!(((b17)) < 16LL)) goto block137;
+v285 = b38;
+v286 = v285 + (24);
+v287 = b41;
+v288 = v287 + (92);
+block139:
+if (!(((b17)) < 16LL)) goto block143;
 {
 long long v24;
-if (!(((b17)) < 8LL)) goto block139;
+if (!(((b17)) < 8LL)) goto block145;
 v24 = (0);
-goto block140;
-block139:
+goto block146;
+block145:
 v24 = (1);
-block140:
+block146:
 {
 long long v25;
 long long b18;
@@ -23186,90 +23788,90 @@ long long b19;
 long long b20;
 long long b21;
 bool b22;
-long long v288;
-long long v289;
+long long v304;
+long long v305;
 b18 = v24;
 b19 = (gea::integerRemainder((b17), (8)));
-b20 = (v270 + ((b18) * (428)));
-b21 = (v272 + ((b19) * (28)));
+b20 = (v286 + ((b18) * (428)));
+b21 = (v288 + ((b19) * (28)));
 b22 = ((gea_arg_0->presetIndex) == (b17));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-v288 = b20;
-v289 = b21;
-if (!(b22)) goto block142;
+v304 = b20;
+v305 = b21;
+if (!(b22)) goto block148;
 v25 = (975444479);
-goto block143;
-block142:
-v25 = (438116351);
-block143:
-{
-long long v26;
-long long v291;
-long long v292;
-gea_body_fn_decl_f11_616(gea_arg_1, v288, v289, (416), (24), (3), v25);
-if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-v291 = b20;
-v292 = b21;
-if (!(b22)) goto block145;
-v26 = (4083819007);
-goto block146;
-block145:
-v26 = (909786623);
-block146:
-{
-std::string v27;
-gea_body_fn_decl_f11_656(gea_arg_1, v291, v292, (416), (24), (3), (0.9), v26);
-if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-if (!(((b17)) < 10LL)) goto block148;
-gea::detail::assignString(v27, ("0"));
 goto block149;
 block148:
-gea::detail::assignString(v27, (""));
+v25 = (438116351);
 block149:
 {
-long long v28;
-long long v296;
-std::string v298;
-std::string v299;
-long long v301;
-double v303;
-v296 = b17;
-v298 = gea_body_fn_decl_f3_1083((b17));
-gea::concatStringsInto(v299, ("PC "), v27, gea::host::detail::NumberText(static_cast<long long>(v296)), ("  ->  "), v298);
-v301 = (b20) + (12);
-v303 = (b21) + (15.5);
+long long v26;
+long long v307;
+long long v308;
+gea_body_fn_decl_f11_616(gea_arg_1, v304, v305, (416), (24), (3), v25);
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+v307 = b20;
+v308 = b21;
 if (!(b22)) goto block151;
-v28 = (4287249919);
+v26 = (4083819007);
 goto block152;
 block151:
-v28 = (4059031807);
+v26 = (909786623);
 block152:
 {
-long long v29;
-if (!(b22)) goto block154;
-v29 = (1);
+std::string v27;
+gea_body_fn_decl_f11_656(gea_arg_1, v307, v308, (416), (24), (3), (0.9), v26);
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+if (!(((b17)) < 10LL)) goto block154;
+gea::detail::assignString(v27, ("0"));
 goto block155;
 block154:
-v29 = (0);
+gea::detail::assignString(v27, (""));
 block155:
-gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, std::move(v299), v301, v303, (9), v28, (gea::Optional<double>{(0)}), (gea::Optional<double>{v29}));
+{
+long long v28;
+long long v312;
+std::string v314;
+std::string v315;
+long long v317;
+double v319;
+v312 = b17;
+v314 = gea_body_fn_decl_f3_1083((b17));
+gea::concatStringsInto(v315, ("PC "), v27, gea::host::detail::NumberText(static_cast<long long>(v312)), ("  ->  "), v314);
+v317 = (b20) + (12);
+v319 = (b21) + (15.5);
+if (!(b22)) goto block157;
+v28 = (4287249919);
+goto block158;
+block157:
+v28 = (4059031807);
+block158:
+{
+long long v29;
+if (!(b22)) goto block160;
+v29 = (1);
+goto block161;
+block160:
+v29 = (0);
+block161:
+gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, std::move(v315), v317, v319, (9), v28, (gea::Optional<double>{(0)}), (gea::Optional<double>{v29}));
 b17 = ((b17) + 1);
-goto block133;
+goto block139;
 }
 }
 }
 }
 }
 }
-block137:
+block143:
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("SAFETY GUARD: PROGRAM CHANGE VALUES >= 16 ARE IGNORED WITHOUT ERROR OR CRASH."), ((b38) + (24)), ((b41) + (340)), (9), (4071441151), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 return (true);
 }
 }
 }
-block126:
-if (!(v211 == (4))) goto block158;
+block132:
+if (!(v227 == (4))) goto block164;
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, static_cast<std::string>((gea::concatStrings({("HONEST EVENT TELEMETRY  |  MIDI EVENTS: "), gea::host::detail::NumberText(static_cast<long long>((std::as_const(gea_arg_0->midi)->monTotalMidiEvents))), ("  |  HOST PARAM CHANGES: "), gea::host::detail::NumberText(static_cast<long long>((std::as_const(gea_arg_0->midi)->monTotalHostParamEvents)))}))), ((b38) + (20)), ((b41) + (24)), (10), (4287249919), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, (((b38) + (900)) - (134)), ((b41) + (10)), (114), (26), ("CLEAR LOG"), (false), (false), (false), (gea::Optional<double>{(3596043775)}), (gea::Optional<double>{(9)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
@@ -23287,225 +23889,225 @@ if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>(
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("DESTINATION"), ((b38) + (432)), ((b41) + (62)), (8.8), (2762384895), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("RESULT / STATE"), ((b38) + (650)), ((b41) + (62)), (8.8), (2762384895), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
-if (!(((std::as_const(gea_arg_0->midi)->monCount)) == 0LL)) goto block160;
+if (!(((std::as_const(gea_arg_0->midi)->monCount)) == 0LL)) goto block166;
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-{ auto&& v384 = (gea::Optional<double>{(1)});
-gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("NO MIDI OR HOST EVENTS RECORDED YET — MOVE A MIDI CONTROLLER OR HOST KNOB."), ((b38) + (gea::float64Product((900) * (0.5)))), ((b41) + (186)), (10), (2762384895), v384, v384);
+{ auto&& v400 = (gea::Optional<double>{(1)});
+gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("NO MIDI OR HOST EVENTS RECORDED YET — MOVE A MIDI CONTROLLER OR HOST KNOB."), ((b38) + (gea::float64Product((900) * (0.5)))), ((b41) + (186)), (10), (2762384895), v400, v400);
 }
-goto block161;
-block160:
+goto block167;
+block166:
 {
 long long b45;
-long long v386;
-long long v387;
-long long v388;
-long long v389;
-long long v390;
-long long v391;
-long long v392;
-long long v393;
-long long v394;
-long long v395;
-long long v396;
-long long v397;
-long long v398;
-long long v399;
-long long v400;
-long long v401;
 long long v402;
 long long v403;
 long long v404;
 long long v405;
+long long v406;
+long long v407;
+long long v408;
+long long v409;
+long long v410;
+long long v411;
+long long v412;
+long long v413;
+long long v414;
+long long v415;
+long long v416;
+long long v417;
+long long v418;
+long long v419;
+long long v420;
+long long v421;
 b45 = (0);
-v386 = b41;
-v387 = v386 + (78);
-v388 = b38;
-v389 = v388 + (20);
-v390 = static_cast<long long>((900)) - (40);
-v391 = b38;
-v392 = v391 + (20);
-v393 = static_cast<long long>((900)) - (40);
-v394 = b38;
-v395 = v394 + (34);
-v396 = b38;
-v397 = v396 + (160);
-v398 = b38;
-v399 = v398 + (232);
-v400 = b38;
-v401 = v400 + (332);
-v402 = b38;
-v403 = v402 + (432);
+v402 = b41;
+v403 = v402 + (78);
 v404 = b38;
-v405 = v404 + (650);
-block162:
-if (!((b45) < (std::as_const(gea_arg_0->midi)->monCount))) goto block161;
+v405 = v404 + (20);
+v406 = static_cast<long long>((900)) - (40);
+v407 = b38;
+v408 = v407 + (20);
+v409 = static_cast<long long>((900)) - (40);
+v410 = b38;
+v411 = v410 + (34);
+v412 = b38;
+v413 = v412 + (160);
+v414 = b38;
+v415 = v414 + (232);
+v416 = b38;
+v417 = v416 + (332);
+v418 = b38;
+v419 = v418 + (432);
+v420 = b38;
+v421 = v420 + (650);
+block168:
+if (!((b45) < (std::as_const(gea_arg_0->midi)->monCount))) goto block167;
 {
 bool v30;
 long long b46;
 long long b47;
-bool v416;
-b46 = (v387 + ((b45) * (32)));
+bool v432;
+b46 = (v403 + ((b45) * (32)));
 b47 = ((std::as_const(gea_arg_0->midi)->monSource)->elementIntegerAtIndex((b45)));
-v416 = ((b47)) == 2LL;
-if (!(v416)) goto block168;
-v30 = v416;
-goto block169;
-block168:
+v432 = ((b47)) == 2LL;
+if (!(v432)) goto block174;
+v30 = v432;
+goto block175;
+block174:
 v30 = (((b47)) == 3LL);
-block169:
+block175:
 {
 long long v31;
 bool b48;
 bool b49;
-long long v421;
+long long v437;
 b48 = v30;
 b49 = (((b47)) == 5LL);
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-v421 = b46;
-if (!(((b45)) == 0LL)) goto block171;
+v437 = b46;
+if (!(((b45)) == 0LL)) goto block177;
 v31 = (640232959);
-goto block172;
-block171:
-v31 = (438116351);
-block172:
-{
-long long v32;
-long long v424;
-gea_body_fn_decl_f11_616(gea_arg_1, v389, v421, v390, (28), (4), v31);
-if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-v424 = b46;
-if (!(((b45)) == 0LL)) goto block174;
-v32 = (4083819007);
-goto block175;
-block174:
-v32 = (909786623);
-block175:
-{
-long long v33;
-std::string v428;
-double v430;
-gea_body_fn_decl_f11_656(gea_arg_1, v392, v424, v393, (28), (4), (0.8), v32);
-if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-v428 = gea_body_fn_decl_f20_929((b47));
-v430 = (b46) + (17.5);
-if (!(b48)) goto block177;
-v33 = (4071441151);
 goto block178;
 block177:
-v33 = (1923642879);
+v31 = (438116351);
 block178:
 {
+long long v32;
+long long v440;
+gea_body_fn_decl_f11_616(gea_arg_1, v405, v437, v406, (28), (4), v31);
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+v440 = b46;
+if (!(((b45)) == 0LL)) goto block180;
+v32 = (4083819007);
+goto block181;
+block180:
+v32 = (909786623);
+block181:
+{
+long long v33;
+std::string v444;
+double v446;
+gea_body_fn_decl_f11_656(gea_arg_1, v408, v440, v409, (28), (4), (0.8), v32);
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+v444 = gea_body_fn_decl_f21_695((b47));
+v446 = (b46) + (17.5);
+if (!(b48)) goto block183;
+v33 = (4071441151);
+goto block184;
+block183:
+v33 = (1923642879);
+block184:
+{
 std::string v35;
-gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, std::move(v428), v395, v430, (9), v33, (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
-if (b48) goto block182;
+gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, std::move(v444), v411, v446, (9), v33, (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
+if (b48) goto block188;
 {
 bool v34;
-gea::Ref<gea::TypedArray<int32_t>> v435;
-v435 = std::as_const(gea_arg_0->midi)->monChannel;
-v34 = (((v435->elementIntegerAtIndex((b45)))) < 0LL);
-if (v34) goto block182;
+gea::Ref<gea::TypedArray<int32_t>> v451;
+v451 = std::as_const(gea_arg_0->midi)->monChannel;
+v34 = (((v451->elementIntegerAtIndex((b45)))) < 0LL);
+if (v34) goto block188;
 {
 std::string v36;
-if (!(((v435->elementIntegerAtIndex((b45)))) == 0LL)) goto block186;
+if (!(((v451->elementIntegerAtIndex((b45)))) == 0LL)) goto block192;
 gea::detail::assignString(v36, ("OMNI"));
-goto block187;
-block186:
-gea::detail::assignString(v36, (std::string(gea::host::detail::toString(static_cast<double>((v435->elementIntegerAtIndex((b45))))))));
-block187:
+goto block193;
+block192:
+gea::detail::assignString(v36, (std::string(gea::host::detail::toString(static_cast<double>((v451->elementIntegerAtIndex((b45))))))));
+block193:
 gea::detail::assignString(v35, std::move(v36));
-goto block184;
+goto block190;
 }
 }
-block182:
+block188:
 gea::detail::assignString(v35, ("--"));
-block184:
+block190:
 {
 std::string v38;
 std::string b50;
 gea::detail::assignString(b50, std::move(v35));
-if (b48) goto block191;
+if (b48) goto block197;
 {
 bool v37;
-gea::Ref<gea::TypedArray<int32_t>> v446;
-v446 = std::as_const(gea_arg_0->midi)->monCc;
-v37 = (((v446->elementIntegerAtIndex((b45)))) < 0LL);
-if (v37) goto block191;
+gea::Ref<gea::TypedArray<int32_t>> v462;
+v462 = std::as_const(gea_arg_0->midi)->monCc;
+v37 = (((v462->elementIntegerAtIndex((b45)))) < 0LL);
+if (v37) goto block197;
 {
 std::string v39;
-if (!(b49)) goto block195;
-gea::detail::assignString(v39, (gea::concatStrings({("PC "), gea::host::detail::NumberText(static_cast<long long>((v446->elementIntegerAtIndex((b45)))))})));
-goto block196;
-block195:
-gea::detail::assignString(v39, (gea::concatStrings({("CC "), gea::host::detail::NumberText(static_cast<long long>((v446->elementIntegerAtIndex((b45)))))})));
-block196:
+if (!(b49)) goto block201;
+gea::detail::assignString(v39, (gea::concatStrings({("PC "), gea::host::detail::NumberText(static_cast<long long>((v462->elementIntegerAtIndex((b45)))))})));
+goto block202;
+block201:
+gea::detail::assignString(v39, (gea::concatStrings({("CC "), gea::host::detail::NumberText(static_cast<long long>((v462->elementIntegerAtIndex((b45)))))})));
+block202:
 gea::detail::assignString(v38, std::move(v39));
-goto block193;
+goto block199;
 }
 }
-block191:
+block197:
 gea::detail::assignString(v38, ("--"));
-block193:
+block199:
 {
 std::string v41;
 std::string b51;
 gea::detail::assignString(b51, std::move(v38));
-if (b48) goto block200;
+if (b48) goto block206;
 {
 bool v40;
-gea::Ref<gea::TypedArray<int32_t>> v458;
-v458 = std::as_const(gea_arg_0->midi)->monValue;
-v40 = (((v458->elementIntegerAtIndex((b45)))) < 0LL);
-if (v40) goto block200;
-gea::detail::assignString(v41, (std::string(gea::host::detail::toString(static_cast<double>((v458->elementIntegerAtIndex((b45))))))));
-goto block202;
+gea::Ref<gea::TypedArray<int32_t>> v474;
+v474 = std::as_const(gea_arg_0->midi)->monValue;
+v40 = (((v474->elementIntegerAtIndex((b45)))) < 0LL);
+if (v40) goto block206;
+gea::detail::assignString(v41, (std::string(gea::host::detail::toString(static_cast<double>((v474->elementIntegerAtIndex((b45))))))));
+goto block208;
 }
-block200:
+block206:
 gea::detail::assignString(v41, ("--"));
-block202:
+block208:
 {
 std::string v42;
 std::string b52;
-std::string v483;
+std::string v499;
 gea::detail::assignString(b52, std::move(v41));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-{ auto&& v467 = (gea::Optional<double>{(0)});
-gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, b50, v397, ((b46) + (17.5)), (9), (4059031807), v467, v467);
+{ auto&& v483 = (gea::Optional<double>{(0)});
+gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, b50, v413, ((b46) + (17.5)), (9), (4059031807), v483, v483);
 }
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, b51, v399, ((b46) + (17.5)), (9), (4287249919), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
+gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, b51, v415, ((b46) + (17.5)), (9), (4287249919), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-{ auto&& v475 = (gea::Optional<double>{(0)});
-gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, b52, v401, ((b46) + (17.5)), (9), (4059031807), v475, v475);
+{ auto&& v491 = (gea::Optional<double>{(0)});
+gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, b52, v417, ((b46) + (17.5)), (9), (4059031807), v491, v491);
 }
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-v483 = gea_body_fn_decl_f20_974(((std::as_const(gea_arg_0->midi)->monTargetKind)->elementIntegerAtIndex((b45))), ((std::as_const(gea_arg_0->midi)->monTargetId)->elementIntegerAtIndex((b45))));
-gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, std::move(v483), v403, ((b46) + (17.5)), (9), (4059031807), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
-if (!((((std::as_const(gea_arg_0->midi)->monPickupWait)->elementIntegerAtIndex((b45)))) != 0LL)) goto block204;
+v499 = gea_body_fn_decl_f21_707(((std::as_const(gea_arg_0->midi)->monTargetKind)->elementIntegerAtIndex((b45))), ((std::as_const(gea_arg_0->midi)->monTargetId)->elementIntegerAtIndex((b45))));
+gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, std::move(v499), v419, ((b46) + (17.5)), (9), (4059031807), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
+if (!((((std::as_const(gea_arg_0->midi)->monPickupWait)->elementIntegerAtIndex((b45)))) != 0LL)) goto block210;
 gea::detail::assignString(v42, ("WAITING PICKUP"));
-goto block205;
-block204:
+goto block211;
+block210:
 {
-double v496;
-v496 = gea::host::Math::detail::round_invoke(nullptr, static_cast<double>((gea::float64Product(((std::as_const(gea_arg_0->midi)->monNorm)->elementAtIndex((b45))) * (100)))));
-gea::detail::assignString(v42, (gea::concatStrings({gea::host::detail::NumberText(static_cast<double>(v496)), ("%")})));
+double v512;
+v512 = gea::host::Math::detail::round_invoke(nullptr, static_cast<double>((gea::float64Product(((std::as_const(gea_arg_0->midi)->monNorm)->elementAtIndex((b45))) * (100)))));
+gea::detail::assignString(v42, (gea::concatStrings({gea::host::detail::NumberText(static_cast<double>(v512)), ("%")})));
 }
-block205:
+block211:
 {
 long long v43;
 std::string b53;
-double v499;
+double v515;
 gea::detail::assignString(b53, std::move(v42));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-v499 = (b46) + (17.5);
-if (!((((std::as_const(gea_arg_0->midi)->monPickupWait)->elementIntegerAtIndex((b45)))) != 0LL)) goto block207;
+v515 = (b46) + (17.5);
+if (!((((std::as_const(gea_arg_0->midi)->monPickupWait)->elementIntegerAtIndex((b45)))) != 0LL)) goto block213;
 v43 = (4071441151);
-goto block208;
-block207:
+goto block214;
+block213:
 v43 = (2762384895);
-block208:
-gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, b53, v405, v499, (9), v43, (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
+block214:
+gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, b53, v421, v515, (9), v43, (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 b45 = ((b45) + 1);
-goto block162;
+goto block168;
 }
 }
 }
@@ -23516,26 +24118,26 @@ goto block162;
 }
 }
 }
-block161:
+block167:
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("HONESTY POLICY: DIRECT HOST AUTOMATION NEVER INVENTS FAKE MIDI CH OR CC NUMBERS (\"--\")."), ((b38) + (20)), ((b41) + (348)), (8.5), (2762384895), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 return (true);
-block158:
+block164:
 {
 long long b10;
-long long v520;
-long long v521;
-long long v522;
-long long v523;
+long long v536;
+long long v537;
+long long v538;
+long long v539;
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("SELECT MIDI PROFILE (DOES NOT OVERWRITE YOUR MUSICAL PRESET OR PATTERNS)"), ((b38) + (20)), ((b41) + (14)), (9.5), (4287249919), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 b10 = (0);
-v520 = b38;
-v521 = v520 + (20);
-v522 = b41;
-v523 = v522 + (24);
-block209:
-if (!(((b10)) < 6LL)) goto block213;
+v536 = b38;
+v537 = v536 + (20);
+v538 = b41;
+v539 = v538 + (24);
+block215:
+if (!(((b10)) < 6LL)) goto block219;
 {
 long long v44;
 long long b11;
@@ -23544,251 +24146,251 @@ long long b13;
 double b14;
 bool b15;
 bool b16;
-long long v544;
-double v545;
+long long v560;
+double v561;
 b11 = (gea::integerRemainder((b10), (2)));
 b12 = (gea::host::Math::detail::floor_invoke(nullptr, static_cast<double>((static_cast<double>((b10)) / static_cast<double>((2))))));
-b13 = (v521 + ((b11) * (436)));
-b14 = (v523 + (gea::float64Product((b12) * (102))));
+b13 = (v537 + ((b11) * (436)));
+b14 = (v539 + (gea::float64Product((b12) * (102))));
 b15 = ((std::as_const(gea_arg_0->midi)->activeProfileId) == (b10));
 b16 = ((gea_arg_0->hoverTarget) == ((880) + (b10)));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-v544 = b13;
-v545 = b14;
-if (!(b15)) goto block215;
-v44 = (975444479);
-goto block216;
-block215:
-{
-long long v45;
-if (!(b16)) goto block218;
-v45 = (791885567);
-goto block219;
-block218:
-v45 = (438116351);
-block219:
-v44 = v45;
-}
-block216:
-{
-double v46;
-long long v548;
-double v549;
-gea_body_fn_decl_f11_616(gea_arg_1, v544, v545, (424), (88), (6), v44);
-if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-v548 = b13;
-v549 = b14;
+v560 = b13;
+v561 = b14;
 if (!(b15)) goto block221;
-v46 = (1.8);
+v44 = (975444479);
 goto block222;
 block221:
-v46 = (1);
-block222:
 {
-long long v47;
-if (!(b15)) goto block224;
-v47 = (4287249919);
+long long v45;
+if (!(b16)) goto block224;
+v45 = (791885567);
 goto block225;
 block224:
-v47 = (909786623);
+v45 = (438116351);
 block225:
+v44 = v45;
+}
+block222:
 {
-long long v48;
-std::string v553;
-long long v555;
-double v557;
-gea_body_fn_decl_f11_656(gea_arg_1, v548, v549, (424), (88), (6), v46, v47);
+double v46;
+long long v564;
+double v565;
+gea_body_fn_decl_f11_616(gea_arg_1, v560, v561, (424), (88), (6), v44);
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-v553 = gea_body_fn_decl_f20_735((b10));
-v555 = (b13) + (16);
-v557 = (b14) + (28);
+v564 = b13;
+v565 = b14;
 if (!(b15)) goto block227;
-v48 = (4287249919);
+v46 = (1.8);
 goto block228;
 block227:
-v48 = (4059031807);
+v46 = (1);
 block228:
-gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, std::move(v553), v555, v557, (11.5), v48, (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
-if (!(b15)) goto block231;
+{
+long long v47;
+if (!(b15)) goto block230;
+v47 = (4287249919);
+goto block231;
+block230:
+v47 = (909786623);
+block231:
+{
+long long v48;
+std::string v569;
+long long v571;
+double v573;
+gea_body_fn_decl_f11_656(gea_arg_1, v564, v565, (424), (88), (6), v46, v47);
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+v569 = gea_body_fn_decl_f21_647((b10));
+v571 = (b13) + (16);
+v573 = (b14) + (28);
+if (!(b15)) goto block233;
+v48 = (4287249919);
+goto block234;
+block233:
+v48 = (4059031807);
+block234:
+gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, std::move(v569), v571, v573, (11.5), v48, (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
+if (!(b15)) goto block237;
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_616(gea_arg_1, ((b13) + (344)), ((b14) + (12)), (66), (18), (3), (4083819007));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-{ auto&& v570 = (gea::Optional<double>{(1)});
-gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("ACTIVE"), ((b13) + (377)), ((b14) + (24)), (8.5), (4059031807), v570, v570);
+{ auto&& v586 = (gea::Optional<double>{(1)});
+gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("ACTIVE"), ((b13) + (377)), ((b14) + (24)), (8.5), (4059031807), v586, v586);
 }
-block231:
+block237:
 {
-std::string v573;
+std::string v589;
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-v573 = gea_body_fn_decl_f20_787((b10));
-{ auto&& v578 = (gea::Optional<double>{(0)});
-gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, std::move(v573), ((b13) + (16)), ((b14) + (56)), (8.8), (2762384895), v578, v578);
+v589 = gea_body_fn_decl_f21_659((b10));
+{ auto&& v594 = (gea::Optional<double>{(0)});
+gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, std::move(v589), ((b13) + (16)), ((b14) + (56)), (8.8), (2762384895), v594, v594);
 }
 b10 = ((b10) + 1);
-goto block209;
+goto block215;
 }
 }
 }
 }
 }
-block213:
+block219:
 return (true);
 }
 }
-block36:
+block42:
 {
 long long b30;
-long long v588;
-long long v589;
-double v590;
-long long v591;
-long long v592;
-long long v593;
-long long v594;
-long long v595;
-long long v596;
+long long v604;
+long long v605;
+double v606;
+long long v607;
+long long v608;
+long long v609;
+long long v610;
+long long v611;
+long long v612;
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("SLOT    CH    CC     TARGET              MODE"), ((b38) + (22)), ((b41) + (14)), (8.5), (2762384895), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 b30 = (0);
-v588 = b41;
-v589 = v588 + (24);
-v590 = b42;
-v591 = b38;
-v592 = v591 + (14);
-v593 = b38;
-v594 = v593 + (14);
-v595 = b38;
-v596 = v595 + (22);
-block39:
-if (!(((b30)) < 12LL)) goto block43;
+v604 = b41;
+v605 = v604 + (24);
+v606 = b42;
+v607 = b38;
+v608 = v607 + (14);
+v609 = b38;
+v610 = v609 + (14);
+v611 = b38;
+v612 = v611 + (22);
+block45:
+if (!(((b30)) < 12LL)) goto block49;
 {
 long long v6;
 long long b34;
 bool b35;
 bool b36;
 bool b37;
-b34 = (v589 + ((b30) * (30)));
-b35 = (v590 == (b30));
+b34 = (v605 + ((b30) * (30)));
+b35 = (v606 == (b30));
 b36 = ((gea_arg_0->hoverTarget) == ((820) + (b30)));
 b37 = ((((std::as_const(gea_arg_0->midi)->slotEnabled)->elementIntegerAtIndex((b30)))) != 0LL);
-if (!(b35)) goto block45;
+if (!(b35)) goto block51;
 v6 = (975444479);
-goto block46;
-block45:
+goto block52;
+block51:
 {
 long long v7;
-if (!(b36)) goto block48;
+if (!(b36)) goto block54;
 v7 = (791885567);
-goto block49;
-block48:
+goto block55;
+block54:
 v7 = (438116351);
-block49:
+block55:
 v6 = v7;
 }
-block46:
+block52:
 {
 double v8;
 long long b33;
-long long v616;
+long long v632;
 b33 = v6;
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f11_616(gea_arg_1, v592, (b34), (360), (26), (4), (b33));
+gea_body_fn_decl_f11_616(gea_arg_1, v608, (b34), (360), (26), (4), (b33));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-v616 = b34;
-if (!(b35)) goto block51;
+v632 = b34;
+if (!(b35)) goto block57;
 v8 = (1.4);
-goto block52;
-block51:
-v8 = (0.8);
-block52:
-{
-long long v9;
-if (!(b35)) goto block54;
-v9 = (4083819007);
-goto block55;
-block54:
-v9 = (909786623);
-block55:
-{
-std::string v10;
-gea::Ref<gea::TypedArray<uint8_t>> v619;
-gea_body_fn_decl_f11_656(gea_arg_1, v594, v616, (360), (26), (4), v8, v9);
-v619 = std::as_const(gea_arg_0->midi)->slotChannel;
-if (!(((v619->elementIntegerAtIndex((b30)))) == 0LL)) goto block57;
-gea::detail::assignString(v10, ("OMNI"));
 goto block58;
 block57:
-gea::detail::assignString(v10, (std::string(gea::host::detail::toString(static_cast<double>((v619->elementIntegerAtIndex((b30))))))));
+v8 = (0.8);
 block58:
+{
+long long v9;
+if (!(b35)) goto block60;
+v9 = (4083819007);
+goto block61;
+block60:
+v9 = (909786623);
+block61:
+{
+std::string v10;
+gea::Ref<gea::TypedArray<uint8_t>> v635;
+gea_body_fn_decl_f11_656(gea_arg_1, v610, v632, (360), (26), (4), v8, v9);
+v635 = std::as_const(gea_arg_0->midi)->slotChannel;
+if (!(((v635->elementIntegerAtIndex((b30)))) == 0LL)) goto block63;
+gea::detail::assignString(v10, ("OMNI"));
+goto block64;
+block63:
+gea::detail::assignString(v10, (std::string(gea::host::detail::toString(static_cast<double>((v635->elementIntegerAtIndex((b30))))))));
+block64:
 {
 std::string v12;
 std::string b32;
 gea::detail::assignString(b32, std::move(v10));
-if (!(b37)) goto block60;
+if (!(b37)) goto block66;
 {
 std::string v11;
-if (!((((b30) + (1))) < 10LL)) goto block62;
+if (!((((b30) + (1))) < 10LL)) goto block68;
 gea::detail::assignString(v11, ("0"));
-goto block63;
-block62:
+goto block69;
+block68:
 gea::detail::assignString(v11, (""));
-block63:
+block69:
 {
-long long v631;
-long long v634;
-std::string v641;
-v631 = (b30) + (1);
-v634 = (std::as_const(gea_arg_0->midi)->slotCc)->elementIntegerAtIndex((b30));
-v641 = gea_body_fn_decl_f20_974(((std::as_const(gea_arg_0->midi)->slotTargetKind)->elementIntegerAtIndex((b30))), ((std::as_const(gea_arg_0->midi)->slotTargetId)->elementIntegerAtIndex((b30))));
-gea::detail::assignString(v12, (gea::concatStrings({("#"), v11, gea::host::detail::NumberText(static_cast<long long>(v631)), ("   "), b32, ("   CC"), gea::host::detail::NumberText(static_cast<long long>(v634)), ("   "), v641})));
-goto block64;
+long long v647;
+long long v650;
+std::string v657;
+v647 = (b30) + (1);
+v650 = (std::as_const(gea_arg_0->midi)->slotCc)->elementIntegerAtIndex((b30));
+v657 = gea_body_fn_decl_f21_707(((std::as_const(gea_arg_0->midi)->slotTargetKind)->elementIntegerAtIndex((b30))), ((std::as_const(gea_arg_0->midi)->slotTargetId)->elementIntegerAtIndex((b30))));
+gea::detail::assignString(v12, (gea::concatStrings({("#"), v11, gea::host::detail::NumberText(static_cast<long long>(v647)), ("   "), b32, ("   CC"), gea::host::detail::NumberText(static_cast<long long>(v650)), ("   "), v657})));
+goto block70;
 }
 }
-block60:
+block66:
 {
 std::string v13;
-if (!((((b30) + (1))) < 10LL)) goto block66;
+if (!((((b30) + (1))) < 10LL)) goto block72;
 gea::detail::assignString(v13, ("0"));
-goto block67;
-block66:
+goto block73;
+block72:
 gea::detail::assignString(v13, (""));
-block67:
+block73:
 gea::detail::assignString(v12, (gea::concatStrings({("#"), v13, gea::host::detail::NumberText(static_cast<long long>(((b30) + (1)))), ("   ---   ---    (EMPTY SLOT)")})));
 }
-block64:
+block70:
 {
 long long v14;
 std::string b31;
-double v650;
+double v666;
 gea::detail::assignString(b31, std::move(v12));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-v650 = (b34) + (16.5);
-if (!(b37)) goto block69;
+v666 = (b34) + (16.5);
+if (!(b37)) goto block75;
 v14 = (4059031807);
-goto block70;
-block69:
+goto block76;
+block75:
 v14 = (2762384895);
-block70:
+block76:
 {
 long long v15;
-if (!(b35)) goto block72;
+if (!(b35)) goto block78;
 v15 = (1);
-goto block73;
-block72:
+goto block79;
+block78:
 v15 = (0);
-block73:
-gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, b31, v596, v650, (9), v14, (gea::Optional<double>{(0)}), (gea::Optional<double>{v15}));
-if (b37) goto block74;
-block40:
+block79:
+gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, b31, v612, v666, (9), v14, (gea::Optional<double>{(0)}), (gea::Optional<double>{v15}));
+if (b37) goto block80;
+block46:
 b30 = ((b30) + 1);
-goto block39;
-block74:
+goto block45;
+block80:
 {
-std::string v661;
+std::string v677;
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-v661 = gea_body_fn_decl_f20_839(((std::as_const(gea_arg_0->midi)->slotMode)->elementIntegerAtIndex((b30))));
-gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, std::move(v661), ((b38) + (366)), ((b34) + (16.5)), (8.5), (4071441151), (gea::Optional<double>{(2)}), (gea::Optional<double>{(1)}));
-goto block40;
+v677 = gea_body_fn_decl_f21_671(((std::as_const(gea_arg_0->midi)->slotMode)->elementIntegerAtIndex((b30))));
+gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, std::move(v677), ((b38) + (366)), ((b34) + (16.5)), (8.5), (4071441151), (gea::Optional<double>{(2)}), (gea::Optional<double>{(1)}));
+goto block46;
 }
 }
 }
@@ -23797,37 +24399,37 @@ goto block40;
 }
 }
 }
-block43:
+block49:
 {
 long long b54;
 long long b55;
 long long b56;
-double v684;
+double v700;
 gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, ((b38) + (14)), (((b39) + (508)) - (40)), (110), (26), ("+ ADD SLOT"), (false), (false), (false), (gea::Optional<double>{(4083819007)}), (gea::Optional<double>{(9)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
 b54 = ((b38) + (390));
 b55 = (496);
 b56 = (368);
 gea_body_fn_decl_f17_47_stable_borrow(gea_arg_1, (b54), (b41), (b55), (b56), (6), (438116351), (909786623));
-v684 = std::as_const(gea_arg_0->midi)->activeMidiTab;
-if (!(v684 == (0))) goto block78;
+v700 = std::as_const(gea_arg_0->midi)->activeMidiTab;
+if (!(v700 == (0))) goto block84;
 {
 std::string v16;
-long long v711;
-long long v713;
-std::string v720;
-long long v786;
-long long v788;
-gea::Ref<gea::TypedArray<uint8_t>> v789;
+long long v727;
+long long v729;
+std::string v736;
+long long v802;
+long long v804;
+gea::Ref<gea::TypedArray<uint8_t>> v805;
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, static_cast<std::string>((gea::concatStrings({("SLOT #"), gea::host::detail::NumberText(static_cast<double>(((b42) + (1)))), (" ASSIGNMENT")}))), ((b54) + (16)), ((b41) + (20)), (10), (4287249919), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("TARGET"), ((b54) + (16)), ((b41) + (51)), (9), (2762384895), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, ((b54) + (110)), ((b41) + (34)), (30), (26), ("<"), (false), (false), (false), (gea::Optional<double>{(4083819007)}), (gea::Optional<double>{(12)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
-v711 = (b54) + (144);
-v713 = (b41) + (34);
-v720 = gea_body_fn_decl_f20_974(((std::as_const(gea_arg_0->midi)->slotTargetKind)->elementAt((b42))), ((std::as_const(gea_arg_0->midi)->slotTargetId)->elementIntegerAtIndex((b42))));
-{ auto&& v722 = (gea::Optional<bool>{(false)});
-gea_body_fn_decl_f9_27_stable_borrow(gea_arg_1, v711, v713, (208), (26), std::move(v720), (""), (gea::Optional<double>{(4059031807)}), v722, v722, (gea::Optional<double>{(11)}));
+v727 = (b54) + (144);
+v729 = (b41) + (34);
+v736 = gea_body_fn_decl_f21_707(((std::as_const(gea_arg_0->midi)->slotTargetKind)->elementAt((b42))), ((std::as_const(gea_arg_0->midi)->slotTargetId)->elementIntegerAtIndex((b42))));
+{ auto&& v738 = (gea::Optional<bool>{(false)});
+gea_body_fn_decl_f9_27_stable_borrow(gea_arg_1, v727, v729, (208), (26), std::move(v736), (""), (gea::Optional<double>{(4059031807)}), v738, v738, (gea::Optional<double>{(11)}));
 }
 gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, ((b54) + (356)), ((b41) + (34)), (30), (26), (">"), (false), (false), (false), (gea::Optional<double>{(4083819007)}), (gea::Optional<double>{(12)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
@@ -23838,169 +24440,169 @@ gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, ((b54) + (216)), ((b41) + (74))
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("CH"), ((b54) + (312)), ((b41) + (91)), (9), (2762384895), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, ((b54) + (340)), ((b41) + (74)), (30), (26), ("-"), (false), (false), (false), (gea::Optional<double>{(4071441151)}), (gea::Optional<double>{(12)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
-v786 = (b54) + (374);
-v788 = (b41) + (74);
-v789 = std::as_const(gea_arg_0->midi)->slotChannel;
-if (!(((v789->elementIntegerAtIndex((b42)))) == 0LL)) goto block80;
+v802 = (b54) + (374);
+v804 = (b41) + (74);
+v805 = std::as_const(gea_arg_0->midi)->slotChannel;
+if (!(((v805->elementIntegerAtIndex((b42)))) == 0LL)) goto block86;
 gea::detail::assignString(v16, ("OMNI"));
-goto block81;
-block80:
-gea::detail::assignString(v16, (gea::concatStrings({("CH "), gea::host::detail::NumberText(static_cast<long long>((v789->elementIntegerAtIndex((b42)))))})));
-block81:
+goto block87;
+block86:
+gea::detail::assignString(v16, (gea::concatStrings({("CH "), gea::host::detail::NumberText(static_cast<long long>((v805->elementIntegerAtIndex((b42)))))})));
+block87:
 {
 long long b5;
-long long v815;
-long long v816;
-long long v817;
-long long v818;
-long long v819;
-{ auto&& v797 = (gea::Optional<bool>{(false)});
-gea_body_fn_decl_f9_27_stable_borrow(gea_arg_1, v786, v788, (68), (26), std::move(v16), (""), (gea::Optional<double>{(4071441151)}), v797, v797, (gea::Optional<double>{(11)}));
+long long v831;
+long long v832;
+long long v833;
+long long v834;
+long long v835;
+{ auto&& v813 = (gea::Optional<bool>{(false)});
+gea_body_fn_decl_f9_27_stable_borrow(gea_arg_1, v802, v804, (68), (26), std::move(v16), (""), (gea::Optional<double>{(4071441151)}), v813, v813, (gea::Optional<double>{(11)}));
 }
 gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, ((b54) + (446)), ((b41) + (74)), (30), (26), ("+"), (false), (false), (false), (gea::Optional<double>{(4071441151)}), (gea::Optional<double>{(12)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("BEHAVIOR MODE"), ((b54) + (16)), ((b41) + (122)), (8.5), (2762384895), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 b5 = (0);
-v815 = b54;
-v816 = v815 + (16);
-v817 = b41;
-v818 = v817 + (132);
-v819 = b42;
-block82:
-if (!(((b5)) < 6LL)) goto block86;
+v831 = b54;
+v832 = v831 + (16);
+v833 = b41;
+v834 = v833 + (132);
+v835 = b42;
+block88:
+if (!(((b5)) < 5LL)) goto block92;
 {
 long long b6;
 double b7;
-long long v829;
-double v832;
-std::string v834;
+long long v845;
+double v848;
+std::string v850;
 b6 = (gea::integerRemainder((b5), (3)));
 b7 = (gea::host::Math::detail::floor_invoke(nullptr, static_cast<double>((static_cast<double>((b5)) / static_cast<double>((3))))));
-v829 = v816 + ((b6) * (154));
-v832 = v818 + (gea::float64Product((b7) * (32)));
-v834 = gea_body_fn_decl_f20_839((b5));
-gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, v829, v832, (146), (26), std::move(v834), (((std::as_const(gea_arg_0->midi)->slotMode)->elementIntegerAtIndex(v819)) == (b5)), ((gea_arg_0->hoverTarget) == ((850) + (b5))), (false), (gea::Optional<double>{(4083819007)}), (gea::Optional<double>{(9)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
+v845 = v832 + ((b6) * (154));
+v848 = v834 + (gea::float64Product((b7) * (32)));
+v850 = gea_body_fn_decl_f21_671((b5));
+gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, v845, v848, (146), (26), std::move(v850), (((std::as_const(gea_arg_0->midi)->slotMode)->elementIntegerAtIndex(v835)) == (b5)), ((gea_arg_0->hoverTarget) == ((850) + (b5))), (false), (gea::Optional<double>{(4083819007)}), (gea::Optional<double>{(9)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
 b5 = ((b5) + 1);
-goto block82;
+goto block88;
 }
-block86:
+block92:
 {
 std::string v17;
-long long v851;
-long long v853;
-long long v854;
-v851 = (b54) + (16);
-v853 = (b41) + (218);
-v854 = std::as_const(gea_arg_0->midi)->learnStatus;
-if (!((v854) == 1LL)) goto block88;
+long long v867;
+long long v869;
+long long v870;
+v867 = (b54) + (16);
+v869 = (b41) + (218);
+v870 = std::as_const(gea_arg_0->midi)->learnStatus;
+if (!((v870) == 1LL)) goto block94;
 gea::detail::assignString(v17, ("LISTENING..."));
-goto block89;
-block88:
+goto block95;
+block94:
 gea::detail::assignString(v17, ("MIDI LEARN"));
-block89:
-gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, v851, v853, (176), (32), std::move(v17), ((v854) == 1LL), (false), (false), (gea::Optional<double>{(4071441151)}), (gea::Optional<double>{(10)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
+block95:
+gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, v867, v869, (176), (32), std::move(v17), ((v870) == 1LL), (false), (false), (gea::Optional<double>{(4071441151)}), (gea::Optional<double>{(10)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
 gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, ((b54) + (204)), ((b41) + (218)), (110), (32), ("CANCEL"), (false), (false), (false), (gea::Optional<double>{(791885567)}), (gea::Optional<double>{(9.5)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
 gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, ((b54) + (326)), ((b41) + (218)), (152), (32), ("CLEAR SLOT"), (false), (false), (false), (gea::Optional<double>{(3596043775)}), (gea::Optional<double>{(9.5)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-{ auto&& v884 = (gea::Optional<double>{(0)});
-gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("RESERVED CHANNEL MODE CCs (120-127) ARE AUTOMATICALLY BLOCKED."), ((b54) + (16)), ((b41) + (286)), (8.5), (2762384895), v884, v884);
+{ auto&& v900 = (gea::Optional<double>{(0)});
+gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("RESERVED CHANNEL MODE CCs (120-127) ARE AUTOMATICALLY BLOCKED."), ((b54) + (16)), ((b41) + (286)), (8.5), (2762384895), v900, v900);
 }
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-{ auto&& v890 = (gea::Optional<double>{(0)});
-gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("OUTPUT GAIN DEFAULTS TO CONSERVATIVE SAFE RANGE (-18.0 TO 0.0 DB)."), ((b54) + (16)), ((b41) + (306)), (8.5), (4071441151), v890, v890);
+{ auto&& v906 = (gea::Optional<double>{(0)});
+gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("OUTPUT GAIN DEFAULTS TO CONSERVATIVE SAFE RANGE (-18.0 TO 0.0 DB)."), ((b54) + (16)), ((b41) + (306)), (8.5), (4071441151), v906, v906);
 }
-goto block90;
+goto block96;
 }
 }
 }
-block78:
-if (!(v684 == (1))) goto block92;
+block84:
+if (!(v700 == (1))) goto block98;
 {
-double v894;
-std::string v901;
-long long v925;
-long long v927;
-double v932;
-long long v963;
-long long v965;
-double v970;
+double v910;
+std::string v917;
+long long v941;
+long long v943;
+double v948;
+long long v979;
+long long v981;
+double v986;
 long long b4;
-long long v991;
-long long v992;
-long long v993;
-long long v994;
-long long v995;
+long long v1007;
+long long v1008;
+long long v1009;
+long long v1010;
+long long v1011;
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-v894 = (b42) + (1);
-v901 = gea_body_fn_decl_f20_974(((std::as_const(gea_arg_0->midi)->slotTargetKind)->elementAt((b42))), ((std::as_const(gea_arg_0->midi)->slotTargetId)->elementIntegerAtIndex((b42))));
-gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, static_cast<std::string>((gea::concatStrings({("EXPRESSION PEDAL CONFIG - SLOT "), gea::host::detail::NumberText(static_cast<double>(v894)), (" ("), v901, (")")}))), ((b54) + (16)), ((b41) + (20)), (10), (4287249919), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
+v910 = (b42) + (1);
+v917 = gea_body_fn_decl_f21_707(((std::as_const(gea_arg_0->midi)->slotTargetKind)->elementAt((b42))), ((std::as_const(gea_arg_0->midi)->slotTargetId)->elementIntegerAtIndex((b42))));
+gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, static_cast<std::string>((gea::concatStrings({("EXPRESSION PEDAL CONFIG - SLOT "), gea::host::detail::NumberText(static_cast<double>(v910)), (" ("), v917, (")")}))), ((b54) + (16)), ((b41) + (20)), (10), (4287249919), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("MIN LIMIT"), ((b54) + (16)), ((b41) + (51)), (9), (2762384895), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, ((b54) + (110)), ((b41) + (34)), (30), (26), ("-"), (false), (false), (false), (gea::Optional<double>{(4083819007)}), (gea::Optional<double>{(12)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
-v925 = (b54) + (144);
-v927 = (b41) + (34);
-v932 = gea::host::Math::detail::round_invoke(nullptr, static_cast<double>((gea::float64Product(((std::as_const(gea_arg_0->midi)->slotMinNorm)->elementAtIndex((b42))) * (100)))));
-{ auto&& v935 = (gea::Optional<bool>{(false)});
-gea_body_fn_decl_f9_27_stable_borrow(gea_arg_1, v925, v927, (56), (26), static_cast<std::string>((gea::concatStrings({gea::host::detail::NumberText(static_cast<double>(v932)), ("%")}))), (""), (gea::Optional<double>{(4059031807)}), v935, v935, (gea::Optional<double>{(11)}));
+v941 = (b54) + (144);
+v943 = (b41) + (34);
+v948 = gea::host::Math::detail::round_invoke(nullptr, static_cast<double>((gea::float64Product(((std::as_const(gea_arg_0->midi)->slotMinNorm)->elementAtIndex((b42))) * (100)))));
+{ auto&& v951 = (gea::Optional<bool>{(false)});
+gea_body_fn_decl_f9_27_stable_borrow(gea_arg_1, v941, v943, (56), (26), static_cast<std::string>((gea::concatStrings({gea::host::detail::NumberText(static_cast<double>(v948)), ("%")}))), (""), (gea::Optional<double>{(4059031807)}), v951, v951, (gea::Optional<double>{(11)}));
 }
 gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, ((b54) + (204)), ((b41) + (34)), (30), (26), ("+"), (false), (false), (false), (gea::Optional<double>{(4083819007)}), (gea::Optional<double>{(12)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("MAX LIMIT"), ((b54) + (264)), ((b41) + (51)), (9), (2762384895), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, ((b54) + (340)), ((b41) + (34)), (30), (26), ("-"), (false), (false), (false), (gea::Optional<double>{(4083819007)}), (gea::Optional<double>{(12)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
-v963 = (b54) + (374);
-v965 = (b41) + (34);
-v970 = gea::host::Math::detail::round_invoke(nullptr, static_cast<double>((gea::float64Product(((std::as_const(gea_arg_0->midi)->slotMaxNorm)->elementAtIndex((b42))) * (100)))));
-gea_body_fn_decl_f9_27_stable_borrow(gea_arg_1, v963, v965, (56), (26), static_cast<std::string>((gea::concatStrings({gea::host::detail::NumberText(static_cast<double>(v970)), ("%")}))), (""), (gea::Optional<double>{(4287249919)}), (gea::Optional<bool>{(true)}), (gea::Optional<bool>{(false)}), (gea::Optional<double>{(11)}));
+v979 = (b54) + (374);
+v981 = (b41) + (34);
+v986 = gea::host::Math::detail::round_invoke(nullptr, static_cast<double>((gea::float64Product(((std::as_const(gea_arg_0->midi)->slotMaxNorm)->elementAtIndex((b42))) * (100)))));
+gea_body_fn_decl_f9_27_stable_borrow(gea_arg_1, v979, v981, (56), (26), static_cast<std::string>((gea::concatStrings({gea::host::detail::NumberText(static_cast<double>(v986)), ("%")}))), (""), (gea::Optional<double>{(4287249919)}), (gea::Optional<bool>{(true)}), (gea::Optional<bool>{(false)}), (gea::Optional<double>{(11)}));
 gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, ((b54) + (434)), ((b41) + (34)), (30), (26), ("+"), (false), (false), (false), (gea::Optional<double>{(4083819007)}), (gea::Optional<double>{(12)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("RESPONSE CURVE"), ((b54) + (16)), ((b41) + (76)), (8.5), (2762384895), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 b4 = (0);
-v991 = b54;
-v992 = v991 + (16);
-v993 = b41;
-v994 = v993 + (86);
-v995 = b42;
-block93:
-if (!(((b4)) < 4LL)) goto block97;
+v1007 = b54;
+v1008 = v1007 + (16);
+v1009 = b41;
+v1010 = v1009 + (86);
+v1011 = b42;
+block99:
+if (!(((b4)) < 4LL)) goto block103;
 {
-long long v1000;
-std::string v1002;
-v1000 = v992 + ((b4) * (116));
-v1002 = gea_body_fn_decl_f20_891((b4));
-gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, v1000, v994, (110), (28), std::move(v1002), (((std::as_const(gea_arg_0->midi)->slotCurve)->elementIntegerAtIndex(v995)) == (b4)), ((gea_arg_0->hoverTarget) == ((860) + (b4))), (false), (gea::Optional<double>{(4083819007)}), (gea::Optional<double>{(9)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
+long long v1016;
+std::string v1018;
+v1016 = v1008 + ((b4) * (116));
+v1018 = gea_body_fn_decl_f21_683((b4));
+gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, v1016, v1010, (110), (28), std::move(v1018), (((std::as_const(gea_arg_0->midi)->slotCurve)->elementIntegerAtIndex(v1011)) == (b4)), ((gea_arg_0->hoverTarget) == ((860) + (b4))), (false), (gea::Optional<double>{(4083819007)}), (gea::Optional<double>{(9)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
 b4 = ((b4) + 1);
-goto block93;
+goto block99;
 }
-block97:
+block103:
 {
 std::string v18;
-long long v1019;
-long long v1021;
-gea::Ref<gea::TypedArray<uint8_t>> v1022;
-v1019 = (b54) + (16);
-v1021 = (b41) + (130);
-v1022 = std::as_const(gea_arg_0->midi)->slotInvert;
-if (!(((v1022->elementIntegerAtIndex((b42)))) != 0LL)) goto block99;
-gea::detail::assignString(v18, ("INVERT PEDAL: ON"));
-goto block100;
-block99:
-gea::detail::assignString(v18, ("INVERT PEDAL: OFF"));
-block100:
-{
-std::string v19;
 long long v1035;
 long long v1037;
 gea::Ref<gea::TypedArray<uint8_t>> v1038;
-gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, v1019, v1021, (224), (30), std::move(v18), (((v1022->elementIntegerAtIndex((b42)))) != 0LL), (false), (false), (gea::Optional<double>{(4071441151)}), (gea::Optional<double>{(9.5)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
-v1035 = (b54) + (252);
+v1035 = (b54) + (16);
 v1037 = (b41) + (130);
-v1038 = std::as_const(gea_arg_0->midi)->slotPickup;
-if (!(((v1038->elementIntegerAtIndex((b42)))) != 0LL)) goto block102;
+v1038 = std::as_const(gea_arg_0->midi)->slotInvert;
+if (!(((v1038->elementIntegerAtIndex((b42)))) != 0LL)) goto block105;
+gea::detail::assignString(v18, ("INVERT PEDAL: ON"));
+goto block106;
+block105:
+gea::detail::assignString(v18, ("INVERT PEDAL: OFF"));
+block106:
+{
+std::string v19;
+long long v1051;
+long long v1053;
+gea::Ref<gea::TypedArray<uint8_t>> v1054;
+gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, v1035, v1037, (224), (30), std::move(v18), (((v1038->elementIntegerAtIndex((b42)))) != 0LL), (false), (false), (gea::Optional<double>{(4071441151)}), (gea::Optional<double>{(9.5)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
+v1051 = (b54) + (252);
+v1053 = (b41) + (130);
+v1054 = std::as_const(gea_arg_0->midi)->slotPickup;
+if (!(((v1054->elementIntegerAtIndex((b42)))) != 0LL)) goto block108;
 gea::detail::assignString(v19, ("PICKUP (SOFT TAKEOVER): ON"));
-goto block103;
-block102:
+goto block109;
+block108:
 gea::detail::assignString(v19, ("PICKUP (SOFT TAKEOVER): OFF"));
-block103:
+block109:
 {
 long long b57;
 long long b58;
@@ -24010,24 +24612,24 @@ double b61;
 double b62;
 long long b63;
 long long b64;
-long long v1080;
-long long v1081;
-long long v1082;
-long long v1083;
-long long v1084;
-long long v1085;
-long long v1086;
-long long v1087;
-long long v1088;
-long long v1089;
-long long v1090;
-long long v1091;
-long long v1092;
-long long v1093;
-long long v1094;
-long long v1095;
 long long v1096;
-gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, v1035, v1037, (226), (30), std::move(v19), (((v1038->elementIntegerAtIndex((b42)))) != 0LL), (false), (false), (gea::Optional<double>{(1923642879)}), (gea::Optional<double>{(9)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
+long long v1097;
+long long v1098;
+long long v1099;
+long long v1100;
+long long v1101;
+long long v1102;
+long long v1103;
+long long v1104;
+long long v1105;
+long long v1106;
+long long v1107;
+long long v1108;
+long long v1109;
+long long v1110;
+long long v1111;
+long long v1112;
+gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, v1051, v1053, (226), (30), std::move(v19), (((v1054->elementIntegerAtIndex((b42)))) != 0LL), (false), (false), (gea::Optional<double>{(1923642879)}), (gea::Optional<double>{(9)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
 b57 = ((b54) + (16));
 b58 = ((b41) + (176));
 b59 = (462);
@@ -24042,97 +24644,97 @@ b61 = ((b57) + (16));
 b62 = (((b58) + (b60)) - (16));
 b63 = (32);
 b64 = (0);
-v1080 = b63;
-v1081 = b63;
-v1082 = b42;
-v1083 = b42;
-v1084 = b42;
-v1085 = b42;
-v1086 = b42;
-v1087 = b57;
-v1088 = v1087 + (16);
-v1089 = b59;
-v1090 = v1089 - (32);
-v1091 = b58;
-v1092 = b60;
-v1093 = v1091 + v1092;
-v1094 = v1093 - (16);
-v1095 = b60;
-v1096 = v1095 - (32);
-block104:
-if (!((b64) <= v1080)) goto block108;
+v1096 = b63;
+v1097 = b63;
+v1098 = b42;
+v1099 = b42;
+v1100 = b42;
+v1101 = b42;
+v1102 = b42;
+v1103 = b57;
+v1104 = v1103 + (16);
+v1105 = b59;
+v1106 = v1105 - (32);
+v1107 = b58;
+v1108 = b60;
+v1109 = v1107 + v1108;
+v1110 = v1109 - (16);
+v1111 = b60;
+v1112 = v1111 - (32);
+block110:
+if (!((b64) <= v1096)) goto block114;
 {
 double v20;
 double b65;
-b65 = (static_cast<double>((b64)) / static_cast<double>(v1081));
-if (!((((std::as_const(gea_arg_0->midi)->slotInvert)->elementIntegerAtIndex(v1082))) != 0LL)) goto block110;
+b65 = (static_cast<double>((b64)) / static_cast<double>(v1097));
+if (!((((std::as_const(gea_arg_0->midi)->slotInvert)->elementIntegerAtIndex(v1098))) != 0LL)) goto block116;
 v20 = ((1) - (b65));
-goto block111;
-block110:
+goto block117;
+block116:
 v20 = (b65);
-block111:
+block117:
 {
 double b66;
 double b67;
-gea::Ref<gea::TypedArray<double>> v1111;
+gea::Ref<gea::TypedArray<double>> v1127;
 double b68;
 double b69;
-double v1124;
+double v1140;
 double b70;
 b66 = v20;
-b67 = (gea_body_fn_decl_f20_587((b66), ((std::as_const(gea_arg_0->midi)->slotCurve)->elementIntegerAtIndex(v1083))));
-v1111 = std::as_const(gea_arg_0->midi)->slotMinNorm;
-b68 = ((v1111->elementAtIndex(v1084)) + (gea::float64Product((b67) * (((std::as_const(gea_arg_0->midi)->slotMaxNorm)->elementAtIndex(v1085)) - (v1111->elementAtIndex(v1086))))));
-b69 = (v1088 + (gea::float64Product((b65) * v1090)));
-v1124 = gea_body_fn_decl_f7_40((b68), (0), (1));
-b70 = (v1094 - (gea::float64Product(v1124 * v1096)));
-if (!(((b64)) > 0LL)) goto block114;
+b67 = (gea_body_fn_decl_f21_499((b66), ((std::as_const(gea_arg_0->midi)->slotCurve)->elementIntegerAtIndex(v1099))));
+v1127 = std::as_const(gea_arg_0->midi)->slotMinNorm;
+b68 = ((v1127->elementAtIndex(v1100)) + (gea::float64Product((b67) * (((std::as_const(gea_arg_0->midi)->slotMaxNorm)->elementAtIndex(v1101)) - (v1127->elementAtIndex(v1102))))));
+b69 = (v1104 + (gea::float64Product((b65) * v1106)));
+v1140 = gea_body_fn_decl_f7_40((b68), (0), (1));
+b70 = (v1110 - (gea::float64Product(v1140 * v1112)));
+if (!(((b64)) > 0LL)) goto block120;
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_813(gea_arg_1, (b61), (b62), (b69), (b70), (2.4), (4287249919));
-block114:
+block120:
 b61 = (b69);
 b62 = (b70);
 b64 = ((b64) + 1);
-goto block104;
+goto block110;
 }
 }
-block108:
+block114:
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("PEDAL TRANSFER CURVE (CC 0..127 -> TARGET)"), ((b57) + (12)), ((b58) + (15)), (8.2), (2762384895), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-{ auto&& v1149 = (gea::Optional<double>{(0)});
-gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("CC 0 (HEEL)"), ((b57) + (14)), (((b58) + (b60)) - (4)), (8), (2762384895), v1149, v1149);
+{ auto&& v1165 = (gea::Optional<double>{(0)});
+gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("CC 0 (HEEL)"), ((b57) + (14)), (((b58) + (b60)) - (4)), (8), (2762384895), v1165, v1165);
 }
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("CC 127 (TOE)"), (((b57) + (b59)) - (14)), (((b58) + (b60)) - (4)), (8), (2762384895), (gea::Optional<double>{(2)}), (gea::Optional<double>{(0)}));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("SMOOTHING PRESERVES CANONICAL M3.1 DSP AUDIO ENGINE (ZERO STEPPING)"), ((b54) + (16)), ((b41) + (346)), (8.2), (1923642879), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
-goto block90;
+goto block96;
 }
 }
 }
 }
-block92:
+block98:
 {
-long long v1192;
-long long v1194;
-std::string v1201;
+long long v1208;
+long long v1210;
+std::string v1217;
 long long b0;
-long long v1257;
-long long v1258;
-long long v1259;
-long long v1260;
-long long v1261;
+long long v1273;
+long long v1274;
+long long v1275;
+long long v1276;
+long long v1277;
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, static_cast<std::string>((gea::concatStrings({("FOOTSWITCH CONFIG - SLOT "), gea::host::detail::NumberText(static_cast<double>(((b42) + (1))))}))), ((b54) + (16)), ((b41) + (20)), (10), (4287249919), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("ACTION"), ((b54) + (16)), ((b41) + (51)), (9), (2762384895), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, ((b54) + (110)), ((b41) + (34)), (30), (26), ("<"), (false), (false), (false), (gea::Optional<double>{(4083819007)}), (gea::Optional<double>{(12)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
-v1192 = (b54) + (144);
-v1194 = (b41) + (34);
-v1201 = gea_body_fn_decl_f20_974(((std::as_const(gea_arg_0->midi)->slotTargetKind)->elementAt((b42))), ((std::as_const(gea_arg_0->midi)->slotTargetId)->elementIntegerAtIndex((b42))));
-{ auto&& v1203 = (gea::Optional<bool>{(false)});
-gea_body_fn_decl_f9_27_stable_borrow(gea_arg_1, v1192, v1194, (208), (26), std::move(v1201), (""), (gea::Optional<double>{(4059031807)}), v1203, v1203, (gea::Optional<double>{(11)}));
+v1208 = (b54) + (144);
+v1210 = (b41) + (34);
+v1217 = gea_body_fn_decl_f21_707(((std::as_const(gea_arg_0->midi)->slotTargetKind)->elementAt((b42))), ((std::as_const(gea_arg_0->midi)->slotTargetId)->elementIntegerAtIndex((b42))));
+{ auto&& v1219 = (gea::Optional<bool>{(false)});
+gea_body_fn_decl_f9_27_stable_borrow(gea_arg_1, v1208, v1210, (208), (26), std::move(v1217), (""), (gea::Optional<double>{(4059031807)}), v1219, v1219, (gea::Optional<double>{(11)}));
 }
 gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, ((b54) + (356)), ((b41) + (34)), (30), (26), (">"), (false), (false), (false), (gea::Optional<double>{(4083819007)}), (gea::Optional<double>{(12)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
@@ -24143,58 +24745,58 @@ gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, ((b54) + (216)), ((b41) + (74))
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("SWITCH MODE (DUPLICATE CC DEDUP ENABLED)"), ((b54) + (16)), ((b41) + (122)), (8.5), (2762384895), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 b0 = (1);
-v1257 = b54;
-v1258 = v1257 + (16);
-v1259 = b41;
-v1260 = v1259 + (132);
-v1261 = b42;
-block116:
-if (!(((b0)) < 6LL)) goto block120;
+v1273 = b54;
+v1274 = v1273 + (16);
+v1275 = b41;
+v1276 = v1275 + (132);
+v1277 = b42;
+block122:
+if (!(((b0)) < 5LL)) goto block126;
 {
 long long b1;
 long long b2;
 double b3;
-long long v1273;
-double v1276;
-std::string v1278;
+long long v1289;
+double v1292;
+std::string v1294;
 b1 = ((b0) - (1));
 b2 = (gea::integerRemainder((b1), (3)));
 b3 = (gea::host::Math::detail::floor_invoke(nullptr, static_cast<double>((static_cast<double>((b1)) / static_cast<double>((3))))));
-v1273 = v1258 + ((b2) * (154));
-v1276 = v1260 + (gea::float64Product((b3) * (34)));
-v1278 = gea_body_fn_decl_f20_839((b0));
-gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, v1273, v1276, (146), (28), std::move(v1278), (((std::as_const(gea_arg_0->midi)->slotMode)->elementIntegerAtIndex(v1261)) == (b0)), ((gea_arg_0->hoverTarget) == ((850) + (b0))), (false), (gea::Optional<double>{(4071441151)}), (gea::Optional<double>{(9)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
+v1289 = v1274 + ((b2) * (154));
+v1292 = v1276 + (gea::float64Product((b3) * (34)));
+v1294 = gea_body_fn_decl_f21_671((b0));
+gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, v1289, v1292, (146), (28), std::move(v1294), (((std::as_const(gea_arg_0->midi)->slotMode)->elementIntegerAtIndex(v1277)) == (b0)), ((gea_arg_0->hoverTarget) == ((850) + (b0))), (false), (gea::Optional<double>{(4071441151)}), (gea::Optional<double>{(9)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
 b0 = ((b0) + 1);
-goto block116;
+goto block122;
 }
-block120:
+block126:
 {
 std::string v21;
-long long v1295;
-long long v1297;
-long long v1298;
-v1295 = (b54) + (16);
-v1297 = (b41) + (218);
-v1298 = std::as_const(gea_arg_0->midi)->learnStatus;
-if (!((v1298) == 1LL)) goto block122;
+long long v1311;
+long long v1313;
+long long v1314;
+v1311 = (b54) + (16);
+v1313 = (b41) + (218);
+v1314 = std::as_const(gea_arg_0->midi)->learnStatus;
+if (!((v1314) == 1LL)) goto block128;
 gea::detail::assignString(v21, ("PRESS FOOTSWITCH..."));
-goto block123;
-block122:
+goto block129;
+block128:
 gea::detail::assignString(v21, ("LEARN FOOTSWITCH"));
-block123:
-gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, v1295, v1297, (220), (32), std::move(v21), ((v1298) == 1LL), (false), (false), (gea::Optional<double>{(4071441151)}), (gea::Optional<double>{(9.5)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
+block129:
+gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, v1311, v1313, (220), (32), std::move(v21), ((v1314) == 1LL), (false), (false), (gea::Optional<double>{(4071441151)}), (gea::Optional<double>{(9.5)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
 gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, ((b54) + (248)), ((b41) + (218)), (220), (32), ("CLEAR FOOTSWITCH"), (false), (false), (false), (gea::Optional<double>{(3596043775)}), (gea::Optional<double>{(9.5)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("RISING EDGE THRESHOLD: >= 64  |  RELEASE: < 64"), ((b54) + (16)), ((b41) + (280)), (8.5), (2762384895), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("REPEATED 127, 127, 127 FRAMES TRIGGER ONLY ONCE UNTIL RELEASE."), ((b54) + (16)), ((b41) + (300)), (8.5), (1923642879), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-{ auto&& v1331 = (gea::Optional<double>{(0)});
-gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("ESP32 / USB-MIDI FOOTSWITCHES: USE CC80-89 OR LEARN ANY CC 0-119."), ((b54) + (16)), ((b41) + (320)), (8.5), (2762384895), v1331, v1331);
+{ auto&& v1347 = (gea::Optional<double>{(0)});
+gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("ESP32 / USB-MIDI FOOTSWITCHES: USE CC80-89 OR LEARN ANY CC 0-119."), ((b54) + (16)), ((b41) + (320)), (8.5), (2762384895), v1347, v1347);
 }
 }
 }
-block90:
+block96:
 return (true);
 }
 }
@@ -24204,15 +24806,15 @@ return (true);
 }
 }
 block3:
-if (!(v65 == (11))) goto block234;
+if (!(v65 == (11))) goto block240;
 {
 long long b71;
 long long b72;
 long long b23;
-long long v1364;
-long long v1365;
-long long v1366;
-long long v1367;
+long long v1380;
+long long v1381;
+long long v1382;
+long long v1383;
 b71 = (240);
 b72 = (126);
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
@@ -24229,12 +24831,12 @@ if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>(
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("PROTECTED DURING PRESET & PROGRAM CHANGE (FULL DAW STATE ALWAYS RESTORES)"), ((b71) + (20)), ((b72) + (50)), (8.5), (2762384895), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, (((b71) + (600)) - (34)), ((b72) + (12)), (24), (24), ("X"), (false), (false), (false), (gea::Optional<double>{(3596043775)}), (gea::Optional<double>{(10)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
 b23 = (0);
-v1364 = b71;
-v1365 = v1364 + (20);
-v1366 = b72;
-v1367 = v1366 + (84);
-block235:
-if (!(((b23)) < 8LL)) goto block239;
+v1380 = b71;
+v1381 = v1380 + (20);
+v1382 = b72;
+v1383 = v1382 + (84);
+block241:
+if (!(((b23)) < 8LL)) goto block245;
 {
 long long v49;
 long long b24;
@@ -24243,100 +24845,100 @@ long long b26;
 double b27;
 bool b28;
 bool b29;
-long long v1390;
-double v1391;
+long long v1406;
+double v1407;
 b24 = (gea::integerRemainder((b23), (4)));
 b25 = (gea::host::Math::detail::floor_invoke(nullptr, static_cast<double>((static_cast<double>((b23)) / static_cast<double>((4))))));
-b26 = (v1365 + ((b24) * (142)));
-b27 = (v1367 + (gea::float64Product((b25) * (94))));
+b26 = (v1381 + ((b24) * (142)));
+b27 = (v1383 + (gea::float64Product((b25) * (94))));
 b28 = (((gea::integerBitwiseAnd((std::as_const(gea_arg_0->midi)->perfLockMask), (gea::integerLeftShift((1), (b23)))))) != 0LL);
 b29 = ((gea_arg_0->hoverTarget) == ((910) + (b23)));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-v1390 = b26;
-v1391 = b27;
-if (!(b28)) goto block241;
-v49 = (942414079);
-goto block242;
-block241:
-{
-long long v50;
-if (!(b29)) goto block244;
-v50 = (791885567);
-goto block245;
-block244:
-v50 = (438116351);
-block245:
-v49 = v50;
-}
-block242:
-{
-double v51;
-long long v1394;
-double v1395;
-gea_body_fn_decl_f11_616(gea_arg_1, v1390, v1391, (132), (78), (6), v49);
-if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-v1394 = b26;
-v1395 = b27;
+v1406 = b26;
+v1407 = b27;
 if (!(b28)) goto block247;
-v51 = (1.8);
+v49 = (942414079);
 goto block248;
 block247:
-v51 = (1);
-block248:
 {
-long long v52;
-if (!(b28)) goto block250;
-v52 = (4071441151);
+long long v50;
+if (!(b29)) goto block250;
+v50 = (791885567);
 goto block251;
 block250:
-v52 = (909786623);
+v50 = (438116351);
 block251:
+v49 = v50;
+}
+block248:
 {
-long long v53;
-long long v1399;
-double v1401;
-gea_body_fn_decl_f11_656(gea_arg_1, v1394, v1395, (132), (78), (6), v51, v52);
+double v51;
+long long v1410;
+double v1411;
+gea_body_fn_decl_f11_616(gea_arg_1, v1406, v1407, (132), (78), (6), v49);
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-v1399 = (b26) + (18);
-v1401 = (b27) + (20);
+v1410 = b26;
+v1411 = b27;
 if (!(b28)) goto block253;
-v53 = (4071441151);
+v51 = (1.8);
 goto block254;
 block253:
-v53 = (909786623);
+v51 = (1);
 block254:
 {
-std::string v54;
-gea_body_fn_decl_f11_699(gea_arg_1, v1399, v1401, (4.5), v53);
-if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+long long v52;
 if (!(b28)) goto block256;
-gea::detail::assignString(v54, ("LOCKED"));
+v52 = (4071441151);
 goto block257;
 block256:
-gea::detail::assignString(v54, ("FREE"));
+v52 = (909786623);
 block257:
 {
-long long v55;
-long long v1405;
-double v1407;
-v1405 = (b26) + (30);
-v1407 = (b27) + (23.5);
+long long v53;
+long long v1415;
+double v1417;
+gea_body_fn_decl_f11_656(gea_arg_1, v1410, v1411, (132), (78), (6), v51, v52);
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+v1415 = (b26) + (18);
+v1417 = (b27) + (20);
 if (!(b28)) goto block259;
-v55 = (4071441151);
+v53 = (4071441151);
 goto block260;
 block259:
-v55 = (2762384895);
+v53 = (909786623);
 block260:
 {
-std::string v1412;
-gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, std::move(v54), v1405, v1407, (8.5), v55, (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
+std::string v54;
+gea_body_fn_decl_f11_699(gea_arg_1, v1415, v1417, (4.5), v53);
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-v1412 = gea_body_fn_decl_f20_1222((b23));
-{ auto&& v1417 = (gea::Optional<double>{(1)});
-gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, std::move(v1412), ((b26) + (66)), ((b27) + (54)), (11), (4059031807), v1417, v1417);
+if (!(b28)) goto block262;
+gea::detail::assignString(v54, ("LOCKED"));
+goto block263;
+block262:
+gea::detail::assignString(v54, ("FREE"));
+block263:
+{
+long long v55;
+long long v1421;
+double v1423;
+v1421 = (b26) + (30);
+v1423 = (b27) + (23.5);
+if (!(b28)) goto block265;
+v55 = (4071441151);
+goto block266;
+block265:
+v55 = (2762384895);
+block266:
+{
+std::string v1428;
+gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, std::move(v54), v1421, v1423, (8.5), v55, (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+v1428 = gea_body_fn_decl_f21_875((b23));
+{ auto&& v1433 = (gea::Optional<double>{(1)});
+gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, std::move(v1428), ((b26) + (66)), ((b27) + (54)), (11), (4059031807), v1433, v1433);
 }
 b23 = ((b23) + 1);
-goto block235;
+goto block241;
 }
 }
 }
@@ -24344,21 +24946,21 @@ goto block235;
 }
 }
 }
-block239:
+block245:
 gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, ((b71) + (20)), (((b72) + (368)) - (48)), (110), (30), ("LOCK ALL"), (false), (false), (false), (gea::Optional<double>{(4071441151)}), (gea::Optional<double>{(9.5)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
 gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, ((b71) + (140)), (((b72) + (368)) - (48)), (110), (30), ("CLEAR ALL"), (false), (false), (false), (gea::Optional<double>{(3596043775)}), (gea::Optional<double>{(9.5)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
 gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, (((b71) + (600)) - (110)), (((b72) + (368)) - (48)), (90), (30), ("DONE"), (true), (false), (false), (gea::Optional<double>{(4083819007)}), (gea::Optional<double>{(9.5)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
 return (true);
 }
-block234:
-if (!(v65 == (10))) goto block263;
+block240:
+if (!(v65 == (10))) goto block269;
 {
 std::string v56;
 long long b73;
 long long b74;
-long long v1495;
-long long v1497;
-long long v1498;
+long long v1511;
+long long v1513;
+long long v1514;
 b73 = (170);
 b74 = (82);
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
@@ -24375,142 +24977,142 @@ if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>(
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, static_cast<std::string>((gea::concatStrings({gea::host::detail::NumberText(static_cast<long long>((std::as_const(gea_arg_0->midi)->userPresetCount))), (" SAVED SLOTS")}))), ((b73) + (260)), ((b74) + (30)), (9.5), (4287249919), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, (((b73) + (740)) - (34)), ((b74) + (12)), (24), (24), ("X"), (false), (false), (false), (gea::Optional<double>{(3596043775)}), (gea::Optional<double>{(10)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
 gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, ((b73) + (18)), ((b74) + (50)), (196), (28), ("+ SAVE CURRENT AS USER"), (true), (false), (false), (gea::Optional<double>{(4083819007)}), (gea::Optional<double>{(9)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
-v1495 = (b73) + (224);
-v1497 = (b74) + (50);
-v1498 = std::as_const(gea_arg_0->midi)->userPresetFavoritesOnly;
-if (!((v1498) != 0LL)) goto block265;
+v1511 = (b73) + (224);
+v1513 = (b74) + (50);
+v1514 = std::as_const(gea_arg_0->midi)->userPresetFavoritesOnly;
+if (!((v1514) != 0LL)) goto block271;
 gea::detail::assignString(v56, ("FILTER: FAVORITES"));
-goto block266;
-block265:
+goto block272;
+block271:
 gea::detail::assignString(v56, ("FILTER: ALL"));
-block266:
+block272:
 {
 long long b75;
 long long b76;
-gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, v1495, v1497, (140), (28), std::move(v56), ((v1498) != 0LL), (false), (false), (gea::Optional<double>{(4071441151)}), (gea::Optional<double>{(9)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
+gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, v1511, v1513, (140), (28), std::move(v56), ((v1514) != 0LL), (false), (false), (gea::Optional<double>{(4071441151)}), (gea::Optional<double>{(9)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
 b75 = (0);
 b76 = (0);
-block267:
+block273:
 {
-long long v1506;
-long long v1507;
-v1506 = b76;
-v1507 = std::as_const(gea_arg_0->midi)->userPresetCount;
-if (!(v1506 < v1507)) goto block274;
+long long v1522;
+long long v1523;
+v1522 = b76;
+v1523 = std::as_const(gea_arg_0->midi)->userPresetCount;
+if (!(v1522 < v1523)) goto block280;
 {
 bool v57;
 v57 = (((b75)) < 8LL);
-if (!(v57)) goto block274;
-if (((std::as_const(gea_arg_0->midi)->userPresetFavoritesOnly)) != 0LL) goto block275;
-goto block280;
-block268:
+if (!(v57)) goto block280;
+if (((std::as_const(gea_arg_0->midi)->userPresetFavoritesOnly)) != 0LL) goto block281;
+goto block286;
+block274:
 b76 = ((b76) + 1);
-goto block267;
-block275:
+goto block273;
+block281:
 {
 bool v58;
 v58 = ((((std::as_const(gea_arg_0->midi)->userPresetFav)->elementIntegerAtIndex((b76)))) == 0LL);
-if (v58) goto block268;
+if (v58) goto block274;
 }
-block280:
+block286:
 {
 std::string v59;
 long long b77;
 bool b78;
 bool b79;
-long long v1531;
-long long v1532;
-gea::Ref<gea::TypedArray<uint8_t>> v1533;
+long long v1547;
+long long v1548;
+gea::Ref<gea::TypedArray<uint8_t>> v1549;
 b77 = (((b74) + (92)) + ((b75) * (36)));
 b78 = ((std::as_const(gea_arg_0->midi)->userPresetSelected) == (b76));
 b79 = ((std::as_const(gea_arg_0->midi)->userPresetConfirmDeleteIdx) == (b76));
-v1531 = (b73) + (18);
-v1532 = b77;
-v1533 = std::as_const(gea_arg_0->midi)->userPresetFav;
-if (!(((v1533->elementIntegerAtIndex((b76)))) != 0LL)) goto block282;
+v1547 = (b73) + (18);
+v1548 = b77;
+v1549 = std::as_const(gea_arg_0->midi)->userPresetFav;
+if (!(((v1549->elementIntegerAtIndex((b76)))) != 0LL)) goto block288;
 gea::detail::assignString(v59, ("*"));
-goto block283;
-block282:
-gea::detail::assignString(v59, ("-"));
-block283:
-{
-long long v60;
-long long v1546;
-long long v1547;
-gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, v1531, v1532, (30), (28), std::move(v59), (((v1533->elementIntegerAtIndex((b76)))) != 0LL), (false), (false), (gea::Optional<double>{(4071441151)}), (gea::Optional<double>{(12)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
-if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-v1546 = (b73) + (54);
-v1547 = b77;
-if (!(b79)) goto block285;
-v60 = (991960575);
-goto block286;
-block285:
-{
-long long v61;
-if (!(b78)) goto block288;
-v61 = (975444479);
 goto block289;
 block288:
-v61 = (438116351);
+gea::detail::assignString(v59, ("-"));
 block289:
-v60 = v61;
-}
-block286:
 {
-long long v62;
-long long v1551;
-long long v1552;
-gea_body_fn_decl_f11_616(gea_arg_1, v1546, v1547, (370), (28), (4), v60);
+long long v60;
+long long v1562;
+long long v1563;
+gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, v1547, v1548, (30), (28), std::move(v59), (((v1549->elementIntegerAtIndex((b76)))) != 0LL), (false), (false), (gea::Optional<double>{(4071441151)}), (gea::Optional<double>{(12)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-v1551 = (b73) + (54);
-v1552 = b77;
+v1562 = (b73) + (54);
+v1563 = b77;
 if (!(b79)) goto block291;
-v62 = (3596043775);
+v60 = (991960575);
 goto block292;
 block291:
 {
-long long v63;
+long long v61;
 if (!(b78)) goto block294;
-v63 = (4083819007);
+v61 = (975444479);
 goto block295;
 block294:
-v63 = (909786623);
+v61 = (438116351);
 block295:
-v62 = v63;
+v60 = v61;
 }
 block292:
 {
-long long v1566;
-std::string v1570;
-double v1574;
-gea_body_fn_decl_f11_656(gea_arg_1, v1551, v1552, (370), (28), (4), (1), v62);
+long long v62;
+long long v1567;
+long long v1568;
+gea_body_fn_decl_f11_616(gea_arg_1, v1562, v1563, (370), (28), (4), v60);
+if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
+v1567 = (b73) + (54);
+v1568 = b77;
+if (!(b79)) goto block297;
+v62 = (3596043775);
+goto block298;
+block297:
+{
+long long v63;
+if (!(b78)) goto block300;
+v63 = (4083819007);
+goto block301;
+block300:
+v63 = (909786623);
+block301:
+v62 = v63;
+}
+block298:
+{
+long long v1582;
+std::string v1586;
+double v1590;
+gea_body_fn_decl_f11_656(gea_arg_1, v1567, v1568, (370), (28), (4), (1), v62);
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, static_cast<std::string>(((std::as_const(gea_arg_0->midi)->userPresetNames)->readElementAtIndex((b76)))), ((b73) + (66)), ((b77) + (17.5)), (10), (4059031807), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-v1566 = (std::as_const(gea_arg_0->midi)->userPresetSteps)->elementIntegerAtIndex((b76));
-v1570 = gea_body_fn_decl_f3_771(((std::as_const(gea_arg_0->midi)->userPresetDiv)->elementIntegerAtIndex((b76))));
-v1574 = gea::host::Math::detail::round_invoke(nullptr, static_cast<double>(((std::as_const(gea_arg_0->midi)->userPresetBpm)->elementAtIndex((b76)))));
-gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, static_cast<std::string>((gea::concatStrings({gea::host::detail::NumberText(static_cast<long long>(v1566)), (" ST  |  "), v1570, ("  |  "), gea::host::detail::NumberText(static_cast<double>(v1574)), (" BPM")}))), ((b73) + (414)), ((b77) + (17.5)), (8.5), (2762384895), (gea::Optional<double>{(2)}), (gea::Optional<double>{(0)}));
+v1582 = (std::as_const(gea_arg_0->midi)->userPresetSteps)->elementIntegerAtIndex((b76));
+v1586 = gea_body_fn_decl_f3_771(((std::as_const(gea_arg_0->midi)->userPresetDiv)->elementIntegerAtIndex((b76))));
+v1590 = gea::host::Math::detail::round_invoke(nullptr, static_cast<double>(((std::as_const(gea_arg_0->midi)->userPresetBpm)->elementAtIndex((b76)))));
+gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, static_cast<std::string>((gea::concatStrings({gea::host::detail::NumberText(static_cast<long long>(v1582)), (" ST  |  "), v1586, ("  |  "), gea::host::detail::NumberText(static_cast<double>(v1590)), (" BPM")}))), ((b73) + (414)), ((b77) + (17.5)), (8.5), (2762384895), (gea::Optional<double>{(2)}), (gea::Optional<double>{(0)}));
 gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, ((b73) + (432)), (b77), (68), (28), ("LOAD"), (b78), (false), (false), (gea::Optional<double>{(1923642879)}), (gea::Optional<double>{(8.8)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
 gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, ((b73) + (506)), (b77), (68), (28), ("DUP"), (false), (false), (false), (gea::Optional<double>{(791885567)}), (gea::Optional<double>{(8.8)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
 gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, ((b73) + (580)), (b77), (68), (28), ("REN"), (false), (false), (false), (gea::Optional<double>{(4071441151)}), (gea::Optional<double>{(8.8)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
 gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, ((b73) + (654)), (b77), (68), (28), ("DEL"), (b79), (false), (false), (gea::Optional<double>{(3596043775)}), (gea::Optional<double>{(8.8)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
 b75 = ((b75) + (1));
-goto block268;
+goto block274;
 }
 }
 }
 }
 }
-block274:
+block280:
 {
-double v1618;
-v1618 = std::as_const(gea_arg_0->midi)->userPresetConfirmDeleteIdx;
-if (!(v1618 >= (0))) goto block300;
+double v1634;
+v1634 = std::as_const(gea_arg_0->midi)->userPresetConfirmDeleteIdx;
+if (!(v1634 >= (0))) goto block306;
 {
 bool v64;
-v64 = (v1618 < v1507);
-if (!(v64)) goto block300;
+v64 = (v1634 < v1523);
+if (!(v64)) goto block306;
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_616(gea_arg_1, ((b73) + (18)), (((b74) + (456)) - (52)), (static_cast<long long>((740)) - (36)), (40), (5), (991960575));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
@@ -24519,22 +25121,22 @@ if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>(
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, static_cast<std::string>((gea::concatStrings({("CONFIRM DELETE \""), ((std::as_const(gea_arg_0->midi)->userPresetNames)->readElementAt((std::as_const(gea_arg_0->midi)->userPresetConfirmDeleteIdx))), ("\"?")}))), ((b73) + (30)), (((b74) + (456)) - (28)), (10), (4059031807), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, (((b73) + (740)) - (210)), (((b74) + (456)) - (46)), (98), (28), ("YES DELETE"), (true), (false), (false), (gea::Optional<double>{(3596043775)}), (gea::Optional<double>{(9)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
 gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, (((b73) + (740)) - (102)), (((b74) + (456)) - (46)), (84), (28), ("CANCEL"), (false), (false), (false), (gea::Optional<double>{(623389439)}), (gea::Optional<double>{(9)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(true)}), (gea::Optional<double>{(0)}));
-goto block301;
+goto block307;
 }
-block300:
+block306:
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("ATOMIC USER STORAGE OUTSIDE PLUGIN INSTALL DIR  |  0 AUDIO-THREAD FILE I/O"), ((b73) + (18)), (((b74) + (456)) - (20)), (8.5), (2762384895), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
-block301:
+block307:
 return (true);
 }
 }
 }
 }
-block263:
+block269:
 return (false);
 }
-bool gea_body_fn_decl_f22_2485(gea::Ref<gea_class_decl_f3_1402> gea_arg_0, gea::Ref<gea_class_decl_f11_115> gea_arg_1) {
-return gea_body_fn_decl_f22_2485_stable_borrow(gea_arg_0, gea_arg_1);
+bool gea_body_fn_decl_f23_2686(gea::Ref<gea_class_decl_f3_1402> gea_arg_0, gea::Ref<gea_class_decl_f11_115> gea_arg_1) {
+return gea_body_fn_decl_f23_2686_stable_borrow(gea_arg_0, gea_arg_1);
 }
 std::string gea_body_fn_decl_f0_1122_stable_borrow(const gea::Ref<gea_class_decl_f0_1119>& , const gea::Ref<gea_class_decl_f3_1402>& gea_arg_0) {
 double v24;
@@ -24962,7 +25564,7 @@ return;
 block3:
 {
 bool v29;
-v29 = gea_body_fn_decl_f22_2485_stable_borrow(gea_arg_0, gea_arg_1);
+v29 = gea_body_fn_decl_f23_2686_stable_borrow(gea_arg_0, gea_arg_1);
 if (!(v29)) goto block6;
 return;
 block6:
@@ -25875,7 +26477,7 @@ gea_body_fn_decl_f0_1921_stable_borrow(gea_this, gea_arg_1, (static_cast<long lo
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("MORSE"), (static_cast<long long>((320)) + (62)), (static_cast<long long>((156)) + (34)), (16), (623323647), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("RHYTHMIC AMPLITUDE SEQUENCER  |  v0.3.2"), (static_cast<long long>((320)) + (62)), (static_cast<long long>((156)) + (48)), (9), (1549755391), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
+gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, ("RHYTHMIC AMPLITUDE SEQUENCER  |  v0.3.2.1"), (static_cast<long long>((320)) + (62)), (static_cast<long long>((156)) + (48)), (9), (1549755391), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 gea_body_fn_decl_f15_39_stable_borrow(gea_arg_1, ((static_cast<long long>((320)) + (440)) - (30)), (static_cast<long long>((156)) + (10)), (22), (22), ("X"), (false), (false), (false), (gea::Optional<double>{(4083819007)}), (gea::Optional<double>{(9)}), (gea::Optional<double>{(4)}), (gea::Optional<bool>{(false)}), (gea::Optional<double>{(0)}));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 { auto&& v952 = (static_cast<long long>((156)) + (62));
@@ -25935,7 +26537,7 @@ gea_body_fn_decl_f3_4847(gea_arg_0);
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_273(gea_arg_1);
 if (!(((gea_arg_0->midi->performanceMode)) != 0LL)) goto block3;
-gea_body_fn_decl_f22_491_stable_borrow(gea_arg_0, gea_arg_1);
+gea_body_fn_decl_f23_507_stable_borrow(gea_arg_0, gea_arg_1);
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f0_2085_stable_borrow(gea_this, gea_arg_0, gea_arg_1);
 gea_arg_0->dirty = (0);
@@ -27611,7 +28213,7 @@ gea::detail::assignString(b80, std::move(v97));
 if (!(static_cast<bool>(gea_arg_1))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f11_1066_stable_borrow(gea_arg_1, b80, (static_cast<long long>((16)) + (12)), ((582) + (19.5)), (8.5), (1549755391), (gea::Optional<double>{(0)}), (gea::Optional<double>{(1)}));
 if (!(static_cast<bool>(gea_arg_0->midi))) gea::host::throwGetPropertyOfNullish<void>();
-b81 = (gea_body_fn_decl_f20_2909(gea_arg_0->midi));
+b81 = (gea_body_fn_decl_f21_2367(gea_arg_0->midi));
 if (!(((b81)) > 0LL)) goto block405;
 gea::detail::assignString(v98, (gea::concatStrings({("LCK:"), gea::host::detail::NumberText(static_cast<long long>((b81)))})));
 goto block406;
@@ -27742,15 +28344,15 @@ return;
 void gea_body_fn_decl_f0_5389(const gea::Ref<gea_class_decl_f0_1119>& gea_this, gea::Ref<gea_class_decl_f3_1402> gea_arg_0, gea::Ref<gea_class_decl_f11_115> gea_arg_1) {
 return gea_body_fn_decl_f0_5389_stable_borrow(gea_this, gea_arg_0, gea_arg_1);
 }
-gea::Ref<gea_class_decl_f18_1340> gea_body_fn_decl_f23_74(const gea::Ref<gea_class_decl_f23_49>& ) {
+gea::Ref<gea_class_decl_f18_1340> gea_body_fn_decl_f24_74(const gea::Ref<gea_class_decl_f24_49>& ) {
 
 return (gea_global_decl_f18_1340.construct());
 }
-gea::Ref<gea_class_decl_f0_1119> gea_body_fn_decl_f23_81(const gea::Ref<gea_class_decl_f23_49>& ) {
+gea::Ref<gea_class_decl_f0_1119> gea_body_fn_decl_f24_81(const gea::Ref<gea_class_decl_f24_49>& ) {
 
 return (gea_global_decl_f0_1119.construct());
 }
-void gea_body_fn_decl_f23_88(const gea::Ref<gea_class_decl_f23_49>& gea_this) {
+void gea_body_fn_decl_f24_88(const gea::Ref<gea_class_decl_f24_49>& gea_this) {
 long long b0;
 b0 = (0);
 block1:
@@ -27768,7 +28370,7 @@ goto block1;
 block5:
 return;
 }
-long long gea_body_fn_decl_f23_196(const gea::Ref<gea_class_decl_f23_49>& gea_this) {
+long long gea_body_fn_decl_f24_196(const gea::Ref<gea_class_decl_f24_49>& gea_this) {
 long long b0;
 b0 = (0);
 block1:
@@ -27789,10 +28391,10 @@ return (b0);
 block5:
 return (-(1));
 }
-long long gea_body_fn_decl_f23_297(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1) {
+long long gea_body_fn_decl_f24_297(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1) {
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!((b0 == nullptr))) goto block3;
 return (0);
 block3:
@@ -27800,10 +28402,10 @@ if (!(static_cast<bool>(b0))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f3_4159(b0, (gea_arg_1));
 return (1);
 }
-double gea_body_fn_decl_f23_332(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3) {
+double gea_body_fn_decl_f24_332(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3) {
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!((b0 == nullptr))) goto block3;
 return (0);
 block3:
@@ -27811,10 +28413,10 @@ if (!(static_cast<bool>(gea_this->controller))) gea::host::throwGetPropertyOfNul
 gea_body_fn_decl_f18_8327_stable_borrow(gea_this->controller, b0, (gea_arg_1), (gea_arg_2), (gea::Optional<double>{(gea::bitwiseOr((gea_arg_3), (0)))}));
 return (b0->revision);
 }
-double gea_body_fn_decl_f23_383(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3) {
+double gea_body_fn_decl_f24_383(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3) {
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!((b0 == nullptr))) goto block3;
 return (0);
 block3:
@@ -27822,10 +28424,10 @@ if (!(static_cast<bool>(gea_this->controller))) gea::host::throwGetPropertyOfNul
 gea_body_fn_decl_f18_12770_stable_borrow(gea_this->controller, b0, (gea_arg_1), (gea_arg_2), (gea::Optional<double>{(gea::bitwiseOr((gea_arg_3), (0)))}));
 return (b0->revision);
 }
-double gea_body_fn_decl_f23_434(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+double gea_body_fn_decl_f24_434(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!((b0 == nullptr))) goto block3;
 return (0);
 block3:
@@ -27833,10 +28435,10 @@ if (!(static_cast<bool>(gea_this->controller))) gea::host::throwGetPropertyOfNul
 gea_body_fn_decl_f18_13845_stable_borrow(gea_this->controller, b0);
 return (b0->revision);
 }
-double gea_body_fn_decl_f23_470(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+double gea_body_fn_decl_f24_470(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!((b0 == nullptr))) goto block3;
 return (0);
 block3:
@@ -27844,10 +28446,10 @@ if (!(static_cast<bool>(gea_this->controller))) gea::host::throwGetPropertyOfNul
 gea_body_fn_decl_f18_14111_stable_borrow(gea_this->controller, b0);
 return (b0->revision);
 }
-double gea_body_fn_decl_f23_506(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+double gea_body_fn_decl_f24_506(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!((b0 == nullptr))) goto block3;
 return (0);
 block3:
@@ -27855,10 +28457,10 @@ if (!(static_cast<bool>(gea_this->controller))) gea::host::throwGetPropertyOfNul
 gea_body_fn_decl_f18_7825_stable_borrow(gea_this->controller, b0);
 return (b0->revision);
 }
-double gea_body_fn_decl_f23_542(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2) {
+double gea_body_fn_decl_f24_542(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2) {
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!((b0 == nullptr))) goto block3;
 return (0);
 block3:
@@ -27866,10 +28468,10 @@ if (!(static_cast<bool>(gea_this->controller))) gea::host::throwGetPropertyOfNul
 gea_body_fn_decl_f18_7894_stable_borrow(gea_this->controller, b0, (gea_arg_1), (gea_arg_2));
 return (b0->revision);
 }
-double gea_body_fn_decl_f23_586(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+double gea_body_fn_decl_f24_586(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!((b0 == nullptr))) goto block3;
 return (0);
 block3:
@@ -27877,20 +28479,20 @@ if (!(static_cast<bool>(gea_this->controller))) gea::host::throwGetPropertyOfNul
 gea_body_fn_decl_f18_7977_stable_borrow(gea_this->controller, b0);
 return (b0->revision);
 }
-long long gea_body_fn_decl_f23_622(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2) {
+long long gea_body_fn_decl_f24_622(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2) {
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!((b0 == nullptr))) goto block3;
 return (0);
 block3:
 if (!(static_cast<bool>(gea_this->controller))) gea::host::throwGetPropertyOfNullish<void>();
 return (gea_body_fn_decl_f18_8134_stable_borrow(gea_this->controller, b0, (gea::bitwiseOr((gea_arg_1), (0))), (gea::bitwiseOr((gea_arg_2), (0)))));
 }
-double gea_body_fn_decl_f23_668(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3) {
+double gea_body_fn_decl_f24_668(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3) {
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!((b0 == nullptr))) goto block3;
 return (0);
 block3:
@@ -27898,10 +28500,10 @@ if (!(static_cast<bool>(gea_this->controller))) gea::host::throwGetPropertyOfNul
 gea_body_fn_decl_f18_14126_stable_borrow(gea_this->controller, b0, (gea_arg_1), (gea_arg_2), (gea_arg_3));
 return (b0->revision);
 }
-long long gea_body_fn_decl_f23_716(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2) {
+long long gea_body_fn_decl_f24_716(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2) {
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!((b0 == nullptr))) goto block3;
 return (0);
 block3:
@@ -27909,10 +28511,10 @@ if (!(static_cast<bool>(b0))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f3_6555(b0, (gea::bitwiseOr((gea_arg_1), (0))), (gea_arg_2));
 return (1);
 }
-long long gea_body_fn_decl_f23_758(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2) {
+long long gea_body_fn_decl_f24_758(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2) {
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!((b0 == nullptr))) goto block3;
 return (0);
 block3:
@@ -27920,10 +28522,10 @@ if (!(static_cast<bool>(b0))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f3_5991(b0, (gea::bitwiseOr((gea_arg_1), (0))), (gea_arg_2));
 return (1);
 }
-long long gea_body_fn_decl_f23_800(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8) {
+long long gea_body_fn_decl_f24_800(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8) {
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!((b0 == nullptr))) goto block3;
 return (0);
 block3:
@@ -27931,10 +28533,10 @@ if (!(static_cast<bool>(b0))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f3_5124(b0, (gea::bitwiseOr((gea_arg_1), (0))), (gea::bitwiseOr((gea_arg_2), (0))), (gea::bitwiseOr((gea_arg_3), (0))), (gea::bitwiseOr((gea_arg_4), (0))), (gea::bitwiseOr((gea_arg_5), (0))), (gea::bitwiseOr((gea_arg_6), (0))), (gea_arg_7), (gea_arg_8));
 return (1);
 }
-long long gea_body_fn_decl_f23_881(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1) {
+long long gea_body_fn_decl_f24_881(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1) {
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!((b0 == nullptr))) goto block3;
 return (0);
 block3:
@@ -27970,10 +28572,10 @@ return (1);
 }
 }
 }
-long long gea_body_fn_decl_f23_972(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8, double gea_arg_9, double gea_arg_10) {
+long long gea_body_fn_decl_f24_972(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8, double gea_arg_9, double gea_arg_10) {
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!((b0 == nullptr))) goto block3;
 return (0);
 block3:
@@ -27981,13 +28583,13 @@ if (!(static_cast<bool>(b0))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f3_7369(b0, (gea::bitwiseOr((gea_arg_1), (0))), (gea_arg_2), (gea_arg_3), (gea::bitwiseOr((gea_arg_4), (0))), (gea::bitwiseOr((gea_arg_5), (0))), (gea::bitwiseOr((gea_arg_6), (0))), (gea::bitwiseOr((gea_arg_7), (0))), (gea_arg_8), (gea_arg_9), (gea_arg_10));
 return (1);
 }
-double gea_body_fn_decl_f23_1058(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+double gea_body_fn_decl_f24_1058(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 gea::Ref<gea_class_decl_f3_1402> b0;
 gea::Ref<gea_class_decl_f11_115> b1;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b1 = (gea_body_fn_decl_f23_157(gea_this, (gea_arg_0)));
+b1 = (gea_body_fn_decl_f24_157(gea_this, (gea_arg_0)));
 if ((b0 == nullptr)) goto block4;
 {
 bool v0;
@@ -28000,11 +28602,11 @@ return (b1->count);
 block4:
 return (0);
 }
-double gea_body_fn_decl_f23_1110(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+double gea_body_fn_decl_f24_1110(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 double v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 v0 = (b0->dirty);
 goto block3;
@@ -28013,11 +28615,11 @@ v0 = (0);
 block3:
 return v0;
 }
-long long gea_body_fn_decl_f23_1139(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+long long gea_body_fn_decl_f24_1139(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 long long v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 v0 = ((b0->dirtyRegion)->isFull);
 goto block3;
@@ -28026,11 +28628,11 @@ v0 = (0);
 block3:
 return v0;
 }
-long long gea_body_fn_decl_f23_1170(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+long long gea_body_fn_decl_f24_1170(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 long long v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 v0 = ((b0->dirtyRegion)->x0);
 goto block3;
@@ -28039,11 +28641,11 @@ v0 = (0);
 block3:
 return v0;
 }
-long long gea_body_fn_decl_f23_1201(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+long long gea_body_fn_decl_f24_1201(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 long long v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 v0 = ((b0->dirtyRegion)->y0);
 goto block3;
@@ -28052,11 +28654,11 @@ v0 = (0);
 block3:
 return v0;
 }
-long long gea_body_fn_decl_f23_1232(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+long long gea_body_fn_decl_f24_1232(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 long long v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 {
 gea::Ref<gea_class_decl_f7_175> v4;
@@ -28072,11 +28674,11 @@ v0 = (0);
 block3:
 return v0;
 }
-long long gea_body_fn_decl_f23_1264(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+long long gea_body_fn_decl_f24_1264(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 long long v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 {
 gea::Ref<gea_class_decl_f7_175> v4;
@@ -28092,11 +28694,11 @@ v0 = (0);
 block3:
 return v0;
 }
-long long gea_body_fn_decl_f23_1296(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+long long gea_body_fn_decl_f24_1296(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 long long v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 v0 = ((b0->events)->count);
 goto block3;
@@ -28105,13 +28707,13 @@ v0 = (0);
 block3:
 return v0;
 }
-long long gea_body_fn_decl_f23_1327(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1) {
+long long gea_body_fn_decl_f24_1327(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1) {
 bool v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 long long b1;
 bool v6;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 b1 = (gea::bitwiseOr((gea_arg_1), (0)));
 v6 = (b0 == nullptr);
 if (!(v6)) goto block2;
@@ -28134,13 +28736,13 @@ return ((std::as_const(*v10)->types)->elementIntegerAtIndex((b1)));
 block7:
 return (0);
 }
-long long gea_body_fn_decl_f23_1386(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1) {
+long long gea_body_fn_decl_f24_1386(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1) {
 bool v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 long long b1;
 bool v6;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 b1 = (gea::bitwiseOr((gea_arg_1), (0)));
 v6 = (b0 == nullptr);
 if (!(v6)) goto block2;
@@ -28163,13 +28765,13 @@ return ((std::as_const(*v10)->idA)->elementIntegerAtIndex((b1)));
 block7:
 return (0);
 }
-long long gea_body_fn_decl_f23_1445(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1) {
+long long gea_body_fn_decl_f24_1445(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1) {
 bool v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 long long b1;
 bool v6;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 b1 = (gea::bitwiseOr((gea_arg_1), (0)));
 v6 = (b0 == nullptr);
 if (!(v6)) goto block2;
@@ -28192,13 +28794,13 @@ return ((std::as_const(*v10)->idB)->elementIntegerAtIndex((b1)));
 block7:
 return (0);
 }
-long long gea_body_fn_decl_f23_1504(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1) {
+long long gea_body_fn_decl_f24_1504(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1) {
 bool v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 long long b1;
 bool v6;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 b1 = (gea::bitwiseOr((gea_arg_1), (0)));
 v6 = (b0 == nullptr);
 if (!(v6)) goto block2;
@@ -28221,13 +28823,13 @@ return ((std::as_const(*v10)->idC)->elementIntegerAtIndex((b1)));
 block7:
 return (0);
 }
-double gea_body_fn_decl_f23_1563(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1) {
+double gea_body_fn_decl_f24_1563(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1) {
 bool v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 long long b1;
 bool v6;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 b1 = (gea::bitwiseOr((gea_arg_1), (0)));
 v6 = (b0 == nullptr);
 if (!(v6)) goto block2;
@@ -28250,13 +28852,13 @@ return ((std::as_const(*v10)->valA)->elementAtIndex((b1)));
 block7:
 return (0);
 }
-double gea_body_fn_decl_f23_1622(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1) {
+double gea_body_fn_decl_f24_1622(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1) {
 bool v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 long long b1;
 bool v6;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 b1 = (gea::bitwiseOr((gea_arg_1), (0)));
 v6 = (b0 == nullptr);
 if (!(v6)) goto block2;
@@ -28279,10 +28881,10 @@ return ((std::as_const(*v10)->valB)->elementAtIndex((b1)));
 block7:
 return (0);
 }
-long long gea_body_fn_decl_f23_1681(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+long long gea_body_fn_decl_f24_1681(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!((b0 == nullptr))) goto block3;
 return (0);
 block3:
@@ -28294,11 +28896,11 @@ gea_body_fn_decl_f16_253(v3);
 return (1);
 }
 }
-double gea_body_fn_decl_f23_1714(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+double gea_body_fn_decl_f24_1714(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 double v0;
 gea::Ref<gea_class_decl_f11_115> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_157(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_157(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 v0 = (b0->count);
 goto block3;
@@ -28307,11 +28909,11 @@ v0 = (0);
 block3:
 return v0;
 }
-double gea_body_fn_decl_f23_1743(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+double gea_body_fn_decl_f24_1743(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 double v0;
 gea::Ref<gea_class_decl_f11_115> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_157(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_157(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 v0 = (((b0->overflowCount) + (b0->textOverflowCount)) + (b0->polyOverflowCount));
 goto block3;
@@ -28320,13 +28922,13 @@ v0 = (0);
 block3:
 return v0;
 }
-long long gea_body_fn_decl_f23_1782(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1) {
+long long gea_body_fn_decl_f24_1782(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1) {
 bool v0;
 gea::Ref<gea_class_decl_f11_115> b0;
 long long b1;
 bool v7;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_157(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_157(gea_this, (gea_arg_0)));
 b1 = (gea::bitwiseOr((gea_arg_1), (0)));
 v7 = !((b0 == nullptr));
 if (!(v7)) goto block2;
@@ -28351,13 +28953,13 @@ block9:
 return v2;
 }
 }
-double gea_body_fn_decl_f23_1838(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1) {
+double gea_body_fn_decl_f24_1838(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1) {
 bool v0;
 gea::Ref<gea_class_decl_f11_115> b0;
 long long b1;
 bool v7;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_157(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_157(gea_this, (gea_arg_0)));
 b1 = (gea::bitwiseOr((gea_arg_1), (0)));
 v7 = !((b0 == nullptr));
 if (!(v7)) goto block2;
@@ -28382,13 +28984,13 @@ block9:
 return v2;
 }
 }
-double gea_body_fn_decl_f23_1894(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1) {
+double gea_body_fn_decl_f24_1894(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1) {
 bool v0;
 gea::Ref<gea_class_decl_f11_115> b0;
 long long b1;
 bool v7;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_157(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_157(gea_this, (gea_arg_0)));
 b1 = (gea::bitwiseOr((gea_arg_1), (0)));
 v7 = !((b0 == nullptr));
 if (!(v7)) goto block2;
@@ -28413,13 +29015,13 @@ block9:
 return v2;
 }
 }
-double gea_body_fn_decl_f23_1950(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1) {
+double gea_body_fn_decl_f24_1950(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1) {
 bool v0;
 gea::Ref<gea_class_decl_f11_115> b0;
 long long b1;
 bool v7;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_157(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_157(gea_this, (gea_arg_0)));
 b1 = (gea::bitwiseOr((gea_arg_1), (0)));
 v7 = !((b0 == nullptr));
 if (!(v7)) goto block2;
@@ -28444,13 +29046,13 @@ block9:
 return v2;
 }
 }
-double gea_body_fn_decl_f23_2006(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1) {
+double gea_body_fn_decl_f24_2006(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1) {
 bool v0;
 gea::Ref<gea_class_decl_f11_115> b0;
 long long b1;
 bool v7;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_157(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_157(gea_this, (gea_arg_0)));
 b1 = (gea::bitwiseOr((gea_arg_1), (0)));
 v7 = !((b0 == nullptr));
 if (!(v7)) goto block2;
@@ -28475,13 +29077,13 @@ block9:
 return v2;
 }
 }
-double gea_body_fn_decl_f23_2062(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1) {
+double gea_body_fn_decl_f24_2062(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1) {
 bool v0;
 gea::Ref<gea_class_decl_f11_115> b0;
 long long b1;
 bool v7;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_157(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_157(gea_this, (gea_arg_0)));
 b1 = (gea::bitwiseOr((gea_arg_1), (0)));
 v7 = !((b0 == nullptr));
 if (!(v7)) goto block2;
@@ -28506,13 +29108,13 @@ block9:
 return v2;
 }
 }
-double gea_body_fn_decl_f23_2118(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1) {
+double gea_body_fn_decl_f24_2118(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1) {
 bool v0;
 gea::Ref<gea_class_decl_f11_115> b0;
 long long b1;
 bool v7;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_157(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_157(gea_this, (gea_arg_0)));
 b1 = (gea::bitwiseOr((gea_arg_1), (0)));
 v7 = !((b0 == nullptr));
 if (!(v7)) goto block2;
@@ -28537,13 +29139,13 @@ block9:
 return v2;
 }
 }
-long long gea_body_fn_decl_f23_2174(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1) {
+long long gea_body_fn_decl_f24_2174(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1) {
 bool v0;
 gea::Ref<gea_class_decl_f11_115> b0;
 long long b1;
 bool v7;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_157(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_157(gea_this, (gea_arg_0)));
 b1 = (gea::bitwiseOr((gea_arg_1), (0)));
 v7 = !((b0 == nullptr));
 if (!(v7)) goto block2;
@@ -28568,13 +29170,13 @@ block9:
 return v2;
 }
 }
-long long gea_body_fn_decl_f23_2230(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1) {
+long long gea_body_fn_decl_f24_2230(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1) {
 bool v0;
 gea::Ref<gea_class_decl_f11_115> b0;
 long long b1;
 bool v7;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_157(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_157(gea_this, (gea_arg_0)));
 b1 = (gea::bitwiseOr((gea_arg_1), (0)));
 v7 = !((b0 == nullptr));
 if (!(v7)) goto block2;
@@ -28599,13 +29201,13 @@ block9:
 return v2;
 }
 }
-long long gea_body_fn_decl_f23_2286(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1) {
+long long gea_body_fn_decl_f24_2286(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1) {
 bool v0;
 gea::Ref<gea_class_decl_f11_115> b0;
 long long b1;
 bool v7;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_157(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_157(gea_this, (gea_arg_0)));
 b1 = (gea::bitwiseOr((gea_arg_1), (0)));
 v7 = !((b0 == nullptr));
 if (!(v7)) goto block2;
@@ -28630,13 +29232,13 @@ block9:
 return v2;
 }
 }
-long long gea_body_fn_decl_f23_2342(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1) {
+long long gea_body_fn_decl_f24_2342(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1) {
 bool v0;
 gea::Ref<gea_class_decl_f11_115> b0;
 long long b1;
 bool v7;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_157(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_157(gea_this, (gea_arg_0)));
 b1 = (gea::bitwiseOr((gea_arg_1), (0)));
 v7 = !((b0 == nullptr));
 if (!(v7)) goto block2;
@@ -28661,11 +29263,11 @@ block9:
 return v2;
 }
 }
-double gea_body_fn_decl_f23_2398(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+double gea_body_fn_decl_f24_2398(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 double v0;
 gea::Ref<gea_class_decl_f11_115> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_157(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_157(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 v0 = (b0->textArenaUsed);
 goto block3;
@@ -28674,13 +29276,13 @@ v0 = (0);
 block3:
 return v0;
 }
-long long gea_body_fn_decl_f23_2427(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1) {
+long long gea_body_fn_decl_f24_2427(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1) {
 bool v0;
 gea::Ref<gea_class_decl_f11_115> b0;
 long long b1;
 bool v7;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_157(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_157(gea_this, (gea_arg_0)));
 b1 = (gea::bitwiseOr((gea_arg_1), (0)));
 v7 = !((b0 == nullptr));
 if (!(v7)) goto block2;
@@ -28705,11 +29307,11 @@ block9:
 return v2;
 }
 }
-double gea_body_fn_decl_f23_2483(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+double gea_body_fn_decl_f24_2483(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 double v0;
 gea::Ref<gea_class_decl_f11_115> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_157(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_157(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 v0 = (b0->polyUsed);
 goto block3;
@@ -28718,13 +29320,13 @@ v0 = (0);
 block3:
 return v0;
 }
-double gea_body_fn_decl_f23_2512(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1) {
+double gea_body_fn_decl_f24_2512(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1) {
 bool v0;
 gea::Ref<gea_class_decl_f11_115> b0;
 long long b1;
 bool v7;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_157(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_157(gea_this, (gea_arg_0)));
 b1 = (gea::bitwiseOr((gea_arg_1), (0)));
 v7 = !((b0 == nullptr));
 if (!(v7)) goto block2;
@@ -28749,13 +29351,13 @@ block9:
 return v2;
 }
 }
-double gea_body_fn_decl_f23_2568(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1) {
+double gea_body_fn_decl_f24_2568(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1) {
 bool v0;
 gea::Ref<gea_class_decl_f11_115> b0;
 long long b1;
 bool v7;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_157(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_157(gea_this, (gea_arg_0)));
 b1 = (gea::bitwiseOr((gea_arg_1), (0)));
 v7 = !((b0 == nullptr));
 if (!(v7)) goto block2;
@@ -28780,11 +29382,11 @@ block9:
 return v2;
 }
 }
-double gea_body_fn_decl_f23_2624(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1) {
+double gea_body_fn_decl_f24_2624(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1) {
 double v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 {
 double v6;
@@ -28798,11 +29400,11 @@ v0 = (0);
 block3:
 return v0;
 }
-double gea_body_fn_decl_f23_2661(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+double gea_body_fn_decl_f24_2661(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 double v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 v0 = (b0->selectedBank);
 goto block3;
@@ -28811,11 +29413,11 @@ v0 = (0);
 block3:
 return v0;
 }
-double gea_body_fn_decl_f23_2690(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+double gea_body_fn_decl_f24_2690(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 double v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 v0 = (b0->chainMode);
 goto block3;
@@ -28824,11 +29426,11 @@ v0 = (0);
 block3:
 return v0;
 }
-double gea_body_fn_decl_f23_2719(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+double gea_body_fn_decl_f24_2719(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 double v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 v0 = (b0->divisionIndex);
 goto block3;
@@ -28837,11 +29439,11 @@ v0 = (4);
 block3:
 return v0;
 }
-double gea_body_fn_decl_f23_2748(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+double gea_body_fn_decl_f24_2748(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 double v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 v0 = (b0->activeLength);
 goto block3;
@@ -28850,11 +29452,11 @@ v0 = (16);
 block3:
 return v0;
 }
-double gea_body_fn_decl_f23_2777(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+double gea_body_fn_decl_f24_2777(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 double v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 v0 = (b0->bypass);
 goto block3;
@@ -28863,11 +29465,11 @@ v0 = (0);
 block3:
 return v0;
 }
-double gea_body_fn_decl_f23_2806(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+double gea_body_fn_decl_f24_2806(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 double v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 v0 = (b0->presetIndex);
 goto block3;
@@ -28876,11 +29478,11 @@ v0 = (2);
 block3:
 return v0;
 }
-double gea_body_fn_decl_f23_2835(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+double gea_body_fn_decl_f24_2835(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 double v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 v0 = (b0->presetModified);
 goto block3;
@@ -28889,11 +29491,11 @@ v0 = (0);
 block3:
 return v0;
 }
-double gea_body_fn_decl_f23_2864(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+double gea_body_fn_decl_f24_2864(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 double v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 v0 = (b0->openOverlay);
 goto block3;
@@ -28902,11 +29504,11 @@ v0 = (0);
 block3:
 return v0;
 }
-double gea_body_fn_decl_f23_2893(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+double gea_body_fn_decl_f24_2893(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 double v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 {
 double v4;
@@ -28920,11 +29522,11 @@ v0 = (0);
 block3:
 return v0;
 }
-double gea_body_fn_decl_f23_2923(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+double gea_body_fn_decl_f24_2923(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 double v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 {
 double v4;
@@ -28938,11 +29540,11 @@ v0 = (0);
 block3:
 return v0;
 }
-long long gea_body_fn_decl_f23_2953(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+long long gea_body_fn_decl_f24_2953(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 long long v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 v0 = ((b0->envelopeCache)->computeCount);
 goto block3;
@@ -28951,13 +29553,13 @@ v0 = (0);
 block3:
 return v0;
 }
-double gea_body_fn_decl_f23_2984(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1) {
+double gea_body_fn_decl_f24_2984(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1) {
 bool v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 long long b1;
 bool v7;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 b1 = (gea::bitwiseOr((gea_arg_1), (0)));
 v7 = !((b0 == nullptr));
 if (!(v7)) goto block2;
@@ -28982,11 +29584,11 @@ block9:
 return v2;
 }
 }
-double gea_body_fn_decl_f23_3040(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+double gea_body_fn_decl_f24_3040(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 double v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 v0 = (b0->activeDragKnob);
 goto block3;
@@ -28995,11 +29597,11 @@ v0 = (-(1));
 block3:
 return v0;
 }
-double gea_body_fn_decl_f23_3070(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+double gea_body_fn_decl_f24_3070(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 double v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 v0 = (b0->followPlayback);
 goto block3;
@@ -29008,11 +29610,11 @@ v0 = (0);
 block3:
 return v0;
 }
-double gea_body_fn_decl_f23_3099(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+double gea_body_fn_decl_f24_3099(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 double v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 v0 = (b0->selStart);
 goto block3;
@@ -29021,11 +29623,11 @@ v0 = (-(1));
 block3:
 return v0;
 }
-double gea_body_fn_decl_f23_3129(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+double gea_body_fn_decl_f24_3129(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 double v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 v0 = (b0->selEnd);
 goto block3;
@@ -29034,11 +29636,11 @@ v0 = (-(1));
 block3:
 return v0;
 }
-long long gea_body_fn_decl_f23_3159(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1) {
+long long gea_body_fn_decl_f24_3159(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1) {
 long long v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 {
 long long v6;
@@ -29052,11 +29654,11 @@ v0 = (0);
 block3:
 return v0;
 }
-long long gea_body_fn_decl_f23_3196(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1) {
+long long gea_body_fn_decl_f24_3196(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1) {
 long long v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 {
 long long v6;
@@ -29070,11 +29672,11 @@ v0 = (0);
 block3:
 return v0;
 }
-long long gea_body_fn_decl_f23_3233(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1) {
+long long gea_body_fn_decl_f24_3233(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1) {
 long long v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 {
 long long v6;
@@ -29088,11 +29690,11 @@ v0 = (0);
 block3:
 return v0;
 }
-long long gea_body_fn_decl_f23_3270(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1) {
+long long gea_body_fn_decl_f24_3270(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1) {
 long long v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 {
 long long v6;
@@ -29106,11 +29708,11 @@ v0 = (0);
 block3:
 return v0;
 }
-long long gea_body_fn_decl_f23_3307(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1) {
+long long gea_body_fn_decl_f24_3307(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1) {
 long long v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 {
 long long v6;
@@ -29124,11 +29726,11 @@ v0 = (1);
 block3:
 return v0;
 }
-double gea_body_fn_decl_f23_3344(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1) {
+double gea_body_fn_decl_f24_3344(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1) {
 double v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 {
 double v6;
@@ -29142,11 +29744,11 @@ v0 = (1);
 block3:
 return v0;
 }
-double gea_body_fn_decl_f23_3381(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1) {
+double gea_body_fn_decl_f24_3381(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1) {
 double v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 {
 double v6;
@@ -29160,26 +29762,26 @@ v0 = (-(1));
 block3:
 return v0;
 }
-long long gea_body_fn_decl_f23_3419(const gea::Ref<gea_class_decl_f23_49>& , double gea_arg_0) {
+long long gea_body_fn_decl_f24_3419(const gea::Ref<gea_class_decl_f24_49>& , double gea_arg_0) {
 
 return (gea_body_fn_decl_f19_3055((gea::bitwiseOr((gea_arg_0), (0)))));
 }
-long long gea_body_fn_decl_f23_3434(const gea::Ref<gea_class_decl_f23_49>& , double gea_arg_0) {
+long long gea_body_fn_decl_f24_3434(const gea::Ref<gea_class_decl_f24_49>& , double gea_arg_0) {
 
 return (gea_body_fn_decl_f19_3107((gea::bitwiseOr((gea_arg_0), (0)))));
 }
-double gea_body_fn_decl_f23_3449(const gea::Ref<gea_class_decl_f23_49>& , double gea_arg_0) {
+double gea_body_fn_decl_f24_3449(const gea::Ref<gea_class_decl_f24_49>& , double gea_arg_0) {
 
 return (gea_body_fn_decl_f19_3336((gea::bitwiseOr((gea_arg_0), (0)))));
 }
-long long gea_body_fn_decl_f23_3464(const gea::Ref<gea_class_decl_f23_49>& , double gea_arg_0) {
+long long gea_body_fn_decl_f24_3464(const gea::Ref<gea_class_decl_f24_49>& , double gea_arg_0) {
 
 return (gea_body_fn_decl_f19_3374((gea::bitwiseOr((gea_arg_0), (0)))));
 }
-long long gea_body_fn_decl_f23_3479(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2) {
+long long gea_body_fn_decl_f24_3479(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2) {
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!((b0 == nullptr))) goto block3;
 return (0);
 block3:
@@ -29187,10 +29789,10 @@ if (!(static_cast<bool>(b0))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f3_7938(b0, (gea::bitwiseOr((gea_arg_1), (0))), (gea::bitwiseOr((gea_arg_2), (0))));
 return (1);
 }
-long long gea_body_fn_decl_f23_3524(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4) {
+long long gea_body_fn_decl_f24_3524(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4) {
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!((b0 == nullptr))) goto block3;
 return (0);
 block3:
@@ -29198,10 +29800,10 @@ if (!(static_cast<bool>(b0))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f3_8053(b0, (gea::bitwiseOr((gea_arg_1), (0))), (gea::bitwiseOr((gea_arg_2), (0))), (gea::bitwiseOr((gea_arg_3), (0))), (gea::bitwiseOr((gea_arg_4), (0))));
 return (1);
 }
-long long gea_body_fn_decl_f23_3583(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8, double gea_arg_9, double gea_arg_10, double gea_arg_11, double gea_arg_12) {
+long long gea_body_fn_decl_f24_3583(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8, double gea_arg_9, double gea_arg_10, double gea_arg_11, double gea_arg_12) {
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!((b0 == nullptr))) goto block3;
 return (0);
 block3:
@@ -29209,10 +29811,10 @@ if (!(static_cast<bool>(b0))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f3_8141(b0, (gea::bitwiseOr((gea_arg_1), (0))), (gea::bitwiseOr((gea_arg_2), (0))), (gea::bitwiseOr((gea_arg_3), (0))), (gea::bitwiseOr((gea_arg_4), (0))), (gea::bitwiseOr((gea_arg_5), (0))), (gea::bitwiseOr((gea_arg_6), (0))), (gea::bitwiseOr((gea_arg_7), (0))), (gea::bitwiseOr((gea_arg_8), (0))), (gea::bitwiseOr((gea_arg_9), (0))), (gea::bitwiseOr((gea_arg_10), (0))), (gea_arg_11), (gea_arg_12));
 return (1);
 }
-long long gea_body_fn_decl_f23_3692(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7) {
+long long gea_body_fn_decl_f24_3692(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7) {
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!((b0 == nullptr))) goto block3;
 return (0);
 block3:
@@ -29220,10 +29822,10 @@ if (!(static_cast<bool>(b0))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f3_8206(b0, (gea::bitwiseOr((gea_arg_1), (0))), (gea::bitwiseOr((gea_arg_2), (0))), (gea::bitwiseOr((gea_arg_3), (0))), (gea::bitwiseOr((gea_arg_4), (0))), (gea::bitwiseOr((gea_arg_5), (0))), (gea::bitwiseOr((gea_arg_6), (0))), (gea::bitwiseOr((gea_arg_7), (0))));
 return (1);
 }
-long long gea_body_fn_decl_f23_3772(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8) {
+long long gea_body_fn_decl_f24_3772(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8) {
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!((b0 == nullptr))) goto block3;
 return (0);
 block3:
@@ -29231,11 +29833,11 @@ if (!(static_cast<bool>(b0))) gea::host::throwGetPropertyOfNullish<void>();
 gea_body_fn_decl_f3_8326(b0, (gea::bitwiseOr((gea_arg_1), (0))), (gea::bitwiseOr((gea_arg_2), (0))), (gea::bitwiseOr((gea_arg_3), (0))), (gea::bitwiseOr((gea_arg_4), (0))), (gea::bitwiseOr((gea_arg_5), (0))), (gea::bitwiseOr((gea_arg_6), (0))), (gea_arg_7), (gea::bitwiseOr((gea_arg_8), (0))));
 return (1);
 }
-long long gea_body_fn_decl_f23_3856(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+long long gea_body_fn_decl_f24_3856(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 long long v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 v0 = ((b0->midi)->performanceMode);
 goto block3;
@@ -29244,11 +29846,11 @@ v0 = (0);
 block3:
 return v0;
 }
-long long gea_body_fn_decl_f23_3887(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+long long gea_body_fn_decl_f24_3887(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 long long v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 v0 = ((b0->midi)->perfLockMask);
 goto block3;
@@ -29257,11 +29859,11 @@ v0 = (0);
 block3:
 return v0;
 }
-long long gea_body_fn_decl_f23_3918(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+long long gea_body_fn_decl_f24_3918(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 long long v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 {
 long long v4;
@@ -29275,11 +29877,11 @@ v0 = (0);
 block3:
 return v0;
 }
-long long gea_body_fn_decl_f23_3948(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+long long gea_body_fn_decl_f24_3948(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 long long v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 v0 = ((b0->midi)->midiEnabled);
 goto block3;
@@ -29288,11 +29890,11 @@ v0 = (1);
 block3:
 return v0;
 }
-long long gea_body_fn_decl_f23_3979(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+long long gea_body_fn_decl_f24_3979(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 long long v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 v0 = ((b0->midi)->programChangeEnabled);
 goto block3;
@@ -29301,11 +29903,11 @@ v0 = (1);
 block3:
 return v0;
 }
-double gea_body_fn_decl_f23_4010(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+double gea_body_fn_decl_f24_4010(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 double v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 v0 = ((b0->midi)->channelFilter);
 goto block3;
@@ -29314,11 +29916,11 @@ v0 = (0);
 block3:
 return v0;
 }
-double gea_body_fn_decl_f23_4041(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+double gea_body_fn_decl_f24_4041(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 double v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 if (!(!((b0 == nullptr)))) goto block2;
 v0 = ((b0->midi)->activeProfileId);
 goto block3;
@@ -29327,13 +29929,13 @@ v0 = (1);
 block3:
 return v0;
 }
-long long gea_body_fn_decl_f23_4072(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1) {
+long long gea_body_fn_decl_f24_4072(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1) {
 bool v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 long long b1;
 bool v6;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 b1 = (gea::bitwiseOr((gea_arg_1), (0)));
 v6 = (b0 == nullptr);
 if (!(v6)) goto block2;
@@ -29348,7 +29950,7 @@ bool v1;
 v1 = (((b1)) >= 24LL);
 if (v1) goto block7;
 {
-gea::Ref<gea_class_decl_f20_1281> b2;
+gea::Ref<gea_class_decl_f21_887> b2;
 b2 = (b0->midi);
 return (gea::integerBitwiseOr((gea::integerBitwiseOr((gea::integerBitwiseOr((gea::integerBitwiseOr((gea::integerBitwiseOr((gea::integerBitwiseOr((gea::integerBitwiseOr((gea::integerBitwiseAnd(((b2->slotEnabled)->elementIntegerAtIndex((b1))), (1))), (gea::integerLeftShift((gea::integerBitwiseAnd(((b2->slotChannel)->elementIntegerAtIndex((b1))), (31))), (1))))), (gea::integerLeftShift((gea::integerBitwiseAnd(((b2->slotCc)->elementIntegerAtIndex((b1))), (127))), (6))))), (gea::integerLeftShift((gea::integerBitwiseAnd(((b2->slotTargetKind)->elementIntegerAtIndex((b1))), (3))), (13))))), (gea::integerLeftShift((gea::integerBitwiseAnd(((b2->slotMode)->elementIntegerAtIndex((b1))), (7))), (15))))), (gea::integerLeftShift((gea::integerBitwiseAnd(((b2->slotCurve)->elementIntegerAtIndex((b1))), (3))), (18))))), (gea::integerLeftShift((gea::integerBitwiseAnd(((b2->slotInvert)->elementIntegerAtIndex((b1))), (1))), (20))))), (gea::integerLeftShift((gea::integerBitwiseAnd(((b2->slotPickup)->elementIntegerAtIndex((b1))), (1))), (21)))));
 }
@@ -29356,13 +29958,13 @@ return (gea::integerBitwiseOr((gea::integerBitwiseOr((gea::integerBitwiseOr((gea
 block7:
 return (0);
 }
-long long gea_body_fn_decl_f23_4242(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1) {
+long long gea_body_fn_decl_f24_4242(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1) {
 bool v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 long long b1;
 bool v6;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 b1 = (gea::bitwiseOr((gea_arg_1), (0)));
 v6 = (b0 == nullptr);
 if (!(v6)) goto block2;
@@ -29381,13 +29983,13 @@ return (((b0->midi)->slotTargetId)->elementIntegerAtIndex((b1)));
 block7:
 return (0);
 }
-double gea_body_fn_decl_f23_4297(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1) {
+double gea_body_fn_decl_f24_4297(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1) {
 bool v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 long long b1;
 bool v6;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 b1 = (gea::bitwiseOr((gea_arg_1), (0)));
 v6 = (b0 == nullptr);
 if (!(v6)) goto block2;
@@ -29406,13 +30008,13 @@ return (((b0->midi)->slotMinNorm)->elementAtIndex((b1)));
 block7:
 return (0);
 }
-double gea_body_fn_decl_f23_4352(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0, double gea_arg_1) {
+double gea_body_fn_decl_f24_4352(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1) {
 bool v0;
 gea::Ref<gea_class_decl_f3_1402> b0;
 long long b1;
 bool v6;
 if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea_body_fn_decl_f23_118(gea_this, (gea_arg_0)));
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
 b1 = (gea::bitwiseOr((gea_arg_1), (0)));
 v6 = (b0 == nullptr);
 if (!(v6)) goto block2;
@@ -29431,8 +30033,125 @@ return (((b0->midi)->slotMaxNorm)->elementAtIndex((b1)));
 block7:
 return (1);
 }
-[[maybe_unused]] void gea_body_region_node_f23_SourceFile_0_module_body() {
-gea::ConstructorObject<gea::Ref<gea_class_decl_f23_49>()> v0;
+long long gea_body_fn_decl_f24_4407(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
+gea::Ref<gea_class_decl_f3_1402> b0;
+if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
+if (!((b0 == nullptr))) goto block3;
+return (0);
+block3:
+{
+gea::Ref<gea_class_decl_f21_887> v3;
+v3 = b0->midi;
+if (!(static_cast<bool>(v3))) gea::host::throwGetPropertyOfNullish<void>();
+gea_body_fn_decl_f21_1360(v3);
+if (!(static_cast<bool>(b0))) gea::host::throwGetPropertyOfNullish<void>();
+gea_body_fn_decl_f3_4464(b0);
+return (1);
+}
+}
+long long gea_body_fn_decl_f24_4445(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
+gea::Ref<gea_class_decl_f3_1402> b0;
+if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
+if (!((b0 == nullptr))) goto block3;
+return (0);
+block3:
+{
+gea::Ref<gea_class_decl_f21_887> v3;
+v3 = b0->midi;
+if (!(static_cast<bool>(v3))) gea::host::throwGetPropertyOfNullish<void>();
+gea_body_fn_decl_f21_1461(v3);
+return (1);
+}
+}
+long long gea_body_fn_decl_f24_4478(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f3_1402> b0;
+if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
+if (!((b0 == nullptr))) goto block3;
+return (0);
+block3:
+{
+gea::Ref<gea_class_decl_f21_887> v3;
+v3 = b0->midi;
+if (!(static_cast<bool>(v3))) gea::host::throwGetPropertyOfNullish<void>();
+gea_body_fn_decl_f21_1473(v3, (gea::bitwiseOr((gea_arg_1), (0))));
+return (1);
+}
+}
+long long gea_body_fn_decl_f24_4518(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6) {
+gea::Ref<gea_class_decl_f3_1402> b0;
+if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
+if (!((b0 == nullptr))) goto block3;
+return (0);
+block3:
+{
+gea::Ref<gea_class_decl_f21_887> v3;
+v3 = b0->midi;
+if (!(static_cast<bool>(v3))) gea::host::throwGetPropertyOfNullish<void>();
+gea_body_fn_decl_f21_1531(v3, (gea::bitwiseOr((gea_arg_1), (0))), (gea::bitwiseOr((gea_arg_2), (0))), (gea::bitwiseOr((gea_arg_3), (0))), (gea_arg_4), (gea::bitwiseOr((gea_arg_5), (0))), (gea::bitwiseOr((gea_arg_6), (0))));
+if (!(static_cast<bool>(b0))) gea::host::throwGetPropertyOfNullish<void>();
+gea_body_fn_decl_f3_4464(b0);
+return (1);
+}
+}
+long long gea_body_fn_decl_f24_4595(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
+long long v0;
+gea::Ref<gea_class_decl_f3_1402> b0;
+if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
+if (!(!((b0 == nullptr)))) goto block2;
+v0 = ((b0->midi)->userPresetCount);
+goto block3;
+block2:
+v0 = (0);
+block3:
+return v0;
+}
+long long gea_body_fn_decl_f24_4626(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1) {
+long long v0;
+gea::Ref<gea_class_decl_f3_1402> b0;
+if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
+if (!(!((b0 == nullptr)))) goto block2;
+{
+gea::Ref<gea_class_decl_f21_887> v4;
+long long v7;
+v4 = b0->midi;
+if (!(static_cast<bool>(v4))) gea::host::throwGetPropertyOfNullish<void>();
+v7 = gea_body_fn_decl_f21_1710(v4, (gea::bitwiseOr((gea_arg_1), (0))));
+v0 = v7;
+goto block3;
+}
+block2:
+v0 = (0);
+block3:
+return v0;
+}
+double gea_body_fn_decl_f24_4665(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0, double gea_arg_1, double gea_arg_2) {
+double v0;
+gea::Ref<gea_class_decl_f3_1402> b0;
+if (!(static_cast<bool>(gea_this))) gea::host::throwGetPropertyOfNullish<void>();
+b0 = (gea_body_fn_decl_f24_118(gea_this, (gea_arg_0)));
+if (!(!((b0 == nullptr)))) goto block2;
+{
+gea::Ref<gea_class_decl_f21_887> v4;
+double v9;
+v4 = b0->midi;
+if (!(static_cast<bool>(v4))) gea::host::throwGetPropertyOfNullish<void>();
+v9 = gea_body_fn_decl_f21_1749(v4, (gea::bitwiseOr((gea_arg_1), (0))), (gea::bitwiseOr((gea_arg_2), (0))));
+v0 = v9;
+goto block3;
+}
+block2:
+v0 = (0);
+block3:
+return v0;
+}
+[[maybe_unused]] void gea_body_region_node_f24_SourceFile_0_module_body() {
+gea::ConstructorObject<gea::Ref<gea_class_decl_f24_49>()> v0;
 gea::CallableObject<double()> v2;
 gea::CallableObject<double(double)> v3;
 gea::CallableObject<double(double, double)> v4;
@@ -29527,1381 +30246,1493 @@ gea::CallableObject<double(double, double)> v92;
 gea::CallableObject<double(double, double)> v93;
 gea::CallableObject<double(double, double)> v94;
 gea::CallableObject<double(double, double)> v95;
-gea::Ref<gea_record_type_903> v96;
-gea_global_decl_f23_46 = (32);
-v0 = gea::ConstructorObject<gea::Ref<gea_class_decl_f23_49>()>{&gea_construct_decl_f23_49_thunk, gea::allocateNativeClassMethodEnvironment<gea_class_decl_f23_49>()};
-gea_global_decl_f23_49 = std::move(v0);
-gea_global_decl_f23_4409 = (gea_global_decl_f23_49.construct());
-v2 = gea::CallableObject<double()>{&gea_body_fn_decl_f23_4421_thunk, nullptr};
-v3 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_4430_thunk, nullptr};
-v4 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f23_4443_thunk, nullptr};
-v5 = gea::CallableObject<double(double, double, double, double)>{&gea_body_fn_decl_f23_4460_thunk, nullptr};
-v6 = gea::CallableObject<double(double, double, double, double)>{&gea_body_fn_decl_f23_4485_thunk, nullptr};
-v7 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_4510_thunk, nullptr};
-v8 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_4523_thunk, nullptr};
-v9 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_4536_thunk, nullptr};
-v10 = gea::CallableObject<double(double, double, double)>{&gea_body_fn_decl_f23_4549_thunk, nullptr};
-v11 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_4570_thunk, nullptr};
-v12 = gea::CallableObject<double(double, double, double)>{&gea_body_fn_decl_f23_4583_thunk, nullptr};
-v13 = gea::CallableObject<double(double, double, double, double)>{&gea_body_fn_decl_f23_4604_thunk, nullptr};
-v14 = gea::CallableObject<double(double, double, double)>{&gea_body_fn_decl_f23_4629_thunk, nullptr};
-v15 = gea::CallableObject<double(double, double, double)>{&gea_body_fn_decl_f23_4650_thunk, nullptr};
-v16 = gea::CallableObject<double(double, double, double, double, double, double, double, double, double)>{&gea_body_fn_decl_f23_4671_thunk, nullptr};
-v17 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f23_4716_thunk, nullptr};
-v18 = gea::CallableObject<double(double, double, double, double, double, double, double, double, double, double, double)>{&gea_body_fn_decl_f23_4733_thunk, nullptr};
-v19 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_4786_thunk, nullptr};
-v20 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_4799_thunk, nullptr};
-v21 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_4812_thunk, nullptr};
-v22 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_4825_thunk, nullptr};
-v23 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_4838_thunk, nullptr};
-v24 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_4851_thunk, nullptr};
-v25 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_4864_thunk, nullptr};
-v26 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_4877_thunk, nullptr};
-v27 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f23_4890_thunk, nullptr};
-v28 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f23_4907_thunk, nullptr};
-v29 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f23_4924_thunk, nullptr};
-v30 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f23_4941_thunk, nullptr};
-v31 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f23_4958_thunk, nullptr};
-v32 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f23_4975_thunk, nullptr};
-v33 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_4992_thunk, nullptr};
-v34 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_5005_thunk, nullptr};
-v35 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_5018_thunk, nullptr};
-v36 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f23_5031_thunk, nullptr};
-v37 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f23_5048_thunk, nullptr};
-v38 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f23_5065_thunk, nullptr};
-v39 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f23_5082_thunk, nullptr};
-v40 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f23_5099_thunk, nullptr};
-v41 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f23_5116_thunk, nullptr};
-v42 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f23_5133_thunk, nullptr};
-v43 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f23_5150_thunk, nullptr};
-v44 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f23_5167_thunk, nullptr};
-v45 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f23_5184_thunk, nullptr};
-v46 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f23_5201_thunk, nullptr};
-v47 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_5218_thunk, nullptr};
-v48 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f23_5231_thunk, nullptr};
-v49 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_5248_thunk, nullptr};
-v50 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f23_5261_thunk, nullptr};
-v51 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f23_5278_thunk, nullptr};
-v52 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f23_5295_thunk, nullptr};
-v53 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_5312_thunk, nullptr};
-v54 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_5325_thunk, nullptr};
-v55 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_5338_thunk, nullptr};
-v56 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_5351_thunk, nullptr};
-v57 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_5364_thunk, nullptr};
-v58 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_5377_thunk, nullptr};
-v59 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_5390_thunk, nullptr};
-v60 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_5403_thunk, nullptr};
-v61 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_5416_thunk, nullptr};
-v62 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_5429_thunk, nullptr};
-v63 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_5442_thunk, nullptr};
-v64 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f23_5455_thunk, nullptr};
-v65 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_5472_thunk, nullptr};
-v66 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_5485_thunk, nullptr};
-v67 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_5498_thunk, nullptr};
-v68 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_5511_thunk, nullptr};
-v69 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f23_5524_thunk, nullptr};
-v70 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f23_5541_thunk, nullptr};
-v71 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f23_5558_thunk, nullptr};
-v72 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f23_5575_thunk, nullptr};
-v73 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f23_5592_thunk, nullptr};
-v74 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f23_5609_thunk, nullptr};
-v75 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f23_5626_thunk, nullptr};
-v76 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_5643_thunk, nullptr};
-v77 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_5656_thunk, nullptr};
-v78 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_5669_thunk, nullptr};
-v79 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_5682_thunk, nullptr};
-v80 = gea::CallableObject<double(double, double, double)>{&gea_body_fn_decl_f23_5695_thunk, nullptr};
-v81 = gea::CallableObject<double(double, double, double, double, double)>{&gea_body_fn_decl_f23_5716_thunk, nullptr};
-v82 = gea::CallableObject<double(double, double, double, double, double, double, double, double, double, double, double, double, double)>{&gea_body_fn_decl_f23_5745_thunk, nullptr};
-v83 = gea::CallableObject<double(double, double, double, double, double, double, double, double)>{&gea_body_fn_decl_f23_5806_thunk, nullptr};
-v84 = gea::CallableObject<double(double, double, double, double, double, double, double, double, double)>{&gea_body_fn_decl_f23_5847_thunk, nullptr};
-v85 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_5892_thunk, nullptr};
-v86 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_5905_thunk, nullptr};
-v87 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_5918_thunk, nullptr};
-v88 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_5931_thunk, nullptr};
-v89 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_5944_thunk, nullptr};
-v90 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_5957_thunk, nullptr};
-v91 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f23_5970_thunk, nullptr};
-v92 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f23_5983_thunk, nullptr};
-v93 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f23_6000_thunk, nullptr};
-v94 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f23_6017_thunk, nullptr};
-v95 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f23_6034_thunk, nullptr};
-v96 = gea::makeRef<gea_record_type_903>();
-v96->morse_ui_create = std::move(v2);
-v96->morse_ui_destroy = std::move(v3);
-v96->morse_ui_set_time_ms = std::move(v4);
-v96->morse_ui_pointer_down = std::move(v5);
-v96->morse_ui_pointer_move = std::move(v6);
-v96->morse_ui_pointer_up = std::move(v7);
-v96->morse_ui_pointer_cancel = std::move(v8);
-v96->morse_ui_pointer_leave = std::move(v9);
-v96->morse_ui_pointer_enter = std::move(v10);
-v96->morse_ui_capture_lost = std::move(v11);
-v96->morse_ui_key_down = std::move(v12);
-v96->morse_ui_wheel = std::move(v13);
-v96->morse_ui_set_host_param = std::move(v14);
-v96->morse_ui_set_knob = std::move(v15);
-v96->morse_ui_sync_step = std::move(v16);
-v96->morse_ui_set_playhead = std::move(v17);
-v96->morse_ui_update_telemetry = std::move(v18);
-v96->morse_ui_render = std::move(v19);
-v96->morse_ui_is_dirty = std::move(v20);
-v96->morse_ui_dirty_is_full = std::move(v21);
-v96->morse_ui_dirty_x = std::move(v22);
-v96->morse_ui_dirty_y = std::move(v23);
-v96->morse_ui_dirty_w = std::move(v24);
-v96->morse_ui_dirty_h = std::move(v25);
-v96->morse_ui_event_count = std::move(v26);
-v96->morse_ui_event_type = std::move(v27);
-v96->morse_ui_event_id_a = std::move(v28);
-v96->morse_ui_event_id_b = std::move(v29);
-v96->morse_ui_event_id_c = std::move(v30);
-v96->morse_ui_event_val_a = std::move(v31);
-v96->morse_ui_event_val_b = std::move(v32);
-v96->morse_ui_events_clear = std::move(v33);
-v96->morse_ui_cmd_count = std::move(v34);
-v96->morse_ui_cmd_overflow = std::move(v35);
-v96->morse_ui_cmd_opcode = std::move(v36);
-v96->morse_ui_cmd_x = std::move(v37);
-v96->morse_ui_cmd_y = std::move(v38);
-v96->morse_ui_cmd_w = std::move(v39);
-v96->morse_ui_cmd_h = std::move(v40);
-v96->morse_ui_cmd_p0 = std::move(v41);
-v96->morse_ui_cmd_p1 = std::move(v42);
-v96->morse_ui_cmd_color = std::move(v43);
-v96->morse_ui_cmd_color2 = std::move(v44);
-v96->morse_ui_cmd_text_offset = std::move(v45);
-v96->morse_ui_cmd_text_length = std::move(v46);
-v96->morse_ui_text_arena_used = std::move(v47);
-v96->morse_ui_text_arena_char = std::move(v48);
-v96->morse_ui_poly_used = std::move(v49);
-v96->morse_ui_poly_x = std::move(v50);
-v96->morse_ui_poly_y = std::move(v51);
-v96->morse_ui_get_knob = std::move(v52);
-v96->morse_ui_get_bank = std::move(v53);
-v96->morse_ui_get_chain = std::move(v54);
-v96->morse_ui_get_division = std::move(v55);
-v96->morse_ui_get_length = std::move(v56);
-v96->morse_ui_get_bypass = std::move(v57);
-v96->morse_ui_get_preset = std::move(v58);
-v96->morse_ui_get_preset_modified = std::move(v59);
-v96->morse_ui_get_overlay = std::move(v60);
-v96->morse_ui_get_undo_depth = std::move(v61);
-v96->morse_ui_get_redo_depth = std::move(v62);
-v96->morse_ui_get_env_compute_count = std::move(v63);
-v96->morse_ui_get_env_curve_l = std::move(v64);
-v96->morse_ui_get_active_drag_knob = std::move(v65);
-v96->morse_ui_get_follow_playback = std::move(v66);
-v96->morse_ui_get_sel_start = std::move(v67);
-v96->morse_ui_get_sel_end = std::move(v68);
-v96->morse_ui_get_step_mode = std::move(v69);
-v96->morse_ui_get_step_tie = std::move(v70);
-v96->morse_ui_get_step_staccato = std::move(v71);
-v96->morse_ui_get_step_enabled = std::move(v72);
-v96->morse_ui_get_step_ratchet = std::move(v73);
-v96->morse_ui_get_step_level = std::move(v74);
-v96->morse_ui_get_step_gate_override = std::move(v75);
-v96->morse_ui_layout_knob_cx = std::move(v76);
-v96->morse_ui_layout_knob_cy = std::move(v77);
-v96->morse_ui_layout_step_x = std::move(v78);
-v96->morse_ui_layout_tie_gap_w = std::move(v79);
-v96->morse_ui_sync_perf_lock = std::move(v80);
-v96->morse_ui_sync_midi_header = std::move(v81);
-v96->morse_ui_sync_midi_slot = std::move(v82);
-v96->morse_ui_sync_midi_learn = std::move(v83);
-v96->morse_ui_push_midi_monitor = std::move(v84);
-v96->morse_ui_get_perf_mode = std::move(v85);
-v96->morse_ui_get_perf_lock_mask = std::move(v86);
-v96->morse_ui_get_ui_flags = std::move(v87);
-v96->morse_ui_get_midi_enabled = std::move(v88);
-v96->morse_ui_get_midi_pgm_enabled = std::move(v89);
-v96->morse_ui_get_midi_ch_filter = std::move(v90);
-v96->morse_ui_get_midi_profile_id = std::move(v91);
-v96->morse_ui_get_midi_slot_packed = std::move(v92);
-v96->morse_ui_get_midi_slot_target_id = std::move(v93);
-v96->morse_ui_get_midi_slot_min = std::move(v94);
-v96->morse_ui_get_midi_slot_max = std::move(v95);
-gea_global_decl_f23_4416 = std::move(v96);
-gea_global_decl_f23_6051 = (gea::makeRef<gea::TypedArray<uint8_t>>(gea::detail::typedArrayLengthIndex(gea::detail::toIntegerOrInfinity((0)))));
-if (!(((gea_global_decl_f23_6051->length())) > 0LL)) goto block3;
+gea::CallableObject<double(double)> v96;
+gea::CallableObject<double(double)> v97;
+gea::CallableObject<double(double, double)> v98;
+gea::CallableObject<double(double, double, double, double, double, double, double)> v99;
+gea::CallableObject<double(double)> v100;
+gea::CallableObject<double(double, double)> v101;
+gea::CallableObject<double(double, double, double)> v102;
+gea::Ref<gea_record_type_906> v103;
+gea_global_decl_f24_46 = (32);
+v0 = gea::ConstructorObject<gea::Ref<gea_class_decl_f24_49>()>{&gea_construct_decl_f24_49_thunk, gea::allocateNativeClassMethodEnvironment<gea_class_decl_f24_49>()};
+gea_global_decl_f24_49 = std::move(v0);
+gea_global_decl_f24_4713 = (gea_global_decl_f24_49.construct());
+v2 = gea::CallableObject<double()>{&gea_body_fn_decl_f24_4725_thunk, nullptr};
+v3 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_4734_thunk, nullptr};
+v4 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f24_4747_thunk, nullptr};
+v5 = gea::CallableObject<double(double, double, double, double)>{&gea_body_fn_decl_f24_4764_thunk, nullptr};
+v6 = gea::CallableObject<double(double, double, double, double)>{&gea_body_fn_decl_f24_4789_thunk, nullptr};
+v7 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_4814_thunk, nullptr};
+v8 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_4827_thunk, nullptr};
+v9 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_4840_thunk, nullptr};
+v10 = gea::CallableObject<double(double, double, double)>{&gea_body_fn_decl_f24_4853_thunk, nullptr};
+v11 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_4874_thunk, nullptr};
+v12 = gea::CallableObject<double(double, double, double)>{&gea_body_fn_decl_f24_4887_thunk, nullptr};
+v13 = gea::CallableObject<double(double, double, double, double)>{&gea_body_fn_decl_f24_4908_thunk, nullptr};
+v14 = gea::CallableObject<double(double, double, double)>{&gea_body_fn_decl_f24_4933_thunk, nullptr};
+v15 = gea::CallableObject<double(double, double, double)>{&gea_body_fn_decl_f24_4954_thunk, nullptr};
+v16 = gea::CallableObject<double(double, double, double, double, double, double, double, double, double)>{&gea_body_fn_decl_f24_4975_thunk, nullptr};
+v17 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f24_5020_thunk, nullptr};
+v18 = gea::CallableObject<double(double, double, double, double, double, double, double, double, double, double, double)>{&gea_body_fn_decl_f24_5037_thunk, nullptr};
+v19 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_5090_thunk, nullptr};
+v20 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_5103_thunk, nullptr};
+v21 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_5116_thunk, nullptr};
+v22 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_5129_thunk, nullptr};
+v23 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_5142_thunk, nullptr};
+v24 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_5155_thunk, nullptr};
+v25 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_5168_thunk, nullptr};
+v26 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_5181_thunk, nullptr};
+v27 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f24_5194_thunk, nullptr};
+v28 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f24_5211_thunk, nullptr};
+v29 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f24_5228_thunk, nullptr};
+v30 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f24_5245_thunk, nullptr};
+v31 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f24_5262_thunk, nullptr};
+v32 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f24_5279_thunk, nullptr};
+v33 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_5296_thunk, nullptr};
+v34 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_5309_thunk, nullptr};
+v35 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_5322_thunk, nullptr};
+v36 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f24_5335_thunk, nullptr};
+v37 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f24_5352_thunk, nullptr};
+v38 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f24_5369_thunk, nullptr};
+v39 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f24_5386_thunk, nullptr};
+v40 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f24_5403_thunk, nullptr};
+v41 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f24_5420_thunk, nullptr};
+v42 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f24_5437_thunk, nullptr};
+v43 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f24_5454_thunk, nullptr};
+v44 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f24_5471_thunk, nullptr};
+v45 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f24_5488_thunk, nullptr};
+v46 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f24_5505_thunk, nullptr};
+v47 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_5522_thunk, nullptr};
+v48 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f24_5535_thunk, nullptr};
+v49 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_5552_thunk, nullptr};
+v50 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f24_5565_thunk, nullptr};
+v51 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f24_5582_thunk, nullptr};
+v52 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f24_5599_thunk, nullptr};
+v53 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_5616_thunk, nullptr};
+v54 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_5629_thunk, nullptr};
+v55 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_5642_thunk, nullptr};
+v56 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_5655_thunk, nullptr};
+v57 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_5668_thunk, nullptr};
+v58 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_5681_thunk, nullptr};
+v59 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_5694_thunk, nullptr};
+v60 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_5707_thunk, nullptr};
+v61 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_5720_thunk, nullptr};
+v62 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_5733_thunk, nullptr};
+v63 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_5746_thunk, nullptr};
+v64 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f24_5759_thunk, nullptr};
+v65 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_5776_thunk, nullptr};
+v66 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_5789_thunk, nullptr};
+v67 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_5802_thunk, nullptr};
+v68 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_5815_thunk, nullptr};
+v69 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f24_5828_thunk, nullptr};
+v70 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f24_5845_thunk, nullptr};
+v71 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f24_5862_thunk, nullptr};
+v72 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f24_5879_thunk, nullptr};
+v73 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f24_5896_thunk, nullptr};
+v74 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f24_5913_thunk, nullptr};
+v75 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f24_5930_thunk, nullptr};
+v76 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_5947_thunk, nullptr};
+v77 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_5960_thunk, nullptr};
+v78 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_5973_thunk, nullptr};
+v79 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_5986_thunk, nullptr};
+v80 = gea::CallableObject<double(double, double, double)>{&gea_body_fn_decl_f24_5999_thunk, nullptr};
+v81 = gea::CallableObject<double(double, double, double, double, double)>{&gea_body_fn_decl_f24_6020_thunk, nullptr};
+v82 = gea::CallableObject<double(double, double, double, double, double, double, double, double, double, double, double, double, double)>{&gea_body_fn_decl_f24_6049_thunk, nullptr};
+v83 = gea::CallableObject<double(double, double, double, double, double, double, double, double)>{&gea_body_fn_decl_f24_6110_thunk, nullptr};
+v84 = gea::CallableObject<double(double, double, double, double, double, double, double, double, double)>{&gea_body_fn_decl_f24_6151_thunk, nullptr};
+v85 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_6196_thunk, nullptr};
+v86 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_6209_thunk, nullptr};
+v87 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_6222_thunk, nullptr};
+v88 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_6235_thunk, nullptr};
+v89 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_6248_thunk, nullptr};
+v90 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_6261_thunk, nullptr};
+v91 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_6274_thunk, nullptr};
+v92 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f24_6287_thunk, nullptr};
+v93 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f24_6304_thunk, nullptr};
+v94 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f24_6321_thunk, nullptr};
+v95 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f24_6338_thunk, nullptr};
+v96 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_6355_thunk, nullptr};
+v97 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_6368_thunk, nullptr};
+v98 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f24_6381_thunk, nullptr};
+v99 = gea::CallableObject<double(double, double, double, double, double, double, double)>{&gea_body_fn_decl_f24_6398_thunk, nullptr};
+v100 = gea::CallableObject<double(double)>{&gea_body_fn_decl_f24_6435_thunk, nullptr};
+v101 = gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f24_6448_thunk, nullptr};
+v102 = gea::CallableObject<double(double, double, double)>{&gea_body_fn_decl_f24_6465_thunk, nullptr};
+v103 = gea::makeRef<gea_record_type_906>();
+v103->morse_ui_create = std::move(v2);
+v103->morse_ui_destroy = std::move(v3);
+v103->morse_ui_set_time_ms = std::move(v4);
+v103->morse_ui_pointer_down = std::move(v5);
+v103->morse_ui_pointer_move = std::move(v6);
+v103->morse_ui_pointer_up = std::move(v7);
+v103->morse_ui_pointer_cancel = std::move(v8);
+v103->morse_ui_pointer_leave = std::move(v9);
+v103->morse_ui_pointer_enter = std::move(v10);
+v103->morse_ui_capture_lost = std::move(v11);
+v103->morse_ui_key_down = std::move(v12);
+v103->morse_ui_wheel = std::move(v13);
+v103->morse_ui_set_host_param = std::move(v14);
+v103->morse_ui_set_knob = std::move(v15);
+v103->morse_ui_sync_step = std::move(v16);
+v103->morse_ui_set_playhead = std::move(v17);
+v103->morse_ui_update_telemetry = std::move(v18);
+v103->morse_ui_render = std::move(v19);
+v103->morse_ui_is_dirty = std::move(v20);
+v103->morse_ui_dirty_is_full = std::move(v21);
+v103->morse_ui_dirty_x = std::move(v22);
+v103->morse_ui_dirty_y = std::move(v23);
+v103->morse_ui_dirty_w = std::move(v24);
+v103->morse_ui_dirty_h = std::move(v25);
+v103->morse_ui_event_count = std::move(v26);
+v103->morse_ui_event_type = std::move(v27);
+v103->morse_ui_event_id_a = std::move(v28);
+v103->morse_ui_event_id_b = std::move(v29);
+v103->morse_ui_event_id_c = std::move(v30);
+v103->morse_ui_event_val_a = std::move(v31);
+v103->morse_ui_event_val_b = std::move(v32);
+v103->morse_ui_events_clear = std::move(v33);
+v103->morse_ui_cmd_count = std::move(v34);
+v103->morse_ui_cmd_overflow = std::move(v35);
+v103->morse_ui_cmd_opcode = std::move(v36);
+v103->morse_ui_cmd_x = std::move(v37);
+v103->morse_ui_cmd_y = std::move(v38);
+v103->morse_ui_cmd_w = std::move(v39);
+v103->morse_ui_cmd_h = std::move(v40);
+v103->morse_ui_cmd_p0 = std::move(v41);
+v103->morse_ui_cmd_p1 = std::move(v42);
+v103->morse_ui_cmd_color = std::move(v43);
+v103->morse_ui_cmd_color2 = std::move(v44);
+v103->morse_ui_cmd_text_offset = std::move(v45);
+v103->morse_ui_cmd_text_length = std::move(v46);
+v103->morse_ui_text_arena_used = std::move(v47);
+v103->morse_ui_text_arena_char = std::move(v48);
+v103->morse_ui_poly_used = std::move(v49);
+v103->morse_ui_poly_x = std::move(v50);
+v103->morse_ui_poly_y = std::move(v51);
+v103->morse_ui_get_knob = std::move(v52);
+v103->morse_ui_get_bank = std::move(v53);
+v103->morse_ui_get_chain = std::move(v54);
+v103->morse_ui_get_division = std::move(v55);
+v103->morse_ui_get_length = std::move(v56);
+v103->morse_ui_get_bypass = std::move(v57);
+v103->morse_ui_get_preset = std::move(v58);
+v103->morse_ui_get_preset_modified = std::move(v59);
+v103->morse_ui_get_overlay = std::move(v60);
+v103->morse_ui_get_undo_depth = std::move(v61);
+v103->morse_ui_get_redo_depth = std::move(v62);
+v103->morse_ui_get_env_compute_count = std::move(v63);
+v103->morse_ui_get_env_curve_l = std::move(v64);
+v103->morse_ui_get_active_drag_knob = std::move(v65);
+v103->morse_ui_get_follow_playback = std::move(v66);
+v103->morse_ui_get_sel_start = std::move(v67);
+v103->morse_ui_get_sel_end = std::move(v68);
+v103->morse_ui_get_step_mode = std::move(v69);
+v103->morse_ui_get_step_tie = std::move(v70);
+v103->morse_ui_get_step_staccato = std::move(v71);
+v103->morse_ui_get_step_enabled = std::move(v72);
+v103->morse_ui_get_step_ratchet = std::move(v73);
+v103->morse_ui_get_step_level = std::move(v74);
+v103->morse_ui_get_step_gate_override = std::move(v75);
+v103->morse_ui_layout_knob_cx = std::move(v76);
+v103->morse_ui_layout_knob_cy = std::move(v77);
+v103->morse_ui_layout_step_x = std::move(v78);
+v103->morse_ui_layout_tie_gap_w = std::move(v79);
+v103->morse_ui_sync_perf_lock = std::move(v80);
+v103->morse_ui_sync_midi_header = std::move(v81);
+v103->morse_ui_sync_midi_slot = std::move(v82);
+v103->morse_ui_sync_midi_learn = std::move(v83);
+v103->morse_ui_push_midi_monitor = std::move(v84);
+v103->morse_ui_get_perf_mode = std::move(v85);
+v103->morse_ui_get_perf_lock_mask = std::move(v86);
+v103->morse_ui_get_ui_flags = std::move(v87);
+v103->morse_ui_get_midi_enabled = std::move(v88);
+v103->morse_ui_get_midi_pgm_enabled = std::move(v89);
+v103->morse_ui_get_midi_ch_filter = std::move(v90);
+v103->morse_ui_get_midi_profile_id = std::move(v91);
+v103->morse_ui_get_midi_slot_packed = std::move(v92);
+v103->morse_ui_get_midi_slot_target_id = std::move(v93);
+v103->morse_ui_get_midi_slot_min = std::move(v94);
+v103->morse_ui_get_midi_slot_max = std::move(v95);
+v103->morse_ui_clear_user_presets = std::move(v96);
+v103->morse_ui_begin_user_preset_name = std::move(v97);
+v103->morse_ui_push_user_preset_name_char = std::move(v98);
+v103->morse_ui_commit_user_preset_slot = std::move(v99);
+v103->morse_ui_get_user_preset_count = std::move(v100);
+v103->morse_ui_get_user_preset_name_len = std::move(v101);
+v103->morse_ui_get_user_preset_name_char = std::move(v102);
+gea_global_decl_f24_4720 = std::move(v103);
+gea_global_decl_f24_6486 = (gea::makeRef<gea::TypedArray<uint8_t>>(gea::detail::typedArrayLengthIndex(gea::detail::toIntegerOrInfinity((0)))));
+if (!(((gea_global_decl_f24_6486->length())) > 0LL)) goto block3;
 {
-gea::Ref<gea_record_type_903> v100;
+gea::Ref<gea_record_type_906> v107;
 long long b0;
-gea::Ref<gea_record_type_903> v102;
-gea::Ref<gea_record_type_903> v104;
-gea::Ref<gea_record_type_903> v106;
-gea::Ref<gea_record_type_903> v108;
-gea::Ref<gea_record_type_903> v110;
-gea::Ref<gea_record_type_903> v112;
-gea::Ref<gea_record_type_903> v114;
-gea::Ref<gea_record_type_903> v116;
-gea::Ref<gea_record_type_903> v118;
-gea::Ref<gea_record_type_903> v120;
-gea::Ref<gea_record_type_903> v122;
-gea::Ref<gea_record_type_903> v124;
-gea::Ref<gea_record_type_903> v126;
-gea::Ref<gea_record_type_903> v129;
-gea::Ref<gea_record_type_903> v131;
-gea::Ref<gea_record_type_903> v134;
-double v136;
-gea::Ref<gea_record_type_903> v137;
-double v139;
-double v140;
-gea::Ref<gea_record_type_903> v141;
-long long v143;
-double v144;
-gea::Ref<gea_record_type_903> v145;
-long long v147;
-double v148;
-gea::Ref<gea_record_type_903> v149;
-long long v151;
-double v152;
-gea::Ref<gea_record_type_903> v153;
-long long v155;
-double v156;
-gea::Ref<gea_record_type_903> v157;
-long long v159;
-double v160;
-gea::Ref<gea_record_type_903> v161;
+gea::Ref<gea_record_type_906> v109;
+gea::Ref<gea_record_type_906> v111;
+gea::Ref<gea_record_type_906> v113;
+gea::Ref<gea_record_type_906> v115;
+gea::Ref<gea_record_type_906> v117;
+gea::Ref<gea_record_type_906> v119;
+gea::Ref<gea_record_type_906> v121;
+gea::Ref<gea_record_type_906> v123;
+gea::Ref<gea_record_type_906> v125;
+gea::Ref<gea_record_type_906> v127;
+gea::Ref<gea_record_type_906> v129;
+gea::Ref<gea_record_type_906> v131;
+gea::Ref<gea_record_type_906> v133;
+gea::Ref<gea_record_type_906> v136;
+gea::Ref<gea_record_type_906> v138;
+gea::Ref<gea_record_type_906> v141;
+double v143;
+gea::Ref<gea_record_type_906> v144;
+double v146;
+double v147;
+gea::Ref<gea_record_type_906> v148;
+long long v150;
+double v151;
+gea::Ref<gea_record_type_906> v152;
+long long v154;
+double v155;
+gea::Ref<gea_record_type_906> v156;
+long long v158;
+double v159;
+gea::Ref<gea_record_type_906> v160;
+long long v162;
 double v163;
-double v164;
-gea::Ref<gea_record_type_903> v165;
-long long v167;
-double v168;
-gea::Ref<gea_record_type_903> v169;
-long long v171;
-double v172;
-gea::Ref<gea_record_type_903> v173;
-long long v175;
-double v176;
-gea::Ref<gea_record_type_903> v177;
-long long v179;
-double v180;
-gea::Ref<gea_record_type_903> v181;
+gea::Ref<gea_record_type_906> v164;
+long long v166;
+double v167;
+gea::Ref<gea_record_type_906> v168;
+double v170;
+double v171;
+gea::Ref<gea_record_type_906> v172;
+long long v174;
+double v175;
+gea::Ref<gea_record_type_906> v176;
+long long v178;
+double v179;
+gea::Ref<gea_record_type_906> v180;
+long long v182;
 double v183;
-double v184;
-gea::Ref<gea_record_type_903> v185;
+gea::Ref<gea_record_type_906> v184;
+long long v186;
 double v187;
-double v188;
-gea::Ref<gea_record_type_903> v189;
-long long v191;
-double v192;
-gea::Ref<gea_record_type_903> v193;
+gea::Ref<gea_record_type_906> v188;
+double v190;
+double v191;
+gea::Ref<gea_record_type_906> v192;
+double v194;
 double v195;
-double v196;
-gea::Ref<gea_record_type_903> v197;
+gea::Ref<gea_record_type_906> v196;
+long long v198;
 double v199;
-double v200;
-gea::Ref<gea_record_type_903> v201;
-long long v203;
-double v204;
-gea::Ref<gea_record_type_903> v205;
+gea::Ref<gea_record_type_906> v200;
+double v202;
+double v203;
+gea::Ref<gea_record_type_906> v204;
+double v206;
 double v207;
-double v208;
-gea::Ref<gea_record_type_903> v209;
+gea::Ref<gea_record_type_906> v208;
+long long v210;
 double v211;
-double v212;
-gea::Ref<gea_record_type_903> v213;
+gea::Ref<gea_record_type_906> v212;
+double v214;
 double v215;
-double v216;
-gea::Ref<gea_record_type_903> v217;
+gea::Ref<gea_record_type_906> v216;
+double v218;
 double v219;
-double v220;
-gea::Ref<gea_record_type_903> v221;
+gea::Ref<gea_record_type_906> v220;
+double v222;
 double v223;
-double v224;
-gea::Ref<gea_record_type_903> v225;
+gea::Ref<gea_record_type_906> v224;
+double v226;
 double v227;
-double v228;
-gea::Ref<gea_record_type_903> v229;
-long long v231;
-double v232;
-gea::Ref<gea_record_type_903> v233;
-long long v235;
-double v236;
-gea::Ref<gea_record_type_903> v237;
-long long v239;
-double v240;
-gea::Ref<gea_record_type_903> v241;
-long long v243;
-double v244;
-gea::Ref<gea_record_type_903> v245;
+gea::Ref<gea_record_type_906> v228;
+double v230;
+double v231;
+gea::Ref<gea_record_type_906> v232;
+double v234;
+double v235;
+gea::Ref<gea_record_type_906> v236;
+long long v238;
+double v239;
+gea::Ref<gea_record_type_906> v240;
+long long v242;
+double v243;
+gea::Ref<gea_record_type_906> v244;
+long long v246;
 double v247;
-double v248;
-gea::Ref<gea_record_type_903> v249;
-long long v251;
-double v252;
-gea::Ref<gea_record_type_903> v253;
+gea::Ref<gea_record_type_906> v248;
+long long v250;
+double v251;
+gea::Ref<gea_record_type_906> v252;
+double v254;
 double v255;
-double v256;
-gea::Ref<gea_record_type_903> v257;
+gea::Ref<gea_record_type_906> v256;
+long long v258;
 double v259;
-double v260;
-gea::Ref<gea_record_type_903> v261;
+gea::Ref<gea_record_type_906> v260;
+double v262;
 double v263;
-double v264;
-gea::Ref<gea_record_type_903> v265;
+gea::Ref<gea_record_type_906> v264;
+double v266;
 double v267;
-double v268;
-gea::Ref<gea_record_type_903> v269;
+gea::Ref<gea_record_type_906> v268;
+double v270;
 double v271;
-double v272;
-gea::Ref<gea_record_type_903> v273;
+gea::Ref<gea_record_type_906> v272;
+double v274;
 double v275;
-double v276;
-gea::Ref<gea_record_type_903> v277;
+gea::Ref<gea_record_type_906> v276;
+double v278;
 double v279;
-double v280;
-gea::Ref<gea_record_type_903> v281;
+gea::Ref<gea_record_type_906> v280;
+double v282;
 double v283;
-double v284;
-gea::Ref<gea_record_type_903> v285;
+gea::Ref<gea_record_type_906> v284;
+double v286;
 double v287;
-double v288;
-gea::Ref<gea_record_type_903> v289;
+gea::Ref<gea_record_type_906> v288;
+double v290;
 double v291;
-double v292;
-gea::Ref<gea_record_type_903> v293;
+gea::Ref<gea_record_type_906> v292;
+double v294;
 double v295;
-double v296;
-gea::Ref<gea_record_type_903> v297;
+gea::Ref<gea_record_type_906> v296;
+double v298;
 double v299;
-double v300;
-gea::Ref<gea_record_type_903> v301;
+gea::Ref<gea_record_type_906> v300;
+double v302;
 double v303;
-double v304;
-gea::Ref<gea_record_type_903> v305;
+gea::Ref<gea_record_type_906> v304;
+double v306;
 double v307;
-double v308;
-gea::Ref<gea_record_type_903> v309;
+gea::Ref<gea_record_type_906> v308;
+double v310;
 double v311;
-double v312;
-gea::Ref<gea_record_type_903> v313;
+gea::Ref<gea_record_type_906> v312;
+double v314;
 double v315;
-double v316;
-gea::Ref<gea_record_type_903> v317;
+gea::Ref<gea_record_type_906> v316;
+double v318;
 double v319;
-double v320;
-gea::Ref<gea_record_type_903> v321;
+gea::Ref<gea_record_type_906> v320;
+double v322;
 double v323;
-double v324;
-gea::Ref<gea_record_type_903> v325;
+gea::Ref<gea_record_type_906> v324;
+double v326;
 double v327;
-double v328;
-gea::Ref<gea_record_type_903> v329;
+gea::Ref<gea_record_type_906> v328;
+double v330;
 double v331;
-double v332;
-gea::Ref<gea_record_type_903> v333;
-long long v335;
-double v336;
-gea::Ref<gea_record_type_903> v337;
-long long v339;
-double v340;
-gea::Ref<gea_record_type_903> v341;
-long long v343;
-double v344;
-gea::Ref<gea_record_type_903> v345;
-long long v347;
-double v348;
-gea::Ref<gea_record_type_903> v349;
-long long v351;
-double v352;
-gea::Ref<gea_record_type_903> v353;
+gea::Ref<gea_record_type_906> v332;
+double v334;
+double v335;
+gea::Ref<gea_record_type_906> v336;
+double v338;
+double v339;
+gea::Ref<gea_record_type_906> v340;
+long long v342;
+double v343;
+gea::Ref<gea_record_type_906> v344;
+long long v346;
+double v347;
+gea::Ref<gea_record_type_906> v348;
+long long v350;
+double v351;
+gea::Ref<gea_record_type_906> v352;
+long long v354;
 double v355;
-double v356;
-gea::Ref<gea_record_type_903> v357;
+gea::Ref<gea_record_type_906> v356;
+long long v358;
 double v359;
-double v360;
-gea::Ref<gea_record_type_903> v361;
-long long v362;
+gea::Ref<gea_record_type_906> v360;
+double v362;
 double v363;
-gea::Ref<gea_record_type_903> v364;
-long long v365;
+gea::Ref<gea_record_type_906> v364;
 double v366;
-gea::Ref<gea_record_type_903> v367;
-double v368;
-double v369;
-gea::Ref<gea_record_type_903> v370;
-long long v371;
-double v372;
-gea::Ref<gea_record_type_903> v373;
-long long v375;
+double v367;
+gea::Ref<gea_record_type_906> v368;
+long long v369;
+double v370;
+gea::Ref<gea_record_type_906> v371;
+long long v372;
+double v373;
+gea::Ref<gea_record_type_906> v374;
+double v375;
 double v376;
-gea::Ref<gea_record_type_903> v377;
-long long v379;
-double v380;
-gea::Ref<gea_record_type_903> v381;
-long long v383;
-double v384;
-gea::Ref<gea_record_type_903> v385;
-long long v387;
-double v388;
-gea::Ref<gea_record_type_903> v389;
-long long v391;
-double v392;
-gea::Ref<gea_record_type_903> v393;
-long long v395;
-double v396;
-gea::Ref<gea_record_type_903> v397;
-long long v399;
-double v400;
-gea::Ref<gea_record_type_903> v401;
-long long v403;
-double v404;
-gea::Ref<gea_record_type_903> v405;
-long long v407;
-double v408;
-gea::Ref<gea_record_type_903> v409;
-long long v411;
-double v412;
-gea::Ref<gea_record_type_903> v413;
+gea::Ref<gea_record_type_906> v377;
+long long v378;
+double v379;
+gea::Ref<gea_record_type_906> v380;
+long long v382;
+double v383;
+gea::Ref<gea_record_type_906> v384;
+long long v386;
+double v387;
+gea::Ref<gea_record_type_906> v388;
+long long v390;
+double v391;
+gea::Ref<gea_record_type_906> v392;
+long long v394;
+double v395;
+gea::Ref<gea_record_type_906> v396;
+long long v398;
+double v399;
+gea::Ref<gea_record_type_906> v400;
+long long v402;
+double v403;
+gea::Ref<gea_record_type_906> v404;
+long long v406;
+double v407;
+gea::Ref<gea_record_type_906> v408;
+long long v410;
+double v411;
+gea::Ref<gea_record_type_906> v412;
+long long v414;
 double v415;
-double v416;
-gea::Ref<gea_record_type_903> v417;
+gea::Ref<gea_record_type_906> v416;
+long long v418;
 double v419;
-double v420;
-gea::Ref<gea_record_type_903> v421;
-long long v423;
-double v424;
-gea::Ref<gea_record_type_903> v425;
-long long v427;
-double v428;
-gea::Ref<gea_record_type_903> v429;
+gea::Ref<gea_record_type_906> v420;
+double v422;
+double v423;
+gea::Ref<gea_record_type_906> v424;
+double v426;
+double v427;
+gea::Ref<gea_record_type_906> v428;
+long long v430;
 double v431;
-double v432;
-gea::Ref<gea_record_type_903> v433;
+gea::Ref<gea_record_type_906> v432;
+long long v434;
 double v435;
-double v436;
-gea::Ref<gea_record_type_903> v437;
-long long v439;
+gea::Ref<gea_record_type_906> v436;
+double v438;
+double v439;
+gea::Ref<gea_record_type_906> v440;
+double v442;
+double v443;
+gea::Ref<gea_record_type_906> v444;
+long long v446;
+double v447;
+gea::Ref<gea_record_type_906> v448;
+long long v450;
+double v451;
+gea::Ref<gea_record_type_906> v452;
+long long v454;
+double v455;
+gea::Ref<gea_record_type_906> v456;
+long long v458;
+double v459;
+gea::Ref<gea_record_type_906> v460;
+double v462;
+double v463;
+gea::Ref<gea_record_type_906> v464;
+long long v466;
+double v467;
+gea::Ref<gea_record_type_906> v468;
+double v470;
+double v471;
+gea::Ref<gea_record_type_906> v472;
+long long v474;
 double b1;
-v100 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v100))) gea::host::throwGetPropertyOfNullish<void>();
-b0 = (gea::requireIntegralCallResult(gea_body_fn_decl_f23_4421(), 33LL));
-v102 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v102))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f23_4443((b0), (0));
-v104 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v104))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f23_4460((b0), (0), (0), (0));
-v106 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v106))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f23_4485((b0), (0), (0), (0));
-v108 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v108))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f23_4510((b0));
-v110 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v110))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f23_4523((b0));
-v112 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v112))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f23_4536((b0));
-v114 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v114))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f23_4549((b0), (0), (0));
-v116 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v116))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f23_4570((b0));
-v118 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v118))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f23_4583((b0), (0), (0));
-v120 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v120))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f23_4604((b0), (0), (0), (0));
-v122 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v122))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f23_4629((b0), (108), (0.5));
-v124 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v124))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f23_4650((b0), (0), (0.5));
-v126 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v126))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f23_4671((b0), (0), (0), (0), (1), (0), (1), (1), (-(1)));
-v129 = gea_global_decl_f23_4416;
+v107 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v107))) gea::host::throwGetPropertyOfNullish<void>();
+b0 = (gea::requireIntegralCallResult(gea_body_fn_decl_f24_4725(), 33LL));
+v109 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v109))) gea::host::throwGetPropertyOfNullish<void>();
+gea_body_fn_decl_f24_4747((b0), (0));
+v111 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v111))) gea::host::throwGetPropertyOfNullish<void>();
+gea_body_fn_decl_f24_4764((b0), (0), (0), (0));
+v113 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v113))) gea::host::throwGetPropertyOfNullish<void>();
+gea_body_fn_decl_f24_4789((b0), (0), (0), (0));
+v115 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v115))) gea::host::throwGetPropertyOfNullish<void>();
+gea_body_fn_decl_f24_4814((b0));
+v117 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v117))) gea::host::throwGetPropertyOfNullish<void>();
+gea_body_fn_decl_f24_4827((b0));
+v119 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v119))) gea::host::throwGetPropertyOfNullish<void>();
+gea_body_fn_decl_f24_4840((b0));
+v121 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v121))) gea::host::throwGetPropertyOfNullish<void>();
+gea_body_fn_decl_f24_4853((b0), (0), (0));
+v123 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v123))) gea::host::throwGetPropertyOfNullish<void>();
+gea_body_fn_decl_f24_4874((b0));
+v125 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v125))) gea::host::throwGetPropertyOfNullish<void>();
+gea_body_fn_decl_f24_4887((b0), (0), (0));
+v127 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v127))) gea::host::throwGetPropertyOfNullish<void>();
+gea_body_fn_decl_f24_4908((b0), (0), (0), (0));
+v129 = gea_global_decl_f24_4720;
 if (!(static_cast<bool>(v129))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f23_4716((b0), (0));
-v131 = gea_global_decl_f23_4416;
+gea_body_fn_decl_f24_4933((b0), (108), (0.5));
+v131 = gea_global_decl_f24_4720;
 if (!(static_cast<bool>(v131))) gea::host::throwGetPropertyOfNullish<void>();
-gea_body_fn_decl_f23_4733((b0), (0), (0), (0), (0), (-(1)), (0), (0), (120), (0), (0));
-v134 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v134))) gea::host::throwGetPropertyOfNullish<void>();
-v136 = gea_body_fn_decl_f23_4786((b0));
-v137 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v137))) gea::host::throwGetPropertyOfNullish<void>();
-v139 = gea_body_fn_decl_f23_4799((b0));
-v140 = v136 + v139;
-v141 = gea_global_decl_f23_4416;
+gea_body_fn_decl_f24_4954((b0), (0), (0.5));
+v133 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v133))) gea::host::throwGetPropertyOfNullish<void>();
+gea_body_fn_decl_f24_4975((b0), (0), (0), (0), (1), (0), (1), (1), (-(1)));
+v136 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v136))) gea::host::throwGetPropertyOfNullish<void>();
+gea_body_fn_decl_f24_5020((b0), (0));
+v138 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v138))) gea::host::throwGetPropertyOfNullish<void>();
+gea_body_fn_decl_f24_5037((b0), (0), (0), (0), (0), (-(1)), (0), (0), (120), (0), (0));
+v141 = gea_global_decl_f24_4720;
 if (!(static_cast<bool>(v141))) gea::host::throwGetPropertyOfNullish<void>();
-v143 = gea::requireIntegralCallResult(gea_body_fn_decl_f23_4812((b0)), 1LL);
-v144 = v140 + v143;
-v145 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v145))) gea::host::throwGetPropertyOfNullish<void>();
-v147 = gea::requireIntegralCallResult(gea_body_fn_decl_f23_4825((b0)), 42LL);
-v148 = v144 + v147;
-v149 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v149))) gea::host::throwGetPropertyOfNullish<void>();
-v151 = gea::requireIntegralCallResult(gea_body_fn_decl_f23_4838((b0)), 584LL);
-v152 = v148 + v151;
-v153 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v153))) gea::host::throwGetPropertyOfNullish<void>();
-v155 = gea::requireIntegralCallResult(gea_body_fn_decl_f23_4851((b0)), 1164LL);
-v156 = v152 + v155;
-v157 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v157))) gea::host::throwGetPropertyOfNullish<void>();
-v159 = gea::requireIntegralCallResult(gea_body_fn_decl_f23_4864((b0)), 1372LL);
-v160 = v156 + v159;
-v161 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v161))) gea::host::throwGetPropertyOfNullish<void>();
-v163 = gea_body_fn_decl_f23_4877((b0));
-v164 = v160 + v163;
-v165 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v165))) gea::host::throwGetPropertyOfNullish<void>();
-v167 = gea::requireIntegralCallResult(gea_body_fn_decl_f23_4890((b0), (0)), 2147483648LL);
-v168 = v164 + v167;
-v169 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v169))) gea::host::throwGetPropertyOfNullish<void>();
-v171 = gea::requireIntegralCallResult(gea_body_fn_decl_f23_4907((b0), (0)), 2147483648LL);
-v172 = v168 + v171;
-v173 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v173))) gea::host::throwGetPropertyOfNullish<void>();
-v175 = gea::requireIntegralCallResult(gea_body_fn_decl_f23_4924((b0), (0)), 2147483648LL);
-v176 = v172 + v175;
-v177 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v177))) gea::host::throwGetPropertyOfNullish<void>();
-v179 = gea::requireIntegralCallResult(gea_body_fn_decl_f23_4941((b0), (0)), 2147483648LL);
-v180 = v176 + v179;
-v181 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v181))) gea::host::throwGetPropertyOfNullish<void>();
-v183 = gea_body_fn_decl_f23_4958((b0), (0));
-v184 = v180 + v183;
-v185 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v185))) gea::host::throwGetPropertyOfNullish<void>();
-v187 = gea_body_fn_decl_f23_4975((b0), (0));
-v188 = v184 + v187;
-v189 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v189))) gea::host::throwGetPropertyOfNullish<void>();
-v191 = gea::requireIntegralCallResult(gea_body_fn_decl_f23_4992((b0)), 1LL);
-v192 = v188 + v191;
-v193 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v193))) gea::host::throwGetPropertyOfNullish<void>();
-v195 = gea_body_fn_decl_f23_5005((b0));
-v196 = v192 + v195;
-v197 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v197))) gea::host::throwGetPropertyOfNullish<void>();
-v199 = gea_body_fn_decl_f23_5018((b0));
-v200 = v196 + v199;
-v201 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v201))) gea::host::throwGetPropertyOfNullish<void>();
-v203 = gea::requireIntegralCallResult(gea_body_fn_decl_f23_5031((b0), (0)), 2147483648LL);
-v204 = v200 + v203;
-v205 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v205))) gea::host::throwGetPropertyOfNullish<void>();
-v207 = gea_body_fn_decl_f23_5048((b0), (0));
-v208 = v204 + v207;
-v209 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v209))) gea::host::throwGetPropertyOfNullish<void>();
-v211 = gea_body_fn_decl_f23_5065((b0), (0));
-v212 = v208 + v211;
-v213 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v213))) gea::host::throwGetPropertyOfNullish<void>();
-v215 = gea_body_fn_decl_f23_5082((b0), (0));
-v216 = v212 + v215;
-v217 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v217))) gea::host::throwGetPropertyOfNullish<void>();
-v219 = gea_body_fn_decl_f23_5099((b0), (0));
-v220 = v216 + v219;
-v221 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v221))) gea::host::throwGetPropertyOfNullish<void>();
-v223 = gea_body_fn_decl_f23_5116((b0), (0));
-v224 = v220 + v223;
-v225 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v225))) gea::host::throwGetPropertyOfNullish<void>();
-v227 = gea_body_fn_decl_f23_5133((b0), (0));
-v228 = v224 + v227;
-v229 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v229))) gea::host::throwGetPropertyOfNullish<void>();
-v231 = gea::requireIntegralCallResult(gea_body_fn_decl_f23_5150((b0), (0)), 4294967295LL);
-v232 = v228 + v231;
-v233 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v233))) gea::host::throwGetPropertyOfNullish<void>();
-v235 = gea::requireIntegralCallResult(gea_body_fn_decl_f23_5167((b0), (0)), 4294967295LL);
-v236 = v232 + v235;
-v237 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v237))) gea::host::throwGetPropertyOfNullish<void>();
-v239 = gea::requireIntegralCallResult(gea_body_fn_decl_f23_5184((b0), (0)), 2147483648LL);
-v240 = v236 + v239;
-v241 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v241))) gea::host::throwGetPropertyOfNullish<void>();
-v243 = gea::requireIntegralCallResult(gea_body_fn_decl_f23_5201((b0), (0)), 2147483648LL);
-v244 = v240 + v243;
-v245 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v245))) gea::host::throwGetPropertyOfNullish<void>();
-v247 = gea_body_fn_decl_f23_5218((b0));
-v248 = v244 + v247;
-v249 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v249))) gea::host::throwGetPropertyOfNullish<void>();
-v251 = gea::requireIntegralCallResult(gea_body_fn_decl_f23_5231((b0), (0)), 255LL);
-v252 = v248 + v251;
-v253 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v253))) gea::host::throwGetPropertyOfNullish<void>();
-v255 = gea_body_fn_decl_f23_5248((b0));
-v256 = v252 + v255;
-v257 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v257))) gea::host::throwGetPropertyOfNullish<void>();
-v259 = gea_body_fn_decl_f23_5261((b0), (0));
-v260 = v256 + v259;
-v261 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v261))) gea::host::throwGetPropertyOfNullish<void>();
-v263 = gea_body_fn_decl_f23_5278((b0), (0));
-v264 = v260 + v263;
-v265 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v265))) gea::host::throwGetPropertyOfNullish<void>();
-v267 = gea_body_fn_decl_f23_5295((b0), (0));
-v268 = v264 + v267;
-v269 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v269))) gea::host::throwGetPropertyOfNullish<void>();
-v271 = gea_body_fn_decl_f23_5312((b0));
-v272 = v268 + v271;
-v273 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v273))) gea::host::throwGetPropertyOfNullish<void>();
-v275 = gea_body_fn_decl_f23_5325((b0));
-v276 = v272 + v275;
-v277 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v277))) gea::host::throwGetPropertyOfNullish<void>();
-v279 = gea_body_fn_decl_f23_5338((b0));
-v280 = v276 + v279;
-v281 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v281))) gea::host::throwGetPropertyOfNullish<void>();
-v283 = gea_body_fn_decl_f23_5351((b0));
-v284 = v280 + v283;
-v285 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v285))) gea::host::throwGetPropertyOfNullish<void>();
-v287 = gea_body_fn_decl_f23_5364((b0));
-v288 = v284 + v287;
-v289 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v289))) gea::host::throwGetPropertyOfNullish<void>();
-v291 = gea_body_fn_decl_f23_5377((b0));
-v292 = v288 + v291;
-v293 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v293))) gea::host::throwGetPropertyOfNullish<void>();
-v295 = gea_body_fn_decl_f23_5390((b0));
-v296 = v292 + v295;
-v297 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v297))) gea::host::throwGetPropertyOfNullish<void>();
-v299 = gea_body_fn_decl_f23_5403((b0));
-v300 = v296 + v299;
-v301 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v301))) gea::host::throwGetPropertyOfNullish<void>();
-v303 = gea_body_fn_decl_f23_5416((b0));
-v304 = v300 + v303;
-v305 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v305))) gea::host::throwGetPropertyOfNullish<void>();
-v307 = gea_body_fn_decl_f23_5429((b0));
-v308 = v304 + v307;
-v309 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v309))) gea::host::throwGetPropertyOfNullish<void>();
-v311 = gea_body_fn_decl_f23_5442((b0));
-v312 = v308 + v311;
-v313 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v313))) gea::host::throwGetPropertyOfNullish<void>();
-v315 = gea_body_fn_decl_f23_5455((b0), (0));
-v316 = v312 + v315;
-v317 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v317))) gea::host::throwGetPropertyOfNullish<void>();
-v319 = gea_body_fn_decl_f23_5472((b0));
-v320 = v316 + v319;
-v321 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v321))) gea::host::throwGetPropertyOfNullish<void>();
-v323 = gea_body_fn_decl_f23_5485((b0));
-v324 = v320 + v323;
-v325 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v325))) gea::host::throwGetPropertyOfNullish<void>();
-v327 = gea_body_fn_decl_f23_5498((b0));
-v328 = v324 + v327;
-v329 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v329))) gea::host::throwGetPropertyOfNullish<void>();
-v331 = gea_body_fn_decl_f23_5511((b0));
-v332 = v328 + v331;
-v333 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v333))) gea::host::throwGetPropertyOfNullish<void>();
-v335 = gea::requireIntegralCallResult(gea_body_fn_decl_f23_5524((b0), (0)), 2LL);
-v336 = v332 + v335;
-v337 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v337))) gea::host::throwGetPropertyOfNullish<void>();
-v339 = gea::requireIntegralCallResult(gea_body_fn_decl_f23_5541((b0), (0)), 255LL);
-v340 = v336 + v339;
-v341 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v341))) gea::host::throwGetPropertyOfNullish<void>();
-v343 = gea::requireIntegralCallResult(gea_body_fn_decl_f23_5558((b0), (0)), 1LL);
-v344 = v340 + v343;
-v345 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v345))) gea::host::throwGetPropertyOfNullish<void>();
-v347 = gea::requireIntegralCallResult(gea_body_fn_decl_f23_5575((b0), (0)), 255LL);
-v348 = v344 + v347;
-v349 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v349))) gea::host::throwGetPropertyOfNullish<void>();
-v351 = gea::requireIntegralCallResult(gea_body_fn_decl_f23_5592((b0), (0)), 255LL);
-v352 = v348 + v351;
-v353 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v353))) gea::host::throwGetPropertyOfNullish<void>();
-v355 = gea_body_fn_decl_f23_5609((b0), (0));
-v356 = v352 + v355;
-v357 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v357))) gea::host::throwGetPropertyOfNullish<void>();
-v359 = gea_body_fn_decl_f23_5626((b0), (0));
-v360 = v356 + v359;
-v361 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v361))) gea::host::throwGetPropertyOfNullish<void>();
-v362 = gea::requireIntegralCallResult(gea_body_fn_decl_f23_5643((0)), 878LL);
-v363 = v360 + v362;
-v364 = gea_global_decl_f23_4416;
+v143 = gea_body_fn_decl_f24_5090((b0));
+v144 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v144))) gea::host::throwGetPropertyOfNullish<void>();
+v146 = gea_body_fn_decl_f24_5103((b0));
+v147 = v143 + v146;
+v148 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v148))) gea::host::throwGetPropertyOfNullish<void>();
+v150 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_5116((b0)), 1LL);
+v151 = v147 + v150;
+v152 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v152))) gea::host::throwGetPropertyOfNullish<void>();
+v154 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_5129((b0)), 42LL);
+v155 = v151 + v154;
+v156 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v156))) gea::host::throwGetPropertyOfNullish<void>();
+v158 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_5142((b0)), 584LL);
+v159 = v155 + v158;
+v160 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v160))) gea::host::throwGetPropertyOfNullish<void>();
+v162 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_5155((b0)), 1164LL);
+v163 = v159 + v162;
+v164 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v164))) gea::host::throwGetPropertyOfNullish<void>();
+v166 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_5168((b0)), 1372LL);
+v167 = v163 + v166;
+v168 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v168))) gea::host::throwGetPropertyOfNullish<void>();
+v170 = gea_body_fn_decl_f24_5181((b0));
+v171 = v167 + v170;
+v172 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v172))) gea::host::throwGetPropertyOfNullish<void>();
+v174 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_5194((b0), (0)), 2147483648LL);
+v175 = v171 + v174;
+v176 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v176))) gea::host::throwGetPropertyOfNullish<void>();
+v178 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_5211((b0), (0)), 2147483648LL);
+v179 = v175 + v178;
+v180 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v180))) gea::host::throwGetPropertyOfNullish<void>();
+v182 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_5228((b0), (0)), 2147483648LL);
+v183 = v179 + v182;
+v184 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v184))) gea::host::throwGetPropertyOfNullish<void>();
+v186 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_5245((b0), (0)), 2147483648LL);
+v187 = v183 + v186;
+v188 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v188))) gea::host::throwGetPropertyOfNullish<void>();
+v190 = gea_body_fn_decl_f24_5262((b0), (0));
+v191 = v187 + v190;
+v192 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v192))) gea::host::throwGetPropertyOfNullish<void>();
+v194 = gea_body_fn_decl_f24_5279((b0), (0));
+v195 = v191 + v194;
+v196 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v196))) gea::host::throwGetPropertyOfNullish<void>();
+v198 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_5296((b0)), 1LL);
+v199 = v195 + v198;
+v200 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v200))) gea::host::throwGetPropertyOfNullish<void>();
+v202 = gea_body_fn_decl_f24_5309((b0));
+v203 = v199 + v202;
+v204 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v204))) gea::host::throwGetPropertyOfNullish<void>();
+v206 = gea_body_fn_decl_f24_5322((b0));
+v207 = v203 + v206;
+v208 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v208))) gea::host::throwGetPropertyOfNullish<void>();
+v210 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_5335((b0), (0)), 2147483648LL);
+v211 = v207 + v210;
+v212 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v212))) gea::host::throwGetPropertyOfNullish<void>();
+v214 = gea_body_fn_decl_f24_5352((b0), (0));
+v215 = v211 + v214;
+v216 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v216))) gea::host::throwGetPropertyOfNullish<void>();
+v218 = gea_body_fn_decl_f24_5369((b0), (0));
+v219 = v215 + v218;
+v220 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v220))) gea::host::throwGetPropertyOfNullish<void>();
+v222 = gea_body_fn_decl_f24_5386((b0), (0));
+v223 = v219 + v222;
+v224 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v224))) gea::host::throwGetPropertyOfNullish<void>();
+v226 = gea_body_fn_decl_f24_5403((b0), (0));
+v227 = v223 + v226;
+v228 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v228))) gea::host::throwGetPropertyOfNullish<void>();
+v230 = gea_body_fn_decl_f24_5420((b0), (0));
+v231 = v227 + v230;
+v232 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v232))) gea::host::throwGetPropertyOfNullish<void>();
+v234 = gea_body_fn_decl_f24_5437((b0), (0));
+v235 = v231 + v234;
+v236 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v236))) gea::host::throwGetPropertyOfNullish<void>();
+v238 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_5454((b0), (0)), 4294967295LL);
+v239 = v235 + v238;
+v240 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v240))) gea::host::throwGetPropertyOfNullish<void>();
+v242 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_5471((b0), (0)), 4294967295LL);
+v243 = v239 + v242;
+v244 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v244))) gea::host::throwGetPropertyOfNullish<void>();
+v246 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_5488((b0), (0)), 2147483648LL);
+v247 = v243 + v246;
+v248 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v248))) gea::host::throwGetPropertyOfNullish<void>();
+v250 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_5505((b0), (0)), 2147483648LL);
+v251 = v247 + v250;
+v252 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v252))) gea::host::throwGetPropertyOfNullish<void>();
+v254 = gea_body_fn_decl_f24_5522((b0));
+v255 = v251 + v254;
+v256 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v256))) gea::host::throwGetPropertyOfNullish<void>();
+v258 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_5535((b0), (0)), 255LL);
+v259 = v255 + v258;
+v260 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v260))) gea::host::throwGetPropertyOfNullish<void>();
+v262 = gea_body_fn_decl_f24_5552((b0));
+v263 = v259 + v262;
+v264 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v264))) gea::host::throwGetPropertyOfNullish<void>();
+v266 = gea_body_fn_decl_f24_5565((b0), (0));
+v267 = v263 + v266;
+v268 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v268))) gea::host::throwGetPropertyOfNullish<void>();
+v270 = gea_body_fn_decl_f24_5582((b0), (0));
+v271 = v267 + v270;
+v272 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v272))) gea::host::throwGetPropertyOfNullish<void>();
+v274 = gea_body_fn_decl_f24_5599((b0), (0));
+v275 = v271 + v274;
+v276 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v276))) gea::host::throwGetPropertyOfNullish<void>();
+v278 = gea_body_fn_decl_f24_5616((b0));
+v279 = v275 + v278;
+v280 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v280))) gea::host::throwGetPropertyOfNullish<void>();
+v282 = gea_body_fn_decl_f24_5629((b0));
+v283 = v279 + v282;
+v284 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v284))) gea::host::throwGetPropertyOfNullish<void>();
+v286 = gea_body_fn_decl_f24_5642((b0));
+v287 = v283 + v286;
+v288 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v288))) gea::host::throwGetPropertyOfNullish<void>();
+v290 = gea_body_fn_decl_f24_5655((b0));
+v291 = v287 + v290;
+v292 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v292))) gea::host::throwGetPropertyOfNullish<void>();
+v294 = gea_body_fn_decl_f24_5668((b0));
+v295 = v291 + v294;
+v296 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v296))) gea::host::throwGetPropertyOfNullish<void>();
+v298 = gea_body_fn_decl_f24_5681((b0));
+v299 = v295 + v298;
+v300 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v300))) gea::host::throwGetPropertyOfNullish<void>();
+v302 = gea_body_fn_decl_f24_5694((b0));
+v303 = v299 + v302;
+v304 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v304))) gea::host::throwGetPropertyOfNullish<void>();
+v306 = gea_body_fn_decl_f24_5707((b0));
+v307 = v303 + v306;
+v308 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v308))) gea::host::throwGetPropertyOfNullish<void>();
+v310 = gea_body_fn_decl_f24_5720((b0));
+v311 = v307 + v310;
+v312 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v312))) gea::host::throwGetPropertyOfNullish<void>();
+v314 = gea_body_fn_decl_f24_5733((b0));
+v315 = v311 + v314;
+v316 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v316))) gea::host::throwGetPropertyOfNullish<void>();
+v318 = gea_body_fn_decl_f24_5746((b0));
+v319 = v315 + v318;
+v320 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v320))) gea::host::throwGetPropertyOfNullish<void>();
+v322 = gea_body_fn_decl_f24_5759((b0), (0));
+v323 = v319 + v322;
+v324 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v324))) gea::host::throwGetPropertyOfNullish<void>();
+v326 = gea_body_fn_decl_f24_5776((b0));
+v327 = v323 + v326;
+v328 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v328))) gea::host::throwGetPropertyOfNullish<void>();
+v330 = gea_body_fn_decl_f24_5789((b0));
+v331 = v327 + v330;
+v332 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v332))) gea::host::throwGetPropertyOfNullish<void>();
+v334 = gea_body_fn_decl_f24_5802((b0));
+v335 = v331 + v334;
+v336 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v336))) gea::host::throwGetPropertyOfNullish<void>();
+v338 = gea_body_fn_decl_f24_5815((b0));
+v339 = v335 + v338;
+v340 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v340))) gea::host::throwGetPropertyOfNullish<void>();
+v342 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_5828((b0), (0)), 2LL);
+v343 = v339 + v342;
+v344 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v344))) gea::host::throwGetPropertyOfNullish<void>();
+v346 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_5845((b0), (0)), 255LL);
+v347 = v343 + v346;
+v348 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v348))) gea::host::throwGetPropertyOfNullish<void>();
+v350 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_5862((b0), (0)), 1LL);
+v351 = v347 + v350;
+v352 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v352))) gea::host::throwGetPropertyOfNullish<void>();
+v354 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_5879((b0), (0)), 255LL);
+v355 = v351 + v354;
+v356 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v356))) gea::host::throwGetPropertyOfNullish<void>();
+v358 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_5896((b0), (0)), 255LL);
+v359 = v355 + v358;
+v360 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v360))) gea::host::throwGetPropertyOfNullish<void>();
+v362 = gea_body_fn_decl_f24_5913((b0), (0));
+v363 = v359 + v362;
+v364 = gea_global_decl_f24_4720;
 if (!(static_cast<bool>(v364))) gea::host::throwGetPropertyOfNullish<void>();
-v365 = gea::requireIntegralCallResult(gea_body_fn_decl_f23_5656((0)), 164LL);
-v366 = v363 + v365;
-v367 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v367))) gea::host::throwGetPropertyOfNullish<void>();
-v368 = gea_body_fn_decl_f23_5669((0));
-v369 = v366 + v368;
-v370 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v370))) gea::host::throwGetPropertyOfNullish<void>();
-v371 = gea::requireIntegralCallResult(gea_body_fn_decl_f23_5682((0)), 16LL);
-v372 = v369 + v371;
-v373 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v373))) gea::host::throwGetPropertyOfNullish<void>();
-v375 = gea::requireIntegralCallResult(gea_body_fn_decl_f23_5695((b0), (0), (0)), 1LL);
-v376 = v372 + v375;
-v377 = gea_global_decl_f23_4416;
+v366 = gea_body_fn_decl_f24_5930((b0), (0));
+v367 = v363 + v366;
+v368 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v368))) gea::host::throwGetPropertyOfNullish<void>();
+v369 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_5947((0)), 878LL);
+v370 = v367 + v369;
+v371 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v371))) gea::host::throwGetPropertyOfNullish<void>();
+v372 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_5960((0)), 164LL);
+v373 = v370 + v372;
+v374 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v374))) gea::host::throwGetPropertyOfNullish<void>();
+v375 = gea_body_fn_decl_f24_5973((0));
+v376 = v373 + v375;
+v377 = gea_global_decl_f24_4720;
 if (!(static_cast<bool>(v377))) gea::host::throwGetPropertyOfNullish<void>();
-v379 = gea::requireIntegralCallResult(gea_body_fn_decl_f23_5716((b0), (1), (1), (0), (1)), 1LL);
-v380 = v376 + v379;
-v381 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v381))) gea::host::throwGetPropertyOfNullish<void>();
-v383 = gea::requireIntegralCallResult(gea_body_fn_decl_f23_5745((b0), (0), (1), (0), (11), (1), (108), (0), (0), (0), (0), (0), (1)), 1LL);
-v384 = v380 + v383;
-v385 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v385))) gea::host::throwGetPropertyOfNullish<void>();
-v387 = gea::requireIntegralCallResult(gea_body_fn_decl_f23_5806((b0), (0), (0), (0), (0), (0), (0), (0)), 1LL);
-v388 = v384 + v387;
-v389 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v389))) gea::host::throwGetPropertyOfNullish<void>();
-v391 = gea::requireIntegralCallResult(gea_body_fn_decl_f23_5847((b0), (1), (1), (11), (64), (1), (108), (0.5), (0)), 1LL);
-v392 = v388 + v391;
-v393 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v393))) gea::host::throwGetPropertyOfNullish<void>();
-v395 = gea::requireIntegralCallResult(gea_body_fn_decl_f23_5892((b0)), 1LL);
-v396 = v392 + v395;
-v397 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v397))) gea::host::throwGetPropertyOfNullish<void>();
-v399 = gea::requireIntegralCallResult(gea_body_fn_decl_f23_5905((b0)), 2147483648LL);
-v400 = v396 + v399;
-v401 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v401))) gea::host::throwGetPropertyOfNullish<void>();
-v403 = gea::requireIntegralCallResult(gea_body_fn_decl_f23_5918((b0)), 2147483648LL);
-v404 = v400 + v403;
-v405 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v405))) gea::host::throwGetPropertyOfNullish<void>();
-v407 = gea::requireIntegralCallResult(gea_body_fn_decl_f23_5931((b0)), 1LL);
-v408 = v404 + v407;
-v409 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v409))) gea::host::throwGetPropertyOfNullish<void>();
-v411 = gea::requireIntegralCallResult(gea_body_fn_decl_f23_5944((b0)), 1LL);
-v412 = v408 + v411;
-v413 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v413))) gea::host::throwGetPropertyOfNullish<void>();
-v415 = gea_body_fn_decl_f23_5957((b0));
-v416 = v412 + v415;
-v417 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v417))) gea::host::throwGetPropertyOfNullish<void>();
-v419 = gea_body_fn_decl_f23_5970((b0));
-v420 = v416 + v419;
-v421 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v421))) gea::host::throwGetPropertyOfNullish<void>();
-v423 = gea::requireIntegralCallResult(gea_body_fn_decl_f23_5983((b0), (0)), 2147483648LL);
-v424 = v420 + v423;
-v425 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v425))) gea::host::throwGetPropertyOfNullish<void>();
-v427 = gea::requireIntegralCallResult(gea_body_fn_decl_f23_6000((b0), (0)), 2147483648LL);
-v428 = v424 + v427;
-v429 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v429))) gea::host::throwGetPropertyOfNullish<void>();
-v431 = gea_body_fn_decl_f23_6017((b0), (0));
-v432 = v428 + v431;
-v433 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v433))) gea::host::throwGetPropertyOfNullish<void>();
-v435 = gea_body_fn_decl_f23_6034((b0), (0));
-v436 = v432 + v435;
-v437 = gea_global_decl_f23_4416;
-if (!(static_cast<bool>(v437))) gea::host::throwGetPropertyOfNullish<void>();
-v439 = gea::requireIntegralCallResult(gea_body_fn_decl_f23_4430((b0)), 1LL);
-b1 = (v436 + v439);
+v378 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_5986((0)), 16LL);
+v379 = v376 + v378;
+v380 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v380))) gea::host::throwGetPropertyOfNullish<void>();
+v382 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_5999((b0), (0), (0)), 1LL);
+v383 = v379 + v382;
+v384 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v384))) gea::host::throwGetPropertyOfNullish<void>();
+v386 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_6020((b0), (1), (1), (0), (1)), 1LL);
+v387 = v383 + v386;
+v388 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v388))) gea::host::throwGetPropertyOfNullish<void>();
+v390 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_6049((b0), (0), (1), (0), (11), (1), (108), (0), (0), (0), (0), (0), (1)), 1LL);
+v391 = v387 + v390;
+v392 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v392))) gea::host::throwGetPropertyOfNullish<void>();
+v394 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_6110((b0), (0), (0), (0), (0), (0), (0), (0)), 1LL);
+v395 = v391 + v394;
+v396 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v396))) gea::host::throwGetPropertyOfNullish<void>();
+v398 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_6151((b0), (1), (1), (11), (64), (1), (108), (0.5), (0)), 1LL);
+v399 = v395 + v398;
+v400 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v400))) gea::host::throwGetPropertyOfNullish<void>();
+v402 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_6196((b0)), 1LL);
+v403 = v399 + v402;
+v404 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v404))) gea::host::throwGetPropertyOfNullish<void>();
+v406 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_6209((b0)), 2147483648LL);
+v407 = v403 + v406;
+v408 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v408))) gea::host::throwGetPropertyOfNullish<void>();
+v410 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_6222((b0)), 2147483648LL);
+v411 = v407 + v410;
+v412 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v412))) gea::host::throwGetPropertyOfNullish<void>();
+v414 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_6235((b0)), 1LL);
+v415 = v411 + v414;
+v416 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v416))) gea::host::throwGetPropertyOfNullish<void>();
+v418 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_6248((b0)), 1LL);
+v419 = v415 + v418;
+v420 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v420))) gea::host::throwGetPropertyOfNullish<void>();
+v422 = gea_body_fn_decl_f24_6261((b0));
+v423 = v419 + v422;
+v424 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v424))) gea::host::throwGetPropertyOfNullish<void>();
+v426 = gea_body_fn_decl_f24_6274((b0));
+v427 = v423 + v426;
+v428 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v428))) gea::host::throwGetPropertyOfNullish<void>();
+v430 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_6287((b0), (0)), 2147483648LL);
+v431 = v427 + v430;
+v432 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v432))) gea::host::throwGetPropertyOfNullish<void>();
+v434 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_6304((b0), (0)), 2147483648LL);
+v435 = v431 + v434;
+v436 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v436))) gea::host::throwGetPropertyOfNullish<void>();
+v438 = gea_body_fn_decl_f24_6321((b0), (0));
+v439 = v435 + v438;
+v440 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v440))) gea::host::throwGetPropertyOfNullish<void>();
+v442 = gea_body_fn_decl_f24_6338((b0), (0));
+v443 = v439 + v442;
+v444 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v444))) gea::host::throwGetPropertyOfNullish<void>();
+v446 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_6355((b0)), 1LL);
+v447 = v443 + v446;
+v448 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v448))) gea::host::throwGetPropertyOfNullish<void>();
+v450 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_6368((b0)), 1LL);
+v451 = v447 + v450;
+v452 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v452))) gea::host::throwGetPropertyOfNullish<void>();
+v454 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_6381((b0), (65)), 1LL);
+v455 = v451 + v454;
+v456 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v456))) gea::host::throwGetPropertyOfNullish<void>();
+v458 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_6398((b0), (0), (0), (16), (120), (4), (2)), 1LL);
+v459 = v455 + v458;
+v460 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v460))) gea::host::throwGetPropertyOfNullish<void>();
+v462 = gea_body_fn_decl_f24_6435((b0));
+v463 = v459 + v462;
+v464 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v464))) gea::host::throwGetPropertyOfNullish<void>();
+v466 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_6448((b0), (0)), 4294967296LL);
+v467 = v463 + v466;
+v468 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v468))) gea::host::throwGetPropertyOfNullish<void>();
+v470 = gea_body_fn_decl_f24_6465((b0), (0), (0));
+v471 = v467 + v470;
+v472 = gea_global_decl_f24_4720;
+if (!(static_cast<bool>(v472))) gea::host::throwGetPropertyOfNullish<void>();
+v474 = gea::requireIntegralCallResult(gea_body_fn_decl_f24_4734((b0)), 1LL);
+b1 = (v471 + v474);
 gea::host::console::log(std::string(gea::host::console::inspect(static_cast<double>((b1)))));
 }
 block3:
 return;
 }
-double gea_body_fn_decl_f23_4421() {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_4725() {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_196(v0));
+return (gea_body_fn_decl_f24_196(v0));
 }
-double gea_body_fn_decl_f23_4430(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_4734(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_248(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_248(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_4443(double gea_arg_0, double gea_arg_1) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_4747(double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_297(v0, (gea_arg_0), (gea_arg_1)));
+return (gea_body_fn_decl_f24_297(v0, (gea_arg_0), (gea_arg_1)));
 }
-double gea_body_fn_decl_f23_4460(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_4764(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_332(v0, (gea_arg_0), (gea_arg_1), (gea_arg_2), (gea_arg_3)));
+return (gea_body_fn_decl_f24_332(v0, (gea_arg_0), (gea_arg_1), (gea_arg_2), (gea_arg_3)));
 }
-double gea_body_fn_decl_f23_4485(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_4789(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_383(v0, (gea_arg_0), (gea_arg_1), (gea_arg_2), (gea_arg_3)));
+return (gea_body_fn_decl_f24_383(v0, (gea_arg_0), (gea_arg_1), (gea_arg_2), (gea_arg_3)));
 }
-double gea_body_fn_decl_f23_4510(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_4814(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_434(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_434(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_4523(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_4827(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_470(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_470(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_4536(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_4840(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_506(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_506(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_4549(double gea_arg_0, double gea_arg_1, double gea_arg_2) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_4853(double gea_arg_0, double gea_arg_1, double gea_arg_2) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_542(v0, (gea_arg_0), (gea_arg_1), (gea_arg_2)));
+return (gea_body_fn_decl_f24_542(v0, (gea_arg_0), (gea_arg_1), (gea_arg_2)));
 }
-double gea_body_fn_decl_f23_4570(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_4874(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_586(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_586(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_4583(double gea_arg_0, double gea_arg_1, double gea_arg_2) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_4887(double gea_arg_0, double gea_arg_1, double gea_arg_2) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_622(v0, (gea_arg_0), (gea_arg_1), (gea_arg_2)));
+return (gea_body_fn_decl_f24_622(v0, (gea_arg_0), (gea_arg_1), (gea_arg_2)));
 }
-double gea_body_fn_decl_f23_4604(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_4908(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_668(v0, (gea_arg_0), (gea_arg_1), (gea_arg_2), (gea_arg_3)));
+return (gea_body_fn_decl_f24_668(v0, (gea_arg_0), (gea_arg_1), (gea_arg_2), (gea_arg_3)));
 }
-double gea_body_fn_decl_f23_4629(double gea_arg_0, double gea_arg_1, double gea_arg_2) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_4933(double gea_arg_0, double gea_arg_1, double gea_arg_2) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_716(v0, (gea_arg_0), (gea_arg_1), (gea_arg_2)));
+return (gea_body_fn_decl_f24_716(v0, (gea_arg_0), (gea_arg_1), (gea_arg_2)));
 }
-double gea_body_fn_decl_f23_4650(double gea_arg_0, double gea_arg_1, double gea_arg_2) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_4954(double gea_arg_0, double gea_arg_1, double gea_arg_2) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_758(v0, (gea_arg_0), (gea_arg_1), (gea_arg_2)));
+return (gea_body_fn_decl_f24_758(v0, (gea_arg_0), (gea_arg_1), (gea_arg_2)));
 }
-double gea_body_fn_decl_f23_4671(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_4975(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_800(v0, (gea_arg_0), (gea_arg_1), (gea_arg_2), (gea_arg_3), (gea_arg_4), (gea_arg_5), (gea_arg_6), (gea_arg_7), (gea_arg_8)));
+return (gea_body_fn_decl_f24_800(v0, (gea_arg_0), (gea_arg_1), (gea_arg_2), (gea_arg_3), (gea_arg_4), (gea_arg_5), (gea_arg_6), (gea_arg_7), (gea_arg_8)));
 }
-double gea_body_fn_decl_f23_4716(double gea_arg_0, double gea_arg_1) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5020(double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_881(v0, (gea_arg_0), (gea_arg_1)));
+return (gea_body_fn_decl_f24_881(v0, (gea_arg_0), (gea_arg_1)));
 }
-double gea_body_fn_decl_f23_4733(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8, double gea_arg_9, double gea_arg_10) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5037(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8, double gea_arg_9, double gea_arg_10) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_972(v0, (gea_arg_0), (gea_arg_1), (gea_arg_2), (gea_arg_3), (gea_arg_4), (gea_arg_5), (gea_arg_6), (gea_arg_7), (gea_arg_8), (gea_arg_9), (gea_arg_10)));
+return (gea_body_fn_decl_f24_972(v0, (gea_arg_0), (gea_arg_1), (gea_arg_2), (gea_arg_3), (gea_arg_4), (gea_arg_5), (gea_arg_6), (gea_arg_7), (gea_arg_8), (gea_arg_9), (gea_arg_10)));
 }
-double gea_body_fn_decl_f23_4786(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5090(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_1058(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_1058(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_4799(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5103(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_1110(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_1110(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_4812(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5116(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_1139(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_1139(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_4825(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5129(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_1170(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_1170(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_4838(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5142(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_1201(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_1201(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_4851(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5155(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_1232(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_1232(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_4864(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5168(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_1264(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_1264(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_4877(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5181(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_1296(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_1296(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_4890(double gea_arg_0, double gea_arg_1) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5194(double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_1327(v0, (gea_arg_0), (gea_arg_1)));
+return (gea_body_fn_decl_f24_1327(v0, (gea_arg_0), (gea_arg_1)));
 }
-double gea_body_fn_decl_f23_4907(double gea_arg_0, double gea_arg_1) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5211(double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_1386(v0, (gea_arg_0), (gea_arg_1)));
+return (gea_body_fn_decl_f24_1386(v0, (gea_arg_0), (gea_arg_1)));
 }
-double gea_body_fn_decl_f23_4924(double gea_arg_0, double gea_arg_1) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5228(double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_1445(v0, (gea_arg_0), (gea_arg_1)));
+return (gea_body_fn_decl_f24_1445(v0, (gea_arg_0), (gea_arg_1)));
 }
-double gea_body_fn_decl_f23_4941(double gea_arg_0, double gea_arg_1) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5245(double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_1504(v0, (gea_arg_0), (gea_arg_1)));
+return (gea_body_fn_decl_f24_1504(v0, (gea_arg_0), (gea_arg_1)));
 }
-double gea_body_fn_decl_f23_4958(double gea_arg_0, double gea_arg_1) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5262(double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_1563(v0, (gea_arg_0), (gea_arg_1)));
+return (gea_body_fn_decl_f24_1563(v0, (gea_arg_0), (gea_arg_1)));
 }
-double gea_body_fn_decl_f23_4975(double gea_arg_0, double gea_arg_1) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5279(double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_1622(v0, (gea_arg_0), (gea_arg_1)));
+return (gea_body_fn_decl_f24_1622(v0, (gea_arg_0), (gea_arg_1)));
 }
-double gea_body_fn_decl_f23_4992(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5296(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_1681(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_1681(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_5005(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5309(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_1714(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_1714(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_5018(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5322(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_1743(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_1743(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_5031(double gea_arg_0, double gea_arg_1) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5335(double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_1782(v0, (gea_arg_0), (gea_arg_1)));
+return (gea_body_fn_decl_f24_1782(v0, (gea_arg_0), (gea_arg_1)));
 }
-double gea_body_fn_decl_f23_5048(double gea_arg_0, double gea_arg_1) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5352(double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_1838(v0, (gea_arg_0), (gea_arg_1)));
+return (gea_body_fn_decl_f24_1838(v0, (gea_arg_0), (gea_arg_1)));
 }
-double gea_body_fn_decl_f23_5065(double gea_arg_0, double gea_arg_1) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5369(double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_1894(v0, (gea_arg_0), (gea_arg_1)));
+return (gea_body_fn_decl_f24_1894(v0, (gea_arg_0), (gea_arg_1)));
 }
-double gea_body_fn_decl_f23_5082(double gea_arg_0, double gea_arg_1) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5386(double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_1950(v0, (gea_arg_0), (gea_arg_1)));
+return (gea_body_fn_decl_f24_1950(v0, (gea_arg_0), (gea_arg_1)));
 }
-double gea_body_fn_decl_f23_5099(double gea_arg_0, double gea_arg_1) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5403(double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_2006(v0, (gea_arg_0), (gea_arg_1)));
+return (gea_body_fn_decl_f24_2006(v0, (gea_arg_0), (gea_arg_1)));
 }
-double gea_body_fn_decl_f23_5116(double gea_arg_0, double gea_arg_1) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5420(double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_2062(v0, (gea_arg_0), (gea_arg_1)));
+return (gea_body_fn_decl_f24_2062(v0, (gea_arg_0), (gea_arg_1)));
 }
-double gea_body_fn_decl_f23_5133(double gea_arg_0, double gea_arg_1) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5437(double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_2118(v0, (gea_arg_0), (gea_arg_1)));
+return (gea_body_fn_decl_f24_2118(v0, (gea_arg_0), (gea_arg_1)));
 }
-double gea_body_fn_decl_f23_5150(double gea_arg_0, double gea_arg_1) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5454(double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_2174(v0, (gea_arg_0), (gea_arg_1)));
+return (gea_body_fn_decl_f24_2174(v0, (gea_arg_0), (gea_arg_1)));
 }
-double gea_body_fn_decl_f23_5167(double gea_arg_0, double gea_arg_1) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5471(double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_2230(v0, (gea_arg_0), (gea_arg_1)));
+return (gea_body_fn_decl_f24_2230(v0, (gea_arg_0), (gea_arg_1)));
 }
-double gea_body_fn_decl_f23_5184(double gea_arg_0, double gea_arg_1) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5488(double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_2286(v0, (gea_arg_0), (gea_arg_1)));
+return (gea_body_fn_decl_f24_2286(v0, (gea_arg_0), (gea_arg_1)));
 }
-double gea_body_fn_decl_f23_5201(double gea_arg_0, double gea_arg_1) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5505(double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_2342(v0, (gea_arg_0), (gea_arg_1)));
+return (gea_body_fn_decl_f24_2342(v0, (gea_arg_0), (gea_arg_1)));
 }
-double gea_body_fn_decl_f23_5218(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5522(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_2398(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_2398(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_5231(double gea_arg_0, double gea_arg_1) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5535(double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_2427(v0, (gea_arg_0), (gea_arg_1)));
+return (gea_body_fn_decl_f24_2427(v0, (gea_arg_0), (gea_arg_1)));
 }
-double gea_body_fn_decl_f23_5248(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5552(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_2483(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_2483(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_5261(double gea_arg_0, double gea_arg_1) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5565(double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_2512(v0, (gea_arg_0), (gea_arg_1)));
+return (gea_body_fn_decl_f24_2512(v0, (gea_arg_0), (gea_arg_1)));
 }
-double gea_body_fn_decl_f23_5278(double gea_arg_0, double gea_arg_1) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5582(double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_2568(v0, (gea_arg_0), (gea_arg_1)));
+return (gea_body_fn_decl_f24_2568(v0, (gea_arg_0), (gea_arg_1)));
 }
-double gea_body_fn_decl_f23_5295(double gea_arg_0, double gea_arg_1) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5599(double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_2624(v0, (gea_arg_0), (gea_arg_1)));
+return (gea_body_fn_decl_f24_2624(v0, (gea_arg_0), (gea_arg_1)));
 }
-double gea_body_fn_decl_f23_5312(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5616(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_2661(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_2661(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_5325(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5629(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_2690(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_2690(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_5338(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5642(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_2719(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_2719(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_5351(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5655(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_2748(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_2748(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_5364(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5668(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_2777(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_2777(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_5377(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5681(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_2806(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_2806(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_5390(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5694(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_2835(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_2835(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_5403(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5707(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_2864(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_2864(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_5416(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5720(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_2893(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_2893(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_5429(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5733(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_2923(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_2923(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_5442(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5746(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_2953(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_2953(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_5455(double gea_arg_0, double gea_arg_1) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5759(double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_2984(v0, (gea_arg_0), (gea_arg_1)));
+return (gea_body_fn_decl_f24_2984(v0, (gea_arg_0), (gea_arg_1)));
 }
-double gea_body_fn_decl_f23_5472(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5776(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_3040(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_3040(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_5485(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5789(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_3070(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_3070(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_5498(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5802(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_3099(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_3099(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_5511(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5815(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_3129(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_3129(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_5524(double gea_arg_0, double gea_arg_1) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5828(double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_3159(v0, (gea_arg_0), (gea_arg_1)));
+return (gea_body_fn_decl_f24_3159(v0, (gea_arg_0), (gea_arg_1)));
 }
-double gea_body_fn_decl_f23_5541(double gea_arg_0, double gea_arg_1) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5845(double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_3196(v0, (gea_arg_0), (gea_arg_1)));
+return (gea_body_fn_decl_f24_3196(v0, (gea_arg_0), (gea_arg_1)));
 }
-double gea_body_fn_decl_f23_5558(double gea_arg_0, double gea_arg_1) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5862(double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_3233(v0, (gea_arg_0), (gea_arg_1)));
+return (gea_body_fn_decl_f24_3233(v0, (gea_arg_0), (gea_arg_1)));
 }
-double gea_body_fn_decl_f23_5575(double gea_arg_0, double gea_arg_1) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5879(double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_3270(v0, (gea_arg_0), (gea_arg_1)));
+return (gea_body_fn_decl_f24_3270(v0, (gea_arg_0), (gea_arg_1)));
 }
-double gea_body_fn_decl_f23_5592(double gea_arg_0, double gea_arg_1) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5896(double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_3307(v0, (gea_arg_0), (gea_arg_1)));
+return (gea_body_fn_decl_f24_3307(v0, (gea_arg_0), (gea_arg_1)));
 }
-double gea_body_fn_decl_f23_5609(double gea_arg_0, double gea_arg_1) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5913(double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_3344(v0, (gea_arg_0), (gea_arg_1)));
+return (gea_body_fn_decl_f24_3344(v0, (gea_arg_0), (gea_arg_1)));
 }
-double gea_body_fn_decl_f23_5626(double gea_arg_0, double gea_arg_1) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5930(double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_3381(v0, (gea_arg_0), (gea_arg_1)));
+return (gea_body_fn_decl_f24_3381(v0, (gea_arg_0), (gea_arg_1)));
 }
-double gea_body_fn_decl_f23_5643(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5947(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_3419(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_3419(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_5656(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5960(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_3434(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_3434(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_5669(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5973(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_3449(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_3449(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_5682(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5986(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_3464(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_3464(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_5695(double gea_arg_0, double gea_arg_1, double gea_arg_2) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_5999(double gea_arg_0, double gea_arg_1, double gea_arg_2) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_3479(v0, (gea_arg_0), (gea_arg_1), (gea_arg_2)));
+return (gea_body_fn_decl_f24_3479(v0, (gea_arg_0), (gea_arg_1), (gea_arg_2)));
 }
-double gea_body_fn_decl_f23_5716(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_6020(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_3524(v0, (gea_arg_0), (gea_arg_1), (gea_arg_2), (gea_arg_3), (gea_arg_4)));
+return (gea_body_fn_decl_f24_3524(v0, (gea_arg_0), (gea_arg_1), (gea_arg_2), (gea_arg_3), (gea_arg_4)));
 }
-double gea_body_fn_decl_f23_5745(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8, double gea_arg_9, double gea_arg_10, double gea_arg_11, double gea_arg_12) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_6049(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8, double gea_arg_9, double gea_arg_10, double gea_arg_11, double gea_arg_12) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_3583(v0, (gea_arg_0), (gea_arg_1), (gea_arg_2), (gea_arg_3), (gea_arg_4), (gea_arg_5), (gea_arg_6), (gea_arg_7), (gea_arg_8), (gea_arg_9), (gea_arg_10), (gea_arg_11), (gea_arg_12)));
+return (gea_body_fn_decl_f24_3583(v0, (gea_arg_0), (gea_arg_1), (gea_arg_2), (gea_arg_3), (gea_arg_4), (gea_arg_5), (gea_arg_6), (gea_arg_7), (gea_arg_8), (gea_arg_9), (gea_arg_10), (gea_arg_11), (gea_arg_12)));
 }
-double gea_body_fn_decl_f23_5806(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_6110(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_3692(v0, (gea_arg_0), (gea_arg_1), (gea_arg_2), (gea_arg_3), (gea_arg_4), (gea_arg_5), (gea_arg_6), (gea_arg_7)));
+return (gea_body_fn_decl_f24_3692(v0, (gea_arg_0), (gea_arg_1), (gea_arg_2), (gea_arg_3), (gea_arg_4), (gea_arg_5), (gea_arg_6), (gea_arg_7)));
 }
-double gea_body_fn_decl_f23_5847(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_6151(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6, double gea_arg_7, double gea_arg_8) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_3772(v0, (gea_arg_0), (gea_arg_1), (gea_arg_2), (gea_arg_3), (gea_arg_4), (gea_arg_5), (gea_arg_6), (gea_arg_7), (gea_arg_8)));
+return (gea_body_fn_decl_f24_3772(v0, (gea_arg_0), (gea_arg_1), (gea_arg_2), (gea_arg_3), (gea_arg_4), (gea_arg_5), (gea_arg_6), (gea_arg_7), (gea_arg_8)));
 }
-double gea_body_fn_decl_f23_5892(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_6196(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_3856(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_3856(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_5905(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_6209(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_3887(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_3887(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_5918(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_6222(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_3918(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_3918(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_5931(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_6235(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_3948(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_3948(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_5944(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_6248(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_3979(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_3979(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_5957(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_6261(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_4010(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_4010(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_5970(double gea_arg_0) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_6274(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_4041(v0, (gea_arg_0)));
+return (gea_body_fn_decl_f24_4041(v0, (gea_arg_0)));
 }
-double gea_body_fn_decl_f23_5983(double gea_arg_0, double gea_arg_1) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_6287(double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_4072(v0, (gea_arg_0), (gea_arg_1)));
+return (gea_body_fn_decl_f24_4072(v0, (gea_arg_0), (gea_arg_1)));
 }
-double gea_body_fn_decl_f23_6000(double gea_arg_0, double gea_arg_1) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_6304(double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_4242(v0, (gea_arg_0), (gea_arg_1)));
+return (gea_body_fn_decl_f24_4242(v0, (gea_arg_0), (gea_arg_1)));
 }
-double gea_body_fn_decl_f23_6017(double gea_arg_0, double gea_arg_1) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_6321(double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_4297(v0, (gea_arg_0), (gea_arg_1)));
+return (gea_body_fn_decl_f24_4297(v0, (gea_arg_0), (gea_arg_1)));
 }
-double gea_body_fn_decl_f23_6034(double gea_arg_0, double gea_arg_1) {
-gea::Ref<gea_class_decl_f23_49> v0;
-v0 = gea_global_decl_f23_4409;
+double gea_body_fn_decl_f24_6338(double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
 if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
-return (gea_body_fn_decl_f23_4352(v0, (gea_arg_0), (gea_arg_1)));
+return (gea_body_fn_decl_f24_4352(v0, (gea_arg_0), (gea_arg_1)));
+}
+double gea_body_fn_decl_f24_6355(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
+if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
+return (gea_body_fn_decl_f24_4407(v0, (gea_arg_0)));
+}
+double gea_body_fn_decl_f24_6368(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
+if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
+return (gea_body_fn_decl_f24_4445(v0, (gea_arg_0)));
+}
+double gea_body_fn_decl_f24_6381(double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
+if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
+return (gea_body_fn_decl_f24_4478(v0, (gea_arg_0), (gea_arg_1)));
+}
+double gea_body_fn_decl_f24_6398(double gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4, double gea_arg_5, double gea_arg_6) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
+if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
+return (gea_body_fn_decl_f24_4518(v0, (gea_arg_0), (gea_arg_1), (gea_arg_2), (gea_arg_3), (gea_arg_4), (gea_arg_5), (gea_arg_6)));
+}
+double gea_body_fn_decl_f24_6435(double gea_arg_0) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
+if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
+return (gea_body_fn_decl_f24_4595(v0, (gea_arg_0)));
+}
+double gea_body_fn_decl_f24_6448(double gea_arg_0, double gea_arg_1) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
+if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
+return (gea_body_fn_decl_f24_4626(v0, (gea_arg_0), (gea_arg_1)));
+}
+double gea_body_fn_decl_f24_6465(double gea_arg_0, double gea_arg_1, double gea_arg_2) {
+gea::Ref<gea_class_decl_f24_49> v0;
+v0 = gea_global_decl_f24_4713;
+if (!(static_cast<bool>(v0))) gea::host::throwGetPropertyOfNullish<void>();
+return (gea_body_fn_decl_f24_4665(v0, (gea_arg_0), (gea_arg_1), (gea_arg_2)));
 }
 void gea_body_fn_decl_f7_208(const gea::Ref<gea_class_decl_f7_175>& gea_this, long long gea_arg_0, long long gea_arg_1) {
 long long b0;
@@ -31202,7 +32033,7 @@ goto block1;
 block5:
 return;
 }
-void gea_body_fn_decl_f20_1629(const gea::Ref<gea_class_decl_f20_1281>& gea_this) {
+void gea_body_fn_decl_f21_1240(const gea::Ref<gea_class_decl_f21_887>& gea_this) {
 
 gea_this->userPresetCount = (2);
 gea_this->userPresetNames->setElementAtIndex(0, ("STAGE CHOP A/B"));
@@ -31219,7 +32050,47 @@ gea_this->userPresetDiv->setElementAtIndex(1, (3));
 gea_this->userPresetBaseFactory->setElementAtIndex(1, (8));
 return;
 }
-void gea_body_fn_decl_f20_1749(const gea::Ref<gea_class_decl_f20_1281>& gea_this) {
+void gea_body_fn_decl_f21_1360(const gea::Ref<gea_class_decl_f21_887>& gea_this) {
+long long b0;
+gea_this->userPresetCount = (0);
+gea_this->userPresetSelected = (-(1));
+gea_this->userPresetConfirmDeleteIdx = (-(1));
+gea_this->stagingNameBuf = ("");
+b0 = (0);
+block1:
+if (!(((b0)) < 12LL)) goto block5;
+gea_this->userPresetNames->setElementAtIndex((b0), (""));
+gea_this->userPresetFav->setElementIntegerAtIndex((b0), (0));
+gea_this->userPresetSteps->setElementIntegerAtIndex((b0), (16));
+gea_this->userPresetBpm->setElementIntegerAtIndex((b0), (120));
+gea_this->userPresetDiv->setElementIntegerAtIndex((b0), (4));
+gea_this->userPresetBaseFactory->setElementIntegerAtIndex((b0), (2));
+b0 = ((b0) + 1);
+goto block1;
+block5:
+return;
+}
+void gea_body_fn_decl_f21_1461(const gea::Ref<gea_class_decl_f21_887>& gea_this) {
+
+gea_this->stagingNameBuf = ("");
+return;
+}
+long long gea_body_fn_decl_f21_1710(const gea::Ref<gea_class_decl_f21_887>& gea_this, long long gea_arg_0) {
+long long b0;
+long long b1;
+b0 = gea_arg_0;
+b1 = (gea::integerBitwiseOr((b0), (0)));
+if (((b1)) < 0LL) goto block4;
+{
+bool v0;
+v0 = ((b1) >= (gea_this->userPresetCount));
+if (v0) goto block4;
+return (static_cast<double>(gea::runtime::string::utf16Length((gea_this->userPresetNames->readElementAtIndex((b1))))));
+}
+block4:
+return (0);
+}
+void gea_body_fn_decl_f21_1821(const gea::Ref<gea_class_decl_f21_887>& gea_this) {
 long long b0;
 b0 = (0);
 block1:
@@ -31227,7 +32098,7 @@ if (!(((b0)) < 24LL)) goto block5;
 gea_this->slotEnabled->setElementIntegerAtIndex((b0), (0));
 gea_this->slotChannel->setElementIntegerAtIndex((b0), (0));
 gea_this->slotCc->setElementIntegerAtIndex((b0), (0));
-gea_this->slotTargetKind->setElementIntegerAtIndex((b0), (0));
+gea_this->slotTargetKind->setElementIntegerAtIndex((b0), (2));
 gea_this->slotTargetId->setElementIntegerAtIndex((b0), (0));
 gea_this->slotMode->setElementIntegerAtIndex((b0), (0));
 gea_this->slotCurve->setElementIntegerAtIndex((b0), (0));
@@ -31240,7 +32111,7 @@ goto block1;
 block5:
 return;
 }
-long long gea_body_fn_decl_f20_2802(const gea::Ref<gea_class_decl_f20_1281>& gea_this) {
+long long gea_body_fn_decl_f21_2242(const gea::Ref<gea_class_decl_f21_887>& gea_this) {
 long long b1;
 long long b0;
 b1 = (0);
@@ -31257,8 +32128,9 @@ goto block2;
 block5:
 return (b1);
 }
-long long gea_body_fn_decl_f20_2840(const gea::Ref<gea_class_decl_f20_1281>& gea_this, double gea_arg_0) {
-
+long long gea_body_fn_decl_f21_2295(const gea::Ref<gea_class_decl_f21_887>& gea_this, long long gea_arg_0, double gea_arg_1) {
+long long b1;
+b1 = gea_arg_0;
 if (!(((gea_this->midiEnabled)) == 0LL)) goto block3;
 return (-(1));
 block3:
@@ -31272,7 +32144,7 @@ bool v0;
 bool v9;
 v9 = ((gea_this->slotEnabled->elementIntegerAtIndex((b0)))) != 0LL;
 if (!(v9)) goto block10;
-v0 = (((gea_this->slotTargetKind->elementIntegerAtIndex((b0)))) == 1LL);
+v0 = ((gea_this->slotTargetKind->elementIntegerAtIndex((b0))) == (b1));
 goto block11;
 block10:
 v0 = v9;
@@ -31284,7 +32156,7 @@ goto block4;
 block12:
 {
 bool v1;
-v1 = ((gea_this->slotTargetId->elementIntegerAtIndex((b0))) == (gea_arg_0));
+v1 = ((gea_this->slotTargetId->elementIntegerAtIndex((b0))) == (gea_arg_1));
 if (!(v1)) goto block5;
 return (gea_this->slotCc->elementIntegerAtIndex((b0)));
 }
@@ -31293,7 +32165,7 @@ block8:
 return (-(1));
 }
 }
-long long gea_body_fn_decl_f20_2909(const gea::Ref<gea_class_decl_f20_1281>& gea_this) {
+long long gea_body_fn_decl_f21_2367(const gea::Ref<gea_class_decl_f21_887>& gea_this) {
 long long b1;
 long long b0;
 long long v0;
@@ -31312,20 +32184,20 @@ goto block2;
 block5:
 return (b1);
 }
-void gea_body_fn_decl_f20_3291(const gea::Ref<gea_class_decl_f20_1281>& gea_this) {
+void gea_body_fn_decl_f21_2749(const gea::Ref<gea_class_decl_f21_887>& gea_this) {
 
 gea_this->monCount = (0);
 gea_this->monActivityFlash = (0);
 return;
 }
-void gea_body_fn_decl_f20_3368(const gea::Ref<gea_class_decl_f20_1281>& gea_this) {
+void gea_body_fn_decl_f21_2826(const gea::Ref<gea_class_decl_f21_887>& gea_this) {
 
 gea_this->learnStatus = (0);
-gea_this->learnTargetKind = (0);
+gea_this->learnTargetKind = (2);
 gea_this->learnTargetId = (0);
 return;
 }
-long long gea_body_fn_decl_f20_3769(const gea::Ref<gea_class_decl_f20_1281>& gea_this, std::string gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4) {
+long long gea_body_fn_decl_f21_3234(const gea::Ref<gea_class_decl_f21_887>& gea_this, std::string gea_arg_0, double gea_arg_1, double gea_arg_2, double gea_arg_3, double gea_arg_4) {
 
 if (!(((gea_this->userPresetCount)) >= 12LL)) goto block3;
 return (-(1));
@@ -31345,7 +32217,7 @@ gea_this->userPresetConfirmDeleteIdx = (-(1));
 return (b0);
 }
 }
-bool gea_body_fn_decl_f20_3989(const gea::Ref<gea_class_decl_f20_1281>& gea_this, double gea_arg_0) {
+bool gea_body_fn_decl_f21_3454(const gea::Ref<gea_class_decl_f21_887>& gea_this, double gea_arg_0) {
 
 if ((gea_arg_0) < (0)) goto block4;
 {
@@ -31521,7 +32393,7 @@ b0 = (gea::integerBitwiseOr((b0), (2)));
 block6:
 return (b0);
 }
-long long gea_body_fn_decl_f21_453(long long gea_arg_0, long long gea_arg_1) {
+long long gea_body_fn_decl_f22_459(long long gea_arg_0, long long gea_arg_1) {
 long long b0;
 long long b1;
 long long b2;
@@ -31531,15 +32403,15 @@ b1 = gea_arg_1;
 b2 = (0);
 v1 = b0;
 block1:
-if (!((b2) < (gea_global_decl_f21_425->length()))) goto block5;
-if ((gea_global_decl_f21_395->elementIntegerAtIndex((b2))) == v1) goto block6;
+if (!((b2) < (gea_global_decl_f22_430->length()))) goto block5;
+if ((gea_global_decl_f22_399->elementIntegerAtIndex((b2))) == v1) goto block6;
 block2:
 b2 = ((b2) + 1);
 goto block1;
 block6:
 {
 bool v0;
-v0 = ((gea_global_decl_f21_425->elementIntegerAtIndex((b2))) == (b1));
+v0 = ((gea_global_decl_f22_430->elementIntegerAtIndex((b2))) == (b1));
 if (!(v0)) goto block2;
 return (b2);
 }
@@ -31612,7 +32484,7 @@ v3 = gea::host::Math::PI;
 gea_global_decl_f12_57 = (gea::float64Product((1.5) * v3));
 return;
 }
-gea::Ref<gea_class_decl_f3_1402> gea_body_fn_decl_f23_118(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+gea::Ref<gea_class_decl_f3_1402> gea_body_fn_decl_f24_118(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 long long b0;
 b0 = (gea::bitwiseOr((gea_arg_0), (0)));
 if (((b0)) < 0LL) goto block4;
@@ -31625,7 +32497,7 @@ return (gea_this->states->readElementAtIndex((b0)));
 block4:
 return (((void)((nullptr)), gea::Ref<gea_class_decl_f3_1402>{}));
 }
-gea::Ref<gea_class_decl_f11_115> gea_body_fn_decl_f23_157(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+gea::Ref<gea_class_decl_f11_115> gea_body_fn_decl_f24_157(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 long long b0;
 b0 = (gea::bitwiseOr((gea_arg_0), (0)));
 if (((b0)) < 0LL) goto block4;
@@ -31638,7 +32510,7 @@ return (gea_this->buffers->readElementAtIndex((b0)));
 block4:
 return (((void)((nullptr)), gea::Ref<gea_class_decl_f11_115>{}));
 }
-long long gea_body_fn_decl_f23_248(const gea::Ref<gea_class_decl_f23_49>& gea_this, double gea_arg_0) {
+long long gea_body_fn_decl_f24_248(const gea::Ref<gea_class_decl_f24_49>& gea_this, double gea_arg_0) {
 long long b0;
 b0 = (gea::bitwiseOr((gea_arg_0), (0)));
 if (((b0)) < 0LL) goto block4;
@@ -31977,109 +32849,74 @@ return v1;
 }
 }
 [[maybe_unused]] void gea_body_region_node_f20_SourceFile_0_module_body() {
-gea::ConstructorObject<gea::Ref<gea_class_decl_f20_1281>()> v13;
-gea_global_decl_f20_568 = (gea::CallableObject<bool(double)>{&gea_body_fn_decl_f20_568_thunk, nullptr});
-gea_global_decl_f20_587 = (gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f20_587_thunk, nullptr});
-gea_global_decl_f20_735 = (gea::CallableObject<std::string(double)>{&gea_body_fn_decl_f20_735_thunk, nullptr});
-gea_global_decl_f20_787 = (gea::CallableObject<std::string(double)>{&gea_body_fn_decl_f20_787_thunk, nullptr});
-gea_global_decl_f20_839 = (gea::CallableObject<std::string(double)>{&gea_body_fn_decl_f20_839_thunk, nullptr});
-gea_global_decl_f20_891 = (gea::CallableObject<std::string(double)>{&gea_body_fn_decl_f20_891_thunk, nullptr});
-gea_global_decl_f20_929 = (gea::CallableObject<std::string(double)>{&gea_body_fn_decl_f20_929_thunk, nullptr});
-gea_global_decl_f20_974 = (gea::CallableObject<std::string(double, double)>{&gea_body_fn_decl_f20_974_thunk, nullptr});
-gea_global_decl_f20_1222 = (gea::CallableObject<std::string(double)>{&gea_body_fn_decl_f20_1222_thunk, nullptr});
-gea_global_decl_f20_12 = (24);
-gea_global_decl_f20_18 = (8);
-gea_global_decl_f20_24 = (6);
-gea_global_decl_f20_30 = (12);
-gea_global_decl_f20_36 = (0);
-gea_global_decl_f20_42 = (1);
-gea_global_decl_f20_48 = (2);
-gea_global_decl_f20_54 = (0);
-gea_global_decl_f20_60 = (1);
-gea_global_decl_f20_66 = (2);
-gea_global_decl_f20_72 = (3);
-gea_global_decl_f20_78 = (4);
-gea_global_decl_f20_84 = (5);
-gea_global_decl_f20_90 = (6);
-gea_global_decl_f20_96 = (0);
-gea_global_decl_f20_102 = (1);
-gea_global_decl_f20_108 = (2);
-gea_global_decl_f20_114 = (3);
-gea_global_decl_f20_120 = (4);
-gea_global_decl_f20_132 = (1);
-gea_global_decl_f20_138 = (2);
-gea_global_decl_f20_144 = (3);
-gea_global_decl_f20_150 = (4);
-gea_global_decl_f20_156 = (5);
-gea_global_decl_f20_162 = (6);
-gea_global_decl_f20_168 = (7);
-gea_global_decl_f20_174 = (8);
-gea_global_decl_f20_180 = (9);
-gea_global_decl_f20_186 = (10);
-gea_global_decl_f20_192 = (11);
-gea_global_decl_f20_198 = (12);
-gea_global_decl_f20_210 = (0);
-gea_global_decl_f20_216 = (1);
-gea_global_decl_f20_222 = (2);
-gea_global_decl_f20_228 = (3);
-gea_global_decl_f20_234 = (4);
-gea_global_decl_f20_240 = (5);
-gea_global_decl_f20_252 = (1);
-gea_global_decl_f20_258 = (2);
-gea_global_decl_f20_264 = (3);
-gea_global_decl_f20_270 = (4);
-gea_global_decl_f20_276 = (5);
-gea_global_decl_f20_282 = (0);
-gea_global_decl_f20_288 = (1);
-gea_global_decl_f20_294 = (2);
-gea_global_decl_f20_300 = (3);
-gea_global_decl_f20_378 = (255);
-gea_global_decl_f20_384 = (gea::integerLeftShift((1), (0)));
-gea_global_decl_f20_393 = (gea::integerLeftShift((1), (1)));
-gea_global_decl_f20_402 = (0);
-gea_global_decl_f20_408 = (1);
-gea_global_decl_f20_414 = (2);
-gea_global_decl_f20_420 = (3);
-gea_global_decl_f20_426 = (4);
-gea_global_decl_f20_432 = (5);
-gea_global_decl_f20_438 = (6);
-gea_global_decl_f20_443 = (100);
-gea_global_decl_f20_448 = (101);
-gea_global_decl_f20_453 = (102);
-gea_global_decl_f20_458 = (103);
-gea_global_decl_f20_463 = (104);
-gea_global_decl_f20_468 = (105);
-gea_global_decl_f20_473 = (106);
-gea_global_decl_f20_478 = (107);
-gea_global_decl_f20_483 = (108);
-gea_global_decl_f20_488 = (109);
-gea_global_decl_f20_493 = (110);
-gea_global_decl_f20_498 = (111);
-gea_global_decl_f20_503 = (112);
-gea_global_decl_f20_508 = (113);
-gea_global_decl_f20_513 = (114);
-gea_global_decl_f20_518 = (115);
-gea_global_decl_f20_523 = (116);
-gea_global_decl_f20_528 = (117);
-gea_global_decl_f20_534 = (static_cast<double>((6)) / static_cast<double>((36)));
-gea_global_decl_f20_543 = (static_cast<double>((24)) / static_cast<double>((36)));
-v13 = gea::ConstructorObject<gea::Ref<gea_class_decl_f20_1281>()>{&gea_construct_decl_f20_1281_thunk, gea::allocateNativeClassMethodEnvironment<gea_class_decl_f20_1281>()};
-gea_global_decl_f20_1281 = std::move(v13);
+
+gea_global_decl_f20_445 = (gea::CallableObject<std::string(double)>{&gea_body_fn_decl_f20_445_thunk, nullptr});
+gea_global_decl_f20_497 = (gea::CallableObject<std::string(double)>{&gea_body_fn_decl_f20_497_thunk, nullptr});
+gea_global_decl_f20_549 = (gea::CallableObject<std::string(double)>{&gea_body_fn_decl_f20_549_thunk, nullptr});
+gea_global_decl_f20_594 = (gea::CallableObject<std::string(double)>{&gea_body_fn_decl_f20_594_thunk, nullptr});
+gea_global_decl_f20_632 = (gea::CallableObject<std::string(double)>{&gea_body_fn_decl_f20_632_thunk, nullptr});
+gea_global_decl_f20_684 = (gea::CallableObject<std::string(double)>{&gea_body_fn_decl_f20_684_thunk, nullptr});
+gea_global_decl_f20_792 = (gea::CallableObject<std::string(double)>{&gea_body_fn_decl_f20_792_thunk, nullptr});
+gea_global_decl_f20_952 = (gea::CallableObject<void(double, gea::Ref<gea_class_decl_f21_887>)>{&gea_body_fn_decl_f20_952_thunk, nullptr});
+gea_global_decl_f20_10 = (24);
+gea_global_decl_f20_16 = (8);
+gea_global_decl_f20_22 = (12);
+gea_global_decl_f20_28 = (119);
+gea_global_decl_f20_52 = (0);
+gea_global_decl_f20_64 = (0.16666666666666666);
+gea_global_decl_f20_70 = (0.6666666666666666);
+gea_global_decl_f20_76 = (0);
+gea_global_decl_f20_82 = (1);
+gea_global_decl_f20_88 = (2);
+gea_global_decl_f20_94 = (0);
+gea_global_decl_f20_100 = (1);
+gea_global_decl_f20_106 = (2);
+gea_global_decl_f20_112 = (3);
+gea_global_decl_f20_118 = (4);
+gea_global_decl_f20_124 = (5);
+gea_global_decl_f20_130 = (0);
+gea_global_decl_f20_136 = (1);
+gea_global_decl_f20_142 = (2);
+gea_global_decl_f20_148 = (3);
+gea_global_decl_f20_154 = (4);
+gea_global_decl_f20_160 = (0);
+gea_global_decl_f20_166 = (1);
+gea_global_decl_f20_172 = (2);
+gea_global_decl_f20_178 = (3);
+gea_global_decl_f20_184 = (4);
+gea_global_decl_f20_190 = (5);
+gea_global_decl_f20_196 = (6);
+gea_global_decl_f20_202 = (7);
+gea_global_decl_f20_208 = (8);
+gea_global_decl_f20_214 = (9);
+gea_global_decl_f20_220 = (10);
+gea_global_decl_f20_226 = (11);
+gea_global_decl_f20_232 = (12);
+gea_global_decl_f20_238 = (13);
+gea_global_decl_f20_250 = (0);
+gea_global_decl_f20_256 = (1);
+gea_global_decl_f20_262 = (2);
+gea_global_decl_f20_268 = (3);
+gea_global_decl_f20_274 = (4);
+gea_global_decl_f20_280 = (5);
+gea_global_decl_f20_286 = (6);
+gea_global_decl_f20_292 = (6);
+gea_global_decl_f20_298 = (0);
+gea_global_decl_f20_304 = (1);
+gea_global_decl_f20_310 = (2);
+gea_global_decl_f20_316 = (3);
+gea_global_decl_f20_322 = (4);
+gea_global_decl_f20_328 = (5);
+gea_global_decl_f20_334 = (0);
+gea_global_decl_f20_340 = (1);
+gea_global_decl_f20_346 = (2);
+gea_global_decl_f20_352 = (3);
+gea_global_decl_f20_358 = (4);
+gea_global_decl_f20_364 = (5);
+gea_global_decl_f20_442 = (255);
 return;
 }
-bool gea_body_fn_decl_f20_568(double gea_arg_0) {
-bool v0;
-bool v2;
-v2 = (gea_arg_0) >= (0);
-if (!(v2)) goto block2;
-v0 = ((gea_arg_0) <= (119));
-goto block3;
-block2:
-v0 = v2;
-block3:
-return v0;
-}
-std::string gea_body_fn_decl_f20_735(double gea_arg_0) {
+std::string gea_body_fn_decl_f20_445(double gea_arg_0) {
 
 if (!((gea_arg_0) == (0))) goto block3;
 return ("EMPTY (NO MIDI)");
@@ -32101,7 +32938,7 @@ return ("KEYBOARD CTRL");
 block18:
 return ("CUSTOM PROFILE");
 }
-std::string gea_body_fn_decl_f20_787(long long gea_arg_0) {
+std::string gea_body_fn_decl_f20_497(long long gea_arg_0) {
 long long b0;
 b0 = gea_arg_0;
 if (!(((b0)) == 0LL)) goto block3;
@@ -32114,40 +32951,37 @@ if (!(((b0)) == 2LL)) goto block9;
 return ("FS1 (CC80) BYPASS TOGGLE  |  FS2 (CC81) BANK A/B.");
 block9:
 if (!(((b0)) == 3LL)) goto block12;
-return ("CC80 BYPASS, CC81 A/B, CC82/83 PRESET, CC88 TAP.");
+return ("CC80 BYPASS, CC81 BANK A/B, CC85 TAP, CC87 NEXT PST.");
 block12:
 if (!(((b0)) == 4LL)) goto block15;
-return ("CC11 DEPTH (S-CURVE) + CC20 MIX + PICKUP READY.");
+return ("CC11 DEPTH (S-CURVE), CC1 MIX, CC7 OUTPUT, CC80 BYP.");
 block15:
 if (!(((b0)) == 5LL)) goto block18;
-return ("MOD CC1 DEPTH, CC74 GATE, CC71 MIX, CC73/72 ENV.");
+return ("CC1 DEPTH, CC74 GATE, CC71 SWING, CC73/72 ENV, CC64.");
 block18:
 return ("USER CUSTOMIZED MIDI ROUTING PROFILE.");
 }
-std::string gea_body_fn_decl_f20_839(long long gea_arg_0) {
+std::string gea_body_fn_decl_f20_549(long long gea_arg_0) {
 long long b0;
 b0 = gea_arg_0;
 if (!(((b0)) == 0LL)) goto block3;
-return ("CONT");
+return ("DIRECT");
 block3:
 if (!(((b0)) == 1LL)) goto block6;
-return ("DIRECT");
+return ("ABSOL");
 block6:
 if (!(((b0)) == 2LL)) goto block9;
-return ("ABSOL");
+return ("MOMENT");
 block9:
 if (!(((b0)) == 3LL)) goto block12;
-return ("MOMENT");
+return ("TOGGLE");
 block12:
 if (!(((b0)) == 4LL)) goto block15;
-return ("TOGGLE");
-block15:
-if (!(((b0)) == 5LL)) goto block18;
 return ("TRIG");
-block18:
-return ("CONT");
+block15:
+return ("DIRECT");
 }
-std::string gea_body_fn_decl_f20_891(long long gea_arg_0) {
+std::string gea_body_fn_decl_f20_594(long long gea_arg_0) {
 long long b0;
 b0 = gea_arg_0;
 if (!(((b0)) == 0LL)) goto block3;
@@ -32164,131 +32998,77 @@ return ("S-CURVE");
 block12:
 return ("LINEAR");
 }
-std::string gea_body_fn_decl_f20_929(long long gea_arg_0) {
+std::string gea_body_fn_decl_f20_632(long long gea_arg_0) {
 long long b0;
 b0 = gea_arg_0;
-if (!(((b0)) == 1LL)) goto block3;
-return ("MIDI CC");
+if (!(((b0)) == 0LL)) goto block3;
+return ("---");
 block3:
-if (!(((b0)) == 2LL)) goto block6;
-return ("HOST PRM");
+if (!(((b0)) == 1LL)) goto block6;
+return ("MIDI CC");
 block6:
-if (!(((b0)) == 3LL)) goto block9;
-return ("HOST AUT");
+if (!(((b0)) == 2LL)) goto block9;
+return ("HOST PRM");
 block9:
-if (!(((b0)) == 4LL)) goto block12;
-return ("SIM TEST");
+if (!(((b0)) == 3LL)) goto block12;
+return ("HOST AUT");
 block12:
-if (!(((b0)) == 5LL)) goto block15;
-return ("PGM CHG");
+if (!(((b0)) == 4LL)) goto block15;
+return ("SIM TEST");
 block15:
+if (!(((b0)) == 5LL)) goto block18;
+return ("PGM CHG");
+block18:
 return ("---");
 }
-std::string gea_body_fn_decl_f20_974(long long gea_arg_0, long long gea_arg_1) {
+std::string gea_body_fn_decl_f20_684(long long gea_arg_0) {
 long long b0;
-long long b1;
 b0 = gea_arg_0;
-b1 = gea_arg_1;
-if (!(((b0)) == 1LL)) goto block3;
-if (!(((b1)) == 100LL)) goto block6;
-return ("BYPASS");
-block6:
-if (!(((b1)) == 101LL)) goto block9;
-return ("SYNC");
-block9:
-if (!(((b1)) == 102LL)) goto block12;
-return ("BPM");
-block12:
-if (!(((b1)) == 103LL)) goto block15;
-return ("DIVISION");
-block15:
-if (!(((b1)) == 104LL)) goto block18;
-return ("STEPS");
-block18:
-if (!(((b1)) == 105LL)) goto block21;
-return ("GATE");
-block21:
-if (!(((b1)) == 106LL)) goto block24;
-return ("ATTACK");
-block24:
-if (!(((b1)) == 107LL)) goto block27;
-return ("RELEASE");
-block27:
-if (!(((b1)) == 108LL)) goto block30;
-return ("DEPTH");
-block30:
-if (!(((b1)) == 109LL)) goto block33;
-return ("SHAPE");
-block33:
-if (!(((b1)) == 110LL)) goto block36;
-return ("SWING");
-block36:
-if (!(((b1)) == 111LL)) goto block39;
-return ("MIX");
-block39:
-if (!(((b1)) == 112LL)) goto block42;
-return ("OUTPUT");
-block42:
-if (!(((b1)) == 113LL)) goto block45;
-return ("STEREO");
-block45:
-if (!(((b1)) == 114LL)) goto block48;
-return ("OFFSET");
-block48:
-if (!(((b1)) == 115LL)) goto block51;
-return ("BANK A/B");
-block51:
-if (!(((b1)) == 116LL)) goto block54;
-return ("CHAIN");
-block54:
-if (!(((b1)) == 117LL)) goto block57;
-return ("QUANTIZE");
-block57:
-if (!(((b1)) == 118LL)) goto block60;
-return ("PRESET");
-block60:
-return (gea::concatStrings({("PRM "), gea::host::detail::NumberText(static_cast<long long>((b1)))}));
+if (!(((b0)) == 0LL)) goto block3;
+return ("UNASSIGNED");
 block3:
-if (!(((b0)) == 2LL)) goto block63;
-if (!(((b1)) == 1LL)) goto block66;
-return ("TGL BYPASS");
-block66:
-if (!(((b1)) == 2LL)) goto block69;
-return ("BYPASS ON");
-block69:
-if (!(((b1)) == 3LL)) goto block72;
-return ("BYPASS OFF");
-block72:
-if (!(((b1)) == 4LL)) goto block75;
-return ("BANK A");
-block75:
-if (!(((b1)) == 5LL)) goto block78;
-return ("BANK B");
-block78:
-if (!(((b1)) == 6LL)) goto block81;
-return ("TGL BANK");
-block81:
-if (!(((b1)) == 7LL)) goto block84;
-return ("NEXT PST");
-block84:
-if (!(((b1)) == 8LL)) goto block87;
-return ("PREV PST");
-block87:
-if (!(((b1)) == 9LL)) goto block90;
+if (!(((b0)) == 1LL)) goto block6;
 return ("TAP TEMPO");
-block90:
-if (!(((b1)) == 10LL)) goto block93;
+block6:
+if (!(((b0)) == 2LL)) goto block9;
+return ("PREV PST");
+block9:
+if (!(((b0)) == 3LL)) goto block12;
+return ("NEXT PST");
+block12:
+if (!(((b0)) == 4LL)) goto block15;
 return ("RESTART");
-block93:
-if (!(((b1)) == 11LL)) goto block96;
+block15:
+if (!(((b0)) == 5LL)) goto block18;
+return ("PERF MODE");
+block18:
+if (!(((b0)) == 6LL)) goto block21;
+return ("BANK A");
+block21:
+if (!(((b0)) == 7LL)) goto block24;
+return ("BANK B");
+block24:
+if (!(((b0)) == 8LL)) goto block27;
+return ("TGL BANK");
+block27:
+if (!(((b0)) == 9LL)) goto block30;
+return ("TGL BYPASS");
+block30:
+if (!(((b0)) == 10LL)) goto block33;
+return ("BYPASS ON");
+block33:
+if (!(((b0)) == 11LL)) goto block36;
+return ("BYPASS OFF");
+block36:
+if (!(((b0)) == 12LL)) goto block39;
 return ("TGL SYNC");
-block96:
-if (!(((b1)) == 12LL)) goto block63;
+block39:
+if (!(((b0)) == 13LL)) goto block42;
 return ("TGL QUANT");
-block63:
+block42:
 return ("UNASSIGNED");
 }
-std::string gea_body_fn_decl_f20_1222(long long gea_arg_0) {
+std::string gea_body_fn_decl_f20_792(long long gea_arg_0) {
 long long b0;
 b0 = gea_arg_0;
 if (!(((b0)) == 0LL)) goto block3;
@@ -32312,7 +33092,64 @@ block18:
 if (!(((b0)) == 6LL)) goto block21;
 return ("BYPASS");
 block21:
+if (!(((b0)) == 7LL)) goto block24;
 return ("MIDI PROFILE");
+block24:
+return ("MIDI PROFILE");
+}
+[[maybe_unused]] void gea_body_region_node_f21_SourceFile_0_module_body() {
+gea::ConstructorObject<gea::Ref<gea_class_decl_f21_887>()> v11;
+gea_global_decl_f21_480 = (gea::CallableObject<bool(double)>{&gea_body_fn_decl_f21_480_thunk, nullptr});
+gea_global_decl_f21_499 = (gea::CallableObject<double(double, double)>{&gea_body_fn_decl_f21_499_thunk, nullptr});
+gea_global_decl_f21_647 = (gea::CallableObject<std::string(double)>{&gea_body_fn_decl_f21_647_thunk, nullptr});
+gea_global_decl_f21_659 = (gea::CallableObject<std::string(double)>{&gea_body_fn_decl_f21_659_thunk, nullptr});
+gea_global_decl_f21_671 = (gea::CallableObject<std::string(double)>{&gea_body_fn_decl_f21_671_thunk, nullptr});
+gea_global_decl_f21_683 = (gea::CallableObject<std::string(double)>{&gea_body_fn_decl_f21_683_thunk, nullptr});
+gea_global_decl_f21_695 = (gea::CallableObject<std::string(double)>{&gea_body_fn_decl_f21_695_thunk, nullptr});
+gea_global_decl_f21_707 = (gea::CallableObject<std::string(double, double)>{&gea_body_fn_decl_f21_707_thunk, nullptr});
+gea_global_decl_f21_875 = (gea::CallableObject<std::string(double)>{&gea_body_fn_decl_f21_875_thunk, nullptr});
+gea_global_decl_f21_314 = (gea::integerLeftShift((1), (0)));
+gea_global_decl_f21_323 = (gea::integerLeftShift((1), (1)));
+gea_global_decl_f21_332 = (0);
+gea_global_decl_f21_338 = (1);
+gea_global_decl_f21_344 = (2);
+gea_global_decl_f21_350 = (3);
+gea_global_decl_f21_356 = (4);
+gea_global_decl_f21_362 = (5);
+gea_global_decl_f21_368 = (6);
+gea_global_decl_f21_373 = (100);
+gea_global_decl_f21_378 = (101);
+gea_global_decl_f21_383 = (102);
+gea_global_decl_f21_388 = (103);
+gea_global_decl_f21_393 = (104);
+gea_global_decl_f21_398 = (105);
+gea_global_decl_f21_403 = (106);
+gea_global_decl_f21_408 = (107);
+gea_global_decl_f21_413 = (108);
+gea_global_decl_f21_418 = (109);
+gea_global_decl_f21_423 = (110);
+gea_global_decl_f21_428 = (111);
+gea_global_decl_f21_433 = (112);
+gea_global_decl_f21_438 = (113);
+gea_global_decl_f21_443 = (114);
+gea_global_decl_f21_448 = (115);
+gea_global_decl_f21_453 = (116);
+gea_global_decl_f21_458 = (117);
+v11 = gea::ConstructorObject<gea::Ref<gea_class_decl_f21_887>()>{&gea_construct_decl_f21_887_thunk, gea::allocateNativeClassMethodEnvironment<gea_class_decl_f21_887>()};
+gea_global_decl_f21_887 = std::move(v11);
+return;
+}
+bool gea_body_fn_decl_f21_480(double gea_arg_0) {
+bool v0;
+bool v2;
+v2 = (gea_arg_0) >= (0);
+if (!(v2)) goto block2;
+v0 = ((gea_arg_0) <= (119));
+goto block3;
+block2:
+v0 = v2;
+block3:
+return v0;
 }
 [[maybe_unused]] void gea_body_region_node_f19_SourceFile_0_module_body() {
 
@@ -33387,7 +34224,7 @@ gea_global_decl_f14_220 = (5);
 gea_global_decl_f14_226 = (8);
 return;
 }
-std::string gea_body_fn_decl_f22_447(long long gea_arg_0) {
+std::string gea_body_fn_decl_f23_463(long long gea_arg_0) {
 long long b0;
 b0 = gea_arg_0;
 if (!(((b0)) == 0LL)) goto block3;
@@ -33539,7 +34376,7 @@ v4 = gea::ConstructorObject<gea::Ref<gea_class_decl_f7_175>()>{&gea_construct_de
 gea_global_decl_f7_175 = std::move(v4);
 return;
 }
-gea::Ref<gea::ArrayObject<std::string>> gea_body_fn_decl_f20_1558(const gea::Ref<gea_class_decl_f20_1281>& ) {
+gea::Ref<gea::ArrayObject<std::string>> gea_body_fn_decl_f21_1164(const gea::Ref<gea_class_decl_f21_887>& ) {
 gea::Ref<gea::ArrayObject<std::string>> v0;
 v0 = gea::makeRef<gea::ArrayObject<std::string>>();
 v0->push((""));
@@ -33598,12 +34435,12 @@ return;
 gea_global_decl_f17_47 = (gea::CallableObject<void(gea::Ref<gea_class_decl_f11_115>, double, double, double, double, double, double, double)>{&gea_body_fn_decl_f17_47_thunk, nullptr});
 return;
 }
-[[maybe_unused]] void gea_body_region_node_f22_SourceFile_0_module_body() {
+[[maybe_unused]] void gea_body_region_node_f23_SourceFile_0_module_body() {
 
-gea_global_decl_f22_447 = (gea::CallableObject<std::string(double)>{&gea_body_fn_decl_f22_447_thunk, nullptr});
-gea_global_decl_f22_491 = (gea::CallableObject<void(gea::Ref<gea_class_decl_f3_1402>, gea::Ref<gea_class_decl_f11_115>)>{&gea_body_fn_decl_f22_491_thunk, nullptr});
-gea_global_decl_f22_2295 = (gea::CallableObject<void(gea::Ref<gea_class_decl_f11_115>, double, double, std::string, std::string, bool, bool, bool, double, double)>{&gea_body_fn_decl_f22_2295_thunk, nullptr});
-gea_global_decl_f22_2485 = (gea::CallableObject<bool(gea::Ref<gea_class_decl_f3_1402>, gea::Ref<gea_class_decl_f11_115>)>{&gea_body_fn_decl_f22_2485_thunk, nullptr});
+gea_global_decl_f23_463 = (gea::CallableObject<std::string(double)>{&gea_body_fn_decl_f23_463_thunk, nullptr});
+gea_global_decl_f23_507 = (gea::CallableObject<void(gea::Ref<gea_class_decl_f3_1402>, gea::Ref<gea_class_decl_f11_115>)>{&gea_body_fn_decl_f23_507_thunk, nullptr});
+gea_global_decl_f23_2496 = (gea::CallableObject<void(gea::Ref<gea_class_decl_f11_115>, double, double, std::string, std::string, bool, bool, bool, double, double)>{&gea_body_fn_decl_f23_2496_thunk, nullptr});
+gea_global_decl_f23_2686 = (gea::CallableObject<bool(gea::Ref<gea_class_decl_f3_1402>, gea::Ref<gea_class_decl_f11_115>)>{&gea_body_fn_decl_f23_2686_thunk, nullptr});
 return;
 }
 [[maybe_unused]] void gea_body_region_node_f0_SourceFile_0_module_body() {
@@ -33615,11 +34452,11 @@ v3 = gea::ConstructorObject<gea::Ref<gea_class_decl_f0_1119>()>{&gea_construct_d
 gea_global_decl_f0_1119 = std::move(v3);
 return;
 }
-gea::Ref<gea::ArrayObject<gea::Ref<gea_class_decl_f3_1402>>> gea_body_fn_decl_f23_52(const gea::Ref<gea_class_decl_f23_49>& ) {
+gea::Ref<gea::ArrayObject<gea::Ref<gea_class_decl_f3_1402>>> gea_body_fn_decl_f24_52(const gea::Ref<gea_class_decl_f24_49>& ) {
 
 return (gea::makeRef<gea::ArrayObject<gea::Ref<gea_class_decl_f3_1402>>>());
 }
-gea::Ref<gea::ArrayObject<gea::Ref<gea_class_decl_f11_115>>> gea_body_fn_decl_f23_63(const gea::Ref<gea_class_decl_f23_49>& ) {
+gea::Ref<gea::ArrayObject<gea::Ref<gea_class_decl_f11_115>>> gea_body_fn_decl_f24_63(const gea::Ref<gea_class_decl_f24_49>& ) {
 
 return (gea::makeRef<gea::ArrayObject<gea::Ref<gea_class_decl_f11_115>>>());
 }
@@ -33627,11 +34464,11 @@ long long gea_body_fn_decl_f2_1930(const gea::Ref<gea_class_decl_f2_1858>& ) {
 
 return (-(1));
 }
-long long gea_body_fn_decl_f20_1541(const gea::Ref<gea_class_decl_f20_1281>& ) {
+long long gea_body_fn_decl_f21_1147(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (-(1));
 }
-long long gea_body_fn_decl_f20_1552(const gea::Ref<gea_class_decl_f20_1281>& ) {
+long long gea_body_fn_decl_f21_1158(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (-(1));
 }
@@ -33719,93 +34556,97 @@ long long gea_body_fn_decl_f2_1941(const gea::Ref<gea_class_decl_f2_1858>& ) {
 
 return (0);
 }
-long long gea_body_fn_decl_f20_1284(const gea::Ref<gea_class_decl_f20_1281>& ) {
+long long gea_body_fn_decl_f21_890(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (1);
 }
-long long gea_body_fn_decl_f20_1289(const gea::Ref<gea_class_decl_f20_1281>& ) {
+long long gea_body_fn_decl_f21_895(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (1);
 }
-long long gea_body_fn_decl_f20_1294(const gea::Ref<gea_class_decl_f20_1281>& ) {
+long long gea_body_fn_decl_f21_900(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (0);
 }
-long long gea_body_fn_decl_f20_1299(const gea::Ref<gea_class_decl_f20_1281>& ) {
+long long gea_body_fn_decl_f21_905(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (1);
 }
-long long gea_body_fn_decl_f20_1304(const gea::Ref<gea_class_decl_f20_1281>& ) {
+long long gea_body_fn_decl_f21_910(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (0);
 }
-long long gea_body_fn_decl_f20_1309(const gea::Ref<gea_class_decl_f20_1281>& ) {
+long long gea_body_fn_decl_f21_915(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (0);
 }
-long long gea_body_fn_decl_f20_1314(const gea::Ref<gea_class_decl_f20_1281>& ) {
+long long gea_body_fn_decl_f21_920(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (1);
 }
-long long gea_body_fn_decl_f20_1319(const gea::Ref<gea_class_decl_f20_1281>& ) {
+long long gea_body_fn_decl_f21_925(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (0);
 }
-long long gea_body_fn_decl_f20_1324(const gea::Ref<gea_class_decl_f20_1281>& ) {
+long long gea_body_fn_decl_f21_930(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (0);
 }
-long long gea_body_fn_decl_f20_1417(const gea::Ref<gea_class_decl_f20_1281>& ) {
+long long gea_body_fn_decl_f21_1023(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (0);
 }
-long long gea_body_fn_decl_f20_1422(const gea::Ref<gea_class_decl_f20_1281>& ) {
+long long gea_body_fn_decl_f21_1028(const gea::Ref<gea_class_decl_f21_887>& ) {
+
+return (2);
+}
+long long gea_body_fn_decl_f21_1033(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (0);
 }
-long long gea_body_fn_decl_f20_1427(const gea::Ref<gea_class_decl_f20_1281>& ) {
+long long gea_body_fn_decl_f21_1038(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (0);
 }
-long long gea_body_fn_decl_f20_1432(const gea::Ref<gea_class_decl_f20_1281>& ) {
+long long gea_body_fn_decl_f21_1043(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (0);
 }
-long long gea_body_fn_decl_f20_1437(const gea::Ref<gea_class_decl_f20_1281>& ) {
+long long gea_body_fn_decl_f21_1048(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (0);
 }
-long long gea_body_fn_decl_f20_1442(const gea::Ref<gea_class_decl_f20_1281>& ) {
+long long gea_body_fn_decl_f21_1053(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (0);
 }
-long long gea_body_fn_decl_f20_1447(const gea::Ref<gea_class_decl_f20_1281>& ) {
+long long gea_body_fn_decl_f21_1058(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (0);
 }
-long long gea_body_fn_decl_f20_1452(const gea::Ref<gea_class_decl_f20_1281>& ) {
+long long gea_body_fn_decl_f21_1063(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (0);
 }
-long long gea_body_fn_decl_f20_1457(const gea::Ref<gea_class_decl_f20_1281>& ) {
+long long gea_body_fn_decl_f21_1068(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (0);
 }
-long long gea_body_fn_decl_f20_1462(const gea::Ref<gea_class_decl_f20_1281>& ) {
+long long gea_body_fn_decl_f21_1073(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (0);
 }
-long long gea_body_fn_decl_f20_1467(const gea::Ref<gea_class_decl_f20_1281>& ) {
+long long gea_body_fn_decl_f21_1142(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (0);
 }
-long long gea_body_fn_decl_f20_1536(const gea::Ref<gea_class_decl_f20_1281>& ) {
+long long gea_body_fn_decl_f21_1153(const gea::Ref<gea_class_decl_f21_887>& ) {
 
 return (0);
 }
-long long gea_body_fn_decl_f20_1547(const gea::Ref<gea_class_decl_f20_1281>& ) {
+std::string gea_body_fn_decl_f21_1222(const gea::Ref<gea_class_decl_f21_887>& ) {
 
-return (0);
+return ("");
 }
 long long gea_body_fn_decl_f19_3329() {
 
@@ -34161,10 +35002,11 @@ gea_body_region_node_f2_SourceFile_0_module_body();
 gea_body_region_node_f1_SourceFile_0_module_body();
 gea_body_region_node_f4_SourceFile_0_module_body();
 gea_body_region_node_f20_SourceFile_0_module_body();
+gea_body_region_node_f21_SourceFile_0_module_body();
 gea_body_region_node_f19_SourceFile_0_module_body();
 gea_body_region_node_f3_SourceFile_0_module_body();
 gea_body_region_node_f10_SourceFile_0_module_body();
-gea_body_region_node_f21_SourceFile_0_module_body();
+gea_body_region_node_f22_SourceFile_0_module_body();
 gea_body_region_node_f18_SourceFile_0_module_body();
 gea_body_region_node_f11_SourceFile_0_module_body();
 gea_body_region_node_f14_SourceFile_0_module_body();
@@ -34175,8 +35017,8 @@ gea_body_region_node_f9_SourceFile_0_module_body();
 gea_body_region_node_f8_SourceFile_0_module_body();
 gea_body_region_node_f6_SourceFile_0_module_body();
 gea_body_region_node_f17_SourceFile_0_module_body();
-gea_body_region_node_f22_SourceFile_0_module_body();
-gea_body_region_node_f0_SourceFile_0_module_body();
 gea_body_region_node_f23_SourceFile_0_module_body();
+gea_body_region_node_f0_SourceFile_0_module_body();
+gea_body_region_node_f24_SourceFile_0_module_body();
 gea::detail::drainPromiseJobs();
 }

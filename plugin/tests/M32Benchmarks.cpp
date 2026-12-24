@@ -210,7 +210,7 @@ int main(int argc, char** argv) {
     std::filesystem::create_directories(outFsPath.parent_path());
   }
   std::ofstream out(outPath);
-  out << "{\n  \"version\": \"0.3.2\",\n  \"results\": [\n";
+  out << "{\n  \"version\": \"0.3.2.1\",\n  \"results\": [\n";
   for (size_t i = 0; i < results.size(); ++i) {
     const auto& r = results[i];
     out << std::fixed << std::setprecision(3)

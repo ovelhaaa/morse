@@ -30,6 +30,7 @@ static constexpr const char* kMsgIdMidiConfigUpdate = "MorseMidiConfigUpdate";
 static constexpr const char* kMsgIdPerfLockUpdate = "MorsePerfLockUpdate";
 static constexpr const char* kMsgIdRequestMidiTelemetry = "MorseRequestMidiTelemetry";
 static constexpr const char* kMsgIdMidiTelemetrySnapshot = "MorseMidiTelemetrySnapshot";
+static constexpr const char* kMsgIdLoadUserPreset = "MorseLoadUserPreset";
 
 static constexpr const char* kAttrPayload = "payload";
 static constexpr int32_t kMaxBatchStepEdits = 32;
@@ -76,6 +77,17 @@ struct MorseTelemetryMsg {
 struct MorsePerfLockMsg {
   uint32_t lockMask = 0u;
   uint32_t uiFlags = 0u;
+};
+
+struct MorseUserPresetLoadMsg {
+  double plainParams[morse_plugin::kNumPluginParameters]{};
+  uint8_t monoToStereo = 0;
+  uint8_t reserved[3]{};
+  char presetName[64]{};
+  morse_plugin::MorseStepData bankAL[morse_plugin::kMorseMaxSteps]{};
+  morse_plugin::MorseStepData bankAR[morse_plugin::kMorseMaxSteps]{};
+  morse_plugin::MorseStepData bankBL[morse_plugin::kMorseMaxSteps]{};
+  morse_plugin::MorseStepData bankBR[morse_plugin::kMorseMaxSteps]{};
 };
 #pragma pack(pop)
 

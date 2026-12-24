@@ -116,10 +116,19 @@ public:
       if (pidx >= 0) {
         currentTargetNorm = plainToNormalized(slot.targetId, currentPlainParams[pidx]);
       }
-    } else if (slot.targetId == static_cast<uint32_t>(MidiActionId::ToggleBankAB)) {
-      const int32_t pidx = paramIdToIndex(kParamPattern);
-      if (pidx >= 0) {
-        currentTargetNorm = plainToNormalized(kParamPattern, currentPlainParams[pidx]);
+    } else if (slot.targetKind == static_cast<uint8_t>(MidiTargetKind::Action)) {
+      if (slot.targetId == static_cast<uint32_t>(MidiActionId::ToggleBankAB)) {
+        const int32_t pidx = paramIdToIndex(kParamPattern);
+        if (pidx >= 0) currentTargetNorm = plainToNormalized(kParamPattern, currentPlainParams[pidx]);
+      } else if (slot.targetId == static_cast<uint32_t>(MidiActionId::ToggleBypass)) {
+        const int32_t pidx = paramIdToIndex(kParamBypass);
+        if (pidx >= 0) currentTargetNorm = plainToNormalized(kParamBypass, currentPlainParams[pidx]);
+      } else if (slot.targetId == static_cast<uint32_t>(MidiActionId::ToggleSync)) {
+        const int32_t pidx = paramIdToIndex(kParamSync);
+        if (pidx >= 0) currentTargetNorm = plainToNormalized(kParamSync, currentPlainParams[pidx]);
+      } else if (slot.targetId == static_cast<uint32_t>(MidiActionId::ToggleQuantize)) {
+        const int32_t pidx = paramIdToIndex(kParamQuantize);
+        if (pidx >= 0) currentTargetNorm = plainToNormalized(kParamQuantize, currentPlainParams[pidx]);
       }
     }
 
@@ -144,6 +153,10 @@ public:
       out.emitParam = true;
       out.paramId = slot.targetId;
       out.paramNormalized = clampDouble(ev.outputNorm, 0.0, 1.0);
+      return out;
+    }
+
+    if (slot.targetKind != static_cast<uint8_t>(MidiTargetKind::Action)) {
       return out;
     }
 
@@ -208,6 +221,49 @@ public:
         out.emitParam = true;
         out.paramId = kParamPattern;
         out.paramNormalized = isB ? 0.0 : 1.0;
+        break;
+      }
+
+      case MidiActionId::ToggleBypass: {
+        out.emitParam = true;
+        out.paramId = kParamBypass;
+        if (slot.mode == static_cast<uint8_t>(MidiSlotMode::Momentary) ||
+            slot.mode == static_cast<uint8_t>(MidiSlotMode::Absolute)) {
+          out.paramNormalized = clampDouble(ev.outputNorm, 0.0, 1.0);
+        } else {
+          const bool isBypassed = currentPlainParams[paramIdToIndex(kParamBypass)] >= 0.5;
+          out.paramNormalized = isBypassed ? 0.0 : 1.0;
+        }
+        break;
+      }
+
+      case MidiActionId::SetBypassOn: {
+        out.emitParam = true;
+        out.paramId = kParamBypass;
+        out.paramNormalized = 1.0;
+        break;
+      }
+
+      case MidiActionId::SetBypassOff: {
+        out.emitParam = true;
+        out.paramId = kParamBypass;
+        out.paramNormalized = 0.0;
+        break;
+      }
+
+      case MidiActionId::ToggleSync: {
+        const bool isSync = currentPlainParams[paramIdToIndex(kParamSync)] >= 0.5;
+        out.emitParam = true;
+        out.paramId = kParamSync;
+        out.paramNormalized = isSync ? 0.0 : 1.0;
+        break;
+      }
+
+      case MidiActionId::ToggleQuantize: {
+        const bool isQ = currentPlainParams[paramIdToIndex(kParamQuantize)] >= 0.5;
+        out.emitParam = true;
+        out.paramId = kParamQuantize;
+        out.paramNormalized = isQ ? 0.0 : 1.0;
         break;
       }
 

@@ -2,6 +2,7 @@
 #define MORSE_EXP_UI_BRIDGE_H
 
 #include <cstdint>
+#include <string>
 
 namespace morse_exp_ui {
 
@@ -211,6 +212,19 @@ public:
   int32_t getMidiSlotTargetId(int32_t idx) const;
   double getMidiSlotMin(int32_t idx) const;
   double getMidiSlotMax(int32_t idx) const;
+
+  // M3.2.1 Native User Presets host sync & name readback (numeric-only FFI)
+  void syncUserPresetsClear();
+  void syncUserPresetSlot(
+      int32_t idx,
+      const std::string& name,
+      bool favorite,
+      int32_t steps,
+      double bpm,
+      int32_t divisionIndex,
+      int32_t baseFactory);
+  int32_t getUserPresetCount() const;
+  std::string getUserPresetName(int32_t idx) const;
 
 private:
   int32_t slot_ = -1;

@@ -447,7 +447,7 @@ function main(): void {
 
   const tieVsStaccatoRmsRatio = staccatoRms > 0 ? Number((tieRms / staccatoRms).toFixed(3)) : 0;
   const manifest = {
-    version: '0.3.2',
+    version: '0.3.2.1',
     dspEngine: 'Canonical TypeScript MorseProcessor (bit-exact with native GeaStack C++20)',
     sampleRate: SAMPLE_RATE,
     bitDepth: BIT_DEPTH,

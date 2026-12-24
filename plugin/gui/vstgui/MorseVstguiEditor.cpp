@@ -103,7 +103,9 @@ bool PLUGIN_API MorseVstguiEditor::open(void* parent, const PlatformType& platfo
   frame = newFrame;
   ui_ = std::make_unique<morse_exp_ui::MorseMiniUiInstance>();
   if (morseController_) {
+    lastPerfModeToggleSeq_ = morseController_->cachedMidiTelemetry().perfModeToggleSeq;
     MorseUiEventDispatcher::syncFullStateToUi(*ui_, morseController_->cachedState(), morseController_);
+    MorseUiEventDispatcher::syncUserPresetsToUi(*ui_, morseController_->userPresetStore());
     MorseUiEventDispatcher::syncTelemetryToUi(*ui_, morseController_->cachedTelemetry());
     MorseUiEventDispatcher::syncMidiLearnToUi(*ui_, morseController_->midiLearnState());
     morseController_->addEditorObserver(this);
@@ -131,6 +133,11 @@ void PLUGIN_API MorseVstguiEditor::close() {
     refreshTimer_ = nullptr;
   }
   if (morseController_) {
+    // M3.2.1: Never leave MIDI Learn armed after closing the editor window.
+    if (morseController_->midiLearnState().status ==
+        static_cast<uint8_t>(morse_plugin::MidiLearnStatus::Armed)) {
+      morseController_->cancelMidiLearn();
+    }
     morseController_->removeEditorObserver(this);
   }
   if (ui_) {
@@ -260,7 +267,7 @@ void MorseVstguiEditor::onControllerTelemetryReceived(const MorseTelemetryMsg& t
 void MorseVstguiEditor::onControllerMidiTelemetryReceived(
     const morse_plugin::MorseMidiTelemetrySnapshot& snap) {
   if (!ui_ || !rootView_) return;
-  MorseUiEventDispatcher::syncMidiTelemetryToUi(*ui_, snap);
+  MorseUiEventDispatcher::syncMidiTelemetryToUi(*ui_, snap, lastPerfModeToggleSeq_, morseController_);
   rootView_->invalidateFromDirtyRegion();
 }
 
@@ -268,6 +275,12 @@ void MorseVstguiEditor::onControllerMidiLearnChanged(
     const morse_plugin::MorseMidiLearnState& learnState) {
   if (!ui_ || !rootView_) return;
   MorseUiEventDispatcher::syncMidiLearnToUi(*ui_, learnState);
+  rootView_->invalidateFromDirtyRegion();
+}
+
+void MorseVstguiEditor::onControllerUserPresetsChanged() {
+  if (!ui_ || !rootView_ || !morseController_) return;
+  MorseUiEventDispatcher::syncUserPresetsToUi(*ui_, morseController_->userPresetStore());
   rootView_->invalidateFromDirtyRegion();
 }
 

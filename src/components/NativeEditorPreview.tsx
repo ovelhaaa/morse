@@ -815,7 +815,7 @@ export const NativeEditorPreview: React.FC = () => {
             Web App
           </a>
           <span className="text-xs font-semibold tracking-wider uppercase text-[#A4A6A5]">
-            MORSE M3.2 Native Editor Preview (v0.3.2)
+            MORSE M3.2.1 Native Editor Preview (v0.3.2.1)
           </span>
         </div>
 

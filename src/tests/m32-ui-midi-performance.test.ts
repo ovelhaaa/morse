@@ -24,7 +24,7 @@ import {
   LEARN_CAPTURED,
   LEARN_REJECTED_RESERVED,
   MIDI_CURVE_S_CURVE,
-  MIDI_MODE_CONTINUOUS,
+  MIDI_MODE_DIRECT,
   MIDI_PROFILE_EXPRESSION,
   MIDI_SRC_HOST_PARAM_CHANGE,
   MIDI_SRC_MIDI_CONTROLLER,
@@ -118,11 +118,11 @@ describe('M3.2 Canonical UI — Performance Mode, MIDI Settings, Performance Loc
 
   it('MIDI Learn rejects reserved CC 120..127 and captures valid CC 0..119', () => {
     const st = new MorseMiniState();
-    st.midi.armLearn(MIDI_TARGET_PARAMETER, VST3_PARAM_MIX, MIDI_MODE_CONTINUOUS);
+    st.midi.armLearn(MIDI_TARGET_PARAMETER, VST3_PARAM_MIX, MIDI_MODE_DIRECT);
     expect(st.midi.applyLearnCapture(1, 120)).toBe(false);
     expect(st.midi.learnStatus).toBe(LEARN_REJECTED_RESERVED);
 
-    st.midi.armLearn(MIDI_TARGET_PARAMETER, VST3_PARAM_MIX, MIDI_MODE_CONTINUOUS);
+    st.midi.armLearn(MIDI_TARGET_PARAMETER, VST3_PARAM_MIX, MIDI_MODE_DIRECT);
     expect(st.midi.applyLearnCapture(2, 74)).toBe(true);
     expect(st.midi.learnStatus).toBe(LEARN_CAPTURED);
     expect(st.midi.findCcForParam(VST3_PARAM_MIX)).toBe(74);

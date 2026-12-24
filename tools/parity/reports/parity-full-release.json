@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T16:47:45.913Z",
+  "generatedAt": "2026-12-24T18:30:40.274Z",
   "suite": "full",
   "config": "release",
   "tolerances": {
@@ -23,7 +23,7 @@
     "worstMaxAbsError": 0,
     "worstRmsError": 0
   },
-  "durationSec": 4.18,
+  "durationSec": 4.23,
   "clockDrift10Min": {
     "pass": true,
     "sampleRate": 48000,
@@ -47,8 +47,8 @@
     "expectedCycles": 1057.714285714286,
     "cppTotalCycles": 1057.714285714286,
     "cppVsAnalyticalCycles": 0,
-    "cppRuntimeMs": 1119.7,
-    "tsClockRuntimeMs": 203.67
+    "cppRuntimeMs": 1077.01,
+    "tsClockRuntimeMs": 179.15
   },
   "results": [
     {

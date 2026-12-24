@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(morse_plugin VERSION 0.3.2 LANGUAGES CXX)
+project(morse_plugin VERSION 0.3.2.1 LANGUAGES CXX)
 include("${CMAKE_CURRENT_SOURCE_DIR}/../tools/windows/clang-cl.cmake")
 
 set(CMAKE_CXX_STANDARD 20)
@@ -262,6 +262,37 @@ if(MORSE_BUILD_TESTS)
       target_compile_options(morse_m32_tests PRIVATE /fp:precise /W3)
     endif()
   endif()
+
+  # M3.2.1 Stabilization Suite (Groups A-G: Contract, Compiled UI, DSP MIDI, Learn, Disk User Presets, State, RT Alloc)
+  if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/M321StabilizationTests.cpp" AND
+     EXISTS "${MORSE_EXP_GUI_ROOT}/native/generated/morse_ui_entry.cpp")
+    add_executable(morse_m321_tests
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/M321StabilizationTests.cpp"
+      "${MORSE_EXP_GUI_ROOT}/native/morse_ui_bridge.cpp"
+    )
+    target_include_directories(morse_m321_tests PRIVATE
+      "${CMAKE_CURRENT_SOURCE_DIR}/common"
+      "${CMAKE_CURRENT_SOURCE_DIR}/gui/common"
+      "${CMAKE_CURRENT_SOURCE_DIR}/vst3"
+      "${MORSE_EXP_GUI_ROOT}/native"
+      "${MORSE_EXP_GUI_ROOT}/native/generated"
+    )
+    target_link_libraries(morse_m321_tests PRIVATE morse_plugin_core)
+    if(NOT MSVC)
+      target_compile_options(morse_m321_tests PRIVATE
+        -fno-fast-math -Wall -Wextra -Wno-unused-parameter -Wno-unused-variable -Wno-sign-compare
+      )
+      if(UNIX AND NOT APPLE AND NOT MORSE_ENABLE_SANITIZERS AND NOT MORSE_ENABLE_TSAN)
+        target_compile_definitions(morse_m321_tests PRIVATE MORSE_WRAP_ALLOC=1)
+        target_link_options(morse_m321_tests PRIVATE
+          -Wl,--wrap=malloc -Wl,--wrap=calloc -Wl,--wrap=realloc
+        )
+      endif()
+      target_link_libraries(morse_m321_tests PRIVATE pthread)
+    else()
+      target_compile_options(morse_m321_tests PRIVATE /fp:precise /W3)
+    endif()
+  endif()
 endif()
 
 # 4. Benchmarks
@@ -488,7 +519,7 @@ if(MORSE_BUILD_TESTS)
   if(WIN32 AND MORSE_BUILD_VST3)
     foreach(t IN ITEMS MORSE validator morse_vstgui_host_window_test morse_native_parity morse_plugin_host_tests
         morse_vst3_layer_e_test morse_m271_articulation_tests morse_m271_e2e_audio_tests
-        morse_m27_gui_concurrency_tests morse_m271_benchmarks morse_m32_tests morse_m32_benchmarks)
+        morse_m27_gui_concurrency_tests morse_m271_benchmarks morse_m32_tests morse_m321_tests morse_m32_benchmarks)
       if(TARGET ${t})
         file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/paths/$<CONFIG>/${t}.txt" CONTENT "$<TARGET_FILE:${t}>")
       endif()

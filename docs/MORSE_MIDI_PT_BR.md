@@ -1,4 +1,4 @@
-# MORSE v0.3.2 — Guia de MIDI e Performance ao Vivo (PT-BR)
+# MORSE v0.3.2.1 — Guia de MIDI e Performance ao Vivo (PT-BR)
 
 Este guia explica como controlar o **MORSE** sem tirar as mãos da guitarra usando controladores MIDI USB, pedaleiras com footswitches e pedais de expressão no **REAPER**.
 
@@ -75,15 +75,15 @@ O MORSE suporta 4 modos de footswitch para qualquer pedalera:
 
 - Quando **`PGM CHG`** está ativado (padrão), mensagens **MIDI Program Change `0..15`** (`1..16` em pedaleiras 1-based) carregam diretamente os 16 presets de fábrica do MORSE. Valores `≥ 16` são ignorados com segurança.
 - Antes de tocar ao vivo, abra **`LOCK`** no rodapé e trave o que **não** pode mudar quando você pisar para trocar de preset:
-  - **`BPM`**, **`DIVISION`**, **`DEPTH`**, **`MIX`**, **`OUTPUT`**, **`SYNC`**, **`STEREO`**, **`MIDI CFG`**.
-  - Exemplo prático de guitarra ao vivo: trave **`BPM`**, **`SYNC`**, **`OUTPUT`** e **`MIDI CFG`**. Assim você pode navegar pelos 16 ritmos no pé sem nunca perder o andamento da banda nem alterar seu volume geral!
+  - **`BPM`**, **`DIVISION`**, **`DEPTH`**, **`MIX`**, **`OUTPUT`**, **`SYNC`**, **`BYPASS`**, **`MIDI CFG`**.
+  - Exemplo prático de guitarra ao vivo: trave **`BPM`**, **`SYNC`**, **`OUTPUT`**, **`BYPASS`** e **`MIDI CFG`**. Assim você pode navegar pelos 16 presets no pé sem nunca perder o andamento da banda, sem sair do bypass nem alterar seu volume geral!
 
 ---
 
 ## 7. Modo Performance (Palco) e User Presets
 
 - **Modo Performance**: Clique em **`PERFORM`** no rodapé (ou dispare `CC 89` no pé) para abrir a tela de alto contraste com leitura à distância (`PRESET`, `BPM`, `BANK A/B`, `BYPASS`, `TAP`). Use **`LOCK GRID`** para impedir cliques acidentais nos passos. Alternar `EDIT ↔ PERFORM` **não altera áudio, fase nem relógio**.
-- **User Presets (`USER`)**: Salve seus padrões personalizados em `.morsepreset` (JSON), marque favoritos (`★`), duplique, renomeie ou apague com confirmação dupla (`DEL` → `YES`).
+- **User Presets (`USER`)**: Salve seus padrões personalizados em `.morsepreset` (JSON atômico em disco em `%APPDATA%/MORSE/Presets/` no Windows ou `~/.local/share/MORSE/Presets/` no Linux), marque favoritos (`★`), duplique, renomeie ou apague com confirmação dupla (`DEL` → `YES`). Veja também o roteiro completo de validação no REAPER em [`M3_2_1_REAPER_TEST_GUIDE.md`](M3_2_1_REAPER_TEST_GUIDE.md).
 
 ---
 

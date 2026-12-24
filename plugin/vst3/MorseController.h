@@ -4,6 +4,7 @@
 #include "MorseParameterDefinitions.h"
 #include "MorsePluginState.h"
 #include "MorseUiMessages.h"
+#include "MorseUserPresetStore.h"
 #include "MorseVersion.h"
 #include "midi/MorseMidiLearn.h"
 
@@ -24,6 +25,7 @@ public:
   virtual void onControllerTelemetryReceived(const MorseTelemetryMsg& telemetry) = 0;
   virtual void onControllerMidiTelemetryReceived(const morse_plugin::MorseMidiTelemetrySnapshot&) {}
   virtual void onControllerMidiLearnChanged(const morse_plugin::MorseMidiLearnState&) {}
+  virtual void onControllerUserPresetsChanged() {}
 };
 
 class MorseController
@@ -107,6 +109,9 @@ public:
   void sendStepBatchEditToProcessor(const MorseStepBatchEditMsg& batch);
   void sendMidiProfileToProcessor(const morse_plugin::MorseMidiProfileData& profile);
   void sendPerfLockToProcessor(uint32_t lockMask, uint32_t uiFlags);
+  bool handleUserPresetAction(int32_t actionType, int32_t slotIdx, const char* uiName = nullptr);
+  const morse_plugin::MorseUserPresetStore& userPresetStore() const noexcept { return userPresetStore_; }
+  morse_plugin::MorseUserPresetStore& userPresetStore() noexcept { return userPresetStore_; }
   void armMidiLearn(
       morse_plugin::MidiTargetKind kind,
       uint32_t targetId,
@@ -118,16 +123,19 @@ public:
 
 private:
   void markComponentDirty();
+  void sendUserPresetLoadToProcessor(const morse_plugin::MorseUserPresetDocument& doc);
   void notifyObserversParam(Steinberg::Vst::ParamID id, Steinberg::Vst::ParamValue normValue);
   void notifyObserversFullState();
   void notifyObserversTelemetry();
   void notifyObserversMidiTelemetry();
   void notifyObserversMidiLearn();
+  void notifyObserversUserPresets();
 
   morse_plugin::MorsePluginStateData cachedState_{};
   MorseTelemetryMsg cachedTelemetry_{};
   morse_plugin::MorseMidiTelemetrySnapshot cachedMidiTelemetry_{};
   morse_plugin::MorseMidiLearnController midiLearn_{};
+  morse_plugin::MorseUserPresetStore userPresetStore_{};
   std::vector<IMorseEditorObserver*> observers_{};
 
   int32_t lastExpandedPreset_ = 2; // Default factory preset 03. MORSE CODE (index 2)

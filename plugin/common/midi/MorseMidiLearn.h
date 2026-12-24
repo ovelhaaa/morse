@@ -7,15 +7,6 @@
 
 namespace morse_plugin {
 
-enum class MidiLearnStatus : uint8_t {
-  Idle = 0,
-  Armed = 1,
-  Learned = 2,
-  RejectedReservedCc = 3,
-  UnsupportedByHost = 4,
-  Cancelled = 5
-};
-
 struct MorseMidiLearnState {
   uint8_t status = static_cast<uint8_t>(MidiLearnStatus::Idle);
   uint8_t targetKind = static_cast<uint8_t>(MidiTargetKind::Parameter);

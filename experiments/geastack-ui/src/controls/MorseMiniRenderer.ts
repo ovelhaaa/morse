@@ -696,7 +696,7 @@ export class MorseMiniRenderer {
 
       this.drawMorseBrandEmblem(cmd, ABOUT_MODAL_X + 20, ABOUT_MODAL_Y + 18);
       cmd.drawText('MORSE', ABOUT_MODAL_X + 62, ABOUT_MODAL_Y + 34, 16, TOKEN_TEXT_DARK, TEXT_ALIGN_LEFT, 1);
-      cmd.drawText('RHYTHMIC AMPLITUDE SEQUENCER  |  v0.3.2', ABOUT_MODAL_X + 62, ABOUT_MODAL_Y + 48, 9, TOKEN_TEXT_DARK_MUTED, TEXT_ALIGN_LEFT, 1);
+      cmd.drawText('RHYTHMIC AMPLITUDE SEQUENCER  |  v0.3.2.1', ABOUT_MODAL_X + 62, ABOUT_MODAL_Y + 48, 9, TOKEN_TEXT_DARK_MUTED, TEXT_ALIGN_LEFT, 1);
       drawHardwareButton(cmd, ABOUT_MODAL_X + ABOUT_MODAL_W - 30, ABOUT_MODAL_Y + 10, 22, 22, 'X', false, false, false, TOKEN_ORANGE, 9, 4, false, 0);
 
       cmd.drawLine(ABOUT_MODAL_X + 20, ABOUT_MODAL_Y + 62, ABOUT_MODAL_X + ABOUT_MODAL_W - 20, ABOUT_MODAL_Y + 62, 1.0, TOKEN_BORDER_LIGHT);

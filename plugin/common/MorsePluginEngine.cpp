@@ -43,7 +43,7 @@ bool MorsePluginEngine::prepare(double sampleRate, int32_t maxBlockFrames) {
   hostSync_.reset();
   midiRouter_.resetRuntime();
   midiRouter_.setProfile(hostState_.midiProfile);
-  midiRestartPatternPending_ = false;
+  pendingRestartCount_ = 0;
   audioInitialized_ = false;
 
   // Apply full initial state synchronously on prepare() (non-RT setup thread)
@@ -635,6 +635,14 @@ void MorsePluginEngine::applySnapshotOnAudioThread(const MorseControlSnapshot& s
   const int32_t quantizeIdxSlot = paramIdToIndex(kParamQuantize);
   const int32_t chainIdxSlot = paramIdToIndex(kParamChain);
 
+  // Capture which parameters changed from UI/host BEFORE advancing appliedParamRevisions_
+  // so Pickup / Soft Takeover re-arms reliably on any external edit.
+  bool paramChangedFromUi[kNumPluginParameters]{};
+  for (int32_t i = 0; i < kNumPluginParameters; ++i) {
+    paramChangedFromUi[i] =
+        fullRestore || (snap.paramRevisions[i] > appliedParamRevisions_[i]);
+  }
+
   // Record active preset index when updated by UI/restore without re-triggering preset expansion
   if (fullRestore || snap.paramRevisions[presetIdxSlot] > appliedParamRevisions_[presetIdxSlot]) {
     lastAppliedFactoryPreset_ =
@@ -721,7 +729,7 @@ void MorsePluginEngine::applySnapshotOnAudioThread(const MorseControlSnapshot& s
   }
 
   for (int32_t i = 0; i < kNumPluginParameters; ++i) {
-    if (fullRestore || snap.paramRevisions[i] > appliedParamRevisions_[i]) {
+    if (paramChangedFromUi[i]) {
       midiRouter_.notifyParameterEditedExternally(paramIndexToId(i));
     }
   }
@@ -742,10 +750,28 @@ void MorsePluginEngine::handleMidiActionOutputOnAudioThread(
     int32_t blockFrames,
     SampleAccurateAutomationQueue& automationQueue) noexcept {
   if (out.emitParam) {
-    automationQueue.pushNormalized(sampleOffset, out.paramId, out.paramNormalized, blockFrames);
+    automationQueue.pushNormalized(sampleOffset, out.paramId, out.paramNormalized, blockFrames, true);
   }
   if (out.restartPattern) {
-    midiRestartPatternPending_ = true;
+    int32_t clamped = sampleOffset < 0 ? 0 : sampleOffset;
+    if (blockFrames > 0 && clamped >= blockFrames) clamped = blockFrames - 1;
+    else if (blockFrames <= 0) clamped = 0;
+    // Deduplicate identical offset & insert sorted into fixed-capacity zero-alloc queue
+    bool exists = false;
+    for (int32_t i = 0; i < pendingRestartCount_; ++i) {
+      if (pendingRestartOffsets_[i] == clamped) {
+        exists = true;
+        break;
+      }
+    }
+    if (!exists && pendingRestartCount_ < kMaxPendingMidiRestarts) {
+      int32_t pos = pendingRestartCount_++;
+      while (pos > 0 && pendingRestartOffsets_[pos - 1] > clamped) {
+        pendingRestartOffsets_[pos] = pendingRestartOffsets_[pos - 1];
+        --pos;
+      }
+      pendingRestartOffsets_[pos] = clamped;
+    }
   }
 }
 
@@ -858,6 +884,16 @@ void MorsePluginEngine::processParameterFlush(
     }
   }
 
+  // 2b. Apply any MIDI Restart Pattern triggers flushed on zero-frame call
+  if (pendingRestartCount_ > 0) {
+    pendingRestartCount_ = 0;
+    if (dsp_) {
+      const int32_t chainMode = static_cast<int32_t>(std::lround(audioParams_[paramIdToIndex(kParamChain)]));
+      const int bank = audioParams_[paramIdToIndex(kParamPattern)] >= 0.5 ? 1 : 0;
+      morse_set_musical_position(dsp_, 0, 0.0, 0, chainMode < 2 ? bank : 0, 0);
+    }
+  }
+
   // 3. Publish reverse Audio -> Host persistent mirror & MIDI telemetry if mutated
   publishPersistentMirrorOnAudioThread();
   publishMidiTelemetryOnAudioThread();
@@ -899,16 +935,6 @@ void MorsePluginEngine::process(
     }
   }
 
-  // 1b. Handle MIDI Restart Pattern trigger cleanly (audio-thread safe, zero allocs)
-  if (midiRestartPatternPending_) {
-    midiRestartPatternPending_ = false;
-    if (dsp_) {
-      const int32_t chainMode = static_cast<int32_t>(std::lround(audioParams_[paramIdToIndex(kParamChain)]));
-      const int bank = audioParams_[paramIdToIndex(kParamPattern)] >= 0.5 ? 1 : 0;
-      morse_set_musical_position(dsp_, 0, 0.0, 0, chainMode < 2 ? bank : 0, 0);
-    }
-  }
-
   // 2. Sort sample-accurate automation events (in-place, zero allocs)
   int32_t eventCount = 0;
   if (automationQueue && (automationQueue->count() > 0 || automationQueue->totalPushedCount() > 0)) {
@@ -916,12 +942,24 @@ void MorsePluginEngine::process(
     eventCount = automationQueue->count();
   }
 
-  // 3. Sub-block sample-accurate automation splitting + per-segment Host Sync (M2.5 P0-3)
+  // Clamp any queued sample-accurate MIDI Restart Pattern offsets to [0, frames-1]
+  int32_t restartCount = pendingRestartCount_;
+  int32_t restartOffsets[kMaxPendingMidiRestarts]{};
+  for (int32_t r = 0; r < restartCount; ++r) {
+    int32_t off = pendingRestartOffsets_[r];
+    if (off < 0) off = 0;
+    if (off >= frames) off = frames - 1;
+    restartOffsets[r] = off;
+  }
+  pendingRestartCount_ = 0;
+
+  // 3. Sub-block sample-accurate automation & MIDI Restart splitting + per-segment Host Sync
   const double safeSr = clampDouble(sampleRate_, 8000.0, 384000.0);
   const double hostTimelineBpm =
       resolveHostTimelineBpm(hostCtx, audioParams_[paramIdToIndex(kParamBpm)]);
 
   int32_t eventIdx = 0;
+  int32_t restartIdx = 0;
   int32_t cursor = 0;
   bool lastHostSyncEnabled = audioParams_[paramIdToIndex(kParamSync)] >= 0.5;
   double lastEffectiveBpm = audioParams_[paramIdToIndex(kParamBpm)];
@@ -932,14 +970,35 @@ void MorsePluginEngine::process(
       applyAutomationEventOnAudioThread(automationQueue->at(eventIdx++));
     }
 
-    // 3b. Determine exact sub-block segment length up to the next automation split
-    const int32_t nextSplit =
-        (eventIdx < eventCount) ? std::min(frames, automationQueue->at(eventIdx).sampleOffset)
-                                : frames;
+    // 3a-ii. Apply any MIDI Restart Pattern scheduled exactly at `cursor` (sample-accurate!)
+    bool restartedAtCursor = false;
+    while (restartIdx < restartCount && restartOffsets[restartIdx] == cursor) {
+      ++restartIdx;
+      restartedAtCursor = true;
+    }
+    if (restartedAtCursor && dsp_) {
+      const int32_t chainMode =
+          static_cast<int32_t>(std::lround(audioParams_[paramIdToIndex(kParamChain)]));
+      const int bank = audioParams_[paramIdToIndex(kParamPattern)] >= 0.5 ? 1 : 0;
+      morse_set_musical_position(dsp_, 0, 0.0, 0, chainMode < 2 ? bank : 0, 0);
+    }
+
+    // 3b. Determine exact sub-block segment length up to the next automation or MIDI Restart split
+    int32_t nextSplit = frames;
+    if (eventIdx < eventCount) {
+      nextSplit = std::min(nextSplit, automationQueue->at(eventIdx).sampleOffset);
+    }
+    if (restartIdx < restartCount) {
+      nextSplit = std::min(nextSplit, restartOffsets[restartIdx]);
+    }
     const int32_t segFrames = nextSplit - cursor;
     if (segFrames <= 0) {
-      if (eventIdx < eventCount) {
+      if (eventIdx < eventCount && automationQueue->at(eventIdx).sampleOffset <= cursor) {
         ++eventIdx;
+        continue;
+      }
+      if (restartIdx < restartCount && restartOffsets[restartIdx] <= cursor) {
+        ++restartIdx;
         continue;
       }
       break;

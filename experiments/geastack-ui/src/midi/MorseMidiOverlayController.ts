@@ -28,10 +28,11 @@ import {
   MIDI_ACTION_TAP_TEMPO,
   MIDI_ACTION_TOGGLE_BANK_AB,
   MIDI_ACTION_TOGGLE_BYPASS,
+  MIDI_ACTION_TOGGLE_PERF_MODE,
   MIDI_ACTION_TOGGLE_QUANTIZE,
   MIDI_ACTION_TOGGLE_SYNC,
   MIDI_CURVE_LINEAR,
-  MIDI_MODE_CONTINUOUS,
+  MIDI_MODE_DIRECT,
   MIDI_MODE_TOGGLE,
   MIDI_MODE_TRIGGER,
   MIDI_OUTPUT_SAFE_MAX_NORM,
@@ -43,6 +44,7 @@ import {
   MIDI_TAB_PGM,
   MIDI_TAB_PROFILES,
   MIDI_TARGET_ACTION,
+  MIDI_TARGET_NONE,
   MIDI_TARGET_PARAMETER,
   NUM_MIDI_CURVES,
   NUM_MIDI_MODES,
@@ -196,7 +198,7 @@ import {
   getPerfKnobCx,
 } from '../layout/MorseLayout';
 
-// Cycleable targets list (11 musical params + 10 discrete actions = 21 items)
+// Cycleable targets list (11 musical params + 11 discrete actions = 22 items)
 const CYCLE_TARGET_KINDS: Int32Array = new Int32Array([
   MIDI_TARGET_PARAMETER, MIDI_TARGET_PARAMETER, MIDI_TARGET_PARAMETER,
   MIDI_TARGET_PARAMETER, MIDI_TARGET_PARAMETER, MIDI_TARGET_PARAMETER,
@@ -205,7 +207,7 @@ const CYCLE_TARGET_KINDS: Int32Array = new Int32Array([
   MIDI_TARGET_ACTION, MIDI_TARGET_ACTION, MIDI_TARGET_ACTION,
   MIDI_TARGET_ACTION, MIDI_TARGET_ACTION, MIDI_TARGET_ACTION,
   MIDI_TARGET_ACTION, MIDI_TARGET_ACTION, MIDI_TARGET_ACTION,
-  MIDI_TARGET_ACTION,
+  MIDI_TARGET_ACTION, MIDI_TARGET_ACTION,
 ]);
 
 const CYCLE_TARGET_IDS: Int32Array = new Int32Array([
@@ -214,6 +216,7 @@ const CYCLE_TARGET_IDS: Int32Array = new Int32Array([
   MIDI_ACTION_SELECT_BANK_A, MIDI_ACTION_SELECT_BANK_B,
   MIDI_ACTION_PREV_PRESET, MIDI_ACTION_NEXT_PRESET,
   MIDI_ACTION_TAP_TEMPO, MIDI_ACTION_RESTART_PATTERN,
+  MIDI_ACTION_TOGGLE_PERF_MODE,
   MIDI_ACTION_TOGGLE_SYNC, MIDI_ACTION_TOGGLE_QUANTIZE,
 ]);
 
@@ -477,7 +480,7 @@ export function handleM32OverlayClick(state: MorseMiniState, target: number): bo
     if (target === HIT_MIDI_SLOT_ADD) {
       for (let i = 0; i < MAX_MIDI_SLOTS; i++) {
         if (m.slotEnabled[i] === 0) {
-          m.setSlot(i, 1, 0, clampRange(30 + i, 0, 119), MIDI_TARGET_PARAMETER, 108, MIDI_MODE_CONTINUOUS, MIDI_CURVE_LINEAR, 0, 0, 0.0, 1.0);
+          m.setSlot(i, 1, 0, clampRange(30 + i, 0, 119), MIDI_TARGET_PARAMETER, 108, MIDI_MODE_DIRECT, MIDI_CURVE_LINEAR, 0, 0, 0.0, 1.0);
           m.selectedSlotIndex = i;
           state.events.pushMidiConfigChanged(m.activeProfileId, i);
           state.markFullDirty();
@@ -496,8 +499,8 @@ export function handleM32OverlayClick(state: MorseMiniState, target: number): bo
       m.slotEnabled[sIdx] = 1;
       m.slotTargetKind[sIdx] = nextKind;
       m.slotTargetId[sIdx] = nextId;
-      if (nextKind === MIDI_TARGET_ACTION && m.slotMode[sIdx] === MIDI_MODE_CONTINUOUS) {
-        m.slotMode[sIdx] = MIDI_MODE_TOGGLE;
+      if (nextKind === MIDI_TARGET_ACTION && m.slotMode[sIdx] === MIDI_MODE_DIRECT) {
+        m.slotMode[sIdx] = MIDI_MODE_TRIGGER;
       } else if (nextKind === MIDI_TARGET_PARAMETER && nextId === 112) {
         m.slotMinNorm[sIdx] = MIDI_OUTPUT_SAFE_MIN_NORM;
         m.slotMaxNorm[sIdx] = MIDI_OUTPUT_SAFE_MAX_NORM;
@@ -573,8 +576,9 @@ export function handleM32OverlayClick(state: MorseMiniState, target: number): bo
     }
 
     if (target === HIT_MIDI_LEARN_BTN) {
-      const kind = m.slotTargetKind[sIdx] !== 0 ? m.slotTargetKind[sIdx] : MIDI_TARGET_PARAMETER;
-      const tid = m.slotTargetId[sIdx] !== 0 ? m.slotTargetId[sIdx] : 108;
+      const hasSlotTarget = m.slotTargetKind[sIdx] !== MIDI_TARGET_NONE && m.slotTargetId[sIdx] !== 0;
+      const kind = hasSlotTarget ? m.slotTargetKind[sIdx] : MIDI_TARGET_PARAMETER;
+      const tid = hasSlotTarget ? m.slotTargetId[sIdx] : 108;
       const mode = m.slotMode[sIdx];
       m.armLearn(kind, tid, mode);
       state.events.pushMidiLearnCmd(1, kind, tid, mode);
@@ -702,7 +706,7 @@ export function handleM32OverlayClick(state: MorseMiniState, target: number): bo
       const idx = target - HIT_USER_DUP_BASE;
       const newIdx = m.duplicateUserPreset(idx);
       if (newIdx >= 0) {
-        state.events.pushUserPresetAction(3, newIdx); // 3 = Duplicate
+        state.events.pushUserPresetAction(3, idx); // 3 = Duplicate source slot idx
       }
       state.markFullDirty();
       return true;

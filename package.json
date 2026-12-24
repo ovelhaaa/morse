@@ -34,6 +34,8 @@
     "m15:all": "npm run m15:generate && npm run m15:build && npm run m15:parity && npm run m15:allocations && npm run m15:memory && npm run m15:benchmark && npm run m15:microbench && npm run m15:report",
     "m2:presets:generate": "node --import tsx tools/geastack/generate-presets-header.ts",
     "m2:presets:check": "node --import tsx tools/geastack/generate-presets-header.ts --check",
+    "midi:contract:generate": "node --import tsx tools/geastack/generate-midi-contract.ts",
+    "midi:contract:check": "node --import tsx tools/geastack/generate-midi-contract.ts --check",
     "demo:render": "node --import tsx tools/demos/render-wav-demos.ts",
     "m2:build:compact": "node tools/geastack/build.mjs --config release --compact --out-subdir release-compact --jobs 2",
     "m2:alloc:check": "node tools/geastack/run-alloc-trace.mjs --config release-compact --out-subdir release-compact",

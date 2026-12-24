@@ -2,25 +2,12 @@
 #define MORSE_MIDI_TELEMETRY_H
 
 #include "../MorseAtomicSnapshot.h"
+#include "MorseMidiContract.generated.h"
 
 #include <atomic>
 #include <cstdint>
 
 namespace morse_plugin {
-
-/**
- * Honest attribution of every parameter/MIDI event displayed in MIDI MONITOR.
- * NEVER fabricates a MIDI channel or CC when only a normalized host parameter
- * change arrived!
- */
-enum class MidiEventSource : uint8_t {
-  None = 0,
-  MidiController = 1,   // Confirmed MIDI CC via mapped MIDI slot (CH + CC known)
-  HostParamChange = 2,  // Direct VST3 param change (100..118) — CH/CC unknown
-  HostAutomation = 3,   // DAW automation lane change — CH/CC unknown
-  SimulatedTest = 4,    // Explicit virtual/test MIDI controller injection
-  ProgramChange = 5     // Confirmed MIDI Program Change (0..15)
-};
 
 inline const char* midiEventSourceLabel(MidiEventSource src) noexcept {
   switch (src) {

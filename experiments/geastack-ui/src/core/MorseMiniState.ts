@@ -1360,7 +1360,7 @@ export class MorseMiniState {
     this.midi.midiEnabled = enabled !== 0 ? 1 : 0;
     this.midi.programChangeEnabled = pgmEnabled !== 0 ? 1 : 0;
     this.midi.channelFilter = clampRange(channelFilter | 0, 0, 16);
-    this.midi.activeProfileId = clampRange(profileId | 0, 0, 5);
+    this.midi.activeProfileId = clampRange(profileId | 0, 0, 6);
     this.markFullDirty();
   }
 

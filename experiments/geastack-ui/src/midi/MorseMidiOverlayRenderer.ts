@@ -70,9 +70,16 @@ import {
 } from '../core/MorseMiniState';
 import {
   LEARN_ARMED,
+  LEARN_CANCELLED,
   LEARN_CAPTURED,
   LEARN_REJECTED_RESERVED,
+  LEARN_UNSUPPORTED_BY_HOST,
   MAX_MIDI_SLOTS,
+  MIDI_ACTION_SELECT_BANK_A,
+  MIDI_ACTION_SELECT_BANK_B,
+  MIDI_ACTION_TAP_TEMPO,
+  MIDI_ACTION_TOGGLE_BANK_AB,
+  MIDI_ACTION_TOGGLE_BYPASS,
   MIDI_SRC_HOST_AUTOMATION,
   MIDI_SRC_HOST_PARAM_CHANGE,
   MIDI_SRC_PROGRAM_CHANGE,
@@ -82,6 +89,7 @@ import {
   MIDI_TAB_MONITOR,
   MIDI_TAB_PGM,
   MIDI_TAB_PROFILES,
+  MIDI_TARGET_ACTION,
   MIDI_TARGET_PARAMETER,
   NUM_MIDI_CURVES,
   NUM_MIDI_MODES,
@@ -443,30 +451,52 @@ export function renderPerformanceMode(state: MorseMiniState, cmd: RenderCommandB
   const bankAPend = state.pendingBank === 0 && !bankAPlay;
   const bankBPend = state.pendingBank === 1 && !bankBPlay;
 
+  const bankACc =
+    m.findCcForTarget(MIDI_TARGET_ACTION, MIDI_ACTION_SELECT_BANK_A) >= 0
+      ? m.findCcForTarget(MIDI_TARGET_ACTION, MIDI_ACTION_SELECT_BANK_A)
+      : m.findCcForTarget(MIDI_TARGET_PARAMETER, 115) >= 0
+      ? m.findCcForTarget(MIDI_TARGET_PARAMETER, 115)
+      : m.findCcForTarget(MIDI_TARGET_ACTION, MIDI_ACTION_TOGGLE_BANK_AB);
+  const bankBCc =
+    m.findCcForTarget(MIDI_TARGET_ACTION, MIDI_ACTION_SELECT_BANK_B) >= 0
+      ? m.findCcForTarget(MIDI_TARGET_ACTION, MIDI_ACTION_SELECT_BANK_B)
+      : m.findCcForTarget(MIDI_TARGET_PARAMETER, 115) >= 0
+      ? m.findCcForTarget(MIDI_TARGET_PARAMETER, 115)
+      : m.findCcForTarget(MIDI_TARGET_ACTION, MIDI_ACTION_TOGGLE_BANK_AB);
+  const bypassCc =
+    m.findCcForTarget(MIDI_TARGET_PARAMETER, 100) >= 0
+      ? m.findCcForTarget(MIDI_TARGET_PARAMETER, 100)
+      : m.findCcForTarget(MIDI_TARGET_ACTION, MIDI_ACTION_TOGGLE_BYPASS);
+  const tapCc = m.findCcForTarget(MIDI_TARGET_ACTION, MIDI_ACTION_TAP_TEMPO);
+
   drawStageFootswitch(
     cmd, PERF_BANK_A_X, PERF_BANK_A_W, 'BANK A',
-    bankAPlay ? 'PLAYING NOW' : bankAPend ? 'QUEUED NEXT BAR' : 'CLICK / MIDI CC85',
+    bankAPlay ? 'PLAYING NOW' : bankAPend ? 'QUEUED NEXT BAR' : bankACc >= 0 ? `CLICK / MIDI CC${bankACc}` : 'CLICK TO SELECT',
     state.selectedBank === 0, bankAPend, state.hoverTarget === HIT_BANK_A,
     TOKEN_ORANGE, bankAPlay ? TOKEN_GREEN : bankAPend ? TOKEN_AMBER : TOKEN_DARK_BORDER
   );
 
   drawStageFootswitch(
     cmd, PERF_BANK_B_X, PERF_BANK_B_W, 'BANK B',
-    bankBPlay ? 'PLAYING NOW' : bankBPend ? 'QUEUED NEXT BAR' : 'CLICK / MIDI CC86',
+    bankBPlay ? 'PLAYING NOW' : bankBPend ? 'QUEUED NEXT BAR' : bankBCc >= 0 ? `CLICK / MIDI CC${bankBCc}` : 'CLICK TO SELECT',
     state.selectedBank === 1, bankBPend, state.hoverTarget === HIT_BANK_B,
     TOKEN_AMBER, bankBPlay ? TOKEN_GREEN : bankBPend ? TOKEN_ORANGE : TOKEN_DARK_BORDER
   );
 
   drawStageFootswitch(
     cmd, PERF_BYPASS_X, PERF_BYPASS_W, bypassed ? 'BYPASSED' : 'ACTIVE',
-    bypassed ? 'DRY SIGNAL PASS-THROUGH' : 'EFFECT ENGAGED (CC80)',
+    bypassed ? 'DRY SIGNAL PASS-THROUGH' : bypassCc >= 0 ? `EFFECT ENGAGED (CC${bypassCc})` : 'EFFECT ENGAGED',
     bypassed, false, state.hoverTarget === HIT_BYPASS,
     TOKEN_RED, bypassed ? TOKEN_RED : TOKEN_GREEN
   );
 
   drawStageFootswitch(
     cmd, PERF_TAP_X, PERF_TAP_W, 'TAP TEMPO',
-    state.syncEnabled !== 0 ? 'DISABLE SYNC FOR TAP' : `${formatOneDecimal(state.internalBpm)} BPM (CC88)`,
+    state.syncEnabled !== 0
+      ? 'DISABLE SYNC FOR TAP'
+      : tapCc >= 0
+      ? `${formatOneDecimal(state.internalBpm)} BPM (CC${tapCc})`
+      : `${formatOneDecimal(state.internalBpm)} BPM`,
     state.pressedTarget === HIT_TAP, false, state.hoverTarget === HIT_TAP,
     TOKEN_ORANGE_PRESSED, state.syncEnabled === 0 ? TOKEN_ORANGE_LIT : TOKEN_DARK_BORDER
   );
@@ -552,6 +582,16 @@ export function renderM32Overlays(state: MorseMiniState, cmd: RenderCommandBuffe
       cmd.drawText(
         `REJECTED RESERVED CC ${m.learnCapturedCc} (CC 120-127 ARE CHANNEL MODE MESSAGES)`,
         px + 140, py + MIDI_MODAL_H - 21, 9, TOKEN_RED, TEXT_ALIGN_LEFT, 1
+      );
+    } else if (m.learnStatus === LEARN_UNSUPPORTED_BY_HOST) {
+      cmd.drawText(
+        'HOST DOES NOT DELIVER IMIDILEARN — USE MANUAL CC +/- OR REAPER PARAM LEARN',
+        px + 140, py + MIDI_MODAL_H - 21, 8.8, TOKEN_AMBER, TEXT_ALIGN_LEFT, 1
+      );
+    } else if (m.learnStatus === LEARN_CANCELLED) {
+      cmd.drawText(
+        'MIDI LEARN CANCELLED — SELECT A SLOT OR CLICK MIDI LEARN TO RE-ARM',
+        px + 140, py + MIDI_MODAL_H - 21, 8.8, TOKEN_TEXT_SECONDARY, TEXT_ALIGN_LEFT, 1
       );
     } else {
       cmd.drawText(

@@ -12,7 +12,8 @@ struct MorseParamEvent {
   int32_t sampleOffset = 0;
   uint32_t paramId = 0;
   double value = 0.0;
-  uint8_t isPlain = 0; /* 0 = normalized [0..1], 1 = plain physical value */
+  uint8_t isPlain = 0;  /* 0 = normalized [0..1], 1 = plain physical value */
+  uint8_t fromMidi = 0; /* 1 = originated from MIDI router (eligible for host outputParameterChanges) */
   uint32_t sequence = 0;
 };
 
@@ -40,6 +41,10 @@ struct MorseParamEvent {
 class SampleAccurateAutomationQueue {
 public:
   static constexpr int32_t kMaxBlockEvents = 256;
+
+  SampleAccurateAutomationQueue() noexcept {
+    clear();
+  }
 
   static constexpr bool isCriticalParam(uint32_t paramId) noexcept {
     switch (paramId) {
@@ -88,12 +93,22 @@ public:
     }
   }
 
-  bool pushNormalized(int32_t sampleOffset, uint32_t paramId, double normalized, int32_t blockFrames) noexcept {
-    return pushInternal(sampleOffset, paramId, normalized, 0, blockFrames);
+  bool pushNormalized(
+      int32_t sampleOffset,
+      uint32_t paramId,
+      double normalized,
+      int32_t blockFrames,
+      bool fromMidi = false) noexcept {
+    return pushInternal(sampleOffset, paramId, normalized, 0, fromMidi ? 1u : 0u, blockFrames);
   }
 
-  bool pushPlain(int32_t sampleOffset, uint32_t paramId, double plain, int32_t blockFrames) noexcept {
-    return pushInternal(sampleOffset, paramId, plain, 1, blockFrames);
+  bool pushPlain(
+      int32_t sampleOffset,
+      uint32_t paramId,
+      double plain,
+      int32_t blockFrames,
+      bool fromMidi = false) noexcept {
+    return pushInternal(sampleOffset, paramId, plain, 1, fromMidi ? 1u : 0u, blockFrames);
   }
 
   /**
@@ -318,6 +333,7 @@ private:
       uint32_t paramId,
       double value,
       uint8_t isPlain,
+      uint8_t fromMidi,
       int32_t blockFrames) noexcept {
     const int32_t pIdx = paramIdToIndex(paramId);
     if (pIdx < 0) return false;
@@ -335,6 +351,7 @@ private:
     incoming.paramId = paramId;
     incoming.value = value;
     incoming.isPlain = isPlain;
+    incoming.fromMidi = fromMidi;
     incoming.sequence = nextSeq_++;
     totalPushedCount_ += 1;
     finalized_ = false;
