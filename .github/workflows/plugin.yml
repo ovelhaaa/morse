@@ -1,4 +1,4 @@
-name: VST3 Experimental Plugin Build, Validation & Packaging (v0.3.0)
+name: VST3 Experimental Plugin Build, Validation & Packaging (v0.3.1)
 
 on:
   workflow_dispatch:
@@ -39,7 +39,7 @@ on:
       - '.github/workflows/plugin.yml'
 
 env:
-  MORSE_PLUGIN_VERSION: '0.3.0'
+  MORSE_PLUGIN_VERSION: '0.3.1'
   MORSE_VST3_SDK_TAG: 'v3.8.1_build_84'
 
 defaults:
@@ -48,7 +48,7 @@ defaults:
 
 jobs:
   parity-and-demos:
-    name: PARITY + OFFLINE WAV DEMOS (v0.3.0)
+    name: PARITY + OFFLINE WAV DEMOS (v0.3.1)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -88,7 +88,7 @@ jobs:
           path: dist-vst3/MORSE-v${{ env.MORSE_PLUGIN_VERSION }}-Audio-Demos.zip.sha256
           if-no-files-found: error
   linux-x64-generic:
-    name: LINUX X64 GENERIC (MORSE.vst3 v0.3.0 + Validator + Layer E)
+    name: LINUX X64 GENERIC (MORSE.vst3 v0.3.1 + Validator + Layer E)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -165,7 +165,7 @@ jobs:
             build-vst3-*/x11_captures/
 
   linux-x64-gui:
-    name: LINUX X64 VSTGUI (MORSE.vst3 v0.3.0 + Articulation + E2E + Concurrency + Xvfb)
+    name: LINUX X64 VSTGUI (MORSE.vst3 v0.3.1 + Articulation + E2E + Concurrency + Xvfb)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -239,7 +239,7 @@ jobs:
       - name: Run real Xvfb X11 host-window embedding, IMessage, 100 open/close & XGetImage test
         run: |
           mkdir -p build-vst3-linux-gui/x11_captures
-          xvfb-run -a -s "-screen 0 1920x1080x24" \
+          xvfb-run -a -s "-screen 0 2560x1440x24" \
             ./build-vst3-linux-gui/morse_vstgui_host_window_test \
             ./build-vst3-linux-gui/VST3/Release/MORSE.vst3/Contents/x86_64-linux/MORSE.so \
             build-vst3-linux-gui/x11_captures | tee ci-logs/xvfb_x11.log
@@ -273,7 +273,7 @@ jobs:
             build-vst3-*/x11_captures/
 
   windows-x64-generic:
-    name: WINDOWS X64 GENERIC (clang-cl MORSE.vst3 v0.3.0 + Validator + Layer E)
+    name: WINDOWS X64 GENERIC (clang-cl MORSE.vst3 v0.3.1 + Validator + Layer E)
     runs-on: windows-latest
     defaults:
       run:
@@ -323,7 +323,7 @@ jobs:
             build-vst3-*/x11_captures/
 
   windows-x64-gui:
-    name: WINDOWS X64 VSTGUI (clang-cl MORSE.vst3 v0.3.0 + Articulation + E2E + Concurrency)
+    name: WINDOWS X64 VSTGUI (clang-cl MORSE.vst3 v0.3.1 + Articulation + E2E + Concurrency)
     runs-on: windows-latest
     defaults:
       run:

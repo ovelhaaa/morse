@@ -1,6 +1,6 @@
 # MORSE — Rhythmic Tremolo
 
-**Experimental VST3 0.3.0** · [M3.0 Professional GUI & Musical Experience](docs/M3_RESULTS.md) · [Windows & Linux CI baseline (M2.7.2)](docs/M2_7_2_RESULTS.md) · [REAPER guide in Portuguese](docs/REAPER_QUICKSTART_PT_BR.md)
+**Experimental VST3 0.3.1** · [M3.1 Stability, Interaction & Musical Workflow](docs/M3_1_RESULTS.md) · [Manual do Usuário PT-BR](docs/MORSE_MANUAL_PT_BR.md) · [REAPER Quickstart PT-BR](docs/REAPER_QUICKSTART_PT_BR.md)
 
 **MORSE** is a real-time programmable rhythmic amplitude sequencer and studio tremolo processor running directly in the browser via a sample-accurate **Web Audio API `AudioWorkletProcessor`**. MORSE also runs as an experimental VST3 plugin on Windows and Linux. It turns continuous audio signals (synthesizers, guitars, pads, loops) into expressive rhythmic phrases using rests, ties, accents, ratchets, swing, and stereo modulation.
 
@@ -189,3 +189,29 @@ M3.0 transforms the functional M2.7.2 native plugin into a tactile hardware-insp
   - **10 C++20 Offscreen Rasterized Captures**: Generated and visually verified across Default, Complex Pattern, Envelope Detail, Step Inspector, Pattern Tools, Bank B, Stereo Indep, Knob Drag, 150% DPI, and 200% DPI (`experiments/geastack-ui/artifacts/m3_captures/`).
 - **Honest Unverified Items (Local Container)**: Windows `x64` CI build (`windows-latest`), Linux VSTGUI X11 build + Steinberg `validator`, full GeaStack-linked ASan/TSan (`linux-sanitizers`), and physical REAPER desktop sessions are wired in `.github/workflows/plugin.yml` and remain `UNVERIFIED` locally.
 - **M3.0 Documentation**: [`M3_RESULTS.md`](docs/M3_RESULTS.md) · [`M3_DESIGN_SYSTEM.md`](docs/M3_DESIGN_SYSTEM.md) · [`M3_UI_ARCHITECTURE.md`](docs/M3_UI_ARCHITECTURE.md) · [`M3_ENVELOPE_VISUALIZATION.md`](docs/M3_ENVELOPE_VISUALIZATION.md) · [`M3_INTERACTIONS.md`](docs/M3_INTERACTIONS.md) · [`M3_GEAPANEL.md`](docs/M3_GEAPANEL.md) · [`M3_BENCHMARKS.md`](docs/M3_BENCHMARKS.md) · [`REAPER_QUICKSTART_PT_BR.md`](docs/REAPER_QUICKSTART_PT_BR.md).
+
+## M3.1 — Stability, Interaction & Musical Workflow (`v0.3.1 experimental`)
+
+M3.1 preserves the user-approved M3.0 sound **bit-for-bit** (strict DSP freeze across `src/dsp/*.ts`, 16 factory presets, 19 parameter IDs `100..118`, and FUIDs) while fixing P0 stability issues and upgrading interaction safety, precision, and musical programming workflow:
+
+- **Frozen DSP & Bit-Exact Audio Proof**: `9/9` rendered WAV demos match the M3.0 baseline **SHA-256 bit-for-bit** (`0` clipping, `1.96×` Tie/Staccato RMS ratio), `npm run parity:full` **69/69 `BIT_EXACT`** (`0.000e+0` 10-min clock drift), and `npm run m2:presets:check` **PASS** (`sha256:a112c92db52a`).
+- **P0 Stability Fixes**:
+  - **Linux X11 200% DPI `BadMatch`**: Upgraded `.github/workflows/plugin.yml` `xvfb-run` virtual screen to `2560x1440x24` and hardened `plugin/tests/VstguiHostWindowTest.cpp` (`XSetErrorHandler`, `IsViewable` + root-clamped `XGetImage`, all 5 HiDPI scales `100%–200%`, and real X11 `LeaveNotify` drag safety test).
+  - **Legacy M1 `morse_native_runner` `SIGSEGV`**: Fixed use-after-free in `native/runner/morse_native_runner.cpp` (verified `0` failures in Debug & Release).
+- **Interaction Safety & Ergonomics**:
+  - Replaced synthetic `(-1000, -1000)` exit coordinates with dedicated `pointerLeave()` / `pointerEnter()` / `captureLost()` across TS (`PointerState.ts`), C++ bridge, VSTGUI (`MorseVstguiView`), and Web preview (`NativeEditorPreview.tsx`), plus explicit sentinel rejection so dragging past window edges never jumps parameters.
+  - **DAW-safe keyboard policy**: All host shortcuts (`Space`, `R`, `Ctrl+S`) pass through unconsumed except when the direct numeric entry modal (`OVERLAY_NUMERIC_EDIT`) is open.
+  - **Precision Controls**: `OUTPUT` `0.0 dB` precision detent mark & drag zone, primary/secondary knob visual hierarchy, and direct numeric input on knob readouts and free-run BPM.
+- **Musical Workflow Upgrades**:
+  - **Bank A/B `FOLLOW` & Clarity**: Toggleable `FOLLOW` playback mode, explicit `EDITING B · PLAYING A` badge, and high-contrast playhead cue over muted steps.
+  - **Multi-Step Selection (`OVERLAY_SELECTION_TOOLS`)**: `Shift+Drag` contiguous selection with atomic batch `COPY / PASTE / MUTE / ACCENT / STACC / CLEAR` and single-step Undo.
+  - **Configurable Euclidean & Controlled `MUTATE`**: Interactive Bjorklund (`Steps / Pulses / Rotation`) with full Undo restoring previous `activeLength`, plus deterministic seeded `MUTATE` (`LOW / MED / HIGH`, `Keep Ties / Accents / Downbeat`).
+  - **512-Point `RHYTHM ENVELOPE`**: Peak-preserving narrow-gate/32-step/4×-ratchet sampling, true swing-aligned gridlines, and selection range shading (`0` allocs/frame).
+- **Verified Local Results (`v0.3.1`)**:
+  - `npm test`: **116/116 PASS** (7 files, including `S01–S25` M3.1 stability/workflow suite and `U24` Web vs C++20 512-pt equivalence).
+  - Strict GeaStack (`@geastack/compiler@1.0.101`, **NO `--dynamic-fallback`**): `26,193` C++20 lines, `gea_runtime.h` `ODR_IDENTICAL` between DSP & UI.
+  - Native C++20 suites: `morse_plugin_host_tests` **85/85 PASS**, `morse_plugin_common_sanitizer_test` **PASS**, `M01–M25` **4/4 PASS**, `E01–E15` **3/3 PASS**, `G01–G25` + `C01–C12` **52/52 PASS** (`BIT_EXACT diff=0`, `rtAllocs=0`, `allocs/frame=0` across 100%–200% DPI).
+  - Benchmarks (`48 kHz / 128`): DSP `p50=7.18 µs` (closed/idle), `7.26 µs` (active edits), `7.50 µs` (8 instances), UI 512-pt `renderFrame` `p50=243.34 µs` (idle) / `289.62 µs` (active), **`0` allocs** across all scenarios.
+  - 10 C++20 offscreen rasterized captures visually verified (`experiments/geastack-ui/artifacts/m31_captures/`).
+- **Honest Unverified Items (Local Container)**: Windows `x64` CI (`windows-x64-{generic,gui}`), Linux VSTGUI X11 bundle + Steinberg `validator` (`linux-x64-gui`), full multi-TU GeaStack sanitizers (`linux-sanitizers`), and physical desktop REAPER sessions remain `UNVERIFIED` locally until executed on GitHub Actions / desktop.
+- **M3.1 Documentation**: [`M3_1_RESULTS.md`](docs/M3_1_RESULTS.md) · [`M3_1_INTERACTION_SAFETY.md`](docs/M3_1_INTERACTION_SAFETY.md) · [`M3_1_MUSICAL_WORKFLOW.md`](docs/M3_1_MUSICAL_WORKFLOW.md) · [`M3_1_DSP_REGRESSION.md`](docs/M3_1_DSP_REGRESSION.md) · [`M3_1_GUI_BENCHMARKS.md`](docs/M3_1_GUI_BENCHMARKS.md) · [`M3_1_GEAPANEL.md`](docs/M3_1_GEAPANEL.md) · [`M3_1_LINUX_RECOVERY.md`](docs/M3_1_LINUX_RECOVERY.md) · [`MORSE_MANUAL_PT_BR.md`](docs/MORSE_MANUAL_PT_BR.md) · [`REAPER_QUICKSTART_PT_BR.md`](docs/REAPER_QUICKSTART_PT_BR.md).

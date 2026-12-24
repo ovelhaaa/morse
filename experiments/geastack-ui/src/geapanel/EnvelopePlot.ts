@@ -1,9 +1,9 @@
 /**
- * GeaPanel — Rhythm Envelope Visualization Plot (M3.0)
+ * GeaPanel — Rhythm Envelope Visualization Plot (M3.1)
  *
  * Reusable dark-bay time-domain envelope plot built on RenderCommandBuffer
  * polylines (`CMD_FILL_POLYGON` + `CMD_STROKE_POLYLINE`), emitting the entire
- * 256-sample curve + translucent fill in just 2 render commands.
+ * 512-sample peak-preserving curve + translucent fill in just 2 render commands.
  */
 
 import {
@@ -42,13 +42,14 @@ export function drawEnvelopePlot(
   isPlaying: boolean,
   title: string,
   rightBadge: string,
-  bypassed: boolean
+  bypassed: boolean,
+  selectedStepStart: number = -1,
+  selectedStepEnd: number = -1
 ): void {
   // Recessed dark scope screen
   cmd.fillRoundedRect(x, y, w, h, RADIUS_CONTROL, TOKEN_DARK_PANEL);
   cmd.strokeRoundedRect(x, y, w, h, RADIUS_CONTROL, 1.0, TOKEN_DARK_BORDER);
 
-  // Subtle header strip inside display
   const padX = 10;
   const plotX = x + padX;
   const plotW = w - padX * 2;
@@ -56,9 +57,25 @@ export function drawEnvelopePlot(
   const plotBottom = y + h - 8;
   const plotH = plotBottom - plotTop;
 
-  cmd.drawText(title, x + 10, y + 13, 8.5, TOKEN_TEXT_SECONDARY, TEXT_ALIGN_LEFT, 1);
+  // Optional selected step range highlight (from Envelope click or Multi-Select)
+  if (selectedStepStart >= 0 && selectedStepStart < stepCount) {
+    const endIdx = selectedStepEnd >= selectedStepStart && selectedStepEnd < stepCount
+      ? selectedStepEnd
+      : selectedStepStart;
+    const f0 = stepGridFractions[selectedStepStart];
+    const f1 = stepGridFractions[endIdx + 1];
+    const sx0 = plotX + f0 * plotW;
+    const sx1 = plotX + f1 * plotW;
+    if (sx1 > sx0 + 1.0) {
+      cmd.fillRect(sx0, plotTop, sx1 - sx0, plotH, 0xf2ad421e);
+      cmd.drawLine(sx0, plotTop, sx0, plotBottom, 1.0, 0xf2ad4277);
+      cmd.drawLine(sx1, plotTop, sx1, plotBottom, 1.0, 0xf2ad4277);
+    }
+  }
+
+  cmd.drawText(title, x + 10, y + 13.5, 9.0, TOKEN_TEXT_SECONDARY, TEXT_ALIGN_LEFT, 1);
   if (rightBadge.length > 0) {
-    cmd.drawText(rightBadge, x + w - 10, y + 13, 8.5, TOKEN_TEXT_SECONDARY, TEXT_ALIGN_RIGHT, 1);
+    cmd.drawText(rightBadge, x + w - 10, y + 13.5, 9.0, TOKEN_TEXT_SECONDARY, TEXT_ALIGN_RIGHT, 1);
   }
 
   // Horizontal amplitude guide lines (100%, 50%, 0%)
@@ -77,7 +94,7 @@ export function drawEnvelopePlot(
       plotTop,
       gx,
       plotBottom,
-      isBeat ? 1.0 : 0.7,
+      isBeat ? 1.15 : 0.7,
       isBeat ? TOKEN_DARK_BEAT_GRID : TOKEN_DARK_GRID
     );
   }
@@ -93,14 +110,13 @@ export function drawEnvelopePlot(
       const py = plotBottom - clamped * plotH;
       cmd.pushPolyPoint(px, py);
     }
-    // Close bottom edge for translucent secondary fill
     cmd.pushPolyPoint(plotX + plotW, plotBottom);
     cmd.pushPolyPoint(plotX, plotBottom);
     cmd.fillPolygonRange(startSec, curvePointCount + 2, TOKEN_AMBER_TINT);
     cmd.strokePolylineRange(
       startSec,
       curvePointCount,
-      1.3,
+      1.5,
       bypassed ? TOKEN_DARK_BEAT_GRID : TOKEN_AMBER
     );
   }
@@ -116,7 +132,6 @@ export function drawEnvelopePlot(
       const py = plotBottom - clamped * plotH;
       cmd.pushPolyPoint(px, py);
     }
-    // Append 2 bottom corner points to close the filled polygon cleanly
     cmd.pushPolyPoint(plotX + plotW, plotBottom);
     cmd.pushPolyPoint(plotX, plotBottom);
     cmd.fillPolygonRange(
@@ -127,7 +142,7 @@ export function drawEnvelopePlot(
     cmd.strokePolylineRange(
       startPri,
       curvePointCount,
-      2.0,
+      2.2,
       bypassed ? TOKEN_TEXT_SECONDARY : TOKEN_ORANGE
     );
   }
@@ -136,6 +151,6 @@ export function drawEnvelopePlot(
   const phFrac = playheadFraction < 0 ? 0 : playheadFraction > 1 ? 1 : playheadFraction;
   const phX = plotX + phFrac * plotW;
   const phColor = isPlaying ? TOKEN_TEXT_LIGHT : TOKEN_ORANGE_LIT;
-  cmd.drawLine(phX, plotTop - 2, phX, plotBottom, isPlaying ? 1.6 : 1.1, phColor);
-  cmd.fillCircle(phX, plotTop - 2, isPlaying ? 2.6 : 2.0, isPlaying ? TOKEN_ORANGE_LIT : TOKEN_ORANGE);
+  cmd.drawLine(phX, plotTop - 2, phX, plotBottom, isPlaying ? 1.7 : 1.1, phColor);
+  cmd.fillCircle(phX, plotTop - 2, isPlaying ? 2.8 : 2.1, isPlaying ? TOKEN_ORANGE_LIT : TOKEN_ORANGE);
 }

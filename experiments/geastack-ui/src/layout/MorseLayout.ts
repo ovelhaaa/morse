@@ -1,16 +1,10 @@
 /**
- * MORSE M3.0 — Canonical Hardware Faceplate Layout (1080x620 logical coordinates)
+ * MORSE M3.1 — Canonical Hardware Faceplate Layout (1080x620 logical coordinates)
  *
- * Scales cleanly from 80% (864x496) to 200% (2160x1240).
- * All coordinates are deterministic constants shared across hit-testing,
- * dirty-region invalidation, VSTGUI rendering, Web Canvas 2D, and C++ tests.
- *
- * Regions:
- *   A. Header             (y =   0 ..  64, h =  64)
- *   B. Primary Controls   (y =  74 .. 258, h = 184)
- *   C. Rhythm Envelope    (y = 268 .. 364, h =  96)
- *   D. Step Sequencer     (y = 374 .. 574, h = 200)
- *   E. Footer             (y = 582 .. 614, h =  32)
+ * Preserves 100% of M3.0 core control coordinates while adding M3.1 workflow
+ * controls (Follow Playback, Multi-Step Select, Configurable Euclidean,
+ * Musical Mutate, Direct Numeric Edit) with generous breathing room and zero
+ * overlaps across 80%–200% scale factors.
  */
 
 export type { Rect } from '../geapanel/Geometry';
@@ -187,18 +181,18 @@ export const STEREO_SEG_W = 218;
 export const STEREO_SEG_H = 24;
 export const STEREO_SEG_ITEM_W = 54.5; // 4 items x 54.5 = 218
 
-// All 7 Rotary Knobs (4 Primary + 3 Secondary)
-// Index order preserves M2.7 compatibility for 0..3:
+// All 7 Rotary Knobs (3 Primary: Depth, Gate, Mix + 4 Secondary: Swing, Attack, Release, Output)
+// Index order preserves M2.7/M3.0 compatibility:
 //   0 = DEPTH (Primary)
 //   1 = GATE (Primary)
 //   2 = MIX (Primary)
-//   3 = SWING (Primary)
+//   3 = SWING (Secondary)
 //   4 = ATTACK (Secondary)
 //   5 = RELEASE (Secondary)
-//   6 = OUTPUT (Secondary)
+//   6 = OUTPUT (Secondary, with 0.0 dB nominal detent)
 export const NUM_KNOBS = 7;
 
-export const KNOB_PRIMARY_HIT_R = 36;
+export const KNOB_PRIMARY_HIT_R = 35;
 export const KNOB_SECONDARY_HIT_R = 26;
 
 export const KNOB_DEPTH_CX = 338;
@@ -238,7 +232,7 @@ export const SEQ_PANEL_Y = 374;
 export const SEQ_PANEL_W = 1048;
 export const SEQ_PANEL_H = 200;
 
-// Sequencer toolbar
+// Sequencer toolbar (y = 382, h = 24)
 export const PAGE_SEG_X = 296;
 export const PAGE_SEG_Y = 382;
 export const PAGE_SEG_W = 116;
@@ -254,20 +248,46 @@ export const PAGE_2_Y = 382;
 export const PAGE_2_W = 58;
 export const PAGE_2_H = 24;
 
-export const CH_SEG_X = 424;
+export const CH_SEG_X = 420;
 export const CH_SEG_Y = 382;
 export const CH_SEG_W = 68;
 export const CH_SEG_H = 24;
 
-export const CH_L_X = 424;
+export const CH_L_X = 420;
 export const CH_L_Y = 382;
 export const CH_L_W = 34;
 export const CH_L_H = 24;
 
-export const CH_R_X = 458;
+export const CH_R_X = 454;
 export const CH_R_Y = 382;
 export const CH_R_W = 34;
 export const CH_R_H = 24;
+
+// M3.1 Musical Workflow Toolbar Buttons (x = 498 .. 946)
+export const FOLLOW_BTN_X = 498;
+export const FOLLOW_BTN_Y = 382;
+export const FOLLOW_BTN_W = 76;
+export const FOLLOW_BTN_H = 24;
+
+export const SEL_BTN_X = 580;
+export const SEL_BTN_Y = 382;
+export const SEL_BTN_W = 68;
+export const SEL_BTN_H = 24;
+
+export const SEL_ACT_BTN_X = 654;
+export const SEL_ACT_BTN_Y = 382;
+export const SEL_ACT_BTN_W = 112;
+export const SEL_ACT_BTN_H = 24;
+
+export const EUCLID_BTN_X = 776;
+export const EUCLID_BTN_Y = 382;
+export const EUCLID_BTN_W = 84;
+export const EUCLID_BTN_H = 24;
+
+export const MUTATE_BTN_X = 866;
+export const MUTATE_BTN_Y = 382;
+export const MUTATE_BTN_W = 82;
+export const MUTATE_BTN_H = 24;
 
 export const TOOLS_BTN_X = 954;
 export const TOOLS_BTN_Y = 382;
@@ -335,12 +355,33 @@ export const STEP_POPOVER_W = 252;
 export const STEP_POPOVER_H = 188;
 
 export const ABOUT_MODAL_X = 320;
-export const ABOUT_MODAL_Y = 166;
+export const ABOUT_MODAL_Y = 156;
 export const ABOUT_MODAL_W = 440;
-export const ABOUT_MODAL_H = 276;
+export const ABOUT_MODAL_H = 296;
+
+// M3.1 Popovers
+export const EUCLID_POP_X = 340;
+export const EUCLID_POP_Y = 148;
+export const EUCLID_POP_W = 400;
+export const EUCLID_POP_H = 216;
+
+export const MUTATE_POP_X = 316;
+export const MUTATE_POP_Y = 114;
+export const MUTATE_POP_W = 448;
+export const MUTATE_POP_H = 254;
+
+export const SEL_POP_X = 352;
+export const SEL_POP_Y = 158;
+export const SEL_POP_W = 376;
+export const SEL_POP_H = 212;
+
+export const NUM_POP_X = 384;
+export const NUM_POP_Y = 162;
+export const NUM_POP_W = 312;
+export const NUM_POP_H = 244;
 
 // =============================================================================
-// HIT TARGET IDS
+// HIT TARGET IDS (M3.0 IDs preserved 1:1; M3.1 IDs added at 600+)
 // =============================================================================
 export const HIT_NONE = 0;
 export const HIT_PRESET_PREV = 1;
@@ -395,6 +436,47 @@ export const HIT_POPOVER_RATCHET_BASE = 570; // 570..573 (1x..4x)
 export const HIT_POPOVER_BODY = 580;
 export const HIT_ABOUT_CLOSE = 590;
 
+// M3.1 Hit Targets
+export const HIT_FOLLOW_BTN = 600;
+export const HIT_SEL_BTN = 601;
+export const HIT_SEL_ACT_BTN = 602;
+export const HIT_EUCLID_BTN = 603;
+export const HIT_MUTATE_BTN = 604;
+export const HIT_ENV_PLOT = 605;
+export const HIT_LEN_VAL = 606;
+export const HIT_KNOB_VAL_BASE = 610; // 610..616 (numeric readout click for knobs 0..6)
+
+// Euclidean popover hits
+export const HIT_EUCLID_STEPS_DEC = 630;
+export const HIT_EUCLID_STEPS_INC = 631;
+export const HIT_EUCLID_PULSES_DEC = 632;
+export const HIT_EUCLID_PULSES_INC = 633;
+export const HIT_EUCLID_ROT_DEC = 634;
+export const HIT_EUCLID_ROT_INC = 635;
+export const HIT_EUCLID_KEEP_LVL = 636;
+export const HIT_EUCLID_APPLY = 637;
+export const HIT_EUCLID_CANCEL = 638;
+
+// Mutate popover hits
+export const HIT_MUTATE_AMT_SLIDER = 650;
+export const HIT_MUTATE_AMT_DEC = 651;
+export const HIT_MUTATE_AMT_INC = 652;
+export const HIT_MUTATE_RESEED = 653;
+export const HIT_MUTATE_FLAG_BASE = 660; // 660..667 (8 toggle flags)
+export const HIT_MUTATE_APPLY = 670;
+export const HIT_MUTATE_CANCEL = 671;
+
+// Multi-Step Selection Tools popover hits
+export const HIT_SEL_OP_BASE = 680; // 680..693 (14 selection ops)
+export const HIT_SEL_CLEAR_SEL = 698;
+export const HIT_SEL_CLOSE = 699;
+
+// Direct Numeric Edit popover hits
+export const HIT_NUM_KEY_BASE = 710; // 710..723 (0..9, '.', '-', 'BKSP', 'CLR')
+export const HIT_NUM_APPLY = 730;
+export const HIT_NUM_CANCEL = 731;
+export const HIT_NUM_DEFAULT = 732;
+
 // =============================================================================
 // GEOMETRY ACCESSORS (shared between Controller, Renderer, and C++ tests)
 // =============================================================================
@@ -418,8 +500,37 @@ export function getKnobCy(idx: number): number {
   return KNOB_OUTPUT_CY;
 }
 
+export function isPrimaryKnob(idx: number): boolean {
+  return idx === 0 || idx === 1 || idx === 2;
+}
+
+export function getKnobVisualRadius(idx: number): number {
+  if (idx === 0 || idx === 1 || idx === 2) return 25;
+  if (idx === 3) return 19; // Swing: clear secondary encoder inside Groove & Stereo
+  return 17;
+}
+
 export function getKnobHitRadius(idx: number): number {
-  return idx < 4 ? KNOB_PRIMARY_HIT_R : KNOB_SECONDARY_HIT_R;
+  if (idx === 0 || idx === 1 || idx === 2) return KNOB_PRIMARY_HIT_R;
+  if (idx === 3) return 28;
+  return KNOB_SECONDARY_HIT_R;
+}
+
+export function getKnobValueRectX(idx: number): number {
+  return getKnobCx(idx) - (isPrimaryKnob(idx) ? 30 : 28);
+}
+
+export function getKnobValueRectY(idx: number): number {
+  const r = getKnobVisualRadius(idx);
+  return getKnobCy(idx) + r + (isPrimaryKnob(idx) ? 10 : 6);
+}
+
+export function getKnobValueRectW(idx: number): number {
+  return isPrimaryKnob(idx) ? 60 : 56;
+}
+
+export function getKnobValueRectH(): number {
+  return 18;
 }
 
 export function getStepX(visibleIdx: number): number {
@@ -445,5 +556,5 @@ export function getStepPopoverX(visibleIdx: number): number {
 }
 
 export function getStepPopoverY(): number {
-  return GRID_Y - STEP_POPOVER_H - 10; // floats cleanly above the step row (over envelope/controls)
+  return GRID_Y - STEP_POPOVER_H - 10;
 }

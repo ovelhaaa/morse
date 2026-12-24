@@ -34,8 +34,11 @@ public:
   void onMouseMoveEvent(VSTGUI::MouseMoveEvent& event) override;
   void onMouseUpEvent(VSTGUI::MouseUpEvent& event) override;
   void onMouseCancelEvent(VSTGUI::MouseCancelEvent& event) override;
+  void onMouseEnterEvent(VSTGUI::MouseEnterEvent& event) override;
   void onMouseExitEvent(VSTGUI::MouseExitEvent& event) override;
   void onMouseWheelEvent(VSTGUI::MouseWheelEvent& event) override;
+  void onKeyboardEvent(VSTGUI::KeyboardEvent& event) override;
+  void looseFocus() override;
 
   // Flush dirty region from GeaStack UI state -> VSTGUI partial invalidRect()
   void invalidateFromDirtyRegion();

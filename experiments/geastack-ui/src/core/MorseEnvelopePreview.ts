@@ -1,18 +1,26 @@
 /**
- * MORSE M3.0 — Canonical Rhythm Envelope Preview Evaluator (GeaStack-strict)
+ * MORSE M3.1 — Canonical Rhythm Envelope Preview Evaluator (GeaStack-strict)
  *
  * Implements the EXACT IEEE-754 mathematical model from `src/dsp/Envelope.ts`
  * (`sampleCycleEnvelopeCurve`, `evaluateStepEnvelope`, `evaluateAttackCurve`,
  * `evaluateReleaseCurve`, `applyEnvelopeDepth`) and `src/dsp/Clock.ts`
  * (`computeStepDurationSeconds`) on flat pre-allocated typed arrays.
  *
- * Zero heap allocations per evaluation; cached by `envelopeRevision` so
- * playhead movement NEVER recomputes the curve.
+ * M3.1 precision upgrades:
+ *  - Raised resolution to 512 points (`ENVELOPE_CURVE_POINTS = 512`) so 32-step
+ *    patterns and 4x Ratchets have >= 4 samples per sub-articulation.
+ *  - Peak-preserving sub-bin sampling inside each plot bin (checks bin start +
+ *    sub-samples + exact short-gate peaks) so extreme 1% Gates, fast attacks,
+ *    and 32-step 4x Ratchets NEVER vanish from the visual envelope, while
+ *    keeping exact point-evaluation (`curveExactL`) for differential parity tests.
+ *  - Swing-aware `mapFractionToStepIndex()` for click-to-select on the envelope.
+ *  - Zero heap allocations per evaluation; cached by `envelopeRevision` so
+ *    playhead movement NEVER recomputes the curve.
  */
 
 import { clamp01, clampRange } from '../geapanel/Geometry';
 
-export const ENVELOPE_CURVE_POINTS = 256;
+export const ENVELOPE_CURVE_POINTS = 512;
 export const ENVELOPE_MAX_STEPS = 32;
 
 const EXP_K = 4.5;
@@ -155,7 +163,7 @@ function isTiedIn(
   return isTiedOut(stepEnabled, stepTie, stepRatchet, baseOff, prevIdx, len);
 }
 
-function evalStepEnvelope(
+export function evalStepEnvelopeAtTime(
   stepEnabled: Uint8Array,
   stepTie: Uint8Array,
   stepRatchet: Uint8Array,
@@ -266,19 +274,102 @@ function evalStepEnvelope(
 }
 
 /**
+ * Evaluate peak-preserving visual envelope across a short time bin `[t0, t1)`
+ * so ultra-short gates (1%..5%) and 32-step 4x ratchets never disappear between
+ * uniform pixel samples. Returns exact point value when bin does not straddle
+ * a sub-bin narrow pulse peak.
+ */
+function evalBinPeakPreserving(
+  stepEnabled: Uint8Array,
+  stepTie: Uint8Array,
+  stepRatchet: Uint8Array,
+  stepLevel: Float64Array,
+  stepGateOverride: Float64Array,
+  baseOff: number,
+  stepIdx: number,
+  len: number,
+  localTimeStart: number,
+  binDurSec: number,
+  stepDurationSec: number,
+  globalGate: number,
+  attackSec: number,
+  releaseSec: number,
+  shapeId: number
+): number {
+  const v0 = evalStepEnvelopeAtTime(
+    stepEnabled, stepTie, stepRatchet, stepLevel, stepGateOverride,
+    baseOff, stepIdx, len, localTimeStart, stepDurationSec,
+    globalGate, attackSec, releaseSec, shapeId
+  );
+
+  const off = baseOff + (((stepIdx % len) + len) % len);
+  if (stepEnabled[off] === 0 || stepDurationSec <= 0.0 || binDurSec <= 0.0) {
+    return v0;
+  }
+
+  const ratchet = clampRange(Math.round(stepRatchet[off]), 1, 4);
+  const rawGate = stepGateOverride[off];
+  const gateFrac = rawGate >= 0.0
+    ? clampRange(rawGate, 0.01, 1.0)
+    : clampRange(globalGate, 0.01, 1.0);
+  const sliceDur = stepDurationSec / ratchet;
+  const pulseDur = sliceDur * gateFrac;
+
+  // Only engage peak-preserving sub-sampling when a pulse is narrower than 3.5 plot bins
+  if (pulseDur >= binDurSec * 3.5) {
+    return v0;
+  }
+
+  let best = v0;
+  // Check exact midpoint of any narrow articulation pulse that starts inside [localTimeStart, localTimeStart + binDurSec)
+  const localEnd = localTimeStart + binDurSec;
+  for (let sub = 0; sub < ratchet; sub++) {
+    const pulseStart = sub * sliceDur;
+    const pulseMid = pulseStart + pulseDur * 0.5;
+    if (pulseMid >= localTimeStart && pulseMid < localEnd && pulseMid < stepDurationSec) {
+      const vp = evalStepEnvelopeAtTime(
+        stepEnabled, stepTie, stepRatchet, stepLevel, stepGateOverride,
+        baseOff, stepIdx, len, pulseMid, stepDurationSec,
+        globalGate, attackSec, releaseSec, shapeId
+      );
+      if (vp > best) best = vp;
+    }
+  }
+  return best;
+}
+
+/**
  * Cached cycle-wide envelope preview matching `src/dsp/Envelope.ts::sampleCycleEnvelopeCurve()`.
  * Only recomputed when `envelopeRevision` changes (never on playhead movement).
  */
 export class MorseEnvelopePreviewCache {
   public readonly curveL: Float64Array = new Float64Array(ENVELOPE_CURVE_POINTS);
   public readonly curveR: Float64Array = new Float64Array(ENVELOPE_CURVE_POINTS);
+  public readonly curveExactL: Float64Array = new Float64Array(ENVELOPE_CURVE_POINTS);
+  public readonly curveExactR: Float64Array = new Float64Array(ENVELOPE_CURVE_POINTS);
   public readonly stepGridFractions: Float64Array = new Float64Array(ENVELOPE_MAX_STEPS + 1);
 
   private readonly stepDurs: Float64Array = new Float64Array(ENVELOPE_MAX_STEPS);
   private readonly stepStarts: Float64Array = new Float64Array(ENVELOPE_MAX_STEPS + 1);
 
   public cachedRevision: number = -1;
+  public cachedLength: number = 16;
   public computeCount: number = 0;
+
+  /**
+   * Maps a normalized plot horizontal fraction [0..1] to the exact swing-warped
+   * step index [0..length-1] for click-to-select on the Rhythm Envelope.
+   */
+  public mapFractionToStepIndex(frac: number): number {
+    const f = clamp01(frac);
+    const len = this.cachedLength > 0 ? this.cachedLength : 1;
+    for (let i = 0; i < len; i++) {
+      if (f < this.stepGridFractions[i + 1]) {
+        return i;
+      }
+    }
+    return len - 1;
+  }
 
   public ensureUpToDate(
     envelopeRevision: number,
@@ -308,6 +399,7 @@ export class MorseEnvelopePreviewCache {
     this.computeCount += 1;
 
     const len = clampRange(Math.round(length), 1, ENVELOPE_MAX_STEPS);
+    this.cachedLength = len;
     const attackSec = clampRange(attackMs, 0.1, 150.0) * 0.001;
     const releaseSec = clampRange(releaseMs, 0.1, 250.0) * 0.001;
     const safeDepth = clamp01(depth);
@@ -330,6 +422,7 @@ export class MorseEnvelopePreviewCache {
     const rInvert = stereoMode === 2;
     const rUseIndependent = stereoMode === 3;
     const needR = stereoMode !== 0;
+    const binDurSec = totalSec / ENVELOPE_CURVE_POINTS;
 
     let stepCursor = 0;
     for (let p = 0; p < ENVELOPE_CURVE_POINTS; p++) {
@@ -340,26 +433,40 @@ export class MorseEnvelopePreviewCache {
       const dur = this.stepDurs[stepCursor];
       const localTime = tSec > this.stepStarts[stepCursor] ? tSec - this.stepStarts[stepCursor] : 0.0;
 
-      const envL = evalStepEnvelope(
+      const exactL = evalStepEnvelopeAtTime(
         stepEnabled, stepTie, stepRatchet, stepLevel, stepGateOverride,
         baseOffL, stepCursor, len, localTime, dur,
         globalGate, attackSec, releaseSec, shapeId
       );
-      this.curveL[p] = 1.0 - safeDepth + safeDepth * clamp01(envL);
+      const peakL = evalBinPeakPreserving(
+        stepEnabled, stepTie, stepRatchet, stepLevel, stepGateOverride,
+        baseOffL, stepCursor, len, localTime, binDurSec, dur,
+        globalGate, attackSec, releaseSec, shapeId
+      );
+      this.curveExactL[p] = 1.0 - safeDepth + safeDepth * clamp01(exactL);
+      this.curveL[p] = 1.0 - safeDepth + safeDepth * clamp01(peakL);
 
       if (needR) {
         const evalIdxR = (stepCursor + rStepOffset) % len;
         const baseR = rUseIndependent ? baseOffR : baseOffL;
-        let envR = evalStepEnvelope(
+        let exactR = evalStepEnvelopeAtTime(
           stepEnabled, stepTie, stepRatchet, stepLevel, stepGateOverride,
           baseR, evalIdxR, len, localTime, dur,
           globalGate, attackSec, releaseSec, shapeId
         );
+        let peakR = evalBinPeakPreserving(
+          stepEnabled, stepTie, stepRatchet, stepLevel, stepGateOverride,
+          baseR, evalIdxR, len, localTime, binDurSec, dur,
+          globalGate, attackSec, releaseSec, shapeId
+        );
         if (rInvert) {
-          envR = 1.0 - envR;
+          exactR = 1.0 - exactR;
+          peakR = 1.0 - peakR;
         }
-        this.curveR[p] = 1.0 - safeDepth + safeDepth * clamp01(envR);
+        this.curveExactR[p] = 1.0 - safeDepth + safeDepth * clamp01(exactR);
+        this.curveR[p] = 1.0 - safeDepth + safeDepth * clamp01(peakR);
       } else {
+        this.curveExactR[p] = this.curveExactL[p];
         this.curveR[p] = this.curveL[p];
       }
     }

@@ -1,20 +1,17 @@
 /**
- * MORSE M3.0 — Canonical Native Plugin UI State (GeaStack-strict, zero-alloc)
+ * MORSE M3.1 — Canonical Native Plugin UI State (GeaStack-strict, zero-alloc)
  *
  * Mirrors all 19 canonical VST3 parameters (`100..118`) + 4 full 32-step banks
- * (A.L, A.R, B.L, B.R) + real DSP telemetry + cached canonical Rhythm Envelope
- * curve + 32-step local UI Undo/Redo stack + Tap Tempo + Popover/Overlay state.
- *
- * Key invariants:
- *  - Parameter IDs & normalizations match `plugin/common/MorseParameterDefinitions.h` 1:1.
- *  - Host -> GUI setters NEVER push events to `UiEventQueue` (zero feedback loops).
- *  - Playhead telemetry updates NEVER increment `envelopeRevision` (zero curve recomputes).
- *  - All Undo/Redo & overlay state lives strictly on the UI thread (zero RT impact).
+ * (A.L, A.R, B.L, B.R) + real DSP telemetry + cached 512-pt peak-preserving
+ * Rhythm Envelope curve + 32-step local UI Undo/Redo stack + Tap Tempo +
+ * Pointer-leave/capture safety state + Follow Playback + Multi-Step Selection +
+ * Live-Preview Euclidean/Mutate + Direct Numeric Edit popover state.
  */
 
 import { DirtyRegionTracker, clamp01, clampRange } from '../geapanel/Geometry';
 import { UiEventQueue } from '../geapanel/UiEvents';
 import { MorseEnvelopePreviewCache } from './MorseEnvelopePreview';
+import { MUTATE_DEFAULT_FLAGS } from './MorsePatternTools';
 import {
   CONTROLS_H,
   CONTROLS_Y,
@@ -61,7 +58,7 @@ export const VST3_PARAM_CHAIN = 116;
 export const VST3_PARAM_QUANTIZE = 117;
 export const VST3_PARAM_FACTORY_PRESET = 118;
 
-// Knob slot indices (0..3 preserve M2.7 compatibility; 4..6 are M3.0 secondary knobs)
+// Knob slot indices (0..3 preserve M2.7 compatibility; 4..6 are M3.0+ secondary knobs)
 export const PARAM_DEPTH = 0;
 export const PARAM_GATE = 1;
 export const PARAM_MIX = 2;
@@ -69,6 +66,10 @@ export const PARAM_SWING = 3;
 export const PARAM_ATTACK = 4;
 export const PARAM_RELEASE = 5;
 export const PARAM_OUTPUT = 6;
+
+// Special targets for drag / direct numeric edit
+export const DRAG_BPM_ID = 100;
+export const NUM_EDIT_STEPS_ID = 101;
 
 export const MAX_TOTAL_STEPS = 32;
 export const TOTAL_STEP_SLOTS = MAX_TOTAL_STEPS * 4; // 128 slots (A.L, A.R, B.L, B.R)
@@ -89,17 +90,23 @@ export const OVERLAY_PRESETS = 1;
 export const OVERLAY_STEP_EDITOR = 2;
 export const OVERLAY_PATTERN_TOOLS = 3;
 export const OVERLAY_ABOUT = 4;
+export const OVERLAY_EUCLIDEAN = 5;
+export const OVERLAY_MUTATE = 6;
+export const OVERLAY_NUMERIC_EDIT = 7;
+export const OVERLAY_SELECTION_TOOLS = 8;
 
 // Step drag sub-modes
 export const STEP_DRAG_NONE = 0;
 export const STEP_DRAG_PENDING = 1;
 export const STEP_DRAG_PAINT = 2;
 export const STEP_DRAG_LEVEL = 3;
+export const STEP_DRAG_SELECT = 4;
 
 // Popover slider drag modes
 export const POPOVER_DRAG_NONE = 0;
 export const POPOVER_DRAG_LEVEL = 1;
 export const POPOVER_DRAG_GATE = 2;
+export const POPOVER_DRAG_MUTATE_AMT = 3;
 
 // Local UI Undo/Redo stack capacity
 export const MAX_UNDO_HISTORY = 32;
@@ -274,7 +281,7 @@ export class MorseMiniState {
   public swing: number = 0.0;                              // 0..1 -> 0.50..0.75 DSP -> 0..100%
   public attackNorm: number = attackMsToNormalized(2.0);   // log 0.1..150 ms
   public releaseNorm: number = releaseMsToNormalized(4.5); // log 0.1..250 ms
-  public outputNorm: number = outputDbToNormalized(0.0);   // -24..+12 dB
+  public outputNorm: number = outputDbToNormalized(0.0);   // -24..+12 dB (0.0 dB detent at 2/3)
 
   // Musical & global parameters
   public internalBpm: number = 122.0;
@@ -292,14 +299,58 @@ export class MorseMiniState {
   public presetIndex: number = 2;    // 0..15 (03. MORSE CODE default)
   public presetModified: number = 0; // 1 when user modified state after loading preset
 
-  // Editor-only view navigation state
+  // Editor-only view navigation & performance state
   public gridPage: number = 0;       // 0 = steps 1..16, 1 = steps 17..32
   public editingChannel: number = 0; // 0 = L (or shared), 1 = R (when stereoMode == 3)
+  public followPlayback: number = 0; // 0 = manual editing bank/page, 1 = locally follow playing bank/page
+
+  // Envelope click-to-select & Multi-Step Selection state
+  public selectedStepIndex: number = -1; // single focused step (-1 = none)
+  public selModeActive: number = 0;      // 1 when SELECT mode is toggled on
+  public selAnchor: number = -1;         // drag/range anchor
+  public selStart: number = -1;          // inclusive selection start (0..31, -1 = none)
+  public selEnd: number = -1;            // inclusive selection end (0..31, -1 = none)
+
+  // Local multi-step clipboard (UI-thread only)
+  public clipLen: number = 0;
+  public clipEnabled: Uint8Array = new Uint8Array(MAX_TOTAL_STEPS);
+  public clipTie: Uint8Array = new Uint8Array(MAX_TOTAL_STEPS);
+  public clipRatchet: Uint8Array = new Uint8Array(MAX_TOTAL_STEPS);
+  public clipLevel: Float64Array = new Float64Array(MAX_TOTAL_STEPS);
+  public clipGate: Float64Array = new Float64Array(MAX_TOTAL_STEPS);
 
   // Overlays & popovers (UI-thread only)
   public openOverlay: number = OVERLAY_NONE;
   public popoverStepIndex: number = -1; // absolute step 0..31
   public popoverDragControl: number = POPOVER_DRAG_NONE;
+
+  // Live Preview snapshot buffers (shared by Euclidean & Mutate popovers)
+  public previewActive: number = 0;
+  public previewBackupBank: number = 0;
+  public previewBackupChannel: number = 0;
+  public previewBackupLength: number = 16;
+  public previewBackupEnabled: Uint8Array = new Uint8Array(MAX_TOTAL_STEPS);
+  public previewBackupTie: Uint8Array = new Uint8Array(MAX_TOTAL_STEPS);
+  public previewBackupRatchet: Uint8Array = new Uint8Array(MAX_TOTAL_STEPS);
+  public previewBackupLevel: Float64Array = new Float64Array(MAX_TOTAL_STEPS);
+  public previewBackupGate: Float64Array = new Float64Array(MAX_TOTAL_STEPS);
+
+  // Configurable Euclidean Popover parameters
+  public euclidSteps: number = 16;
+  public euclidPulses: number = 5;
+  public euclidRotation: number = 0;
+  public euclidKeepLevels: number = 1;
+
+  // Controlled Musical Mutate Popover parameters
+  public mutateAmount: number = 25; // 0..100%
+  public mutateFlags: number = MUTATE_DEFAULT_FLAGS;
+  public mutateSeed: number = 0x51a7c329;
+
+  // Direct Numeric Edit Popover state
+  public numEditTarget: number = -1; // 0..6 knob, 100 BPM, 101 Steps
+  public numEditText: string = '';
+  public numEditError: string = '';
+  public numEditOriginalNorm: number = 0.0;
 
   // Live DSP telemetry (read-only mirror from Processor)
   public playheadStep: number = 0;
@@ -334,19 +385,24 @@ export class MorseMiniState {
   private undoRatchet: Uint8Array = new Uint8Array(MAX_UNDO_HISTORY * TOTAL_STEP_SLOTS);
   private undoLevel: Float64Array = new Float64Array(MAX_UNDO_HISTORY * TOTAL_STEP_SLOTS);
   private undoGate: Float64Array = new Float64Array(MAX_UNDO_HISTORY * TOTAL_STEP_SLOTS);
-  private undoCursor: number = 0;  // index of current live state in history ring
-  private undoDepth: number = 0;   // number of undo steps available
-  private redoDepth: number = 0;   // number of redo steps available
+  private undoLength: Int32Array = new Int32Array(MAX_UNDO_HISTORY);
+  private undoCursor: number = 0;
+  private undoDepth: number = 0;
+  private redoDepth: number = 0;
 
-  // Continuous knob / BPM drag state
-  public activeDragKnob: number = -1; // 0..6 for knobs, 100 for BPM drag
+  // Continuous knob / BPM drag state + M3.1 PointerLeave / Capture Safety state
+  public activeDragKnob: number = -1;       // 0..6 for knobs, 100 for BPM drag
   public dragStartY: number = 0;
   public dragLastY: number = 0;
   public dragStartValue: number = 0;
   public dragCurrentValue: number = 0;
   public dragFineActive: number = 0;
+  public pointerInsideWindow: number = 1;   // 1 inside editor bounds, 0 outside
+  public dragReentryRecalibrate: number = 0; // 1 after leave during drag -> next move recalibrates smoothly
+  public dragBeginEditSent: number = 0;     // guarantees exact 1:1 Begin -> End pairing
+  public dragActiveParamId: number = -1;    // VST3 param ID of active drag
 
-  // Step sequencer paint & vertical level drag state
+  // Step sequencer paint, vertical level, and multi-select drag state
   public stepDragMode: number = STEP_DRAG_NONE;
   public stepDragStartStep: number = -1;
   public stepDragStartX: number = 0;
@@ -360,7 +416,7 @@ export class MorseMiniState {
   public hoverTarget: number = HIT_NONE;
   public pressedTarget: number = HIT_NONE;
 
-  // Cached canonical DSP Rhythm Envelope curve
+  // Cached canonical DSP Rhythm Envelope curve (512-pt peak-preserving)
   public readonly envelopeCache: MorseEnvelopePreviewCache = new MorseEnvelopePreviewCache();
   public envelopeRevision: number = 1;
 
@@ -420,6 +476,90 @@ export class MorseMiniState {
     return this.channelBaseOffset(bank, channel) + stepIdx;
   }
 
+  // ===========================================================================
+  // SELECTION HELPERS
+  // ===========================================================================
+  public hasSelection(): boolean {
+    return this.selStart >= 0 && this.selEnd >= this.selStart && this.selStart < this.activeLength;
+  }
+
+  public getSelectionCount(): number {
+    if (!this.hasSelection()) return 0;
+    const e = this.selEnd >= this.activeLength ? this.activeLength - 1 : this.selEnd;
+    return e - this.selStart + 1;
+  }
+
+  public clearSelection(): void {
+    this.selAnchor = -1;
+    this.selStart = -1;
+    this.selEnd = -1;
+  }
+
+  public setSelectionRange(a: number, b: number): void {
+    const maxS = this.activeLength - 1;
+    if (maxS < 0) {
+      this.clearSelection();
+      return;
+    }
+    const ca = clampRange(a | 0, 0, maxS);
+    const cb = clampRange(b | 0, 0, maxS);
+    this.selStart = ca <= cb ? ca : cb;
+    this.selEnd = ca <= cb ? cb : ca;
+    this.selectedStepIndex = cb;
+  }
+
+  public isStepSelected(absIdx: number): boolean {
+    if (!this.hasSelection()) return false;
+    return absIdx >= this.selStart && absIdx <= this.selEnd;
+  }
+
+  // ===========================================================================
+  // LIVE PREVIEW SNAPSHOT HELPERS (EUCLIDEAN & MUTATE)
+  // ===========================================================================
+  public capturePreviewBackup(): void {
+    const bank = this.selectedBank;
+    const ch = this.getCurrentChannel();
+    const baseOff = this.channelBaseOffset(bank, ch);
+    this.previewBackupBank = bank;
+    this.previewBackupChannel = ch;
+    this.previewBackupLength = this.activeLength;
+    for (let i = 0; i < MAX_TOTAL_STEPS; i++) {
+      const o = baseOff + i;
+      this.previewBackupEnabled[i] = this.stepEnabled[o];
+      this.previewBackupTie[i] = this.stepTie[o];
+      this.previewBackupRatchet[i] = this.stepRatchet[o];
+      this.previewBackupLevel[i] = this.stepLevel[o];
+      this.previewBackupGate[i] = this.stepGateOverride[o];
+    }
+    this.previewActive = 1;
+  }
+
+  public savePreviewBackupToCurrentUndoSlot(): void {
+    // Save current full state first, then overlay the pre-preview channel so Undo returns to exact pre-preview!
+    this.saveCurrentToUndoSlot(this.undoCursor);
+    const base = this.undoCursor * TOTAL_STEP_SLOTS;
+    const bank = this.previewBackupBank;
+    const ch = this.previewBackupChannel;
+    const isIndep = this.stereoMode === 3;
+    const chOff = this.channelBaseOffset(bank, ch);
+    const chOffR = this.channelBaseOffset(bank, 1);
+    for (let i = 0; i < MAX_TOTAL_STEPS; i++) {
+      this.undoEnabled[base + chOff + i] = this.previewBackupEnabled[i];
+      this.undoTie[base + chOff + i] = this.previewBackupTie[i];
+      this.undoRatchet[base + chOff + i] = this.previewBackupRatchet[i];
+      this.undoLevel[base + chOff + i] = this.previewBackupLevel[i];
+      this.undoGate[base + chOff + i] = this.previewBackupGate[i];
+      if (!isIndep && ch === 0) {
+        this.undoEnabled[base + chOffR + i] = this.previewBackupEnabled[i];
+        this.undoTie[base + chOffR + i] = this.previewBackupTie[i];
+        this.undoRatchet[base + chOffR + i] = this.previewBackupRatchet[i];
+        this.undoLevel[base + chOffR + i] = this.previewBackupLevel[i];
+        this.undoGate[base + chOffR + i] = this.previewBackupGate[i];
+      }
+    }
+    this.undoLength[this.undoCursor] = this.previewBackupLength;
+  }
+
   public loadDefaultPatterns(): void {
     const modeA = [2, 1, 0, 1, 1, 1, 2, 1, 1, 0, 2, 1, 1, 0, 1, 0];
     const tieA  = [1, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0];
@@ -467,10 +607,21 @@ export class MorseMiniState {
       this.undoLevel[base + i] = this.stepLevel[i];
       this.undoGate[base + i] = this.stepGateOverride[i];
     }
+    this.undoLength[slot] = this.activeLength;
   }
 
   private restoreFromUndoSlotAndEmit(slot: number): void {
     const base = slot * TOTAL_STEP_SLOTS;
+    const isIndep = this.stereoMode === 3;
+    const savedLen = this.undoLength[slot];
+    if (savedLen >= 1 && savedLen <= MAX_TOTAL_STEPS && savedLen !== this.activeLength) {
+      this.activeLength = savedLen;
+      if (this.activeLength <= VISIBLE_STEPS && this.gridPage !== 0) {
+        this.gridPage = 0;
+      }
+      this.events.pushInstantParam(VST3_PARAM_STEPS, (this.activeLength - 1) / (MAX_TOTAL_STEPS - 1));
+      this.markControlsDirty();
+    }
     for (let bank = 0; bank < 2; bank++) {
       for (let ch = 0; ch < 2; ch++) {
         const chOff = this.channelBaseOffset(bank, ch);
@@ -493,7 +644,9 @@ export class MorseMiniState {
             this.stepRatchet[idx] = rat;
             this.stepLevel[idx] = lvl;
             this.stepGateOverride[idx] = gate;
-            this.events.pushStepEdit(bank, ch, s, en, tie, rat, lvl, gate);
+            if (isIndep || ch === 0) {
+              this.events.pushStepEdit(bank, isIndep ? ch : 2, s, en, tie, rat, lvl, gate);
+            }
           }
         }
       }
@@ -527,12 +680,7 @@ export class MorseMiniState {
     this.saveCurrentToUndoSlot(0);
   }
 
-  /**
-   * Call ONCE right BEFORE mutating pattern steps in a gesture, then call
-   * `commitUndoSnapshot()` after the mutation finishes.
-   */
   public commitUndoCheckpoint(): void {
-    // Ensure current slot holds the state before the new commit
     const nextSlot = (this.undoCursor + 1) % MAX_UNDO_HISTORY;
     this.saveCurrentToUndoSlot(nextSlot);
     this.undoCursor = nextSlot;
@@ -544,13 +692,11 @@ export class MorseMiniState {
   }
 
   public beginUndoablePatternGesture(): void {
-    // Save current (pre-mutation) state at current cursor so Undo always returns here
     this.saveCurrentToUndoSlot(this.undoCursor);
   }
 
   public performUndo(): boolean {
     if (this.undoDepth <= 0) return false;
-    // Save live state at current cursor in case it has trailing edits
     this.saveCurrentToUndoSlot(this.undoCursor);
     const prevSlot = (this.undoCursor - 1 + MAX_UNDO_HISTORY) % MAX_UNDO_HISTORY;
     this.undoCursor = prevSlot;
@@ -578,13 +724,12 @@ export class MorseMiniState {
   // TAP TEMPO (INTERNAL mode only)
   // ===========================================================================
   public setUiTimeMs(timeMs: number): void {
-    if (timeMs >= 0.0) {
+    if (timeMs >= 0.0 && Number.isFinite(timeMs)) {
       this.uiTimeMs = timeMs;
     }
   }
 
   public recordTap(timeMs: number): number {
-    // Only active in INTERNAL mode (when hostSyncActive === 0 && syncEnabled === 0, or syncEnabled === 0)
     if (this.syncEnabled !== 0) return -1.0;
 
     const dt = timeMs - this.tapLastMs;
@@ -673,7 +818,6 @@ export class MorseMiniState {
   public markPlayheadDirty(): void {
     this.dirty = 1;
     this.revision += 1;
-    // Playhead spans Envelope Plot + Sequencer Grid + Footer Meters (NO envelopeRevision bump!)
     this.dirtyRegion.markRect(ENV_PLOT_X - 2, ENV_PLOT_Y - 2, ENV_PLOT_W + 4, ENV_PLOT_H + 4);
     this.dirtyRegion.markRect(GRID_X - 10, GRID_Y - 6, GRID_W + 20, GRID_H + 14);
     this.dirtyRegion.markRect(FOOTER_X - 2, FOOTER_Y - 2, FOOTER_W + 4, FOOTER_H + 4);
@@ -738,6 +882,14 @@ export class MorseMiniState {
     this.activeLength = clamped;
     if (this.activeLength <= VISIBLE_STEPS && this.gridPage !== 0) {
       this.gridPage = 0;
+    }
+    if (this.selectedStepIndex >= this.activeLength) {
+      this.selectedStepIndex = -1;
+    }
+    if (this.selStart >= this.activeLength) {
+      this.clearSelection();
+    } else if (this.selEnd >= this.activeLength) {
+      this.selEnd = this.activeLength - 1;
     }
     this.envelopeRevision += 1;
     this.markControlsDirty();
@@ -866,6 +1018,11 @@ export class MorseMiniState {
     return 0.0;
   }
 
+  public getKnobNominalNorm(knobIdx: number): number {
+    if (knobIdx === PARAM_OUTPUT) return outputDbToNormalized(0.0);
+    return -1.0;
+  }
+
   public getKnobValue(knobIdx: number): number {
     if (knobIdx === PARAM_DEPTH) return this.depth;
     if (knobIdx === PARAM_GATE) return this.gate;
@@ -878,6 +1035,7 @@ export class MorseMiniState {
   }
 
   public setKnobNormalizedFromHost(knobIdx: number, normValue: number): void {
+    if (!Number.isFinite(normValue)) return;
     const v = clamp01(normValue);
     let affectsEnvelope = false;
     if (knobIdx === PARAM_DEPTH) {
@@ -954,6 +1112,7 @@ export class MorseMiniState {
   // SILENT HOST -> GUI PARAMETER SYNC (ALL 19 VST3 PARAMETERS, 0 OUTGOING EVENTS)
   // ===========================================================================
   public setHostParameter(vst3ParamId: number, normalizedValue: number): void {
+    if (!Number.isFinite(normalizedValue)) return;
     const n = clamp01(normalizedValue);
     if (vst3ParamId === VST3_PARAM_BYPASS) {
       const b = n >= 0.5 ? 1 : 0;
@@ -1094,6 +1253,7 @@ export class MorseMiniState {
     let headerChanged = false;
     let controlsChanged = false;
     let playheadChanged = false;
+    let seqChanged = false;
 
     if (this.playingBank !== safeBank || this.pendingBank !== safePending) {
       this.playingBank = safeBank;
@@ -1101,6 +1261,24 @@ export class MorseMiniState {
       headerChanged = true;
       playheadChanged = true;
     }
+
+    // M3.1 Follow Playback (strictly local UI view tracking — ZERO host/DSP events!)
+    if (this.followPlayback !== 0 && safePlay !== 0 && this.openOverlay === OVERLAY_NONE && this.previewActive === 0) {
+      if (this.selectedBank !== safeBank) {
+        this.selectedBank = safeBank;
+        this.envelopeRevision += 1;
+        headerChanged = true;
+        seqChanged = true;
+      }
+      if (this.activeLength > VISIBLE_STEPS) {
+        const targetPage = safeStep >= VISIBLE_STEPS ? 1 : 0;
+        if (this.gridPage !== targetPage) {
+          this.gridPage = targetPage;
+          seqChanged = true;
+        }
+      }
+    }
+
     if (this.hostSyncActive !== safeSync || Math.abs(this.effectiveBpm - safeBpm) > 0.05) {
       this.hostSyncActive = safeSync;
       this.effectiveBpm = safeBpm;
@@ -1129,6 +1307,10 @@ export class MorseMiniState {
 
     if (headerChanged) this.markHeaderDirty();
     if (controlsChanged) this.markControlsDirty();
+    if (seqChanged) {
+      this.markEnvelopeDirty();
+      this.markSequencerDirty();
+    }
     if (playheadChanged) this.markPlayheadDirty();
   }
 }

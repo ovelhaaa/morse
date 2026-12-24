@@ -331,10 +331,99 @@ void sendMouseButton(Display* dpy, Window target, bool press, int x, int y, unsi
   XFlush(dpy);
 }
 
+int g_x11LastErrorCode = 0;
+int g_x11LastRequestCode = 0;
+
+int onX11Error(Display* dpy, XErrorEvent* err) {
+  g_x11LastErrorCode = err ? static_cast<int>(err->error_code) : -1;
+  g_x11LastRequestCode = err ? static_cast<int>(err->request_code) : -1;
+  char msg[256] = {};
+  if (dpy && err) {
+    XGetErrorText(dpy, err->error_code, msg, static_cast<int>(sizeof(msg)));
+  }
+  std::printf("[X11 ERROR] code=%d (%s) request_opcode=%d minor=%d resource=0x%lx\n",
+              g_x11LastErrorCode, msg, g_x11LastRequestCode,
+              err ? static_cast<int>(err->minor_code) : 0,
+              err ? static_cast<unsigned long>(err->resourceid) : 0UL);
+  return 0;
+}
+
+void sendMouseLeave(Display* dpy, Window target, int x, int y, unsigned int state = 0) {
+  XEvent ev{};
+  ev.type = LeaveNotify;
+  ev.xcrossing.display = dpy;
+  ev.xcrossing.window = target;
+  ev.xcrossing.root = DefaultRootWindow(dpy);
+  ev.xcrossing.x = x;
+  ev.xcrossing.y = y;
+  ev.xcrossing.mode = NotifyNormal;
+  ev.xcrossing.detail = NotifyNonlinear;
+  ev.xcrossing.same_screen = True;
+  ev.xcrossing.state = state;
+  XSendEvent(dpy, target, False, LeaveWindowMask, &ev);
+  XFlush(dpy);
+}
+
+bool waitForWindowMappedAndSized(Display* dpy, Window win, int minW, int minH, TestPlugFrame* plugFrame) {
+  for (int attempt = 0; attempt < 25; ++attempt) {
+    XSync(dpy, False);
+    XWindowAttributes attrs{};
+    if (XGetWindowAttributes(dpy, win, &attrs) &&
+        attrs.map_state == IsViewable &&
+        attrs.width >= minW &&
+        attrs.height >= minH) {
+      return true;
+    }
+    if (plugFrame) plugFrame->pump(20);
+  }
+  XWindowAttributes attrs{};
+  XGetWindowAttributes(dpy, win, &attrs);
+  std::printf("[X11 GEOMETRY WARN] win=0x%lx map_state=%d actual=%dx%d expected>=%dx%d\n",
+              static_cast<unsigned long>(win), attrs.map_state, attrs.width, attrs.height, minW, minH);
+  return false;
+}
+
 bool captureWindowToPng(Display* dpy, Window win, int w, int h, const std::string& path, double& outNonBgRatio) {
   XSync(dpy, False);
+
+  XWindowAttributes attrs{};
+  if (!XGetWindowAttributes(dpy, win, &attrs)) {
+    std::printf("[XGetImage GUARD] XGetWindowAttributes failed for %s\n", path.c_str());
+    return false;
+  }
+  if (attrs.map_state != IsViewable) {
+    std::printf("[XGetImage GUARD] Window not viewable (map_state=%d) for %s\n", attrs.map_state, path.c_str());
+    return false;
+  }
+  if (w <= 0 || h <= 0 || attrs.width < w || attrs.height < h) {
+    std::printf("[XGetImage GUARD] Window size %dx%d smaller than requested capture %dx%d for %s\n",
+                attrs.width, attrs.height, w, h, path.c_str());
+    return false;
+  }
+
+  const int screen = DefaultScreen(dpy);
+  const int screenW = DisplayWidth(dpy, screen);
+  const int screenH = DisplayHeight(dpy, screen);
+  int rootX = 0, rootY = 0;
+  Window childDummy = 0;
+  XTranslateCoordinates(dpy, win, RootWindow(dpy, screen), 0, 0, &rootX, &rootY, &childDummy);
+  if (rootX < 0 || rootY < 0 || rootX + w > screenW || rootY + h > screenH) {
+    std::printf("[XGetImage GUARD] Capture rect (%d,%d %dx%d) exceeds X11 screen %dx%d for %s! "
+                "Ensure Xvfb runs with -screen 0 2560x1440x24 (or larger).\n",
+                rootX, rootY, w, h, screenW, screenH, path.c_str());
+    return false;
+  }
+
+  g_x11LastErrorCode = 0;
+  g_x11LastRequestCode = 0;
   XImage* img = XGetImage(dpy, win, 0, 0, static_cast<unsigned int>(w), static_cast<unsigned int>(h), AllPlanes, ZPixmap);
-  if (!img) return false;
+  XSync(dpy, False);
+  if (!img || g_x11LastErrorCode != 0) {
+    std::printf("[XGetImage GUARD] XGetImage failed (img=%p err=%d op=%d) for %dx%d -> %s\n",
+                static_cast<void*>(img), g_x11LastErrorCode, g_x11LastRequestCode, w, h, path.c_str());
+    if (img) XDestroyImage(img);
+    return false;
+  }
 
   morse_exp_ui::Framebuffer fb;
   fb.resize(w, h);
@@ -441,6 +530,7 @@ int main(int argc, char** argv) {
     std::printf("[VSTGUI HOST FAIL] Cannot open X11 display (run under Xvfb!)\n");
     return 1;
   }
+  XSetErrorHandler(onX11Error);
 
   void* handle = dlopen(soPath.c_str(), RTLD_NOW | RTLD_LOCAL);
   check(handle != nullptr, "dlopen MORSE.so succeeded");
@@ -601,6 +691,28 @@ int main(int argc, char** argv) {
   }
   check(sawBegin && sawPerform && sawEnd, "Real X11 Depth drag emitted Begin -> Perform -> End");
 
+  // 4b. M3.1 P0 PointerLeave during Depth drag MUST NOT jump to 100% or 0%!
+  {
+    ctrl->setParamNormalized(morse_plugin::kParamDepth, 1.0);
+    plugFrame->pump(40);
+    handler->log.clear();
+    sendMouseButton(dpy, childWin, true, 338, 160);
+    plugFrame->pump(30);
+    sendMouseMove(dpy, childWin, 338, 176, Button1Mask); // drag down -> ~0.90
+    plugFrame->pump(30);
+    const double afterDrag = ctrl->getParamNormalized(morse_plugin::kParamDepth);
+    sendMouseLeave(dpy, childWin, 338, -20, Button1Mask);
+    plugFrame->pump(40);
+    const double afterLeave = ctrl->getParamNormalized(morse_plugin::kParamDepth);
+    sendMouseMove(dpy, childWin, 338, 176, Button1Mask);
+    plugFrame->pump(30);
+    const double afterReturn = ctrl->getParamNormalized(morse_plugin::kParamDepth);
+    sendMouseButton(dpy, childWin, false, 338, 176, Button1Mask);
+    plugFrame->pump(60);
+    check(afterDrag < 0.96 && std::fabs(afterLeave - afterDrag) < 1e-4 && std::fabs(afterReturn - afterDrag) < 0.05,
+          "M3.1 P0 Real X11 LeaveNotify during Depth drag preserves value without jump");
+  }
+
   // 5. Click step pad #0 in Bank B -> verify IMessage updated Processor persistent state!
   auto* beforeStepStream = new MemoryBStream();
   comp->getState(beforeStepStream);
@@ -624,28 +736,43 @@ int main(int argc, char** argv) {
   check(stepChanged, "Real X11 step click reached Processor via IMessage and persisted in getState()");
 
   double nonBgBankB = 0.0;
-  check(captureWindowToPng(dpy, hostWin, 1080, 620, outDir + "/vstgui_x11_bank_b_edited.png", nonBgBankB) &&
+  check(waitForWindowMappedAndSized(dpy, hostWin, 1080, 620, plugFrame) &&
+            captureWindowToPng(dpy, hostWin, 1080, 620, outDir + "/vstgui_x11_bank_b_edited.png", nonBgBankB) &&
             nonBgBankB > 0.10,
         "XGetImage Bank B edited 1080x620 PNG captured");
 
-  // 6. Resize to 150% (1620x930) & 200% (2160x1240) + capture real XGetImage PNGs
-  ViewRect r150(0, 0, 1620, 930);
-  XResizeWindow(dpy, hostWin, 1620, 930);
-  view->onSize(&r150);
-  plugFrame->pump(180);
-  double nonBg150 = 0.0;
-  check(captureWindowToPng(dpy, hostWin, 1620, 930, outDir + "/vstgui_x11_150pct.png", nonBg150) &&
-            nonBg150 > 0.10,
-        "XGetImage 150% (1620x930) PNG captured & non-blank");
+  // 6. Resize & capture across ALL HiDPI scales: 125%, 150%, 175%, 200%
+  auto resizeAndCapture = [&](int rw, int rh, const std::string& fileName, double& outRatio, const char* label) {
+    ViewRect rr(0, 0, rw, rh);
+    XResizeWindow(dpy, hostWin, static_cast<unsigned int>(rw), static_cast<unsigned int>(rh));
+    XSync(dpy, False);
+    view->onSize(&rr);
+    plugFrame->pump(180);
+    Window cWin = findChildWindow(dpy, hostWin);
+    if (cWin != hostWin) {
+      XEvent ev{};
+      ev.xexpose.type = Expose;
+      ev.xexpose.display = dpy;
+      ev.xexpose.window = cWin;
+      ev.xexpose.x = 0;
+      ev.xexpose.y = 0;
+      ev.xexpose.width = rw;
+      ev.xexpose.height = rh;
+      ev.xexpose.count = 0;
+      XSendEvent(dpy, cWin, False, ExposureMask, &ev);
+      XSync(dpy, False);
+      plugFrame->pump(100);
+    }
+    const bool sized = waitForWindowMappedAndSized(dpy, hostWin, rw, rh, plugFrame);
+    const bool ok = sized && captureWindowToPng(dpy, hostWin, rw, rh, outDir + "/" + fileName, outRatio) && outRatio > 0.10;
+    check(ok, label);
+  };
 
-  ViewRect r200(0, 0, 2160, 1240);
-  XResizeWindow(dpy, hostWin, 2160, 1240);
-  view->onSize(&r200);
-  plugFrame->pump(180);
-  double nonBg200 = 0.0;
-  check(captureWindowToPng(dpy, hostWin, 2160, 1240, outDir + "/vstgui_x11_200pct.png", nonBg200) &&
-            nonBg200 > 0.10,
-        "XGetImage 200% (2160x1240) PNG captured & non-blank");
+  double nonBg125 = 0.0, nonBg150 = 0.0, nonBg175 = 0.0, nonBg200 = 0.0;
+  resizeAndCapture(1350, 775, "vstgui_x11_125pct.png", nonBg125, "XGetImage 125% (1350x775) PNG captured & non-blank");
+  resizeAndCapture(1620, 930, "vstgui_x11_150pct.png", nonBg150, "XGetImage 150% (1620x930) PNG captured & non-blank");
+  resizeAndCapture(1890, 1085, "vstgui_x11_175pct.png", nonBg175, "XGetImage 175% (1890x1085) PNG captured & non-blank");
+  resizeAndCapture(2160, 1240, "vstgui_x11_200pct.png", nonBg200, "XGetImage 200% (2160x1240) PNG captured & non-blank");
 
   // Close initial view and confirm ZERO leaked timers or FD handlers!
   view->removed();

@@ -1,4 +1,4 @@
-# MORSE v0.3.0 (Experimental) — Guia Rápido para REAPER (PT-BR)
+# MORSE v0.3.1 (Experimental) — Guia Rápido para REAPER (PT-BR)
 
 Se o pacote estiver disponível, instale apenas uma variante. No Windows, se faltarem `VCRUNTIME140` ou `MSVCP140`, instale o Microsoft Visual C++ Redistributable x64 atualizado (`https://aka.ms/vs/17/release/vc_redist.x64.exe`).
 
@@ -10,8 +10,8 @@ Cada release gera **duas variantes mutuamente exclusivas**:
 
 | Arquivo ZIP | O que inclui | Quando usar |
 |---|---|---|
-| `MORSE-v0.3.0-Windows-x64-GUI.zip` | **Editor visual nativo M3.0** (`1080×620` escalável `80%–200%`, painel hardware alumínio/grafite, visualizador `RHYTHM ENVELOPE` em tempo real, sequenciador 32 passos, Step Inspector, Pattern Tools, Undo/Redo, Tap Tempo, Bancos A/B) | **Recomendado** para uso musical no REAPER |
-| `MORSE-v0.3.0-Windows-x64-Generic.zip` | Apenas sliders genéricos do REAPER (sem interface gráfica própria) | Fallback de diagnóstico ou comparação A/B |
+| `MORSE-v0.3.1-Windows-x64-GUI.zip` | **Editor visual nativo M3.1** (`1080×620` escalável `80%–200%`, `RHYTHM ENVELOPE` 512 pts, sequenciador 32 passos, seleção multi-passo, edição numérica direta, detent `0.0 dB` no `OUTPUT`, `FOLLOW` A/B, Euclidiano configurável e `MUTATE`) | **Recomendado** para uso musical no REAPER |
+| `MORSE-v0.3.1-Windows-x64-Generic.zip` | Apenas sliders genéricos do REAPER (sem interface gráfica própria) | Fallback de diagnóstico ou comparação A/B |
 
 > **IMPORTANTE**: **NUNCA instale a versão `GUI` e a versão `Generic` ao mesmo tempo** na pasta VST3. Ambas compartilham o mesmo identificador interno (FUID) para que seus projetos `.rpp` funcionem de forma 100% compatível caso você troque de variante. Antes de trocar, apague a pasta `MORSE.vst3` anterior.
 
@@ -19,7 +19,7 @@ Cada release gera **duas variantes mutuamente exclusivas**:
 
 ## 2. Instalação em 3 passos (Windows x64)
 
-1. Baixe `MORSE-v0.3.0-Windows-x64-GUI.zip` (e opcionalmente `MORSE-v0.3.0-Audio-Demos.zip` para ter o pad estéreo de teste `01_Dry.wav` e referências sonoras prontas).
+1. Baixe `MORSE-v0.3.1-Windows-x64-GUI.zip` (e opcionalmente `MORSE-v0.3.1-Audio-Demos.zip` para ter o pad estéreo de teste `01_Dry.wav` e referências sonoras prontas).
 2. Extraia o ZIP e copie a pasta **`MORSE.vst3`** inteira para:
    ```text
    C:\Program Files\Common Files\VST3\MORSE.vst3
@@ -39,22 +39,23 @@ Em **FX**, procure **VST3: MORSE**. Selecione **HOST SYNC**, 120 BPM no projeto 
 
 Para remover, feche a DAW e exclua apenas a pasta `MORSE.vst3`. Para substituir, copie a nova pasta inteira e repita o Re-scan. Guarde uma cópia do projeto antes de trocar de versão experimental.
 
-## 3. Controles Rápidos do Editor Nativo (`v0.3.0`)
+## 3. Controles Rápidos do Editor Nativo (`v0.3.1`)
 
 | Gesto no Editor | Ação Musical |
 |---|---|
 | **Clique simples no passo** | Alterna **ON / OFF** preservando nível e articulações salvas do passo |
 | **Arrastar horizontalmente nos passos** | **Paint** contínuo — pinta múltiplos passos ligados ou desligados em um único gesto |
 | **Arrastar verticalmente no passo** | Ajusta **Level** (`0%–100%`) diretamente com leitura ao vivo |
-| **Shift + Clique no passo** | Alterna **Accent** (`100%`) |
-| **Alt + Clique no passo** (ou clique na faixa inferior do passo) | Liga/desliga **Staccato** (corte curto de `25%` de Gate; limpa automaticamente Tie de saída) |
-| **Clique na ponte entre dois passos** | Liga/desliga **Tie (Ligadura)** — une passos continuamente sem corte de envelope (funciona inclusive entre passo `16 -> 17` e no loop `último -> 1`) |
-| **Botão Direito (ou Ctrl + Clique) no passo** | Abre o **Step Inspector** (popover) com controle de **Level**, **Ratchet** (`1x / 2x / 3x / 4x`), **Gate Override** (`Global / 25% / 50% / 75% / 100%`), **Staccato**, **Tie** e **Reset** |
-| **Shift + Arrastar knob** | Ajuste fino (`4×` mais preciso) com leitura ao vivo do valor na barra inferior |
-| **Duplo clique no knob** | Restaura valor padrão do parâmetro |
-| **Botão `TAP`** (com `SYNC OFF`) | **Tap Tempo** musical em 2 ou mais cliques no ritmo desejado |
-| **Botão `TOOLS`**, **`UNDO` / `REDO`** e **`A→B`** | Ferramentas de padrão (**Invert**, **Shift L/R**, **Euclid**, **Random**, **Clear**), histórico de 32 passos e cópia rápida entre bancos |
-| **Setas `◀ / ▶` e menu de Presets** | Navegação direta pelos 16 presets de fábrica |
+| **`Shift` + Arrastar sobre passos** | **Seleção Multi-Passo** — abre a barra de lote (**COPY / PASTE / MUTE / ACCENT / STACC / CLEAR**) |
+| **`Shift` + Clique no passo** | Alterna **Accent** (`100%`) |
+| **`Alt` + Clique no passo** (ou faixa inferior) | Liga/desliga **Staccato** (`25%` de Gate; limpa automaticamente Tie de saída) |
+| **Clique na ponte entre dois passos** | Liga/desliga **Tie (Ligadura)** — une passos continuamente sem corte de envelope (inclusive `16 → 17` e loop `último → 1`) |
+| **Botão Direito (ou `Ctrl` + Clique) no passo** | Abre o **Step Inspector** (`Level`, `Ratchet 1×–4×`, `Gate Override`, `Staccato`, `Tie`, `Reset`) |
+| **Clique no valor numérico do knob / BPM** | Abre **Edição Numérica Direta** (`Enter` confirma com clamp, `Esc` cancela; fora desse campo, `Space` e atalhos vão 100% para o REAPER) |
+| **`Shift` + Arrastar knob / Duplo Clique** | Ajuste fino (`4×`) e reset para padrão (`OUTPUT` possui detent suave em **`0.0 dB`**; sair da janela durante arraste não gera saltos) |
+| **Botão `FOLLOW`** + **BANK A / B** | Acompanha o banco ativo em `CHAIN` ou permite editar o banco inativo com badge **`EDITING B · PLAYING A`** |
+| **Botão `TOOLS`**, **`UNDO` / `REDO`** e **`A→B`** | **Euclidiano configurável** (`Steps/Pulses/Rotation` + Undo de comprimento), **`MUTATE` controlado** (`Keep Ties/Accents/Downbeat`), Invert, Shift L/R, Clear e histórico de 32 níveis |
+| **Setas `◀ / ▶` e menu de Presets** | Navegação direta pelos 16 presets de fábrica (veja o manual completo em [`MORSE_MANUAL_PT_BR.md`](MORSE_MANUAL_PT_BR.md)) |
 
 ---
 
@@ -98,5 +99,5 @@ Para remover, feche a DAW e exclua apenas a pasta `MORSE.vst3`. Para substituir,
 
 Se encontrar qualquer comportamento inesperado no REAPER, informe:
 - Versão do Windows / REAPER, taxa de amostragem (`44.1 / 48 / 96 kHz`), tamanho do buffer (ex.: `128` samples) e escala DPI do monitor.
-- Variante instalada (`GUI` ou `Generic`) e versão (`v0.3.0`).
+- Variante instalada (`GUI` ou `Generic`) e versão (`v0.3.1`).
 - Passo exato do checklist acima que divergiu do esperado.

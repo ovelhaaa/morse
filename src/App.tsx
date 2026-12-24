@@ -1094,6 +1094,15 @@ export default function App() {
               {params.bypass ? 'BYPASSED' : 'ACTIVE'}
             </button>
 
+            {/* Discrete Native Plugin Editor Preview link */}
+            <a
+              href="?view=native-editor"
+              title="Open MORSE M3.1 Native Plugin Editor Preview (1080x620 GeaPanel)"
+              className="px-2.5 py-1.5 rounded-[2px] border morse-hardware-btn text-[10px] morse-silkscreen text-[#4B4C47] hover:text-[#272825] transition-colors"
+            >
+              PLUGIN UI
+            </a>
+
             {/* Settings Drawer Button */}
             <button
               type="button"

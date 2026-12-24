@@ -2,6 +2,8 @@
 #include "../common/MorseUiEventDispatcher.h"
 #include "../../vst3/MorseController.h"
 
+#include "vstgui/lib/cframe.h"
+
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -88,6 +90,11 @@ void MorseVstguiView::onMouseDownEvent(MouseDownEvent& event) {
       std::chrono::steady_clock::now().time_since_epoch()).count();
   ui_->setTimeMs(nowMs);
   ui_->pointerDown(lx, ly, mods);
+  if (ui_->getOverlay() != 0) {
+    if (auto* f = getFrame()) {
+      f->setFocusView(this);
+    }
+  }
   processPostGesture();
   event.consumed = true;
 }
@@ -113,15 +120,25 @@ void MorseVstguiView::onMouseUpEvent(MouseUpEvent& event) {
 
 void MorseVstguiView::onMouseCancelEvent(MouseCancelEvent& event) {
   if (!ui_) return;
-  ui_->cancelInteraction();
+  ui_->captureLost();
+  processPostGesture();
+  event.consumed = true;
+}
+
+void MorseVstguiView::onMouseEnterEvent(MouseEnterEvent& event) {
+  if (!ui_) return;
+  double lx = 0.0, ly = 0.0;
+  toLogicalCoords(event.mousePosition, lx, ly);
+  ui_->pointerEnter(lx, ly);
   processPostGesture();
   event.consumed = true;
 }
 
 void MorseVstguiView::onMouseExitEvent(MouseExitEvent& event) {
   if (!ui_) return;
-  // Clear hover highlight only; if not dragging, zero host edits emitted
-  ui_->pointerMove(-1000.0, -1000.0);
+  // P0 Safety Fix (M3.1): explicit pointerLeave() — NEVER inject sentinel (-1000, -1000)!
+  // Preserves active drag smoothly without jumping; clears hover when idle with 0 host edits.
+  ui_->pointerLeave();
   processPostGesture();
   event.consumed = true;
 }
@@ -134,6 +151,50 @@ void MorseVstguiView::onMouseWheelEvent(MouseWheelEvent& event) {
   ui_->wheel(lx, ly, -event.deltaY);
   processPostGesture();
   event.consumed = true;
+}
+
+void MorseVstguiView::onKeyboardEvent(KeyboardEvent& event) {
+  if (!ui_ || event.type != EventType::KeyDown) return;
+  // Only capture keyboard events when an interactive overlay (e.g. Direct Numeric Edit) is open!
+  // Never steal DAW shortcuts (Space, Ctrl+Z, transport, etc.) during normal use.
+  if (ui_->getOverlay() == 0) return;
+
+  int32_t keyCode = 0;
+  int32_t charCode = 0;
+  switch (event.virt) {
+    case VirtualKey::Return:
+    case VirtualKey::Enter:
+      keyCode = 13;
+      break;
+    case VirtualKey::Escape:
+      keyCode = 27;
+      break;
+    case VirtualKey::Back:
+      keyCode = 8;
+      break;
+    case VirtualKey::Delete:
+      keyCode = 127;
+      break;
+    default:
+      break;
+  }
+  if (event.character >= 32 && event.character <= 126) {
+    charCode = static_cast<int32_t>(event.character);
+  }
+  if (keyCode == 0 && charCode == 0) return;
+
+  if (ui_->keyDown(keyCode, charCode)) {
+    processPostGesture();
+    event.consumed = true;
+  }
+}
+
+void MorseVstguiView::looseFocus() {
+  if (ui_) {
+    ui_->captureLost();
+    processPostGesture();
+  }
+  CView::looseFocus();
 }
 
 } // namespace morse_vst3

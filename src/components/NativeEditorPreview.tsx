@@ -14,6 +14,7 @@ import {
 } from '../presets/factoryPresets';
 import {
   MorseMiniState,
+  OVERLAY_NONE,
   VST3_PARAM_ATTACK_MS,
   VST3_PARAM_BPM,
   VST3_PARAM_CHAIN,
@@ -31,6 +32,7 @@ import {
   VST3_PARAM_STEREO_OFFSET,
   VST3_PARAM_SWING,
 } from '../../experiments/geastack-ui/src/core/MorseMiniState';
+import { ENVELOPE_CURVE_POINTS } from '../../experiments/geastack-ui/src/core/MorseEnvelopePreview';
 import { MorseMiniController } from '../../experiments/geastack-ui/src/interaction/MorseMiniController';
 import { MorseMiniRenderer } from '../../experiments/geastack-ui/src/controls/MorseMiniRenderer';
 import { RenderCommandBuffer } from '../../experiments/geastack-ui/src/geapanel/RenderCommandBuffer';
@@ -40,6 +42,9 @@ import {
   EDITOR_BASE_WIDTH,
 } from '../../experiments/geastack-ui/src/layout/MorseLayout';
 import {
+  KEY_BACKSPACE,
+  KEY_ENTER,
+  KEY_ESCAPE,
   POINTER_MOD_ALT,
   POINTER_MOD_DOUBLE_CLICK,
   POINTER_MOD_RIGHT_OR_CTRL,
@@ -310,7 +315,8 @@ export const NativeEditorPreview: React.FC = () => {
         const stepPhase = simPhaseRef.current - Math.floor(simPhaseRef.current);
         const cycleProg = simPhaseRef.current / cycleSteps;
         uiState.ensureEnvelopePreviewUpToDate();
-        const curveIdx = Math.min(255, Math.max(0, Math.floor(cycleProg * 255)));
+        const maxIdx = ENVELOPE_CURVE_POINTS - 1;
+        const curveIdx = Math.min(maxIdx, Math.max(0, Math.floor(cycleProg * maxIdx)));
         const envL = uiState.envelopeCache.curveL[curveIdx];
         const envR = uiState.stereoMode !== 0 ? uiState.envelopeCache.curveR[curveIdx] : envL;
         uiState.updateTelemetry(
@@ -335,8 +341,48 @@ export const NativeEditorPreview: React.FC = () => {
       cancelAnimationFrame(rafId);
       unsubTelemetry();
       unsubStatus();
+      engine.stop();
+      void engine.setSynthHold(false);
     };
   }, [paintNow]);
+
+  // Window blur (capture safety) & overlay-only keyboard forwarding (Direct Numeric Edit / Esc)
+  useEffect(() => {
+    const handleWindowBlur = () => {
+      const uiState = uiStateRef.current;
+      const ctrl = controllerRef.current;
+      if (!uiState || !ctrl) return;
+      ctrl.onCaptureLost(uiState);
+      drainUiEventsToAudio();
+      paintNow();
+    };
+    const handleKeyDown = (ev: KeyboardEvent) => {
+      const uiState = uiStateRef.current;
+      const ctrl = controllerRef.current;
+      if (!uiState || !ctrl) return;
+      if (uiState.openOverlay === OVERLAY_NONE) return;
+      let keyCode = 0;
+      let charCode = 0;
+      if (ev.key === 'Enter') keyCode = KEY_ENTER;
+      else if (ev.key === 'Escape') keyCode = KEY_ESCAPE;
+      else if (ev.key === 'Backspace') keyCode = KEY_BACKSPACE;
+      else if (ev.key === 'Delete') keyCode = 127;
+      else if (ev.key.length === 1) charCode = ev.key.charCodeAt(0);
+      if (keyCode === 0 && charCode === 0) return;
+      const consumed = ctrl.onKeyDown(uiState, keyCode, charCode);
+      if (consumed !== 0) {
+        ev.preventDefault();
+        drainUiEventsToAudio();
+        paintNow();
+      }
+    };
+    window.addEventListener('blur', handleWindowBlur);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('blur', handleWindowBlur);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [drainUiEventsToAudio, paintNow]);
 
   // Attach non-passive wheel listener to prevent page scroll while adjusting knobs/divisions
   useEffect(() => {
@@ -396,10 +442,13 @@ export const NativeEditorPreview: React.FC = () => {
     paintNow();
   };
 
-  const handlePointerUp = () => {
+  const handlePointerUp = (ev: React.PointerEvent<HTMLCanvasElement>) => {
     const uiState = uiStateRef.current;
     const ctrl = controllerRef.current;
     if (!uiState || !ctrl) return;
+    if (ev.currentTarget.hasPointerCapture(ev.pointerId)) {
+      ev.currentTarget.releasePointerCapture(ev.pointerId);
+    }
     ctrl.onPointerUp(uiState);
     drainUiEventsToAudio();
     paintNow();
@@ -409,8 +458,26 @@ export const NativeEditorPreview: React.FC = () => {
     const uiState = uiStateRef.current;
     const ctrl = controllerRef.current;
     if (!uiState || !ctrl) return;
-    ctrl.onPointerCancel(uiState);
+    ctrl.onCaptureLost(uiState);
     drainUiEventsToAudio();
+    paintNow();
+  };
+
+  const handleLostPointerCapture = () => {
+    const uiState = uiStateRef.current;
+    const ctrl = controllerRef.current;
+    if (!uiState || !ctrl) return;
+    ctrl.onCaptureLost(uiState);
+    drainUiEventsToAudio();
+    paintNow();
+  };
+
+  const handlePointerEnter = (ev: React.PointerEvent<HTMLCanvasElement>) => {
+    const uiState = uiStateRef.current;
+    const ctrl = controllerRef.current;
+    if (!uiState || !ctrl) return;
+    const pt = toLogical(ev);
+    ctrl.onPointerEnter(uiState, pt.x, pt.y);
     paintNow();
   };
 
@@ -418,7 +485,8 @@ export const NativeEditorPreview: React.FC = () => {
     const uiState = uiStateRef.current;
     const ctrl = controllerRef.current;
     if (!uiState || !ctrl) return;
-    ctrl.onPointerMove(uiState, -1000, -1000, 0);
+    // P0 Safety Fix (M3.1): explicit onPointerLeave() — NEVER inject (-1000, -1000)!
+    ctrl.onPointerLeave(uiState);
     paintNow();
   };
 
@@ -482,7 +550,7 @@ export const NativeEditorPreview: React.FC = () => {
             Web App
           </a>
           <span className="text-xs font-semibold tracking-wider uppercase text-[#A4A6A5]">
-            MORSE M3.0 Native Editor Preview
+            MORSE M3.1 Native Editor Preview
           </span>
         </div>
 
@@ -574,6 +642,8 @@ export const NativeEditorPreview: React.FC = () => {
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerCancel}
+          onLostPointerCapture={handleLostPointerCapture}
+          onPointerEnter={handlePointerEnter}
           onPointerLeave={handlePointerLeave}
           onContextMenu={(e) => e.preventDefault()}
         />
@@ -587,7 +657,7 @@ export const NativeEditorPreview: React.FC = () => {
           Source: {driveMode === 'live' ? (audioReady ? 'Real Web AudioWorklet DSP' : 'Web AudioWorklet (click Play to start)') : 'Simulated Transport Clock'}
         </span>
         <span>
-          Right-Click step for Editor | Drag horizontally to Paint | Drag vertically for Level | Shift+Drag Knob for 4x Fine
+          Click Value for Numeric Edit | EUCLID / MUTATE / SELECT in Toolbar | Right-Click Step for Inspector | Shift+Drag for 4x Fine
         </span>
       </div>
     </div>

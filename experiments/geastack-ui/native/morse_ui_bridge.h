@@ -106,11 +106,15 @@ public:
   // Deterministic UI wall-clock time in milliseconds (used by Tap Tempo)
   void setTimeMs(double timeMs);
 
-  // User pointer / wheel gestures -> mutate local state & enqueue consumable UiEvents
+  // User pointer / wheel / keyboard gestures -> mutate local state & enqueue consumable UiEvents
   void pointerDown(double x, double y, int32_t modifiers = 0);
   void pointerMove(double x, double y, int32_t modifiers = 0);
   void pointerUp();
   void cancelInteraction();
+  void pointerLeave();
+  void pointerEnter(double x, double y);
+  void captureLost();
+  bool keyDown(int32_t keyCode, int32_t charCode);
   void wheel(double x, double y, double deltaY);
 
   // Silent Host -> GUI synchronization (NEVER emits outgoing UI events!)
@@ -160,6 +164,10 @@ public:
   int32_t getRedoDepth() const;
   int32_t getEnvComputeCount() const;
   double getEnvCurveL(int32_t idx) const;
+  int32_t getActiveDragKnob() const;
+  int32_t getFollowPlayback() const;
+  int32_t getSelStart() const;
+  int32_t getSelEnd() const;
   int32_t getStepMode(int32_t stepIdx) const;
   int32_t getStepTie(int32_t stepIdx) const;
   int32_t getStepStaccato(int32_t stepIdx) const;

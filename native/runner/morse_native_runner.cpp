@@ -82,17 +82,36 @@ void test_multi_instance_isolation() {
 
 void test_capacity_and_lifecycle_stress() {
   const int max_n = morse_max_instances();
-  std::vector<MorseDspHandle*> handles(static_cast<size_t>(max_n), nullptr);
-  bool all_ok = true;
-  for (int i = 0; i < max_n; i++) {
-    handles[static_cast<size_t>(i)] = morse_create(48000.0);
-    if (!handles[static_cast<size_t>(i)]) all_ok = false;
-  }
-  MorseDspHandle* overflow = morse_create(48000.0);
-  check(all_ok && overflow == nullptr, "T3a: 16-slot capacity enforced cleanly (17th returns null)");
-
-  for (int i = 0; i < max_n; i++) {
-    morse_destroy(handles[static_cast<size_t>(i)]);
+  if (max_n > 0) {
+    std::vector<MorseDspHandle*> handles(static_cast<size_t>(max_n), nullptr);
+    bool all_ok = true;
+    for (int i = 0; i < max_n; i++) {
+      handles[static_cast<size_t>(i)] = morse_create(48000.0);
+      if (!handles[static_cast<size_t>(i)]) all_ok = false;
+    }
+    MorseDspHandle* overflow = morse_create(48000.0);
+    check(all_ok && overflow == nullptr, "T3a: Fixed slot capacity enforced cleanly");
+    if (overflow) morse_destroy(overflow);
+    for (int i = 0; i < max_n; i++) {
+      morse_destroy(handles[static_cast<size_t>(i)]);
+    }
+  } else {
+    // ABI v2: max_instances == 0 means unlimited opaque heap handles.
+    // Verify 32 simultaneous distinct instances (> legacy 16-slot limit) create & destroy cleanly.
+    constexpr int kUnlimitedBurst = 32;
+    std::vector<MorseDspHandle*> handles(kUnlimitedBurst, nullptr);
+    bool all_ok = true;
+    for (int i = 0; i < kUnlimitedBurst; i++) {
+      handles[static_cast<size_t>(i)] = morse_create(48000.0);
+      if (!handles[static_cast<size_t>(i)]) all_ok = false;
+      for (int j = 0; j < i; j++) {
+        if (handles[static_cast<size_t>(j)] == handles[static_cast<size_t>(i)]) all_ok = false;
+      }
+    }
+    check(all_ok, "T3a: Unlimited v2 handles — 32 simultaneous distinct instances created cleanly");
+    for (int i = 0; i < kUnlimitedBurst; i++) {
+      morse_destroy(handles[static_cast<size_t>(i)]);
+    }
   }
 
   // 50 create -> process -> telemetry -> destroy cycles
@@ -150,12 +169,14 @@ void test_nan_inf_and_edge_inputs() {
   }
   check(finite_ok, "T4b: NaN/Inf audio and parameter mutations yield 100% finite output");
 
-  // Null / zero-frame guards
+  // Null / zero-frame / null-destroy guards (v2 opaque heap handles: single destroy, null destroy is no-op)
   morse_process_block(nullptr, in_l.data(), in_r.data(), out_l.data(), out_r.data(), 128);
   morse_process_block(h, in_l.data(), in_r.data(), out_l.data(), out_r.data(), 0);
+  morse_destroy(nullptr);
   morse_destroy(h);
-  morse_destroy(h);  // Double destroy must be safe no-op
-  check(true, "T4c: Null handle, zero-frame, and double-destroy safety");
+  h = nullptr;
+  morse_destroy(h);
+  check(true, "T4c: Null handle, zero-frame, and null-destroy safety");
 }
 
 }  // namespace

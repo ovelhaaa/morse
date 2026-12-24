@@ -116,6 +116,38 @@ void MorseMiniUiInstance::cancelInteraction() {
   if (ex) ex->morse_ui_pointer_cancel(static_cast<double>(slot_));
 }
 
+void MorseMiniUiInstance::pointerLeave() {
+  if (slot_ < 0) return;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  if (ex) ex->morse_ui_pointer_leave(static_cast<double>(slot_));
+}
+
+void MorseMiniUiInstance::pointerEnter(double x, double y) {
+  if (slot_ < 0) return;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  if (ex) ex->morse_ui_pointer_enter(static_cast<double>(slot_), x, y);
+}
+
+void MorseMiniUiInstance::captureLost() {
+  if (slot_ < 0) return;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  if (ex) ex->morse_ui_capture_lost(static_cast<double>(slot_));
+}
+
+bool MorseMiniUiInstance::keyDown(int32_t keyCode, int32_t charCode) {
+  if (slot_ < 0) return false;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  if (!ex) return false;
+  return ex->morse_ui_key_down(
+      static_cast<double>(slot_),
+      static_cast<double>(keyCode),
+      static_cast<double>(charCode)) != 0.0;
+}
+
 void MorseMiniUiInstance::wheel(double x, double y, double deltaY) {
   if (slot_ < 0) return;
   std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
@@ -391,6 +423,34 @@ double MorseMiniUiInstance::getEnvCurveL(int32_t idx) const {
   std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
   auto* ex = exportsLocked();
   return ex ? ex->morse_ui_get_env_curve_l(static_cast<double>(slot_), static_cast<double>(idx)) : 0.0;
+}
+
+int32_t MorseMiniUiInstance::getActiveDragKnob() const {
+  if (slot_ < 0) return -1;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? static_cast<int32_t>(ex->morse_ui_get_active_drag_knob(static_cast<double>(slot_))) : -1;
+}
+
+int32_t MorseMiniUiInstance::getFollowPlayback() const {
+  if (slot_ < 0) return 0;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? static_cast<int32_t>(ex->morse_ui_get_follow_playback(static_cast<double>(slot_))) : 0;
+}
+
+int32_t MorseMiniUiInstance::getSelStart() const {
+  if (slot_ < 0) return -1;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? static_cast<int32_t>(ex->morse_ui_get_sel_start(static_cast<double>(slot_))) : -1;
+}
+
+int32_t MorseMiniUiInstance::getSelEnd() const {
+  if (slot_ < 0) return -1;
+  std::lock_guard<std::mutex> lock(g_uiRuntimeMutex);
+  auto* ex = exportsLocked();
+  return ex ? static_cast<int32_t>(ex->morse_ui_get_sel_end(static_cast<double>(slot_))) : -1;
 }
 
 int32_t MorseMiniUiInstance::getStepMode(int32_t stepIdx) const {
